@@ -1,0 +1,230 @@
+"""The JS/TS lexer of `raw-literal-sweep` (Story 6.9b; AD-2, AD-11): token level, `tree-sitter` grammars by suffix,
+never runs code.
+
+Each string or template value (a `+` chain of literals is merged first) is a hit at the first AD-11 condition it
+meets: (d) a template tagged `styled`/`css`/`keyframes`/`createGlobalStyle`/`styled.*`/`styled(…)`/`*.attrs(…)` or the
+content of a JSX `<style>`; (c) the value of an object key or JSX/markup attribute named as a colour- or
+length-carrying CSS property (camelCase or kebab) or a known style prop (`sx`, `bg`, `p` …), at any depth, or any value
+inside the arguments of a theme/style factory (`createTheme` …); (b) a class string with arbitrary values
+(`bg-[#123456]`, `[color:#f00]`); (a) a whole value that is one colour, one length, CSS-only value, a declaration
+list or a stylesheet. A bare number at a length-carrying object key is px, except at a style system spacing key
+outside a React `style` object, and except structural values. `href`/`id`/`for`/`htmlFor`/`to` values are never
+colours. A dynamic value at (c) or (d) is `unanalyzed` (file `CLASS_EXPRESSION_UNANALYZED`) unless the JSX/TSX Source
+adapter already counts that place (`style`, `fill`/`stroke`/`color`, class props, CSS-in-JS calls and templates).
+"""
+from __future__ import annotations
+
+import re
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any
+
+from ...config import (CLASS_PROP_NAMES, CLASS_PROP_SUFFIX, CSS_LENGTH_PROPERTIES, CSS_PROPERTY_NAMES,
+                       DESIGN_VALUE_PROPS, STYLE_ELEMENT, STYLE_PROP_NAMES, STYLE_SYSTEM_SPACING_KEYS)
+from ..adapters import Position, SourceText, css_property, grammar_for, parse_tree
+from ..css_literals import LengthKey, length_key, literal_text
+from .hits import MATCH_C, MATCH_D, SweepHit, block_hits, stylesheet_hits
+from .js_values import (DYNAMIC, Ranges, attr_name, captures, file_ranges, is_dynamic, outer, static_value,
+                        style_template_tag)
+from .literals import LENGTH, parse_value
+from .string_hits import string_hits
+
+PIXEL = "px"
+_SPACING_KEYS = frozenset(k for keys in STYLE_SYSTEM_SPACING_KEYS.values() for k in keys)
+# Props whose dynamic value the JSX/TSX Source adapter already counts (Story 6.3).
+_ADAPTER_PROPS = frozenset({"style", *DESIGN_VALUE_PROPS, *CLASS_PROP_NAMES})
+_NUMBER_TYPES = frozenset({"number", "unary_expression"})
+
+
+@dataclass
+class JsSweep:
+    hits: list[SweepHit] = field(default_factory=list)
+    unanalyzed: list[Position] = field(default_factory=list)
+    recovered: bool = False
+    has_jsx: bool = False
+
+
+def _style_name(name: str) -> bool:
+    return name in STYLE_PROP_NAMES or css_property(name) in CSS_PROPERTY_NAMES
+
+
+def _key_name(pair: Any, src: SourceText) -> str | None:
+    key = pair.child_by_field_name("key")
+    if key is None:
+        return None
+    if key.type in ("property_identifier", "identifier"):
+        return src.text(key)
+    if key.type == "string":
+        return src.inner(key)[0]
+    return None
+
+
+class _Lexer:
+    def __init__(self, src: SourceText, structural: frozenset[LengthKey]) -> None:
+        self.src = src
+        self.structural = structural
+        self.out = JsSweep()
+        self.ranges = Ranges()
+
+    # --- string values ----------------------------------------------------------------------------------------
+
+    def context(self, value: Any) -> tuple[str | None, str | None]:
+        """(object key or attribute name holding the value, `attr`/`key`), climbing through wrappers."""
+        node = outer(value)
+        parent = node.parent
+        if parent is None:
+            return None, None
+        if parent.type == "pair" and parent.child_by_field_name("value") == node:
+            return _key_name(parent, self.src), "key"
+        if parent.type == "jsx_expression":
+            parent = parent.parent
+        if parent is not None and parent.type == "jsx_attribute":
+            return attr_name(parent, self.src), "attr"
+        if parent is not None and parent.type == "ternary_expression":
+            return self.context(parent)
+        return None, None
+
+    def string_value(self, node: Any) -> None:
+        value = static_value(node, self.src)
+        name, kind = self.context(node)
+        in_c = (name is not None and _style_name(name)) or Ranges.inside(self.ranges.factory, node)
+        if value == DYNAMIC:
+            if in_c and not self._adapter_counts(node, name if kind == "attr" else None):
+                self.unanalyzed(node)
+            return
+        if not isinstance(value, tuple):
+            return
+        self.out.hits.extend(string_hits(value[0], value[1], name, in_c, self.structural))
+
+    def _adapter_counts(self, node: Any, attr: str | None) -> bool:
+        """The JSX/TSX adapter already counts a dynamic value here: a JSX attribute it reads, or a place inside
+        `style`/`css()`/`styled.*()` (object keys outside those are the sweep's own)."""
+        return (attr in _ADAPTER_PROPS or (attr or "").endswith(CLASS_PROP_SUFFIX)
+                or Ranges.inside(self.ranges.adapter, node))
+
+    # --- numbers, dynamic values at (c), templates (d), <style> ------------------------------------------------
+
+    def pair(self, pair: Any) -> None:
+        name = _key_name(pair, self.src)
+        value = pair.child_by_field_name("value")
+        if name is None or value is None:
+            return
+        in_c = _style_name(name) or Ranges.inside(self.ranges.factory, pair)
+        node = outer(value)
+        if node.type in _NUMBER_TYPES and css_property(name) in CSS_LENGTH_PROPERTIES:
+            self._number(node, name, Ranges.inside(self.ranges.style_attr, pair))
+        elif in_c and value.type not in ("string", "template_string", "binary_expression") and is_dynamic(value, self.src):
+            if not self._adapter_counts(value, None):
+                self.unanalyzed(value)
+
+    def _number(self, node: Any, key: str, react_style: bool) -> None:
+        text = self.src.text(node).replace(" ", "")
+        if not re.fullmatch(r"-?\d+(\.\d+)?", text) or (key in _SPACING_KEYS and not react_style):
+            return
+        tokens = parse_value(text + PIXEL)
+        if len(tokens) != 1 or length_key(tokens[0]) in self.structural:
+            return
+        at = self.src.start(node)
+        self.out.hits.append(SweepHit(at.line, at.column, literal_text(tokens[0]), LENGTH, css_property(key), MATCH_C,
+                                      f"{key}: {text}"))
+
+    def attr(self, attr: Any) -> None:
+        name = attr_name(attr, self.src)
+        value = attr.named_children[1] if len(attr.named_children) > 1 else None
+        if value is None or value.type != "jsx_expression" or not _style_name(name):
+            return
+        inner = [c for c in value.named_children if c.type != "comment"]
+        if inner and inner[0].type not in ("string", "template_string", "binary_expression", "object") \
+                and is_dynamic(inner[0], self.src) and not self._adapter_counts(value, name):
+            self.unanalyzed(value)
+
+    def template(self, call: Any) -> None:
+        args = call.child_by_field_name("arguments")
+        if args is not None and args.type == "template_string" and style_template_tag(call, self.src):
+            text, start = _placeholder_text(args, self.src)
+            found, _ = block_hits(text, start, self.structural, MATCH_D)
+            self.out.hits.extend(found)  # dynamic parts: counted by the JSX/TSX adapter
+
+    def style_element(self, el: Any) -> None:
+        if not _is_style_element(el, self.src):
+            return
+        for child in el.named_children[1:]:
+            target = child
+            if child.type == "jsx_expression":
+                inner = [c for c in child.named_children if c.type != "comment"]
+                target = inner[0] if inner else None
+            if target is None or target.type not in ("jsx_text", "string", "template_string"):
+                continue
+            if target.type == "jsx_text":
+                text, start = self.src.text(target), self.src.start(target)
+            else:
+                text, start = _placeholder_text(target, self.src) if target.type == "template_string" \
+                    else self.src.inner(target)
+                if target.type == "template_string" and is_dynamic(target, self.src):
+                    self.unanalyzed(target)
+            self.out.hits.extend(stylesheet_hits(text, start, self.structural, MATCH_D)[0])
+
+    def unanalyzed(self, node: Any) -> None:
+        self.out.unanalyzed.append(self.src.start(node))
+
+
+def _placeholder_text(template: Any, src: SourceText) -> tuple[str, Position]:
+    from ..adapters import PLACEHOLDER
+    data = bytearray(src.bytes[template.start_byte + 1:template.end_byte - 1])
+    for sub in reversed(template.named_children):
+        if sub.type == "template_substitution":
+            a, b = sub.start_byte - template.start_byte - 1, sub.end_byte - template.start_byte - 1
+            piece = data[a:b].decode("utf-8", "replace")
+            data[a:b] = "".join(c if c == "\n" else PLACEHOLDER for c in piece).encode("utf-8")
+    return data.decode("utf-8", "replace"), src.inner(template)[1]
+
+
+def _skip_string(node: Any, src: SourceText) -> bool:
+    """Strings handled elsewhere or not values: part of a `+` chain, a key, an import source, a tagged template, the
+    content of a substitution or of a JSX `<style>`."""
+    parent = node.parent
+    if parent is None:
+        return True
+    if parent.type == "binary_expression":
+        return True
+    if parent.type == "pair" and parent.child_by_field_name("key") == node:
+        return True
+    if parent.type in ("import_statement", "export_statement", "template_substitution", "call_expression"):
+        return parent.type != "call_expression" or parent.child_by_field_name("arguments") == node
+    return parent.type == "jsx_expression" and _is_style_element(parent.parent, src)
+
+
+def _is_style_element(el: Any, src: SourceText) -> bool:
+    if el is None or el.type != "jsx_element" or not el.named_children:
+        return False
+    name = el.named_children[0].child_by_field_name("name")
+    return name is not None and src.text(name) == STYLE_ELEMENT
+
+
+def js_sweep(text: str, file: str, structural: frozenset[LengthKey]) -> JsSweep:
+    """Hits and unanalyzed places of one JS/TS file (grammar by suffix); raises `AdapterDependencyMissing` when the
+    parser cannot be loaded."""
+    src = SourceText(text)
+    grammar = grammar_for(file)
+    tree = parse_tree(src.bytes, grammar)
+    lexer = _Lexer(src, structural)
+    found = captures(tree.root_node, grammar)
+    lexer.ranges = file_ranges(found, src)
+    lexer.out.recovered = tree.root_node.has_error
+    lexer.out.has_jsx = bool(found.get("el") or found.get("self"))
+    handlers: tuple[tuple[str, Callable[[Any], None]], ...] = (
+        ("pair", lexer.pair), ("call", lexer.template), ("attr", lexer.attr), ("el", lexer.style_element))
+    for key, handle in handlers:
+        for node in found.get(key, []):
+            handle(node)
+    for key in ("str", "tpl", "bin"):
+        for node in found.get(key, []):
+            if key == "bin" and (node.parent is not None and node.parent.type == "binary_expression"):
+                continue
+            if key != "bin" and _skip_string(node, src):
+                continue
+            if key == "bin" and static_value(node, src) is None:
+                continue
+            lexer.string_value(node)
+    lexer.out.hits.sort(key=lambda h: (h.line, h.column))
+    return lexer.out

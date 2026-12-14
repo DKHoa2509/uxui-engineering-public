@@ -1,0 +1,361 @@
+{
+  "semantic": {
+    "color": {
+      "action": {
+        "danger": {
+          "active": {
+            "$description": "semantic color action danger active",
+            "$type": "color",
+            "$value": "{primitive.color.danger.dark-active}"
+          },
+          "bg": {
+            "$description": "semantic color action danger bg",
+            "$type": "color",
+            "$value": "{primitive.color.danger.dark-default}"
+          },
+          "border": {
+            "$description": "Visible destructive control boundary",
+            "$type": "color",
+            "$value": "{primitive.color.danger.400}"
+          },
+          "fg": {
+            "$description": "semantic color action danger fg",
+            "$type": "color",
+            "$value": "{primitive.color.white}"
+          },
+          "hover": {
+            "$description": "semantic color action danger hover",
+            "$type": "color",
+            "$value": "{primitive.color.danger.dark-hover}"
+          }
+        },
+        "disabled": {
+          "bg": {
+            "$description": "Dark theme override: action.disabled.bg.",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.700}"
+          },
+          "fg": {
+            "$description": "Dark theme override: action.disabled.fg.",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.200}"
+          }
+        },
+        "ghost": {
+          "active": {
+            "$description": "semantic color action ghost active",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.700}"
+          },
+          "bg": {
+            "$description": "semantic color action ghost bg",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.900}"
+          },
+          "fg": {
+            "$description": "semantic color action ghost fg",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.50}"
+          },
+          "hover": {
+            "$description": "semantic color action ghost hover",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.800}"
+          }
+        },
+        "primary": {
+          "active": {
+            "$description": "Dark theme override: action.primary.active.",
+            "$type": "color",
+            "$value": "{primitive.color.brand.100}"
+          },
+          "bg": {
+            "$description": "Dark theme override: action.primary.bg.",
+            "$type": "color",
+            "$value": "{primitive.color.brand.300}"
+          },
+          "fg": {
+            "$description": "Dark theme override: action.primary.fg.",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.950}"
+          },
+          "hover": {
+            "$description": "Dark theme override: action.primary.hover.",
+            "$type": "color",
+            "$value": "{primitive.color.brand.200}"
+          }
+        },
+        "secondary": {
+          "active": {
+            "$description": "Dark theme override: action.secondary.active.",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.700}"
+          },
+          "bg": {
+            "$description": "Dark theme override: action.secondary.bg.",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.900}"
+          },
+          "fg": {
+            "$description": "Dark theme override: action.secondary.fg.",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.50}"
+          },
+          "hover": {
+            "$description": "Dark theme override: action.secondary.hover.",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.800}"
+          }
+        }
+      },
+      "ai": {
+        "accent": {
+          "$description": "semantic color ai accent",
+          "$type": "color",
+          "$value": "{primitive.color.brand.300}"
+        },
+        "surface": {
+          "$description": "semantic color ai surface",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.800}"
+        }
+      },
+      "bg": {
+        "active": {
+          "$description": "semantic color bg active",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.700}"
+        },
+        "elevated": {
+          "$description": "semantic color bg elevated",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.800}"
+        },
+        "hover": {
+          "$description": "semantic color bg hover",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.800}"
+        },
+        "inverse": {
+          "$description": "semantic color bg inverse",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.50}"
+        },
+        "page": {
+          "$description": "Dark theme override: bg.page.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.950}"
+        },
+        "subtle": {
+          "$description": "Dark theme override: bg.subtle.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.800}"
+        },
+        "surface": {
+          "$description": "Dark theme override: bg.surface.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.900}"
+        }
+      },
+      "border": {
+        "control": {
+          "$description": "Dark theme override: border.control.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.400}"
+        },
+        "divider": {
+          "$description": "Dark theme override: border.divider.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.700}"
+        }
+      },
+      "chart": {
+        "four": {
+          "$description": "semantic color chart four",
+          "$type": "color",
+          "$value": "{primitive.color.chart.four-dark}"
+        },
+        "one": {
+          "$description": "semantic color chart one",
+          "$type": "color",
+          "$value": "{primitive.color.chart.one-dark}"
+        },
+        "three": {
+          "$description": "semantic color chart three",
+          "$type": "color",
+          "$value": "{primitive.color.chart.three-dark}"
+        },
+        "two": {
+          "$description": "semantic color chart two",
+          "$type": "color",
+          "$value": "{primitive.color.chart.two-dark}"
+        }
+      },
+      "focus": {
+        "ring": {
+          "$description": "Dark theme override: focus.ring.",
+          "$type": "color",
+          "$value": "{primitive.color.brand.300}"
+        }
+      },
+      "focus-inner": {
+        "$description": "semantic color focus-inner",
+        "$type": "color",
+        "$value": "{primitive.color.neutral.950}"
+      },
+      "focus-outer": {
+        "$description": "semantic color focus-outer",
+        "$type": "color",
+        "$value": "{primitive.color.white}"
+      },
+      "input": {
+        "disabled-bg": {
+          "$description": "semantic color input disabled-bg",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.700}"
+        },
+        "disabled-fg": {
+          "$description": "semantic color input disabled-fg",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.200}"
+        },
+        "focus-border": {
+          "$description": "semantic color input focus-border",
+          "$type": "color",
+          "$value": "{primitive.color.brand.300}"
+        },
+        "readonly-bg": {
+          "$description": "semantic color input readonly-bg",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.800}"
+        }
+      },
+      "selection": {
+        "bg": {
+          "$description": "Dark theme override: selection.bg.",
+          "$type": "color",
+          "$value": "{primitive.color.brand.900}"
+        },
+        "fg": {
+          "$description": "Dark theme override: selection.fg.",
+          "$type": "color",
+          "$value": "{primitive.color.brand.100}"
+        }
+      },
+      "status": {
+        "danger": {
+          "bg": {
+            "$description": "Dark theme override: status.danger.bg.",
+            "$type": "color",
+            "$value": "{primitive.color.danger.900}"
+          },
+          "border": {
+            "$description": "Dark theme override: status.danger.border.",
+            "$type": "color",
+            "$value": "{primitive.color.danger.400}"
+          },
+          "fg": {
+            "$description": "Dark theme override: status.danger.fg.",
+            "$type": "color",
+            "$value": "{primitive.color.danger.100}"
+          }
+        },
+        "info": {
+          "bg": {
+            "$description": "Dark theme override: status.info.bg.",
+            "$type": "color",
+            "$value": "{primitive.color.info.900}"
+          },
+          "border": {
+            "$description": "Dark theme override: status.info.border.",
+            "$type": "color",
+            "$value": "{primitive.color.info.400}"
+          },
+          "fg": {
+            "$description": "Dark theme override: status.info.fg.",
+            "$type": "color",
+            "$value": "{primitive.color.info.100}"
+          }
+        },
+        "success": {
+          "bg": {
+            "$description": "Dark theme override: status.success.bg.",
+            "$type": "color",
+            "$value": "{primitive.color.success.900}"
+          },
+          "border": {
+            "$description": "Dark theme override: status.success.border.",
+            "$type": "color",
+            "$value": "{primitive.color.success.400}"
+          },
+          "fg": {
+            "$description": "Dark theme override: status.success.fg.",
+            "$type": "color",
+            "$value": "{primitive.color.success.100}"
+          }
+        },
+        "warning": {
+          "bg": {
+            "$description": "Dark theme override: status.warning.bg.",
+            "$type": "color",
+            "$value": "{primitive.color.warning.900}"
+          },
+          "border": {
+            "$description": "Dark theme override: status.warning.border.",
+            "$type": "color",
+            "$value": "{primitive.color.warning.400}"
+          },
+          "fg": {
+            "$description": "Dark theme override: status.warning.fg.",
+            "$type": "color",
+            "$value": "{primitive.color.warning.100}"
+          }
+        }
+      },
+      "text": {
+        "inverse": {
+          "$description": "semantic color text inverse",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.950}"
+        },
+        "link": {
+          "$description": "Dark theme override: text.link.",
+          "$type": "color",
+          "$value": "{primitive.color.brand.300}"
+        },
+        "muted": {
+          "$description": "Dark theme override: text.muted.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.300}"
+        },
+        "primary": {
+          "$description": "Dark theme override: text.primary.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.50}"
+        },
+        "secondary": {
+          "$description": "Dark theme override: text.secondary.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.200}"
+        }
+      }
+    },
+    "shadow": {
+      "lg": {
+        "$description": "Dark elevation lg.",
+        "$type": "shadow",
+        "$value": "{primitive.shadow.dark-lg}"
+      },
+      "md": {
+        "$description": "Dark elevation md.",
+        "$type": "shadow",
+        "$value": "{primitive.shadow.dark-md}"
+      },
+      "sm": {
+        "$description": "Dark elevation sm.",
+        "$type": "shadow",
+        "$value": "{primitive.shadow.dark-sm}"
+      }
+    }
+  }
+}

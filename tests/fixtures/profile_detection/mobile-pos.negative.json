@@ -1,0 +1,34 @@
+{
+  "absentProfiles": [
+    "mobile-pos"
+  ],
+  "expectedProfiles": [],
+  "manifests": {
+    ".": {
+      "name": "root",
+      "private": true,
+      "workspaces": [
+        "apps/*"
+      ]
+    },
+    "apps/app": {
+      "dependencies": {
+        "react": "^19.0.0",
+        "vite-plugin-pwa": "1.0.0"
+      },
+      "name": "app"
+    }
+  },
+  "note": "'position' and 'Poster' are not a pos directory; a PWA alone is not a POS",
+  "paths": [
+    "apps/app/src/main.tsx",
+    "apps/app/src/position/Picker.tsx",
+    "apps/app/src/components/PosterCard.tsx"
+  ],
+  "sourceRoots": [
+    "apps/app/src"
+  ],
+  "workspacePatterns": [
+    "apps/*"
+  ]
+}

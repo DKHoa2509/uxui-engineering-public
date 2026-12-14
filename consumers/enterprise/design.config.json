@@ -1,0 +1,45 @@
+{
+  "accessibility": {
+    "scope": [
+      "src/index.html; synthetic fixture only"
+    ],
+    "target": "WCAG-2.2-AA"
+  },
+  "adapters": [
+    "css-html"
+  ],
+  "exceptionRegisterRef": "governance/exceptions.json",
+  "generatedRoots": [
+    "vendor"
+  ],
+  "modes": {
+    "brands": [
+      "default"
+    ],
+    "densities": [
+      "comfortable",
+      "compact",
+      "touch"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ]
+  },
+  "owner": "Reference fixture maintainer",
+  "performanceBudgetRef": "testing/performance-budget.json",
+  "platform": "web",
+  "product": "enterprise-reference-fixture",
+  "profiles": [
+    "saas-erp-crm",
+    "ai-native"
+  ],
+  "rulebookVersion": "4.0.0-alpha.1",
+  "schemaVersion": 1,
+  "sourceRoots": [
+    "src"
+  ],
+  "status": "draft",
+  "supportMatrixRef": "testing/support-matrix.json",
+  "tier": "standard"
+}

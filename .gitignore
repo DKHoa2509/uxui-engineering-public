@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+node_modules/
+dist/
+work/
+verification/local/
+consumers/*/vendor/
+.uxui/cache/
+.uxui/transactions/
+
+# Story 1.6a (AD-3): Runtime payload is build output of tools/build_runtime_payload.py; only the package marker is tracked.
+uxui_cli/_data/*
+!uxui_cli/_data/__init__.py
+build/

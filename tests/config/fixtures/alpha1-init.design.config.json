@@ -1,0 +1,58 @@
+{
+  "accessibility": {
+    "scope": [
+      "primary-web-surfaces"
+    ],
+    "target": "WCAG-2.2-AA"
+  },
+  "adapters": [
+    "css-html"
+  ],
+  "agentIntegration": {
+    "channel": "preview",
+    "discoveryMode": "project",
+    "hooksEnabled": false,
+    "hosts": [
+      "claude",
+      "codex",
+      "gemini"
+    ],
+    "mcp": {
+      "enabled": false,
+      "mode": "read-only"
+    },
+    "telemetry": false
+  },
+  "exceptionRegisterRef": "governance/exceptions.json",
+  "generatedRoots": [
+    "vendor"
+  ],
+  "modes": {
+    "brands": [
+      "default"
+    ],
+    "densities": [
+      "comfortable",
+      "compact"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ]
+  },
+  "owner": "Project Owner",
+  "performanceBudgetRef": "testing/performance-budget.json",
+  "platform": "web",
+  "product": "acme-web",
+  "profiles": [
+    "saas-erp-crm"
+  ],
+  "rulebookVersion": "4.0.0-alpha.1",
+  "schemaVersion": 2,
+  "sourceRoots": [
+    "src"
+  ],
+  "status": "draft",
+  "supportMatrixRef": "testing/support-matrix.json",
+  "tier": "standard"
+}

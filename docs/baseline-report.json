@@ -1,0 +1,27 @@
+{
+  "baselineVersion": "3.0.0-rc.1",
+  "capturedAt": "2026-12-09T06:40:00+07:00",
+  "archives": {
+    "sourceZipSha256": "ee7e9e5d505f08e12a3fbb51e10654499f115aacbc7ba532cc0e83dfb165efb9",
+    "consumerZipSha256": "84a89a68ffd19c783ccf687fb6cb6ce40180c62d432c25aa2ba6f2f5a84659da",
+    "sourceManifestSha256": "b9943b3449f8c5e1dc8bff293b3267c75df6519a6da160b49433c3631445fa9b",
+    "consumerManifestSha256": "20be0c2b5995f5491364c076358a31f8f4919c5d958a65cd9a64fca5bc4ed29f"
+  },
+  "baselinePackageVerify": {
+    "status": "PASS",
+    "rules": 127,
+    "levels": {"MUST": 77, "SHOULD": 49, "MAY": 1},
+    "baseTokens": 359,
+    "modes": 12,
+    "contrastPairs": 91,
+    "contrastChecks": 1092,
+    "lowestContrast": 3.6222,
+    "wcagWorksheetRows": 55,
+    "generatedDrift": "none"
+  },
+  "hostProbe": {
+    "claude": "2.1.334 (Claude Code)",
+    "codex": "codex-cli 0.173.0",
+    "gemini": "NOT_INSTALLED"
+  }
+}

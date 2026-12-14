@@ -1,0 +1,33 @@
+{
+  "absentProfiles": [],
+  "expectedProfiles": [
+    "booking-services"
+  ],
+  "manifests": {
+    ".": {
+      "name": "root",
+      "private": true,
+      "workspaces": [
+        "apps/*"
+      ]
+    },
+    "apps/app": {
+      "dependencies": {
+        "@fullcalendar/react": "1.0.0",
+        "react": "^19.0.0"
+      },
+      "name": "app"
+    }
+  },
+  "note": "calendar UI and a booking page",
+  "paths": [
+    "apps/app/src/main.tsx",
+    "apps/app/src/pages/booking.tsx"
+  ],
+  "sourceRoots": [
+    "apps/app/src"
+  ],
+  "workspacePatterns": [
+    "apps/*"
+  ]
+}

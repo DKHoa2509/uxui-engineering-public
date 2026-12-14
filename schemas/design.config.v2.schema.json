@@ -1,0 +1,774 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UXUI Engineering consumer config (schema v2)",
+  "$comment": "Story 5.1 (AD-9): every key declares x-uxui-kind (scope, gap, parameter, operational) and x-uxui-why (why it never loses an Issue); parameter keys declare x-uxui-direction (min, max, subset, superset). Defaults: uxui_cli/config/defaults.py CONFIG_KEY_DEFAULTS. No key sets a threshold of unchecked files.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schemaVersion",
+    "product",
+    "owner",
+    "status",
+    "tier",
+    "platform",
+    "profiles",
+    "sourceRoots",
+    "generatedRoots",
+    "modes",
+    "adapters",
+    "accessibility"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 2,
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "Format version of this file; read before any other key."
+    },
+    "rulebookVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "alpha.1 Pin field: read by nothing after the in-memory conversion; the Lock holds the Pin."
+    },
+    "product": {
+      "type": "string",
+      "minLength": 1,
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "Project name shown in context; finds no Issue and hides none."
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1,
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "Accountable owner; a placeholder is refused, never accepted as a waiver."
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "approved"
+      ],
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "draft or approved; only --release asks for approved, which is stricter."
+    },
+    "tier": {
+      "enum": [
+        "lite",
+        "standard",
+        "strict"
+      ],
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "Only strict makes the exception register stricter; no tier removes a Check or an Issue."
+    },
+    "platform": {
+      "enum": [
+        "web",
+        "no-ui"
+      ],
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "no-ui is valid only when the project has no File UI and no JSX in the sweep set; otherwise CONFIG_INVALID."
+    },
+    "profiles": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "ai-native",
+          "booking-services",
+          "ecommerce",
+          "landing-content",
+          "mobile-pos",
+          "saas-erp-crm"
+        ]
+      },
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "Adds Profiles for context, agent guidance and doctor only; verify runs every static Check of every Profile (AD-9), so it never changes a Check, a status or an exit code."
+    },
+    "sourceRoots": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "x-uxui-kind": "scope",
+      "x-uxui-why": "Scope-defining: every File UI of the project it leaves out is counted in uncoveredUiFileCount and is the gap SCOPE_EXCLUDED in every run, so narrowing it never yields PASS."
+    },
+    "generatedRoots": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "x-uxui-kind": "scope",
+      "x-uxui-why": "Scope-defining: every File UI of the project it leaves out is counted in uncoveredUiFileCount and is the gap SCOPE_EXCLUDED in every run, so narrowing it never yields PASS."
+    },
+    "excludeGlobs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "x-uxui-kind": "scope",
+      "x-uxui-why": "Scope-defining: every File UI a repo glob leaves out is counted (excludedFileCount) and is the gap SCOPE_EXCLUDED; the Framework test/story globs are defaults, not values of this key."
+    },
+    "modes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "themes",
+        "densities",
+        "brands"
+      ],
+      "properties": {
+        "themes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Declared themes; checked against the token mode catalog, hides no Issue."
+        },
+        "densities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Declared densities; checked against the token mode catalog, hides no Issue."
+        },
+        "brands": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Declared brands; checked against the token mode catalog, hides no Issue."
+        }
+      },
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "Token modes the project ships; an unknown mode is CONFIG_INVALID; no mode hides an Issue."
+    },
+    "adapters": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "x-uxui-kind": "scope",
+      "x-uxui-why": "Scope-defining: a File UI whose Source adapter is not enabled is UNSUPPORTED, so the run is at most PARTIAL."
+    },
+    "accessibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "scope"
+      ],
+      "properties": {
+        "target": {
+          "enum": [
+            "WCAG-2.2-AA",
+            "not-applicable"
+          ],
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "WCAG target; web projects must target WCAG-2.2-AA."
+        },
+        "scope": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Surfaces the target covers, reported only."
+        }
+      },
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "Accessibility target and surfaces, reported to agents; no value removes an A11Y Check."
+    },
+    "performanceBudgetRef": {
+      "type": "string",
+      "minLength": 1,
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "alpha.1 name of paths.performanceBudget. Only moves a seeded file; every accommodation inside the file it names produces its own conformance gap."
+    },
+    "supportMatrixRef": {
+      "type": "string",
+      "minLength": 1,
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "alpha.1 name of paths.supportMatrix. Only moves a seeded file; every accommodation inside the file it names produces its own conformance gap."
+    },
+    "exceptionRegisterRef": {
+      "type": "string",
+      "minLength": 1,
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "alpha.1 name of paths.exceptions. Only moves a seeded file; every accommodation inside the file it names produces its own conformance gap."
+    },
+    "packagePath": {
+      "type": "string",
+      "minLength": 1,
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "alpha.1 Pin field: read by nothing after the in-memory conversion."
+    },
+    "packageManifestSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "alpha.1 Pin field: read by nothing after the in-memory conversion."
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "root": {
+          "type": "string",
+          "minLength": 1,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Directory the seeded files and the Baseline default under. Only moves a seeded file; every accommodation inside the file it names produces its own conformance gap."
+        },
+        "baseline": {
+          "type": "string",
+          "minLength": 1,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Baseline file (owned by verify). Only moves a seeded file; every accommodation inside the file it names produces its own conformance gap."
+        },
+        "tokenBridge": {
+          "type": "string",
+          "minLength": 1,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Token bridge file (owned by tokens); per-App-scope overrides live in that file. Only moves a seeded file; every accommodation inside the file it names produces its own conformance gap."
+        },
+        "exceptions": {
+          "type": "string",
+          "minLength": 1,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Exception register (owned by verify). Only moves a seeded file; every accommodation inside the file it names produces its own conformance gap."
+        },
+        "performanceBudget": {
+          "type": "string",
+          "minLength": 1,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Performance budget. Only moves a seeded file; every accommodation inside the file it names produces its own conformance gap."
+        },
+        "supportMatrix": {
+          "type": "string",
+          "minLength": 1,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Support matrix. Only moves a seeded file; every accommodation inside the file it names produces its own conformance gap."
+        }
+      },
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "Where the seeded files and the Baseline live. Only moves a seeded file; every accommodation inside the file it names produces its own conformance gap."
+    },
+    "projectRules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "section",
+          "summary"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "x-uxui-kind": "operational",
+            "x-uxui-why": "File holding the project rule; its content is never copied."
+          },
+          "section": {
+            "type": "string",
+            "minLength": 1,
+            "x-uxui-kind": "operational",
+            "x-uxui-why": "Section of that file."
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "x-uxui-kind": "operational",
+            "x-uxui-why": "One-line summary shown to agents."
+          }
+        }
+      },
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "Project rules ranked after the mandatory floor in context only; verify output is identical with or without them."
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "sourceRoots"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "x-uxui-kind": "operational",
+            "x-uxui-why": "Names the App scope in Envelopes and --app-scope; finds no Issue and hides none."
+          },
+          "sourceRoots": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "x-uxui-kind": "scope",
+            "x-uxui-why": "Scope-defining: every File UI of the project it leaves out is counted in uncoveredUiFileCount and is the gap SCOPE_EXCLUDED in every run, so narrowing it never yields PASS."
+          },
+          "profiles": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "ai-native",
+                "booking-services",
+                "ecommerce",
+                "landing-content",
+                "mobile-pos",
+                "saas-erp-crm"
+              ]
+            },
+            "x-uxui-kind": "operational",
+            "x-uxui-why": "Adds Profiles for context, agent guidance and doctor only; verify runs every static Check of every Profile (AD-9), so it never changes a Check, a status or an exit code."
+          },
+          "adapters": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true,
+            "x-uxui-kind": "scope",
+            "x-uxui-why": "Scope-defining: a File UI whose Source adapter is not enabled is UNSUPPORTED, so the run is at most PARTIAL."
+          },
+          "inScope": {
+            "type": "boolean",
+            "x-uxui-kind": "scope",
+            "x-uxui-why": "Scope-defining: every File UI of an App scope with inScope false is the gap SCOPE_EXCLUDED (outOfScopeAppScopes), so the run is never PASS."
+          },
+          "outOfScopeReason": {
+            "type": "string",
+            "minLength": 1,
+            "x-uxui-kind": "operational",
+            "x-uxui-why": "Why the App scope is out of scope (init writes it with inScope false, Story 5.3); text only: inScope decides what is checked, so it hides no Issue."
+          },
+          "excludeGlobs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true,
+            "x-uxui-kind": "scope",
+            "x-uxui-why": "Scope-defining: every File UI a repo glob leaves out is counted (excludedFileCount) and is the gap SCOPE_EXCLUDED; the Framework test/story globs are defaults, not values of this key."
+          },
+          "checks": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "raw-length-value": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "structuralValues": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "uniqueItems": true,
+                    "x-uxui-kind": "parameter",
+                    "x-uxui-why": "Story 6.9 (FR-25; audit CT-20): structural lengths (default 0, 1px, -1px, 100%: the .sr-only pattern and full width) that the raw-length Issues of css-design-values never name; a value dropped from the default list becomes an Issue again, and adding a value (13px, #123456) is CONFIG_INVALID.",
+                    "x-uxui-direction": "subset"
+                  }
+                },
+                "x-uxui-kind": "parameter",
+                "x-uxui-why": "Story 6.9: parameters of the raw-length rule of css-design-values (raw-length Issues come from that Check; this key holds no enabled flag, so it disables nothing)."
+              }
+            },
+            "patternProperties": {
+              "^(?!raw-length-value$)[a-z0-9]+(?:-[a-z0-9]+)*$": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "enabled": {
+                    "type": "boolean",
+                    "x-uxui-kind": "gap",
+                    "x-uxui-why": "false disables the Check and always produces CHECKS_DISABLED, so the run is at most NO_NEW_ISSUES."
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "x-uxui-kind": "operational",
+                    "x-uxui-why": "Story 5.5: why the repo disables the Check; the detail of its checksDisabled item. Text only: enabled decides, and a disabled Check is always CHECKS_DISABLED."
+                  },
+                  "replacedBy": {
+                    "type": "string",
+                    "minLength": 1,
+                    "x-uxui-kind": "operational",
+                    "x-uxui-why": "Story 5.5: the existing gate of the repo that replaces the disabled Check (e.g. pnpm ui:governance), shown in checksDisabled. Text only: it hides no Issue."
+                  },
+                  "minimum": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "x-uxui-kind": "parameter",
+                    "x-uxui-why": "Story 7.3a (FR-57): contrast threshold of a contrast Check (token-contrast), read by no other Check; it only raises the threshold of every pair (the pair's own minimum when higher), a value below the default (4.5, the highest pair minimum) is CONFIG_INVALID.",
+                    "x-uxui-direction": "min"
+                  }
+                },
+                "if": {
+                  "properties": {
+                    "enabled": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "reason",
+                    "replacedBy"
+                  ]
+                },
+                "x-uxui-kind": "gap",
+                "x-uxui-why": "Settings of one Check (kebab-case Check ID)."
+              }
+            },
+            "x-uxui-kind": "gap",
+            "x-uxui-why": "Per-Check settings of this App scope, the same shape as the root checks; checks.<checkId> declared here wins over the root one for this App scope. enabled false always produces CHECKS_DISABLED for runs that select this App scope."
+          },
+          "adapterOptions": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tailwind": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "configPath": {
+                    "type": "string",
+                    "minLength": 1,
+                    "x-uxui-kind": "parameter",
+                    "x-uxui-why": "Story 6.7: adds one Tailwind config candidate inside the project for this App scope to the ones the Framework finds; it never removes a candidate.",
+                    "x-uxui-direction": "superset"
+                  }
+                },
+                "x-uxui-kind": "parameter",
+                "x-uxui-why": "Parameters of the shared Tailwind class resolver for this App scope."
+              }
+            },
+            "x-uxui-kind": "parameter",
+            "x-uxui-why": "Story 6.7: Source adapter parameters of one App scope; only adapterOptions.tailwind.configPath, which only adds a candidate."
+          }
+        }
+      },
+      "x-uxui-kind": "scope",
+      "x-uxui-why": "Scope-defining: App scopes of a monorepo; a File UI outside every in-scope App scope is the gap SCOPE_EXCLUDED. Absent: one implicit App scope from sourceRoots, profiles, adapters."
+    },
+    "adapterOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jsx": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "classMergeFunctions": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*$"
+              },
+              "x-uxui-kind": "parameter",
+              "x-uxui-why": "Class-merge functions read: the union with the Framework defaults (cn, cva, clsx, twMerge); a default can never be removed.",
+              "x-uxui-direction": "superset"
+            }
+          },
+          "x-uxui-kind": "parameter",
+          "x-uxui-why": "Parameters of the JSX Source adapter."
+        },
+        "tailwind": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "configPath": {
+              "type": "string",
+              "minLength": 1,
+              "x-uxui-kind": "parameter",
+              "x-uxui-why": "Adds one Tailwind config candidate inside the project to the ones the Framework finds; it never removes a candidate.",
+              "x-uxui-direction": "superset"
+            }
+          },
+          "x-uxui-kind": "parameter",
+          "x-uxui-why": "Parameters of the shared Tailwind class resolver."
+        }
+      },
+      "x-uxui-kind": "parameter",
+      "x-uxui-why": "Parameters of Source adapters, each stricter-only (direction on each parameter); adapterOptions.tailwind is the shared Tailwind class resolver, not an adapter name."
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "raw-length-value": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "structuralValues": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true,
+              "x-uxui-kind": "parameter",
+              "x-uxui-why": "Story 6.9 (FR-25; audit CT-20): structural lengths (default 0, 1px, -1px, 100%: the .sr-only pattern and full width) that the raw-length Issues of css-design-values never name; a value dropped from the default list becomes an Issue again, and adding a value (13px, #123456) is CONFIG_INVALID.",
+              "x-uxui-direction": "subset"
+            }
+          },
+          "x-uxui-kind": "parameter",
+          "x-uxui-why": "Story 6.9: parameters of the raw-length rule of css-design-values (raw-length Issues come from that Check; this key holds no enabled flag, so it disables nothing)."
+        }
+      },
+      "patternProperties": {
+        "^(?!raw-length-value$)[a-z0-9]+(?:-[a-z0-9]+)*$": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "x-uxui-kind": "gap",
+              "x-uxui-why": "false disables the Check and always produces CHECKS_DISABLED, so the run is at most NO_NEW_ISSUES."
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "x-uxui-kind": "operational",
+              "x-uxui-why": "Story 5.5: why the repo disables the Check; the detail of its checksDisabled item. Text only: enabled decides, and a disabled Check is always CHECKS_DISABLED."
+            },
+            "replacedBy": {
+              "type": "string",
+              "minLength": 1,
+              "x-uxui-kind": "operational",
+              "x-uxui-why": "Story 5.5: the existing gate of the repo that replaces the disabled Check (e.g. pnpm ui:governance), shown in checksDisabled. Text only: it hides no Issue."
+            },
+            "minimum": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "x-uxui-kind": "parameter",
+              "x-uxui-why": "Story 7.3a (FR-57): contrast threshold of a contrast Check (token-contrast), read by no other Check; it only raises the threshold of every pair (the pair's own minimum when higher), a value below the default (4.5, the highest pair minimum) is CONFIG_INVALID.",
+              "x-uxui-direction": "min"
+            }
+          },
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": false
+              }
+            },
+            "required": [
+              "enabled"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason",
+              "replacedBy"
+            ]
+          },
+          "x-uxui-kind": "gap",
+          "x-uxui-why": "Settings of one Check (kebab-case Check ID)."
+        }
+      },
+      "x-uxui-kind": "gap",
+      "x-uxui-why": "Per-Check settings: enabled false is accepted with reason and replacedBy (both required, Story 5.5) and always produces CHECKS_DISABLED (never PASS); Check parameters are stricter-only."
+    },
+    "verify": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeoutSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Seconds a verify run may take before it stops with NOT_RUN / TIMEOUT (default 90); a timeout is never PASS.",
+          "description": "Seconds a verify run may take before it stops with NOT_RUN / TIMEOUT (default 90); a timeout is never PASS."
+        },
+        "gitTimeoutSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Seconds each git call of verify may take (--scope changed/staged, projectRoot) before the run stops with NOT_RUN / TIMEOUT (default 15, the alpha.1 value).",
+          "description": "Seconds each git call of verify may take (--scope changed/staged, projectRoot) before the run stops with NOT_RUN / TIMEOUT (default 15, the alpha.1 value)."
+        },
+        "workers": {
+          "type": "integer",
+          "minimum": 1,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Processes the Source adapters run in (default: CPU cores); the Envelope is the same for every value.",
+          "description": "Processes the Source adapters run in (default: CPU cores); the Envelope is the same for every value."
+        }
+      },
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "Run settings of verify: bounds and parallelism, never which Issue is found."
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "backupRetention": {
+          "type": "integer",
+          "minimum": 1,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Backup slots `update` keeps, newest first, one per version (default 2, D-09).",
+          "description": "Backup slots `update` keeps, newest first, one per version (default 2, D-09)."
+        }
+      },
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "Settings of write commands; no effect on verify."
+    },
+    "agentIntegration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hosts",
+        "discoveryMode",
+        "hooksEnabled",
+        "telemetry",
+        "channel"
+      ],
+      "properties": {
+        "hosts": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "claude",
+              "codex",
+              "gemini",
+              "antigravity"
+            ]
+          },
+          "uniqueItems": true,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Hosts the Framework installs into."
+        },
+        "discoveryMode": {
+          "enum": [
+            "project",
+            "native"
+          ],
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "How Hosts discover the Skills."
+        },
+        "hooksEnabled": {
+          "type": "boolean",
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Host hooks; off by default."
+        },
+        "telemetry": {
+          "const": false,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Always false."
+        },
+        "channel": {
+          "enum": [
+            "stable",
+            "preview",
+            "dev"
+          ],
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Release Channel update follows."
+        },
+        "mcp": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "mode"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "x-uxui-kind": "operational",
+              "x-uxui-why": "Whether agents may use the MCP server."
+            },
+            "mode": {
+              "const": "read-only",
+              "x-uxui-kind": "operational",
+              "x-uxui-why": "Always read-only."
+            }
+          },
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "alpha.1 MCP block, kept unchanged; MCP server parameters are not config keys."
+        }
+      },
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "Hosts and Channel (the config is their source); agent discovery and the alpha.1 MCP block; no effect on verify."
+    },
+    "tokenBridge": {
+      "not": {},
+      "$comment": "Not a root key (AD-9): declare the Token bridge file in paths.tokenBridge."
+    },
+    "baseline": {
+      "not": {},
+      "$comment": "Not a root key (AD-9): declare the Baseline file in paths.baseline."
+    },
+    "mcp": {
+      "not": {},
+      "$comment": "Not a config key (AD-9): MCP server parameters are not in design.config.json; agentIntegration.mcp keeps the alpha.1 block."
+    }
+  },
+  "dependentRequired": {
+    "packagePath": [
+      "packageManifestSha256"
+    ],
+    "packageManifestSha256": [
+      "packagePath"
+    ]
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "web"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "accessibility": {
+            "properties": {
+              "target": {
+                "const": "WCAG-2.2-AA"
+              }
+            }
+          },
+          "sourceRoots": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

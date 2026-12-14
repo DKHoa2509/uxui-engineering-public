@@ -1,0 +1,34 @@
+{
+  "$id": "https://uxui-engineering.dev/schemas/trust-catalog.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Trust catalog (AD-4, AD-22; Story 2.10b). Owned by uxui_cli.frameworkdata, shipped with the package outside the Runtime payload, append only: a release adds the AD-20 Runtime digest of the version it ships; no entry is ever changed or removed.",
+  "properties": {
+    "runtimes": {
+      "description": "Released Runtimes in release order.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "runtimeDigest": {
+            "description": "AD-20 Runtime digest: SHA-256 of the canonical Artifact manifest {files, version}.",
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+            "type": "string"
+          }
+        },
+        "required": ["runtimeDigest", "version"],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schemaVersion": {
+      "const": 1
+    }
+  },
+  "required": ["runtimes", "schemaVersion"],
+  "title": "UXUI Trust catalog, schemaVersion 1",
+  "type": "object"
+}

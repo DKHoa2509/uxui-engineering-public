@@ -1,0 +1,58 @@
+# Components · Contract và thư viện
+
+Xây component đúng nhu cầu. Chọn nền tảng component đã được kiểm thử; không copy ví dụ ARIA rồi giả định production-ready.
+
+### CMP-001 — MUST — Component contract
+
+Component có contract tỷ lệ với rủi ro. Minimal: mục đích, API, token, states áp dụng, responsive và acceptance. Interactive: thêm focus/keyboard/ARIA, event, errors và interaction tests. High-risk: thêm authorization/data integrity, rollback/retry, approval và evidence E2E. Không bắt một heading tĩnh phải có controlled/uncontrolled API; không tạo variant không có case.
+
+**Verify:** Chọn một contract tier, ghi rõ các mục không áp dụng; mỗi state thực tế có test/evidence; với interactive/high-risk, critical interaction và error/recovery phải chạy được trước release.
+
+### CMP-002 — SHOULD — Tái sử dụng đúng ngữ nghĩa
+
+Ưu tiên Button/Input/Select/Dialog/Toast/Tabs/Table/Badge/Tooltip/Card khi dự án cần; consumer thêm Image/Filter/Search, booking thêm Date/Time/Price. Không bắt buộc đúng 10, không gộp hai component chỉ vì giống hình; tái sử dụng khi hành vi, meaning và evolution phù hợp. Prop-driven và composable có thể cùng tồn tại với quy ước rõ.
+
+**Verify:** Audit trùng lặp theo hành vi; giải thích thay đổi công khai và chi phí migration.
+
+### CMP-003 — MUST — Button và link
+
+Button thực thi hành động, link điều hướng. Inline link trong văn bản mặc định gạch chân (chính sách nội bộ), hoặc dấu hiệu thị giác khác đáp ứng WCAG 1.4.1. Không ép gạch chân navigation/CTA dạng button nếu đã có dấu hiệu nhận diện. Nhãn động từ + đối tượng; ưu tiên một primary mỗi nhóm tác vụ, không cấm nhiều vùng độc lập. Focus/hover/active/disabled/loading có behavior rõ; loading chống submit trùng; disabled lý do nằm cạnh control, không phụ thuộc tooltip không focus được.
+
+**Verify:** Keyboard, click, async lỗi/thành công; đo hit area; kiểm tra button type trong form.
+
+### CMP-004 — MUST — Field và lựa chọn
+
+Input/Select/Textarea có accessible name và instruction; chọn native theo nhu cầu. Money, date, search là pattern riêng, có thể dùng chung primitive. Không tự ép định dạng khi gõ gây mất caret, hỗ trợ IME/paste. Select nhiều lựa chọn cân nhắc search nếu giúp tìm.
+
+**Verify:** Kiểm tra tiếng Việt IME, autocomplete, lỗi, required, read-only, disabled, keyboard và screen reader.
+
+### CMP-005 — MUST — Overlay và feedback
+
+Dialog/Drawer/Sheet chọn theo task, không theo breakpoint cứng. Toast là feedback tạm thời; lỗi quan trọng hoặc hành động cần đọc phải tồn tại ở vùng nội dung; thông báo không che focus/CTA. Tabs có quan hệ panel và keyboard; tooltip chỉ bổ trợ.
+
+**Verify:** Test focus/close/route, tab state, timeouts, live region; không dùng toast thay receipt quan trọng.
+
+### CMP-006 — SHOULD — Card, badge, media
+
+Card là nhóm nội dung, không biến cả card thành nested interactive. Badge có text, icon khi hữu ích; không giới hạn số loại tùy tiện. Ảnh có alt, aspect/dimensions, responsive; carousel có điều khiển và pause nếu autoplay. Thông tin quyết định hiện đúng vị trí.
+
+**Verify:** Check semantic, overflow, mobile, image loading, no JS/slow network; contrast badge.
+
+### CMP-007 — SHOULD — Kích thước mặc định
+
+Control comfortable 44px, compact desktop 36px, touch 48px; small control chỉ dùng khi phù hợp hit area WCAG. Label/body theo density. Không suy ra hit area từ kích thước icon; đừng giảm font cho vừa layout.
+
+**Verify:** Test cả 3 density và zoom; thiết bị cảm ứng không dùng compact mặc định nếu thao tác khó.
+
+_Illustration withheld pending provenance review: Trạng thái button._
+
+| Nhóm | Dùng khi | Không dùng khi |
+|---|---|---|
+| Button / Link | Hành động / điều hướng | Dùng div onclick thay native |
+| Dialog / Sheet | Tác vụ tập trung, cần chặn nền có lý do | Chỉ thông báo nhẹ |
+| Toast / Banner | Phản hồi tạm / vấn đề tồn tại | Che trạng thái nguồn hoặc lỗi field |
+| Table / Grid | Dữ liệu có quan hệ / bảng chỉnh sửa | Dùng grid role cho bảng đọc thường |
+| Skeleton / Spinner | Chờ nội dung / chờ thao tác | Giả tiến độ phần trăm không biết |
+| Date/Time Picker | Chọn ngày/slot, có input thay thế khi hợp lý | Ép calendar cho ngày sinh hoặc nhập ngày nhanh |
+
+[Quay về Rulebook](../RULEBOOK.md)

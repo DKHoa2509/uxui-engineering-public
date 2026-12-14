@@ -1,0 +1,1640 @@
+{
+  "A11Y-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "All required opaque sRGB pairs meet declared 4.5:1 or 3:1; context/alpha/image reviewed separately.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": [
+      "1.4.1",
+      "1.4.3",
+      "1.4.11"
+    ]
+  },
+  "A11Y-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Tab/Shift+Tab, Enter/Space, Escape, điều hướng widget; thử sticky header/footer, zoom; xác minh focus còn nhìn thấy khi route/DOM đổi.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": [
+      "2.1.1",
+      "2.1.2",
+      "2.1.4",
+      "2.4.1",
+      "2.4.3",
+      "2.4.7",
+      "2.4.11"
+    ]
+  },
+  "A11Y-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Đo hit area thực tế, khoảng cách target nhỏ, test touch và keyboard; ghi lý do ngoại lệ WCAG.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": [
+      "2.5.8"
+    ]
+  },
+  "A11Y-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Kiểm tra 200%, 400% zoom hoặc viewport tương đương, text spacing override, dọc/ngang, tiếng Việt/dài; table có scroll riêng khi cần.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": [
+      "1.3.4",
+      "1.4.4",
+      "1.4.10",
+      "1.4.12"
+    ]
+  },
+  "A11Y-005": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Kiểm tra accessibility tree và screen reader, accessible name, language/lang, thứ tự đọc, table header và thông tin cấu trúc.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": [
+      "1.1.1",
+      "1.3.1",
+      "2.4.6",
+      "2.5.3",
+      "4.1.2"
+    ]
+  },
+  "A11Y-006": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Escape closes, Tab stays inside modal, focus restored or valid fallback if trigger removed.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": [
+      "1.4.13",
+      "2.1.2",
+      "2.4.3",
+      "2.4.7"
+    ]
+  },
+  "A11Y-007": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test invalid, submit, async success/error, screen reader, bước quay lại, confirmation và recovery.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": [
+      "3.3.1",
+      "3.3.2",
+      "3.3.3",
+      "3.3.4",
+      "3.3.7",
+      "4.1.3"
+    ]
+  },
+  "A11Y-008": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test kéo/di chuyển bằng nút, touch, đăng nhập với password manager, paste OTP/mật khẩu, timeout và phương án gia hạn khi áp dụng.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": [
+      "2.5.1",
+      "2.5.2",
+      "2.5.7",
+      "3.3.8"
+    ]
+  },
+  "A11Y-009": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Kiểm tra media thật, captions đồng bộ, keyboard player, reduced motion, time limit, flashing và audio controls.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": [
+      "1.2.1",
+      "1.2.2",
+      "1.2.3",
+      "1.2.4",
+      "1.2.5",
+      "2.2.1",
+      "2.2.2",
+      "2.3.1",
+      "1.4.2"
+    ]
+  },
+  "A11Y-010": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Lập [checklist criterion](../testing/accessibility-checklist.md); lưu browser/AT/version, URL, bước tái hiện và kết quả; release không tuyên bố conformance khi thiếu bằng chứng.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "AGR-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Kiểm tra link, profile và registry; reviewer đối chiếu rule ID trong PR.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "AGR-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Review test log/artifact và diff; fail CI nếu validator fail; approval do owner thực hiện.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "AGR-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Build reproducible, kiểm tra drift, review visual diff và compatibility.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "AGR-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Kiểm tra consumer, auth/scope, version pin, docs và fallback nếu tool không có.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "AIP-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test prompt injection, missing source, stale quote, unsafe action, permission change, stop, audit.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "ai-native"
+    ],
+    "wcag": []
+  },
+  "AIP-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Ghi eval run, model/prompt/tool versions, sample, failure slices và release decision.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "ai-native"
+    ],
+    "wcag": []
+  },
+  "AIU-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test hallucination, missing/stale source, sensitive topic; không hiển thị fake citations.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "ai-native"
+    ],
+    "wcag": []
+  },
+  "AIU-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test stop, disconnect, timeout, regenerate, keyboard và screen reader.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "ai-native"
+    ],
+    "wcag": []
+  },
+  "AIU-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test prompt injection, unauthorized tool call, changed permission, stale confirmation, replay, partial result.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "ai-native"
+    ],
+    "wcag": []
+  },
+  "AIU-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test escalation, pause, human override, task conflict, failure và audit permission.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "ai-native"
+    ],
+    "wcag": []
+  },
+  "AIU-005": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Ghi dataset/version, rubric, baseline, threshold, failure slices và rollout/rollback.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "ai-native"
+    ],
+    "wcag": []
+  },
+  "AUT-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test login sai, expired session, recovery, keyboard, password manager và server deny; dữ liệu nhạy cảm không xuất hiện trong log.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "ecommerce",
+      "booking-services",
+      "mobile-pos",
+      "ai-native"
+    ],
+    "wcag": [
+      "3.3.8"
+    ]
+  },
+  "AUT-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test invitation hết hạn, tenant switch với stale request, cancel/delete authorization, export scope và confirm receipt.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "ecommerce",
+      "booking-services",
+      "mobile-pos",
+      "ai-native"
+    ],
+    "wcag": []
+  },
+  "AUT-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test người mới hoàn thành tác vụ chính, quay lại onboarding và khôi phục phiên.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "ecommerce",
+      "booking-services",
+      "mobile-pos",
+      "ai-native"
+    ],
+    "wcag": []
+  },
+  "BKG-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test no slots, slot contention, timezone, cancellation/reschedule, receipt và reminders opt-in theo quy định.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "booking-services"
+    ],
+    "wcag": []
+  },
+  "BKG-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Quan sát người mới/cũ, long labels, mobile và offline recovery.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "booking-services"
+    ],
+    "wcag": []
+  },
+  "BRD-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "All supported combinations resolve; runtime scope tuple complete; measured CSS/JSON parity.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "BRD-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test brand khác default, reload/cache, rollback và compare screenshot per theme.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "CBK-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test option/qty, rounding, discount, price change, unavailable fee, timeout và duplicate checkout.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "ecommerce",
+      "booking-services",
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "CBK-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test biến thể, chi nhánh, stale, race, reservation expiry và no stock.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "ecommerce",
+      "booking-services",
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "CBK-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test no slots, long service, timezone/DST, mobile, back, slot bị lấy mất.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "ecommerce",
+      "booking-services",
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "CBK-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test simultaneous booking, lost response, notification failure, cancel/reschedule và refund nếu có.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "ecommerce",
+      "booking-services",
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "CBK-005": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test cuối trang, keyboard, overlay/video lỗi, mobile, CTA và screen reader.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "ecommerce",
+      "booking-services",
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "CMP-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Chọn một contract tier, ghi rõ các mục không áp dụng; mỗi state thực tế có test/evidence; với interactive/high-risk, critical interaction và error/recovery phải chạy được trước release.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "CMP-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Audit trùng lặp theo hành vi; giải thích thay đổi công khai và chi phí migration.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "CMP-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Keyboard, click, async lỗi/thành công; đo hit area; kiểm tra button type trong form.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "CMP-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Kiểm tra tiếng Việt IME, autocomplete, lỗi, required, read-only, disabled, keyboard và screen reader.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "CMP-005": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test focus/close/route, tab state, timeouts, live region; không dùng toast thay receipt quan trọng.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "CMP-006": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Check semantic, overflow, mobile, image loading, no JS/slow network; contrast badge.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "CMP-007": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test cả 3 density và zoom; thiết bị cảm ứng không dùng compact mặc định nếu thao tác khó.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "CNT-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "So sánh API/CMS/ERP, cache, bản dịch, source và trạng thái stale; kiểm tra record mẫu.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "CNT-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Review content theo ngữ cảnh, task test; link có đích và mô tả có nghĩa.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "CNT-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test vi-VN, locale thứ hai, text expansion, font fallback, RTL nếu cam kết, rounding/timezone/DST; locale switch giữ context.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "CNT-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test synonym, links, permission, sản phẩm ngừng bán và empty state.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "DSH-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Đối chiếu dữ liệu mẫu với source; test timezone, thiếu data, filters, permission.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm"
+    ],
+    "wcag": []
+  },
+  "DSH-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test color blindness, contrast, keyboard/AT, small viewport, negative/outlier/missing values.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm"
+    ],
+    "wcag": []
+  },
+  "DSH-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test drill-down, source mismatch, filters, one-widget failure, latency.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm"
+    ],
+    "wcag": []
+  },
+  "ECM-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test search/filter, unavailable variant, cart price change, payment failure/unknown, duplicate và receipt.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "ecommerce"
+    ],
+    "wcag": []
+  },
+  "ECM-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Review tracking privacy, copy, actual catalog, RUM mobile/desktop và usability test.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "ecommerce"
+    ],
+    "wcag": []
+  },
+  "ENT-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test role/tenant switching, direct API, draft, multi-tab, filters, batch partial và latency.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm"
+    ],
+    "wcag": []
+  },
+  "ENT-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test simultaneous agents, handoff, retry, provider outage, revoked token, dedup, failed attachment và no permission.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm"
+    ],
+    "wcag": []
+  },
+  "ENT-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test stale, partial sync, duplicate mapping, missing entity, conflict và reconciliation.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm"
+    ],
+    "wcag": []
+  },
+  "ENT-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test đại diện vai trò, keyboard shortcuts, 1000+ rows, mobile fallback và RUM.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm"
+    ],
+    "wcag": []
+  },
+  "EXC-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Ghi rule ID, scope, lý do, nguồn và phê duyệt; không tự tuyên bố conformance khi vi phạm.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "EXC-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Audit exception register, expiry, reviewer, ticket và retest; expired không hợp lệ.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "EXC-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Triage bằng reproduction, scope, evidence, owner; release decision ghi rõ remaining risk.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "FDB-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test API 200 empty/403/500/offline, stale cache, filters; AT đọc trạng thái.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "FDB-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test timeout, partial failure, retry từng phần, cancel nếu backend hỗ trợ.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "FDB-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test nhanh/chậm, layout shift, live region, focus và multiple messages.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "FND-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "No undeclared raw design literal, primitive usage (Framework or repo) or unknown token in supported CSS adapter; a token declared in an approved Token bridge (owner, a reviewer other than the owner, approval date, approved digest equal to the current bridge content) and mapped to a semantic or component role of the same type is a valid token, not an unknown token; a repo that uses a Token bridge gets at most NO_NEW_ISSUES (TOKEN_BRIDGE_ACTIVE), never PASS; exceptions explicit and unexpired.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "FND-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Kiểm tra từng cặp màu thực tế trong mọi theme và state; xem cả gamut, alpha, nền và màu trong forced colors.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "FND-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Chạy contrast matrix và kiểm tra control trên surface thực; không thay border control bằng divider.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "FND-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test resize 200%, text spacing, tiếng Việt có dấu, số tabular và nội dung dài; so sánh 14/16px bằng task test.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "FND-005": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Review layout ở compact/comfortable/touch; không cắt dấu hoặc chồng nội dung.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "FND-006": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Kiểm thử reduced motion, nested overlay, focus, vùng cuộn; không có overlay che thao tác chính.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "FND-007": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Each declared tuple builds; nested full scopes match resolved JSON; sibling isolation and reset verified.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "FRM-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test required, invalid, server error, keyboard và AT; lỗi summary đưa focus hợp lý.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "FRM-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test IME/paste, blur, async race, repeated submit và error correction.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "FRM-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test back, refresh, expired auth, timeout, success, duplicate, missing receipt.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "FRM-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test leading zero, paste, invalid date, locale/currency và lịch sử nhập.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "GOV-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Review RFC, owner approval, change record và release notes.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "GOV-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Diff API/tokens, visual regression, consumer test, migration notes, version pin và rollback.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "GOV-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Audit import/dependency, CI drift, consumer feedback, baseline và migration milestones.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "GOV-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Review artifact và acceptance criteria; ghi unresolved findings.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "INT-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test slow/failed network, empty thật, forbidden, duplicate, unknown outcome; mapping API → UI.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "INT-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test cancel, deny, partial, retry, undo sau commit, double-click và timeout.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "INT-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test refresh/back/session expiry/concurrency; xem retention và shared-device logout.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "INT-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Thử mạng nhanh/chậm; kiểm tra live region, focus, copy lỗi và recovery.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "INT-005": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test route, deep link, back/forward, keyboard, long labels và permission change.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "LND-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test links, form, heading/AT, long text, language và mobile.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "landing-content"
+    ],
+    "wcag": []
+  },
+  "LND-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test crawl/index config, slow network, source truth; không mở private content để lấy SEO.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "landing-content"
+    ],
+    "wcag": []
+  },
+  "MED-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Đo layout ở 320/390/768/1280/1440; ảnh đủ resolution theo DPR/budget, không stretch/crop ngoài safe area; CTA và heading không bị che.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "landing-content",
+      "ecommerce",
+      "booking-services"
+    ],
+    "wcag": []
+  },
+  "MED-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Lưu license/owner evidence hoặc chưa duyệt; test asset thật, alt, crop, contrast, CLS/LCP và keyboard.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "landing-content",
+      "ecommerce",
+      "booking-services"
+    ],
+    "wcag": [
+      "1.1.1",
+      "2.2.2"
+    ]
+  },
+  "NAT-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Trên iOS/Android thật: font scaling, orientation, safe area, target size, AT; native adapter chưa được công bố ở RC này.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "native"
+    ],
+    "profiles": [
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "NAV-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test route direct/back, active, permission, long labels, mobile và keyboard.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "NAV-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test query rỗng, IME, race, Enter/Escape, permission, no results; không ép Ctrl+K cho local search.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "NAV-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test combined filters, reset, pagination, no results, query performance, keyboard và privacy.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "NTF-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test retry/duplicate, permission revoked, stale/deleted target, read/unread nhiều tab và screen reader.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "ecommerce",
+      "booking-services",
+      "ai-native"
+    ],
+    "wcag": []
+  },
+  "NTF-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test mute/category preferences, timezone quiet hours và không gửi trùng; review notification volume.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "ecommerce",
+      "booking-services",
+      "ai-native"
+    ],
+    "wcag": []
+  },
+  "OPS-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test encoding/locale, invalid headers, duplicate rows, large file, partial failure/retry.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "ecommerce",
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "OPS-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test quyền đổi giữa request/download, large export, expiry, formula escaping.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "ecommerce",
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "OPS-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test invalid transition, approval reject, concurrent approval, revoked permission, audit visibility.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "ecommerce",
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "PERF-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "RUM/CrUX nếu đủ mẫu; ghi thời kỳ, device, route, p75, sample count. Lab chạy nhiều lần cùng profile, lưu median và raw.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "PERF-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Approved production budget with metric/threshold/method and owner exists; measured results meet budget or release held.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "PERF-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Network waterfall, bundle analyzer, cache-control test, reload/slow network, logout và stale data.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "PERF-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Kiểm tra URL public/indexability, structured data, sitemap khi dùng; private route yêu cầu auth thật. Xem [Google AI search guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "POS-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test thiết bị thật, one-hand/touch/gloves nếu liên quan, scanner unplug, orientation, zoom/AT.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "POS-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test duplicate payment, disconnect, unknown transaction, refund, printer failure, cash rounding và logout.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "POS-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Usability test nhân viên, stress test và kiểm tra theo ca.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "PRT-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Đối chiếu tổng và ID với server; test unauthorized export, bản nhiều trang, locale và draft/final.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "ecommerce",
+      "booking-services",
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "PRT-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Kiểm A4/receipt theo thiết bị, print preview và PDF thật, text dài, trang tiếp theo và contrast grayscale.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "ecommerce",
+      "booking-services",
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "REC-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test mất mạng trước/sau commit, resume, concurrent update; không tạo transaction trùng.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "REC-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test undo hết hạn, quyền thay đổi, server failure và history.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "REC-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test midnight/timezone, locale vi-VN, rounding, số âm, empty/zero và tổng server.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "RSP-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Viewport 320/390/768/1280/1440 no global horizontal scroll; intended table region scrolls.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": [
+      "1.4.10"
+    ]
+  },
+  "RSP-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test device/viewport thật, pointer coarse/fine, landscape, split view, long text và density.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "RSP-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Cuộn đầu/cuối, focus trường cuối, mở keyboard, zoom, xoay màn hình.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "RSP-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test Safari/Android theo matrix, download size và network waterfall; không lazy-load LCP.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "RSP-005": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Hero fits available width; heading and CTA visible, no clipping at tested widths and text enlargement.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "RTL-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test offline, reconnect, duplicate/out-of-order event, missed updates và stale display.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "ai-native"
+    ],
+    "wcag": []
+  },
+  "RTL-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test hai agent mở/sửa/gửi, handoff, permission revoke và stale ownership.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "ai-native"
+    ],
+    "wcag": []
+  },
+  "RTL-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test bàn phím, resize, new event khi đang đọc/soạn, navigation và mobile fallback.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "ai-native"
+    ],
+    "wcag": []
+  },
+  "SEC-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test direct URL/API, quyền ngang/dọc, tenant khác, revoked permission và session hết hạn.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "SEC-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test click lặp, retry, replay, race, timeout-after-commit và lỗi validation server.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "SEC-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Kiểm tra telemetry, URL, logs, local storage, exports, screenshots, third parties; dùng synthetic fixtures.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "SEC-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test logout, timeout, browser back, shared POS, stale permission, reauth và audit correlation.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "SEC-005": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test hai người sửa, out-of-order events, reconnect, rollback, partial batch, reconciliation.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "TBL-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test AT header/sort, row ID, long content, numeric locale, keyboard, zoom.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "TBL-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test 0/1/1000+ dòng, pinned columns, narrow viewport, virtualization focus, scroll và performance.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "TBL-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test selection across pages, changed filter, permission revoke, partial/timeout và duplicate.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "TBL-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Test invalid, concurrent edit, export scope, authorization và file escaping.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "mobile-pos"
+    ],
+    "wcag": []
+  },
+  "UPL-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Test file sai loại/kích thước, scan pending/rejected, không quyền, keyboard; không hiển thị ready trước server commit.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "ecommerce",
+      "ai-native"
+    ],
+    "wcag": []
+  },
+  "UPL-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Ngắt mạng giữa upload, retry và cancel; dữ liệu đã commit đúng một lần, trạng thái cập nhật từ server.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "saas-erp-crm",
+      "ecommerce",
+      "ai-native"
+    ],
+    "wcag": []
+  },
+  "UXR-001": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Ghi research question, giả thuyết, nguồn, stakeholder và tác vụ; kiểm tra tree/first-click khi hữu ích.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "UXR-002": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Review happy path + failure path trước build; xác nhận acceptance criteria.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "UXR-003": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Lưu script, sample/context, success definition, thời gian, lỗi, findings, severity và iteration.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "UXR-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Có baseline, event definitions, segment, privacy review, goal và guardrail; so sánh sau release.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  }
+}

@@ -1,0 +1,43 @@
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+$('theme').addEventListener('change', e => document.documentElement.dataset.theme=e.target.value);
+$('density').addEventListener('change', e => document.documentElement.dataset.density=e.target.value);
+let operations=0;
+$('primary-demo').addEventListener('click', ()=>$('button-result').textContent=`Lần ${++operations}: Đã chạy thao tác mẫu (không lưu dữ liệu thật).`);
+function validateEmail(){const ok=$('email').validity.valid;$('email-error').hidden=ok;$('email').setAttribute('aria-invalid',String(!ok));return ok;}
+$('email').addEventListener('blur',()=>{if($('email').value)validateEmail();});
+$('email').addEventListener('input',()=>{if($('email').getAttribute('aria-invalid')==='true')validateEmail();});
+$('form').addEventListener('submit',e=>{e.preventDefault();if(!validateEmail()){$('form-status').textContent='Kiểm tra trường email.';$('email').focus();return;}$('form-status').textContent='Email hợp lệ trong demo; chưa gửi dữ liệu.';});
+const fold = text => text.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('vi').replace(/đ/g,'d').trim().replace(/\s+/g,' ');
+function filter(){const q=fold($('search').value);let count=0;for(const row of $('rows').rows){row.hidden=!fold(row.dataset.name).includes(q);if(!row.hidden)count++;}$('empty').hidden=count!==0;$('search-status').textContent=`${count} kết quả mẫu`;}
+$('search').addEventListener('input',filter);$('clear').addEventListener('click',()=>{$('search').value='';filter();$('search').focus();});
+let trigger=null,confirmAction=null;
+function openModal(source,title,desc,action=null,danger=false){trigger=source;confirmAction=action;$('modal-title').textContent=title;$('modal-desc').textContent=desc;$('modal-confirm').hidden=!action;$('modal-confirm').className=danger?'danger':'primary';$('modal-cancel').textContent=action?'Hủy':'Đóng';$('modal-fields').hidden=!!action;$('modal').showModal();$('modal-cancel').focus();}
+$('dialog-open').addEventListener('click',e=>openModal(e.currentTarget,'Chi tiết demo','Đây là cửa sổ mẫu; Escape hoặc Đóng để quay lại.'));
+$('remove-open').addEventListener('click',e=>openModal(e.currentTarget,'Xóa bản ghi mẫu?','Chỉ mô phỏng xác nhận; không có dữ liệu thật bị xóa.',()=>$('button-result').textContent='Đã xác nhận mô phỏng xóa.',true));
+$('modal-cancel').addEventListener('click',()=>$('modal').close());$('modal-confirm').addEventListener('click',()=>{if(confirmAction)confirmAction();$('modal').close();});
+// Native dialog makes outside content inert. Wrap all visible tabbable controls,
+// not only buttons; restore to the opener if it still exists, otherwise main.
+function tabbables(dialog) {
+  return [...dialog.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')].filter(el => el.tabIndex >= 0 && !el.disabled && !el.closest('[hidden],[inert]') && el.getClientRects().length);
+}
+$('modal').addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const items = tabbables($('modal'));
+  if (!items.length) { e.preventDefault(); $('modal').focus(); return; }
+  const first=items[0], last=items[items.length-1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+$('modal').addEventListener('close', () => {
+  if (trigger && trigger.isConnected && !trigger.disabled && trigger.getClientRects().length) trigger.focus();
+  else $('main').focus();
+  trigger=null; confirmAction=null;
+});
+const initial=$('draft').value;$('draft-reset').addEventListener('click',()=>{$('draft').value=initial;$('draft-status').textContent='Đã đặt lại nội dung mẫu.';});
+$('approve-open').addEventListener('click',e=>{if(!$('draft').value.trim()){$('draft-status').textContent='Bản nháp đang trống.';$('draft').focus();return;}openModal(e.currentTarget,'Duyệt bản nháp?','Nội dung sẽ chỉ được đánh dấu duyệt trong demo, không gửi khách hàng.',()=>$('draft-status').textContent='Đã duyệt bản nháp mẫu. Chưa gửi.');});
+$('option').addEventListener('change',()=>{const fmt=new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND'});$('option-price').textContent=fmt.format(Number($('option').value));$('total').value=fmt.format(500000+Number($('option').value));$('quote-status').textContent='';});
+$('quote').addEventListener('click',()=>$('quote-status').textContent='Giá dự kiến trong demo; chưa xác nhận từ server.');
+
+})();

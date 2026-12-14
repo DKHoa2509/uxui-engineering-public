@@ -1,0 +1,34 @@
+{
+  "absentProfiles": [],
+  "expectedProfiles": [
+    "ecommerce"
+  ],
+  "manifests": {
+    ".": {
+      "name": "root",
+      "private": true,
+      "workspaces": [
+        "apps/*"
+      ]
+    },
+    "apps/app": {
+      "dependencies": {
+        "@stripe/react-stripe-js": "1.0.0",
+        "next": "1.0.0",
+        "react": "^19.0.0"
+      },
+      "name": "app"
+    }
+  },
+  "note": "Stripe Elements and an App Router checkout route",
+  "paths": [
+    "apps/app/src/main.tsx",
+    "apps/app/src/app/shop/checkout/page.tsx"
+  ],
+  "sourceRoots": [
+    "apps/app/src"
+  ],
+  "workspacePatterns": [
+    "apps/*"
+  ]
+}

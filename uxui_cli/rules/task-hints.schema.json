@@ -1,0 +1,75 @@
+{
+  "$id": "https://uxui-engineering.dev/schemas/task-hints.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Task hint keyword table (FR-26; AD-15, AD-22; Story 9.1). Owned by uxui_cli.rules; the data file `governance/task-hints.json` ships in the Runtime and is read through frameworkdata.open_runtime. Each group maps Vietnamese and English keywords to Rule targets.",
+  "properties": {
+    "groups": {
+      "description": "Keyword groups. A normalized keyword belongs to at most one group.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Group name, unique in the table.",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "type": "string"
+          },
+          "keywords": {
+            "additionalProperties": false,
+            "description": "Keywords by language. A keyword of several words matches only those words, adjacent and in order.",
+            "properties": {
+              "en": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
+              "vi": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array",
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "en",
+              "vi"
+            ],
+            "type": "object"
+          },
+          "targets": {
+            "description": "Rule group prefixes (`TBL-`) or Rule IDs (`FND-003`) a match selects.",
+            "items": {
+              "pattern": "^[A-Z0-9]+-(?:[0-9]{3})?$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "keywords",
+          "targets"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "schemaVersion": {
+      "const": 1
+    }
+  },
+  "required": [
+    "groups",
+    "schemaVersion"
+  ],
+  "title": "UXUI Task hint keyword table, schemaVersion 1",
+  "type": "object"
+}

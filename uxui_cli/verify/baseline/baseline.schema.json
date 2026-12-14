@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uxui-engineering.local/schemas/uxui-baseline.v1.schema.json",
+  "title": "uxui Baseline",
+  "description": "Baseline file owned by verify (Story 7.4; FR-52; AD-12). One entry per recorded Issue: the inputs of its fingerprint, the formula version and the fingerprint. No run time.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "entries"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "entries": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/entry"}
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ruleId", "checkId", "file", "snippet", "occurrence", "formula", "fingerprint"],
+      "properties": {
+        "ruleId": {"type": "string", "minLength": 1},
+        "checkId": {"type": "string", "minLength": 1},
+        "file": {"type": "string", "minLength": 1},
+        "snippet": {"type": "string"},
+        "occurrence": {"type": "integer", "minimum": 1},
+        "formula": {"const": "uxuiFingerprint/v1"},
+        "fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    }
+  }
+}

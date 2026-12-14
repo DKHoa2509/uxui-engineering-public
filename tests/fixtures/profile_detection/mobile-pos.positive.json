@@ -1,0 +1,33 @@
+{
+  "absentProfiles": [],
+  "expectedProfiles": [
+    "mobile-pos"
+  ],
+  "manifests": {
+    ".": {
+      "name": "root",
+      "private": true,
+      "workspaces": [
+        "apps/*"
+      ]
+    },
+    "apps/app": {
+      "dependencies": {
+        "@capacitor/core": "1.0.0",
+        "react": "^19.0.0"
+      },
+      "name": "app"
+    }
+  },
+  "note": "Capacitor shell and a src/pos/ directory",
+  "paths": [
+    "apps/app/src/main.tsx",
+    "apps/app/src/pos/Register.tsx"
+  ],
+  "sourceRoots": [
+    "apps/app/src"
+  ],
+  "workspacePatterns": [
+    "apps/*"
+  ]
+}

@@ -1,0 +1,589 @@
+{
+  "diagnostics": [
+    {
+      "column": 23,
+      "file": "sample.tsx",
+      "kind": "unresolved-class",
+      "line": 7,
+      "message": "Tailwind class value not resolved; the Check needing it did not decide it",
+      "snippet": "p-4"
+    },
+    {
+      "column": 20,
+      "file": "sample.tsx",
+      "kind": "unanalyzed-expression",
+      "line": 9,
+      "message": "Class or style expression not analyzable statically (partly checked)",
+      "snippet": "{`m-2 ${cls}`}"
+    },
+    {
+      "column": 22,
+      "file": "sample.tsx",
+      "kind": "unresolved-class",
+      "line": 9,
+      "message": "Tailwind class value not resolved; the Check needing it did not decide it",
+      "snippet": "m-2"
+    },
+    {
+      "column": 20,
+      "file": "sample.tsx",
+      "kind": "unanalyzed-expression",
+      "line": 10,
+      "message": "Class or style expression not analyzable statically (partly checked)",
+      "snippet": "{cls}"
+    },
+    {
+      "column": 32,
+      "file": "sample.tsx",
+      "kind": "unanalyzed-expression",
+      "line": 10,
+      "message": "Class or style expression not analyzable statically (partly checked)",
+      "snippet": "{box}"
+    },
+    {
+      "column": 20,
+      "file": "sample.tsx",
+      "kind": "unanalyzed-expression",
+      "line": 11,
+      "message": "Class or style expression not analyzable statically (partly checked)",
+      "snippet": "{'a ' + cls}"
+    },
+    {
+      "column": 33,
+      "file": "sample.tsx",
+      "kind": "unanalyzed-expression",
+      "line": 11,
+      "message": "Class or style expression not analyzable statically (partly checked)",
+      "snippet": "{...props}"
+    },
+    {
+      "column": 19,
+      "file": "sample.tsx",
+      "kind": "unanalyzed-expression",
+      "line": 12,
+      "message": "Class or style expression not analyzable statically (partly checked)",
+      "snippet": "color: theme.danger"
+    },
+    {
+      "column": 35,
+      "file": "sample.tsx",
+      "kind": "unanalyzed-expression",
+      "line": 13,
+      "message": "Class or style expression not analyzable statically (partly checked)",
+      "snippet": "{c}"
+    },
+    {
+      "column": 25,
+      "file": "sample.tsx",
+      "kind": "unanalyzed-expression",
+      "line": 14,
+      "message": "Class or style expression not analyzable statically (partly checked)",
+      "snippet": "\"bg-[#123456]\""
+    },
+    {
+      "column": 51,
+      "file": "sample.tsx",
+      "kind": "unanalyzed-expression",
+      "line": 14,
+      "message": "Class or style expression not analyzable statically (partly checked)",
+      "snippet": "{{ root: 'x' }}"
+    },
+    {
+      "column": 30,
+      "file": "sample.tsx",
+      "kind": "unanalyzed-expression",
+      "line": 19,
+      "message": "Class or style expression not analyzable statically (partly checked)",
+      "snippet": "` color: ${(p) => p.c}; background: #fff; &:hover { padding: 4px; } `"
+    },
+    {
+      "column": 8,
+      "file": "sample.tsx",
+      "kind": "recovered-parse-error",
+      "line": 26,
+      "message": "Syntax the grammar could not parse; the rest of the file was read (partly checked)",
+      "snippet": "type"
+    }
+  ],
+  "facts": [
+    {
+      "attributes": [
+        [
+          "className",
+          "p-4 text-[11px]"
+        ],
+        [
+          "style",
+          "{{ color: '#123456', padding: 13, zIndex: 2, '--gap': 4 }}"
+        ]
+      ],
+      "column": 3,
+      "elementId": 1,
+      "file": "sample.tsx",
+      "kind": "element",
+      "line": 7,
+      "snippet": "<section className=\"p-4 text-[11px]\" style={{ color: '#123456', padding: 13, zIndex: 2, '--gap': 4 }}>",
+      "tag": "section"
+    },
+    {
+      "column": 23,
+      "declarations": null,
+      "elementId": 1,
+      "file": "sample.tsx",
+      "kind": "class_token",
+      "line": 7,
+      "raw": "p-4",
+      "snippet": "p-4",
+      "variants": []
+    },
+    {
+      "column": 27,
+      "declarations": [
+        {
+          "property": "font-size",
+          "value": "11px"
+        }
+      ],
+      "elementId": 1,
+      "file": "sample.tsx",
+      "kind": "class_token",
+      "line": 7,
+      "raw": "text-[11px]",
+      "snippet": "text-[11px]",
+      "variants": []
+    },
+    {
+      "column": 49,
+      "context": [],
+      "file": "sample.tsx",
+      "important": false,
+      "kind": "declaration",
+      "line": 7,
+      "property": "color",
+      "snippet": "color: #123456",
+      "value": "#123456",
+      "valueTokens": [
+        {
+          "column": 57,
+          "line": 7,
+          "type": "hash",
+          "value": "123456"
+        }
+      ]
+    },
+    {
+      "column": 67,
+      "context": [],
+      "file": "sample.tsx",
+      "important": false,
+      "kind": "declaration",
+      "line": 7,
+      "property": "padding",
+      "snippet": "padding: 13px",
+      "value": "13px",
+      "valueTokens": [
+        {
+          "column": 76,
+          "line": 7,
+          "type": "dimension",
+          "unit": "px",
+          "value": 13.0
+        }
+      ]
+    },
+    {
+      "column": 80,
+      "context": [],
+      "file": "sample.tsx",
+      "important": false,
+      "kind": "declaration",
+      "line": 7,
+      "property": "z-index",
+      "snippet": "z-index: 2",
+      "value": "2",
+      "valueTokens": [
+        {
+          "column": 88,
+          "line": 7,
+          "type": "number",
+          "value": 2.0
+        }
+      ]
+    },
+    {
+      "column": 91,
+      "context": [],
+      "file": "sample.tsx",
+      "important": false,
+      "kind": "custom_property",
+      "line": 7,
+      "property": "--gap",
+      "snippet": "--gap: 4",
+      "value": "4",
+      "valueTokens": [
+        {
+          "column": 100,
+          "line": 7,
+          "type": "number",
+          "value": 4.0
+        }
+      ]
+    },
+    {
+      "attributes": [
+        [
+          "class",
+          "font-bold"
+        ]
+      ],
+      "column": 5,
+      "elementId": 2,
+      "file": "sample.tsx",
+      "kind": "element",
+      "line": 8,
+      "snippet": "<h2 class=\"font-bold\">",
+      "tag": "h2"
+    },
+    {
+      "column": 16,
+      "declarations": null,
+      "elementId": 2,
+      "file": "sample.tsx",
+      "kind": "class_token",
+      "line": 8,
+      "raw": "font-bold",
+      "snippet": "font-bold",
+      "variants": []
+    },
+    {
+      "attributes": [
+        [
+          "className",
+          "{`m-2 ${cls}`}"
+        ]
+      ],
+      "column": 5,
+      "elementId": 3,
+      "file": "sample.tsx",
+      "kind": "element",
+      "line": 9,
+      "snippet": "<div className={`m-2 ${cls}`} />",
+      "tag": "div"
+    },
+    {
+      "column": 22,
+      "declarations": null,
+      "elementId": 3,
+      "file": "sample.tsx",
+      "kind": "class_token",
+      "line": 9,
+      "raw": "m-2",
+      "snippet": "m-2",
+      "variants": []
+    },
+    {
+      "attributes": [
+        [
+          "className",
+          "{cls}"
+        ],
+        [
+          "style",
+          "{box}"
+        ]
+      ],
+      "column": 5,
+      "elementId": 4,
+      "file": "sample.tsx",
+      "kind": "element",
+      "line": 10,
+      "snippet": "<div className={cls} style={box} />",
+      "tag": "div"
+    },
+    {
+      "attributes": [
+        [
+          "className",
+          "{'a ' + cls}"
+        ],
+        [
+          "...",
+          "props"
+        ]
+      ],
+      "column": 5,
+      "elementId": 5,
+      "file": "sample.tsx",
+      "kind": "element",
+      "line": 11,
+      "snippet": "<div className={'a ' + cls} {...props} />",
+      "tag": "div"
+    },
+    {
+      "column": 22,
+      "declarations": null,
+      "elementId": 5,
+      "file": "sample.tsx",
+      "kind": "class_token",
+      "line": 11,
+      "raw": "a",
+      "snippet": "a",
+      "variants": []
+    },
+    {
+      "attributes": [
+        [
+          "style",
+          "{{ color: theme.danger, marginTop: -4, WebkitTransition: 'none' }}"
+        ]
+      ],
+      "column": 5,
+      "elementId": 6,
+      "file": "sample.tsx",
+      "kind": "element",
+      "line": 12,
+      "snippet": "<div style={{ color: theme.danger, marginTop: -4, WebkitTransition: 'none' }} />",
+      "tag": "div"
+    },
+    {
+      "column": 40,
+      "context": [],
+      "file": "sample.tsx",
+      "important": false,
+      "kind": "declaration",
+      "line": 12,
+      "property": "margin-top",
+      "snippet": "margin-top: -4px",
+      "value": "-4px",
+      "valueTokens": [
+        {
+          "column": 51,
+          "line": 12,
+          "type": "dimension",
+          "unit": "px",
+          "value": -4.0
+        }
+      ]
+    },
+    {
+      "column": 55,
+      "context": [],
+      "file": "sample.tsx",
+      "important": false,
+      "kind": "declaration",
+      "line": 12,
+      "property": "-webkit-transition",
+      "snippet": "-webkit-transition: none",
+      "value": "none",
+      "valueTokens": [
+        {
+          "column": 74,
+          "line": 12,
+          "type": "ident",
+          "value": "none"
+        }
+      ]
+    },
+    {
+      "attributes": [],
+      "column": 5,
+      "elementId": 7,
+      "file": "sample.tsx",
+      "kind": "element",
+      "line": 13,
+      "snippet": "<svg>",
+      "tag": "svg"
+    },
+    {
+      "attributes": [
+        [
+          "fill",
+          "#f00"
+        ],
+        [
+          "stroke",
+          "{c}"
+        ]
+      ],
+      "column": 10,
+      "elementId": 8,
+      "file": "sample.tsx",
+      "kind": "element",
+      "line": 13,
+      "snippet": "<path fill=\"#f00\" stroke={c} />",
+      "tag": "path"
+    },
+    {
+      "column": 16,
+      "context": [],
+      "file": "sample.tsx",
+      "important": false,
+      "kind": "declaration",
+      "line": 13,
+      "property": "fill",
+      "snippet": "fill: #f00",
+      "value": "#f00",
+      "valueTokens": [
+        {
+          "column": 22,
+          "line": 13,
+          "type": "hash",
+          "value": "f00"
+        }
+      ]
+    },
+    {
+      "attributes": [
+        [
+          "iconClassName",
+          "bg-[#123456]"
+        ],
+        [
+          "classNames",
+          "{{ root: 'x' }}"
+        ]
+      ],
+      "column": 5,
+      "elementId": 9,
+      "file": "sample.tsx",
+      "kind": "element",
+      "line": 14,
+      "snippet": "<Icon iconClassName=\"bg-[#123456]\" classNames={{ root: 'x' }} />",
+      "tag": "Icon"
+    },
+    {
+      "attributes": [
+        [
+          "style",
+          "color: red; margin: 3px"
+        ]
+      ],
+      "column": 5,
+      "elementId": 10,
+      "file": "sample.tsx",
+      "kind": "element",
+      "line": 15,
+      "snippet": "<p style=\"color: red; margin: 3px\">",
+      "tag": "p"
+    },
+    {
+      "column": 15,
+      "context": [],
+      "file": "sample.tsx",
+      "important": false,
+      "kind": "declaration",
+      "line": 15,
+      "property": "color",
+      "snippet": "color: red",
+      "value": "red",
+      "valueTokens": [
+        {
+          "column": 22,
+          "line": 15,
+          "type": "ident",
+          "value": "red"
+        }
+      ]
+    },
+    {
+      "column": 27,
+      "context": [],
+      "file": "sample.tsx",
+      "important": false,
+      "kind": "declaration",
+      "line": 15,
+      "property": "margin",
+      "snippet": "margin: 3px",
+      "value": "3px",
+      "valueTokens": [
+        {
+          "column": 35,
+          "line": 15,
+          "type": "dimension",
+          "unit": "px",
+          "value": 3.0
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [],
+      "file": "sample.tsx",
+      "important": false,
+      "kind": "declaration",
+      "line": 21,
+      "property": "background",
+      "snippet": "background: #fff",
+      "value": "#fff",
+      "valueTokens": [
+        {
+          "column": 15,
+          "line": 21,
+          "type": "hash",
+          "value": "fff"
+        }
+      ]
+    },
+    {
+      "column": 13,
+      "context": [],
+      "file": "sample.tsx",
+      "important": false,
+      "kind": "declaration",
+      "line": 22,
+      "property": "padding",
+      "snippet": "padding: 4px",
+      "value": "4px",
+      "valueTokens": [
+        {
+          "column": 22,
+          "line": 22,
+          "type": "dimension",
+          "unit": "px",
+          "value": 4.0
+        }
+      ]
+    },
+    {
+      "column": 27,
+      "context": [],
+      "file": "sample.tsx",
+      "important": false,
+      "kind": "custom_property",
+      "line": 24,
+      "property": "--accent",
+      "snippet": "--accent: #0a0",
+      "value": "#0a0",
+      "valueTokens": [
+        {
+          "column": 37,
+          "line": 24,
+          "type": "hash",
+          "value": "0a0"
+        }
+      ]
+    },
+    {
+      "column": 26,
+      "context": [],
+      "file": "sample.tsx",
+      "important": false,
+      "kind": "declaration",
+      "line": 25,
+      "property": "font-size",
+      "snippet": "font-size: 12px",
+      "value": "12px",
+      "valueTokens": [
+        {
+          "column": 36,
+          "line": 25,
+          "type": "dimension",
+          "unit": "px",
+          "value": 12.0
+        }
+      ]
+    }
+  ],
+  "file": "sample.tsx",
+  "schemaVersion": 5
+}

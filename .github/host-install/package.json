@@ -1,0 +1,9 @@
+{
+  "name": "uxui-host-install-probe",
+  "private": true,
+  "description": "Story 8.8: Host CLIs the host-install workflow installs with `npm ci` (versions pinned here and in the workflow; package-lock.json pins every tarball hash).",
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.346",
+    "@openai/codex": "0.177.3"
+  }
+}

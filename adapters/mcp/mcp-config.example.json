@@ -1,0 +1,34 @@
+{
+  "globalMultiRepoExample": {
+    "mcpServers": {
+      "uxui-engineering": {
+        "args": [
+          "mcp",
+          "serve",
+          "--project",
+          "<PARENT_WORKSPACE_DIR>"
+        ],
+        "command": "<UXUI_REPO>/.venv/bin/uxui",
+        "env": {
+          "PYTHONUTF8": "1"
+        }
+      }
+    }
+  },
+  "perRepoExample": {
+    "mcpServers": {
+      "uxui-engineering": {
+        "args": [
+          "mcp",
+          "serve",
+          "--project",
+          "<TARGET_PROJECT_ROOT>"
+        ],
+        "command": "<UXUI_REPO>/.venv/bin/uxui",
+        "env": {
+          "PYTHONUTF8": "1"
+        }
+      }
+    }
+  }
+}

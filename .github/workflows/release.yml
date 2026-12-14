@@ -1,0 +1,137 @@
+name: UXUI Protected Release Build
+
+# Story 1.9a (FR-17, FR-20, AD-18, AD-19; audit MV-13, TP-10, TP-11):
+# - the version input reaches shell steps only as the environment variable RELEASE_VERSION; no `run:`
+#   holds an `${{ inputs.* }}` expression. The first step refuses a value that is not SemVer.
+# - check-input: input (and the tag, on a tag run) must equal VERSION of the commit being built.
+# - sm1-gate: the Story 1.1 SM-1 gate (tests.ledger.gate) on this commit's test outcomes, at the input
+#   version. At 4.0.0-alpha.1 no milestone applied; at 4.0.0-alpha.2 (R1) every R1 ledger entry must be
+#   closed with real evidence; R2 opens only at 4.0.0-alpha.3.
+# - History gate: the `history_parity` tests (tests/history_parity_ids.txt) and the ledger baseline-cli proof
+#   (tests/ledger/proof.py against the alpha.1 baseline commit) need the private Framework history. They run
+#   outside this public workflow, on a private checkout with full history, before each public release; this
+#   workflow runs on a one-commit checkout and deselects them (`-m "not history_parity"`).
+# - build: a fresh checkout that nothing else ran in; `uxui release build` stops with WORKTREE_DIRTY on a
+#   dirty tree, and output goes to $RUNNER_TEMP, outside the checkout.
+# - Story 1.9b (FR-16, FR-20, AD-18): the wheel and the ZIPs come from the git export of the commit, never from
+#   the checkout (which has an editable install): tools/build_release_wheel.py exports HEAD and runs
+#   `python -m build` on the export; `uxui release build --wheel` checks every wheel file against its own
+#   export and lists the wheel in release-manifest.json and SHA256SUMS.txt. Each side (a, b) builds its own
+#   wheel, so the SHA256SUMS diff covers the wheel too. A rehearsal is a workflow_dispatch run at the current
+#   VERSION: it uploads the bundle as a run artifact. This workflow publishes nothing: no publish job, no tag,
+#   no GitHub release, no package upload.
+# Every action is pinned to the commit of a release tag (tag in the trailing comment; Dependabot bumps it).
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Exact SemVer release version, equal to VERSION in uxui_cli/kernel/version.py (e.g. 4.0.0-alpha.2)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# One release run per ref at a time; a running release build is never cancelled half-way.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHONUTF8: "1"
+  RELEASE_VERSION: ${{ inputs.release_version }}
+
+jobs:
+  check-input:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Same pattern as SEMVER_PATTERN in tools/check_release_input.py (a test keeps them equal).
+      # The raw value is never printed: it could carry workflow-command text.
+      - name: Release version input is SemVer
+        shell: bash
+        run: |
+          SEMVER_RE='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(\.(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*))?(\+([0-9a-zA-Z-]+(\.[0-9a-zA-Z-]+)*))?$'
+          if [[ ! "$RELEASE_VERSION" =~ $SEMVER_RE ]]; then
+            echo "release_version input is not a SemVer version (MAJOR.MINOR.PATCH[-pre][+build])" >&2
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Input and tag equal VERSION of this commit
+        run: |
+          python -m pip install tinycss2==1.5.1 tree-sitter==0.27.0 tree-sitter-typescript==0.23.2 jsonschema==4.26.0 markdown-it-py==4.2.0 defusedxml==0.7.1 pyyaml==6.0.2
+          python -m pip install --no-deps -e .
+          python tools/check_release_input.py --version="$RELEASE_VERSION" --ref-type="$GITHUB_REF_TYPE" --ref-name="$GITHUB_REF_NAME"
+      # Story 2.10b (AD-4): the Trust catalog of this commit lists the Runtime digest this commit builds for the version.
+      - name: Trust catalog lists the Runtime of this release
+        run: python tools/trust_catalog.py check --version="$RELEASE_VERSION"
+
+  sm1-gate:
+    needs: check-input
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install locked dependencies & uxui CLI
+        run: |
+          python -m pip install tinycss2==1.5.1 tree-sitter==0.27.0 tree-sitter-typescript==0.23.2 jsonschema==4.26.0 markdown-it-py==4.2.0 defusedxml==0.7.1 pyyaml==6.0.2 pytest==9.2.0
+          python -m pip install --no-deps -e .
+      - name: Verify canonical package, skills and run every public test (outcomes recorded for the gate)
+        env:
+          UXUI_LEDGER_OUTCOMES: ${{ runner.temp }}/pr-outcomes.json
+        run: |
+          python tools/build_runtime_payload.py
+          python tools/check_runtime_payload.py
+          uxui verify --package --json
+          python tools/validate_skills.py
+          python -m pytest -v -p no:cacheprovider -p tests.ledger.outcome_plugin -m "not history_parity" tests
+      - name: SM-1 gate (Story 1.1) at the release version
+        run: >-
+          python -m tests.ledger.gate
+          --version="$RELEASE_VERSION"
+          --pr-outcomes "$RUNNER_TEMP/pr-outcomes.json"
+          --history-parity-ids tests/history_parity_ids.txt
+
+  build:
+    needs: sm1-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install pinned build tools, locked dependencies & uxui CLI
+        run: |
+          python -m pip install build==1.2.2 setuptools==80.9.0 tinycss2==1.5.1 tree-sitter==0.27.0 tree-sitter-typescript==0.23.2 jsonschema==4.26.0 markdown-it-py==4.2.0 defusedxml==0.7.1 pyyaml==6.0.2
+          python -m pip install --no-deps -e .
+      - name: Checkout is clean (no tracked edit, no untracked file that is not ignored)
+        run: |
+          git status --porcelain --untracked-files=all > "$RUNNER_TEMP/git-status.txt"
+          if [ -s "$RUNNER_TEMP/git-status.txt" ]; then cat "$RUNNER_TEMP/git-status.txt"; exit 1; fi
+      - name: Double-build the wheel and the release artifacts from the commit's git export & check byte parity
+        run: |
+          WHEEL_A="$(python tools/build_release_wheel.py --version="$RELEASE_VERSION" --out "$RUNNER_TEMP/wheel-a")"
+          WHEEL_B="$(python tools/build_release_wheel.py --version="$RELEASE_VERSION" --out "$RUNNER_TEMP/wheel-b")"
+          uxui release build --version="$RELEASE_VERSION" --wheel "$WHEEL_A" --out "$RUNNER_TEMP/build-a" --json
+          uxui release build --version="$RELEASE_VERSION" --wheel "$WHEEL_B" --out "$RUNNER_TEMP/build-b" --json
+          diff -u "$RUNNER_TEMP/build-a/SHA256SUMS.txt" "$RUNNER_TEMP/build-b/SHA256SUMS.txt"
+          grep -E '^[0-9a-f]{64}  uxui_engineering-[^ ]+-py3-none-any\.whl$' "$RUNNER_TEMP/build-a/SHA256SUMS.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: uxui-release-${{ github.sha }}
+          path: ${{ runner.temp }}/build-a/
+          if-no-files-found: error

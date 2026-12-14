@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi" data-brand="emerald" data-theme="light" data-density="comfortable">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studio Optique — Marketing reference</title>
+  <link rel="stylesheet" href="../vendor/rulebook/tokens/tokens.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="../vendor/rulebook/tokens/runtime.css">
+</head>
+<body>
+  <a href="#main" class="skip">Bỏ qua điều hướng</a>
+  <header class="masthead">
+    <a class="wordmark" href="#main">STUDIO <span>OPTIQUE</span></a>
+    <nav aria-label="Điều hướng chính">
+      <a href="#collection">Bộ sưu tập</a>
+      <a href="#visit">Đặt lịch</a>
+    </nav>
+    <label class="theme-label" for="theme">Giao diện
+      <select id="theme"><option value="light">Sáng</option><option value="dark">Tối</option></select>
+    </label>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="kicker"><span class="rule"></span> BỘ SƯU TẬP MẪU / 01</p>
+        <h1 id="hero-title">Nhìn rõ.<br> Sống trọn.</h1>
+        <p class="lead">Một trải nghiệm lựa chọn kính tinh giản, từ tư vấn đến đặt lịch. Thiết kế để bạn tập trung vào điều quan trọng.</p>
+        <div class="hero-actions">
+          <a class="cta" data-ds-control href="#visit">Khám phá trải nghiệm <span aria-hidden="true">↗</span></a>
+          <a class="collection-link" href="#collection">Xem bộ sưu tập</a>
+        </div>
+        <p class="subtle">Concept minh họa · Không phải ưu đãi hoặc cửa hàng thực tế.</p>
+      </div>
+      <picture class="hero-art">
+        <source media="(max-width: 47.99rem)" srcset="glasses-mobile.svg">
+        <img src="glasses.svg" width="900" height="720" alt="Minh họa gọng kính trên nền đá màu xanh rêu và be.">
+      </picture>
+    </section>
+    <section id="collection" class="collection" aria-labelledby="collection-title">
+      <div class="section-heading"><p class="kicker">THIẾT KẾ THEO NGỮ CẢNH</p><h2 id="collection-title">Từng chi tiết, một mục đích.</h2><p>Ba điểm chạm trong hành trình mẫu. Không có giá, tồn kho hoặc giao dịch thật.</p></div>
+      <div class="cards">
+        <article><span class="number">01</span><h3>Khám phá</h3><p>Tìm phong cách phù hợp với nhu cầu hằng ngày.</p></article>
+        <article><span class="number">02</span><h3>Tư vấn</h3><p>Thông tin rõ ràng, lựa chọn không bị áp đặt.</p></article>
+        <article><span class="number">03</span><h3>Trải nghiệm</h3><p>Đặt lịch và xem lại thông tin trước khi xác nhận.</p></article>
+      </div>
+    </section>
+    <section id="visit" class="visit" aria-labelledby="visit-title">
+      <div><p class="kicker">DEMO / BOOKING</p><h2 id="visit-title">Bắt đầu với một cuộc hẹn.</h2><p>Form mẫu chỉ xác thực dữ liệu cục bộ, không gửi thông tin.</p></div>
+      <form id="booking" novalidate>
+        <label for="name">Tên hiển thị (bắt buộc)</label>
+        <input id="name" name="name" required autocomplete="off" aria-describedby="name-error" placeholder="Tên mẫu">
+        <p id="name-error" class="error" hidden>Vui lòng nhập tên mẫu.</p>
+        <button class="cta" type="submit">Kiểm tra thông tin</button>
+        <p role="status" id="booking-status"></p>
+      </form>
+    </section>
+  </main>
+  <footer><span>STUDIO OPTIQUE · Reference demo</span><span>Rulebook 4.0.0-alpha.2 · dữ liệu giả</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>

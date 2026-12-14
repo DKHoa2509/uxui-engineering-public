@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uxui-engineering.local/schemas/host-adapter-status.schema.json",
+  "title": "Host adapter status result (Story 8.9, FR-29)",
+  "description": "Written by tools/host_adapter_status.py from the install probe result (tools/host_install_probe.py) and the Gemini CLI spec check. One check per Host adapter. PASS needs a real install run in CI (installRun.status PASS and a GITHUB_RUN_ID); SCHEMA_ONLY: only the spec check ran (Gemini CLI); NOT_RUN: no run counts; FAIL: a run or the spec check failed. Story 10.3 reads this format.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "contractSkillCount", "checks"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "kind": {"const": "host-adapter-status"},
+    "contractSkillCount": {"type": "integer", "minimum": 0},
+    "checks": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/check"}
+    }
+  },
+  "$defs": {
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["check", "host", "hostName", "status", "reason", "reproduce", "os", "python", "runId", "installRun", "schemaCheck"],
+      "properties": {
+        "check": {"type": "string", "pattern": "^host-adapter-(install|schema):[a-z]+$"},
+        "host": {"type": "string", "pattern": "^[a-z]+$"},
+        "hostName": {"type": "string", "minLength": 1},
+        "status": {"enum": ["PASS", "SCHEMA_ONLY", "NOT_RUN", "FAIL"]},
+        "reason": {"type": ["string", "null"]},
+        "reproduce": {"type": "string", "minLength": 1},
+        "os": {"type": "string", "minLength": 1},
+        "python": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+"},
+        "runId": {"type": ["string", "null"], "pattern": "^\\d+$"},
+        "installRun": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "cliVersion", "skillCount", "reason"],
+              "properties": {
+                "status": {"enum": ["PASS", "FAIL", "NOT_RUN"]},
+                "cliVersion": {"type": ["string", "null"]},
+                "skillCount": {"type": ["integer", "null"], "minimum": 0},
+                "reason": {"type": ["string", "null"]}
+              }
+            }
+          ]
+        },
+        "schemaCheck": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["errors"],
+              "properties": {"errors": {"type": "array", "items": {"type": "string"}}}
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"const": "PASS"}}},
+          "then": {
+            "properties": {
+              "check": {"pattern": "^host-adapter-install:"},
+              "runId": {"type": "string"},
+              "installRun": {"type": "object", "properties": {"status": {"const": "PASS"}}}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"status": {"const": "SCHEMA_ONLY"}}},
+          "then": {
+            "properties": {
+              "check": {"pattern": "^host-adapter-schema:"},
+              "schemaCheck": {"type": "object", "properties": {"errors": {"maxItems": 0}}}
+            }
+          }
+        }
+      ]
+    }
+  }
+}

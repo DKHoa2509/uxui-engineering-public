@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uxui-engineering.local/schemas/workflow-contract.schema.json",
+  "title": "UXUI Workflow contract (workflows/workflow-contracts.json)",
+  "description": "Owned by uxui_cli.hosts (AD-15, AD-22, Story 8.2). The only source of the Skill catalog: name, release, write mode, default Task hint, default profile, description and whether a user can invoke the Skill. tools/build_skills.py and tools/build_adapters.py stop with WORKFLOW_CONTRACT_INVALID when the file does not match.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "frameworkVersion", "stateMachine", "skills"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "descriptionBudget": {
+      "description": "Upper bound of the summed `description` characters of the catalog (Story 8.10 checks it).",
+      "type": "integer",
+      "minimum": 1,
+      "default": 6000
+    },
+    "frameworkVersion": { "type": "string", "minLength": 1 },
+    "stateMachine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["states", "readOnlyPath", "mutationPath", "invariants"],
+      "properties": {
+        "states": { "$ref": "#/$defs/stateList" },
+        "readOnlyPath": { "$ref": "#/$defs/stateList" },
+        "mutationPath": { "$ref": "#/$defs/stateList" },
+        "invariants": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "skills": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/skill" }
+    }
+  },
+  "$defs": {
+    "stateList": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^[A-Z][A-Z_]*$" }
+    },
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "release", "mode", "defaultTaskHint", "defaultProfile", "userInvocable", "description"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^uxui(?:-[a-z0-9]+)+$", "maxLength": 64 },
+        "release": { "enum": ["alpha", "beta"] },
+        "mode": { "enum": ["read-only", "write", "explicit-write"] },
+        "defaultTaskHint": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "defaultProfile": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "userInvocable": { "type": "boolean" },
+        "description": {
+          "description": "Text of the `description` frontmatter of the generated SKILL.md (written inside double quotes).",
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1024,
+          "pattern": "^[^\"\\\\\\n]*$"
+        }
+      }
+    }
+  }
+}

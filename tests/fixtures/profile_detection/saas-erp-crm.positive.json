@@ -1,0 +1,33 @@
+{
+  "absentProfiles": [],
+  "expectedProfiles": [
+    "saas-erp-crm"
+  ],
+  "manifests": {
+    ".": {
+      "name": "root",
+      "private": true,
+      "workspaces": [
+        "apps/*"
+      ]
+    },
+    "apps/app": {
+      "dependencies": {
+        "@tanstack/react-table": "1.0.0",
+        "react": "^19.0.0"
+      },
+      "name": "app"
+    }
+  },
+  "note": "back-office data grid",
+  "paths": [
+    "apps/app/src/main.tsx",
+    "apps/app/src/modules/orders/OrderTable.tsx"
+  ],
+  "sourceRoots": [
+    "apps/app/src"
+  ],
+  "workspacePatterns": [
+    "apps/*"
+  ]
+}

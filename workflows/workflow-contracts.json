@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 2,
+  "descriptionBudget": 6000,
+  "frameworkVersion": "4.0.0-alpha.1",
+  "stateMachine": {
+    "states": [
+      "REQUESTED",
+      "CONTEXT_READY",
+      "PLAN_READY",
+      "AUTHORIZED",
+      "IMPLEMENTED",
+      "VERIFIED",
+      "REPORTED",
+      "BLOCKED",
+      "FAILED"
+    ],
+    "readOnlyPath": ["REQUESTED", "CONTEXT_READY", "VERIFIED", "REPORTED"],
+    "mutationPath": ["REQUESTED", "CONTEXT_READY", "PLAN_READY", "AUTHORIZED", "IMPLEMENTED", "VERIFIED", "REPORTED"],
+    "invariants": [
+      "Read-only skills must never mutate application source or project config.",
+      "Every task records a ledger with applicable rule IDs, skipped rules/reasons, command exit status, evidence path, and remaining gaps.",
+      "Never fabricate PASS; report NOT_RUN or UNSUPPORTED when required tools or evidence are unavailable. NO_NEW_ISSUES and PARTIAL are not PASS, and a repo that uses a Token bridge gets NO_NEW_ISSUES (TOKEN_BRIDGE_ACTIVE), never PASS.",
+      "Consume existing BMAD/Superpowers approved plans when present without duplicating orchestration or modifying their files."
+    ]
+  },
+  "skills": [
+    {
+      "name": "uxui-setup",
+      "release": "alpha",
+      "mode": "explicit-write",
+      "defaultTaskHint": "setup",
+      "defaultProfile": "all",
+      "userInvocable": true,
+      "description": "Initialize or configure a repository for UXUI Engineering v4 (design.config.json, lock pin, host projections). Use when the user explicitly asks to install, initialize or reconfigure UXUI Engineering in this repo. Do not use for backend-only tasks or routine UI edits on an already initialized repo."
+    },
+    {
+      "name": "uxui-help",
+      "release": "alpha",
+      "mode": "read-only",
+      "defaultTaskHint": "help",
+      "defaultProfile": "all",
+      "userInvocable": true,
+      "description": "List UXUI Engineering skills, workflows, CLI commands and capability boundaries for this project. Use when the user asks what UXUI Engineering can do or which skill fits a task. Do not use to design, code, verify or change the lifecycle; read-only."
+    },
+    {
+      "name": "uxui-context",
+      "release": "alpha",
+      "mode": "read-only",
+      "defaultTaskHint": "context",
+      "defaultProfile": "all",
+      "userInvocable": true,
+      "description": "Resolve a project's UX/UI context: design.config.json, .uxui/lock.json pin integrity, detected components, policy precedence and applicable rule IDs. Use when a UI task needs its pinned rules and config first. Do not use for backend, API, SQL or infrastructure tasks; read-only."
+    },
+    {
+      "name": "uxui-design",
+      "release": "alpha",
+      "mode": "read-only",
+      "defaultTaskHint": "design",
+      "defaultProfile": "all",
+      "userInvocable": true,
+      "description": "Design a new screen, flow or UX specification covering states, accessibility, tokens, content truth and failure paths before coding. Use when the user asks for a UI design or spec before implementation. Do not use to write application code unless explicitly asked, or for backend work."
+    },
+    {
+      "name": "uxui-build",
+      "release": "alpha",
+      "mode": "write",
+      "defaultTaskHint": "build",
+      "defaultProfile": "all",
+      "userInvocable": true,
+      "description": "Implement or modify web UI with the project's pinned design tokens, existing components and approved profiles, then verify deterministically. Use when the user asks to build or change a UI screen or component in code. Do not use for backend-only work, read-only audits or reviews."
+    },
+    {
+      "name": "uxui-review",
+      "release": "alpha",
+      "mode": "read-only",
+      "defaultTaskHint": "review",
+      "defaultProfile": "all",
+      "userInvocable": true,
+      "description": "Review a UI pull request or diff against pinned UX/UI rules, reporting severity (P0/P1/P2), rule IDs, file paths and deterministic check results. Use when the user asks to review UI changes. Do not use to modify code or to review backend-only diffs; strictly read-only."
+    },
+    {
+      "name": "uxui-audit",
+      "release": "alpha",
+      "mode": "read-only",
+      "defaultTaskHint": "audit",
+      "defaultProfile": "all",
+      "userInvocable": true,
+      "description": "Audit an existing screen, feature or repository for UX/UI issues with evidence-backed findings and a prioritized remediation plan. Use when the user asks for a UX/UI audit of existing UI. Do not use to modify application code, review a single diff or audit backend code."
+    },
+    {
+      "name": "uxui-fix",
+      "release": "alpha",
+      "mode": "explicit-write",
+      "defaultTaskHint": "fix",
+      "defaultProfile": "all",
+      "userInvocable": true,
+      "description": "Apply minimal, explicitly authorized fixes for selected UX/UI audit or review findings and re-run deterministic verification. Use when the user explicitly asks to fix named UX/UI findings. Do not use for unapproved refactors, read-only audits or backend bugs."
+    },
+    {
+      "name": "uxui-verify",
+      "release": "alpha",
+      "mode": "read-only",
+      "defaultTaskHint": "verify",
+      "defaultProfile": "all",
+      "userInvocable": true,
+      "description": "Run deterministic UXUI verification (`uxui verify`) and report the exact status (PASS, NO_NEW_ISSUES, N/A, PARTIAL, FAIL, NOT_RUN, BLOCKED, ERROR) with its evidence without modifying code; NO_NEW_ISSUES and PARTIAL are never PASS. Use when the user asks to verify UI changes or a release gate. Do not use to fix code, fabricate PASS or waive mandatory gates."
+    },
+    {
+      "name": "uxui-tokens",
+      "release": "beta",
+      "mode": "explicit-write",
+      "defaultTaskHint": "tokens",
+      "defaultProfile": "all",
+      "userInvocable": true,
+      "description": "Design, audit or update 3-layer DTCG design tokens (primitive -> semantic -> component) with a contrast contract and deterministic build verification. Use when the user explicitly asks to change design tokens. Do not use to hand-edit generated CSS or bundle outputs, or for component-only UI edits."
+    },
+    {
+      "name": "uxui-theme",
+      "release": "beta",
+      "mode": "write",
+      "defaultTaskHint": "theme",
+      "defaultProfile": "all",
+      "userInvocable": true,
+      "description": "Implement or verify Light/Dark themes, density modes (comfortable/compact/touch) and scoped multi-brand overrides using semantic aliases and runtime `color-scheme`. Use when the task is about themes, density or brand overrides. Do not use to edit token sources or for backend work."
+    },
+    {
+      "name": "uxui-component",
+      "release": "beta",
+      "mode": "write",
+      "defaultTaskHint": "component",
+      "defaultProfile": "all",
+      "userInvocable": true,
+      "description": "Build or specify reusable UI components with explicit contracts (anatomy, states, keyboard/ARIA, semantic tokens, responsive behavior, tests). Use when the user asks for a reusable component. Do not use to create a duplicate of an existing component or for page-level layout work."
+    },
+    {
+      "name": "uxui-responsive",
+      "release": "beta",
+      "mode": "write",
+      "defaultTaskHint": "responsive",
+      "defaultProfile": "all",
+      "userInvocable": true,
+      "description": "Design, implement or verify responsive layouts: 320px–1440px reflow, 200% text resize, safe areas and local horizontal scroll regions without page-level overflow. Use when the task is about responsive layout or reflow. Do not use for backend work or non-layout visual changes."
+    },
+    {
+      "name": "uxui-accessibility",
+      "release": "beta",
+      "mode": "read-only",
+      "defaultTaskHint": "accessibility",
+      "defaultProfile": "all",
+      "userInvocable": true,
+      "description": "Perform criterion-level WCAG 2.2 A/AA reviews with the 55-row worksheet, separating automated checks from manual keyboard, screen-reader and zoom checks. Use when the user asks for an accessibility review. Do not use to claim WCAG conformance from static lint alone or to modify code."
+    },
+    {
+      "name": "uxui-banner",
+      "release": "beta",
+      "mode": "write",
+      "defaultTaskHint": "banner",
+      "defaultProfile": "landing-content",
+      "userInvocable": true,
+      "description": "Design or implement marketing heroes, promotional/category banners and responsive art direction with HTML text overlays, focal points, contrast and LCP/CLS budgets. Use when the task is a hero or banner. Do not use for app UI, data screens or backend work."
+    },
+    {
+      "name": "uxui-enterprise",
+      "release": "beta",
+      "mode": "write",
+      "defaultTaskHint": "enterprise",
+      "defaultProfile": "saas-erp-crm",
+      "userInvocable": true,
+      "description": "Build or audit SaaS/ERP/CRM interfaces: dense data tables, bulk actions, dashboards, realtime concurrency, tenant/RBAC scoping and safe import/export. Use when the task is an enterprise data-heavy UI. Do not use for marketing pages or for backend, API or SQL work."
+    },
+    {
+      "name": "uxui-ai",
+      "release": "beta",
+      "mode": "write",
+      "defaultTaskHint": "ai",
+      "defaultProfile": "ai-native",
+      "userInvocable": true,
+      "description": "Design or build AI-native/copilot UX: AI draft vs confirmed data boundaries, provenance, stop/cancel controls, tool permission gates, human approval and audit trails. Use when the UI presents AI output or agent actions. Do not use for model, prompt or backend AI pipeline work."
+    },
+    {
+      "name": "uxui-migrate",
+      "release": "beta",
+      "mode": "explicit-write",
+      "defaultTaskHint": "migrate",
+      "defaultProfile": "all",
+      "userInvocable": true,
+      "description": "Plan and execute controlled legacy UI or rulebook migrations (v1/v2/v3 -> v4 config, token naming, strangler component adoption) with dry-run previews and rollback evidence. Use when the user explicitly asks to migrate to UXUI v4. Do not use for routine UI edits or new projects."
+    }
+  ]
+}

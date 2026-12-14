@@ -1,0 +1,3 @@
+.x { color: red; padding: 13px; border: 1px solid #ccc; }
+.y { color: hsl(var(--primary)); background: color-mix(in oklch, var(--ds-semantic-color-text-primary) 50%, transparent); }
+.z { @apply bg-[#123456]; }

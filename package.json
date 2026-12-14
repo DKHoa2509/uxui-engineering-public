@@ -1,0 +1,12 @@
+{
+  "name": "universal-ux-ui-rulebook-source",
+  "version": "4.0.0-alpha.2",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Source reference only; optional lint adapters, not published npm distribution",
+  "scripts": {
+    "lint:css": "stylelint 'consumers/*/src/**/*.css' --config adapters/stylelint.config.mjs --max-warnings 0",
+    "lint:js": "eslint 'consumers/*/src/**/*.js' --config adapters/eslint.config.mjs"
+  },
+  "devDependencies": {"stylelint":"16.26.1", "eslint":"9.39.1"}
+}

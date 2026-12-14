@@ -1,0 +1,2405 @@
+{
+  "rules": [
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/accessibility.md",
+      "id": "A11Y-001",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "All required opaque sRGB pairs meet declared 4.5:1 or 3:1; context/alpha/image reviewed separately.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "WCAG 1.4.3: chữ thường ≥4.5:1, chữ lớn ≥3:1 (18pt hoặc 14pt đậm trở lên, tương đương 24 hoặc khoảng 18.67 CSS px). 1.4.11: thông tin phi văn bản cần để nhận biết UI/đồ họa ≥3:1 với màu liền kề, có ngoại lệ theo chuẩn. Không dùng màu là tín hiệu duy nhất (1.4.1); dùng nhãn, biểu tượng, hình dạng hoặc vị trí có nghĩa. APCA và grayscale chỉ bổ trợ, không thay WCAG.",
+      "title": "Contrast và màu",
+      "verify": "Tính contrast với màu đã compositing; test grayscale và từng state/theme; kiểm tra đồ họa, focus, input, disabled theo đúng phạm vi.",
+      "wcag": [
+        "1.4.1",
+        "1.4.3",
+        "1.4.11"
+      ]
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/accessibility.md",
+      "id": "A11Y-002",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Tab/Shift+Tab, Enter/Space, Escape, điều hướng widget; thử sticky header/footer, zoom; xác minh focus còn nhìn thấy khi route/DOM đổi.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Mọi chức năng cần thao tác bàn phím, không bẫy focus ngoài modal đúng nghĩa; focus nhìn thấy, theo thứ tự có nghĩa và không bị che hoàn toàn (2.4.11). Cung cấp cơ chế bỏ qua nhóm nội dung lặp như skip link; không lạm dụng tabindex dương. Shortcut một ký tự phải có cách tắt, đổi hoặc chỉ hoạt động khi focus.",
+      "title": "Bàn phím và focus",
+      "verify": "Tab/Shift+Tab, Enter/Space, Escape, điều hướng widget; thử sticky header/footer, zoom; xác minh focus còn nhìn thấy khi route/DOM đổi.",
+      "wcag": [
+        "2.1.1",
+        "2.1.2",
+        "2.1.4",
+        "2.4.1",
+        "2.4.3",
+        "2.4.7",
+        "2.4.11"
+      ]
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/accessibility.md",
+      "id": "A11Y-003",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Đo hit area thực tế, khoảng cách target nhỏ, test touch và keyboard; ghi lý do ngoại lệ WCAG.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "WCAG 2.5.8 AA: target tối thiểu 24×24 CSS px hoặc thỏa điều kiện spacing/ngoại lệ (inline, equivalent, user agent, essential). 44×44 CSS px là mặc định nội bộ cho touch, tương ứng mức enhanced AAA với ngoại lệ riêng, không phải ngưỡng AA chung. Không dùng khoảng cách 8px để thay thế phép kiểm tra ngoại lệ 2.5.8.",
+      "title": "Target size",
+      "verify": "Đo hit area thực tế, khoảng cách target nhỏ, test touch và keyboard; ghi lý do ngoại lệ WCAG.",
+      "wcag": [
+        "2.5.8"
+      ]
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/accessibility.md",
+      "id": "A11Y-004",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Kiểm tra 200%, 400% zoom hoặc viewport tương đương, text spacing override, dọc/ngang, tiếng Việt/dài; table có scroll riêng khi cần.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Chữ phóng 200% không mất nội dung/chức năng; web reflow tại chiều rộng tương đương 320 CSS px (chiều cao 256 CSS px với nội dung cuộn ngang), trừ nội dung thật sự cần hai chiều. Test override line-height 1.5, paragraph spacing 2em, letter spacing .12em, word spacing .16em theo 1.4.12. Không khóa zoom/orientation trừ lý do thiết yếu.",
+      "title": "Resize, reflow, spacing",
+      "verify": "Kiểm tra 200%, 400% zoom hoặc viewport tương đương, text spacing override, dọc/ngang, tiếng Việt/dài; table có scroll riêng khi cần.",
+      "wcag": [
+        "1.3.4",
+        "1.4.4",
+        "1.4.10",
+        "1.4.12"
+      ]
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/accessibility.md",
+      "id": "A11Y-005",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Kiểm tra accessibility tree và screen reader, accessible name, language/lang, thứ tự đọc, table header và thông tin cấu trúc.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Ưu tiên HTML native, landmark, heading có cấu trúc; link điều hướng, button hành động; label gắn input, name chứa nhãn hiển thị, role/state/value đúng. Icon-only có tên; hình ý nghĩa có alt phù hợp, trang trí alt rỗng. ARIA không tự tạo behavior; chỉ dùng role custom khi triển khai keyboard đầy đủ.",
+      "title": "Semantics và accessible name",
+      "verify": "Kiểm tra accessibility tree và screen reader, accessible name, language/lang, thứ tự đọc, table header và thông tin cấu trúc.",
+      "wcag": [
+        "1.1.1",
+        "1.3.1",
+        "2.4.6",
+        "2.5.3",
+        "4.1.2"
+      ]
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/accessibility.md",
+      "id": "A11Y-006",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Escape closes, Tab stays inside modal, focus restored or valid fallback if trigger removed.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Modal có title accessible, focus khởi tạo hợp lý, nội dung ngoài inert, Tab trong modal, đóng trả về trigger hoặc vị trí hợp lý nếu trigger biến mất. Non-modal không trap. Tooltip/hover content đáp ứng dismissible, hoverable, persistent theo 1.4.13; thông tin thiết yếu không giấu ở tooltip.",
+      "title": "Dialog, tooltip, popup",
+      "verify": "Test Escape/close, Tab vòng, screen reader, modal dài/confirm nguy hiểm, hover và zoom.",
+      "wcag": [
+        "1.4.13",
+        "2.1.2",
+        "2.4.3",
+        "2.4.7"
+      ]
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/accessibility.md",
+      "id": "A11Y-007",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test invalid, submit, async success/error, screen reader, bước quay lại, confirmation và recovery.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Có label/instruction, xác định lỗi bằng text, gắn aria-describedby/aria-invalid khi phù hợp, error summary với form dài; status message được công nghệ hỗ trợ nhận biết mà không tự cướp focus. Dữ liệu đã nhập không bắt nhập lại trong cùng quy trình trừ ngoại lệ 3.3.7; giao dịch pháp lý/tài chính/dữ liệu theo 3.3.4 có cơ chế sửa, kiểm tra hoặc hoàn tác.",
+      "title": "Form và status",
+      "verify": "Test invalid, submit, async success/error, screen reader, bước quay lại, confirmation và recovery.",
+      "wcag": [
+        "3.3.1",
+        "3.3.2",
+        "3.3.3",
+        "3.3.4",
+        "3.3.7",
+        "4.1.3"
+      ]
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/accessibility.md",
+      "id": "A11Y-008",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test kéo/di chuyển bằng nút, touch, đăng nhập với password manager, paste OTP/mật khẩu, timeout và phương án gia hạn khi áp dụng.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Drag có phương thức con trỏ đơn không cần kéo (2.5.7, ngoại lệ thiết yếu/UA); complex gestures có alternative; pointer cancellation; không cản password manager hoặc paste khi xác thực; đáp ứng 3.3.8 bằng cơ chế không đòi cognitive test hoặc alternative/assistance hợp lệ.",
+      "title": "Thao tác và xác thực",
+      "verify": "Test kéo/di chuyển bằng nút, touch, đăng nhập với password manager, paste OTP/mật khẩu, timeout và phương án gia hạn khi áp dụng.",
+      "wcag": [
+        "2.5.1",
+        "2.5.2",
+        "2.5.7",
+        "3.3.8"
+      ]
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/accessibility.md",
+      "id": "A11Y-009",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Kiểm tra media thật, captions đồng bộ, keyboard player, reduced motion, time limit, flashing và audio controls.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Cung cấp captions, audio description hoặc alternative phù hợp theo loại media; pause/stop/hide nội dung chuyển động tự động áp dụng; timeout có điều chỉnh/ngoại lệ theo chuẩn. Không flash vượt giới hạn 2.3.1; hỗ trợ giảm chuyển động; không tự phát âm thanh gây cản trở.",
+      "title": "Media, thời gian, chuyển động",
+      "verify": "Kiểm tra media thật, captions đồng bộ, keyboard player, reduced motion, time limit, flashing và audio controls.",
+      "wcag": [
+        "1.2.1",
+        "1.2.2",
+        "1.2.3",
+        "1.2.4",
+        "1.2.5",
+        "2.2.1",
+        "2.2.2",
+        "2.3.1",
+        "1.4.2"
+      ]
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/accessibility.md",
+      "id": "A11Y-010",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Lập [checklist criterion](../testing/accessibility-checklist.md); lưu browser/AT/version, URL, bước tái hiện và kết quả; release không tuyên bố conformance khi thiếu bằng chứng.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Automated axe/Lighthouse chỉ bao phủ một phần; không dùng điểm 100 làm chứng nhận. Manual review toàn bộ A/AA liên quan theo quickref và test AT thực; các criterion chưa kiểm tra ghi NOT RUN, không PASS. Phải kiểm tra consistent navigation, consistent help, error prevention, title/lang, media và các criterion còn lại khi áp dụng.",
+      "title": "Kiểm tra có bằng chứng",
+      "verify": "Lập [checklist criterion](../testing/accessibility-checklist.md); lưu browser/AT/version, URL, bước tái hiện và kết quả; release không tuyên bố conformance khi thiếu bằng chứng.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/ai-readiness.md",
+      "id": "AGR-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Kiểm tra link, profile và registry; reviewer đối chiếu rule ID trong PR.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "AGENTS.md và DESIGN.md trỏ tới RULEBOOK, repo profile và component contract; agent phải đọc phạm vi liên quan, phân biệt MUST/SHOULD/MAY, không copy ví dụ giả làm dữ liệu thật, không tạo component/token tùy tiện.",
+      "title": "Agent đọc đúng nguồn",
+      "verify": "Kiểm tra link, profile và registry; reviewer đối chiếu rule ID trong PR.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/ai-readiness.md",
+      "id": "AGR-002",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Review test log/artifact và diff; fail CI nếu validator fail; approval do owner thực hiện.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Agent chạy test liên quan, ghi command, kết quả, môi trường và NOT RUN; không tự tuyên bố đạt accessibility, deploy, review hoặc test người dùng nếu chưa thực hiện.",
+      "title": "Verification trung thực",
+      "verify": "Review test log/artifact và diff; fail CI nếu validator fail; approval do owner thực hiện.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/ai-readiness.md",
+      "id": "AGR-003",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Build reproducible, kiểm tra drift, review visual diff và compatibility.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Duy trì token typed, rule-index, component registry/contract và ví dụ. Handoff design-code có mapping component/state/token; version hóa source và generated output.",
+      "title": "Machine-readable contract",
+      "verify": "Build reproducible, kiểm tra drift, review visual diff và compatibility.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/ai-readiness.md",
+      "id": "AGR-004",
+      "level": "MAY",
+      "method": "manual",
+      "passWhen": "Kiểm tra consumer, auth/scope, version pin, docs và fallback nếu tool không có.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Package, component registry, Figma Code Connect, MCP read-only hoặc llms.txt dùng khi consumer cần; MCP phải giới hạn quyền và nguồn, không expose secrets hoặc tenant data; không tạo để chạy theo điểm.",
+      "title": "Distribution tùy nhu cầu",
+      "verify": "Kiểm tra consumer, auth/scope, version pin, docs và fallback nếu tool không có.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "profiles/ai-native.md",
+      "id": "AIP-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test prompt injection, missing source, stale quote, unsafe action, permission change, stop, audit.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "ai-native"
+      ],
+      "requirement": "Draft/suggestion khác dữ liệu confirmed; action policy phân loại read/draft/commit/high-impact, permission per tool, approval/handoff theo rủi ro. Hiện run status và source khi có; cho stop và retry an toàn.",
+      "title": "AI trong tác vụ",
+      "verify": "Test prompt injection, missing source, stale quote, unsafe action, permission change, stop, audit.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "profiles/ai-native.md",
+      "id": "AIP-002",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Ghi eval run, model/prompt/tool versions, sample, failure slices và release decision.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "ai-native"
+      ],
+      "requirement": "Đánh giá task success, correction, human takeover, latency/cost, harmful/incorrect outputs; rollout theo feature flag và rollback khi fail threshold. Không khẳng định AI chính xác dựa demo.",
+      "title": "Evaluation và rollout",
+      "verify": "Ghi eval run, model/prompt/tool versions, sample, failure slices và release decision.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/ai-interactions.md",
+      "id": "AIU-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test hallucination, missing/stale source, sensitive topic; không hiển thị fake citations.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "ai-native"
+      ],
+      "requirement": "Thông báo đúng khi nội dung/gợi ý do AI tạo; không giả người hoặc xác nhận dữ liệu chưa kiểm chứng. Nêu nguồn/timestamp khi có, thiếu nguồn nói rõ; uncertainty không tạo % confidence tùy tiện. User có thể sửa, bỏ, regenerate và báo lỗi.",
+      "title": "Minh bạch và kiểm soát",
+      "verify": "Test hallucination, missing/stale source, sensitive topic; không hiển thị fake citations.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/ai-interactions.md",
+      "id": "AIU-002",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test stop, disconnect, timeout, regenerate, keyboard và screen reader.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "ai-native"
+      ],
+      "requirement": "State queued/generating/partial/done/failed/cancelled; stop khi hỗ trợ, nêu rõ stop có hủy backend hay chỉ dừng hiển thị. Draft chưa gửi, giữ nội dung người dùng, retry không gửi trùng. Streaming không flood AT; announce trạng thái phù hợp.",
+      "title": "Generation lifecycle",
+      "verify": "Test stop, disconnect, timeout, regenerate, keyboard và screen reader.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/ai-interactions.md",
+      "id": "AIU-003",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test prompt injection, unauthorized tool call, changed permission, stale confirmation, replay, partial result.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "ai-native"
+      ],
+      "requirement": "Tool/action chỉ theo quyền server của actor, tenant, policy và allowlist; high-impact action (gửi hàng loạt, tiền, xóa, thay đổi quyền) có preview đối tượng/payload, confirm hoặc policy pre-approval có giới hạn, audit và recovery. Prompt/output/untrusted retrieved content không được cấp quyền hoặc thực thi lệnh tự động.",
+      "title": "Action authorization và approval",
+      "verify": "Test prompt injection, unauthorized tool call, changed permission, stale confirmation, replay, partial result.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/ai-interactions.md",
+      "id": "AIU-004",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test escalation, pause, human override, task conflict, failure và audit permission.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "ai-native"
+      ],
+      "requirement": "Có cách chuyển cho người, dừng automation và xem trạng thái/runs/actions; phân biệt draft, approved, executing, committed, failed. Lưu audit tối thiểu với actor, approval, outcome, correlation, version; tránh log PII hoặc chain-of-thought không cần.",
+      "title": "Human handoff và audit",
+      "verify": "Test escalation, pause, human override, task conflict, failure và audit permission.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/ai-interactions.md",
+      "id": "AIU-005",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Ghi dataset/version, rubric, baseline, threshold, failure slices và rollout/rollback.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "ai-native"
+      ],
+      "requirement": "Eval theo task: correctness, groundedness, action success, harmful/incorrect suggestions, correction rate, latency/cost, handoff. Tập test synthetic hoặc có quyền, red-team theo threat model, regression khi model/prompt/tool đổi; không tối ưu acceptance rate bằng ép user tin AI.",
+      "title": "Quality và evaluation",
+      "verify": "Ghi dataset/version, rubric, baseline, threshold, failure slices và rollout/rollback.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/auth-account.md",
+      "id": "AUT-001",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test login sai, expired session, recovery, keyboard, password manager và server deny; dữ liệu nhạy cảm không xuất hiện trong log.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "ecommerce",
+        "booking-services",
+        "mobile-pos",
+        "ai-native"
+      ],
+      "requirement": "Cho password manager/autofill/paste; khi áp dụng MFA/passkey/SSO phải có recovery và xác minh lại hành động nhạy cảm. Server thực thi session, rate limit, tenant membership và permission; UI không tiết lộ tài khoản tồn tại qua lỗi không phù hợp.",
+      "title": "Xác thực và recovery an toàn",
+      "verify": "Test login sai, expired session, recovery, keyboard, password manager và server deny; dữ liệu nhạy cảm không xuất hiện trong log.",
+      "wcag": [
+        "3.3.8"
+      ]
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/auth-account.md",
+      "id": "AUT-002",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test invitation hết hạn, tenant switch với stale request, cancel/delete authorization, export scope và confirm receipt.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "ecommerce",
+        "booking-services",
+        "mobile-pos",
+        "ai-native"
+      ],
+      "requirement": "Invitation có expiry, role rõ; khi đổi workspace reset selection/cache và tránh cross-tenant leak. Hủy gói, export, xóa tài khoản hiển thị phạm vi, hậu quả, retention và status; không hứa xóa tức thời nếu còn nghĩa vụ lưu trữ.",
+      "title": "Tenant và vòng đời tài khoản",
+      "verify": "Test invitation hết hạn, tenant switch với stale request, cancel/delete authorization, export scope và confirm receipt.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/auth-account.md",
+      "id": "AUT-003",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Test người mới hoàn thành tác vụ chính, quay lại onboarding và khôi phục phiên.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "ecommerce",
+        "booking-services",
+        "mobile-pos",
+        "ai-native"
+      ],
+      "requirement": "Progressive setup, skip bước không thiết yếu, lưu tiến độ; chỉ yêu cầu dữ liệu cần thiết, cho người dùng biết giá trị trước upsell.",
+      "title": "Onboarding theo tác vụ",
+      "verify": "Test người mới hoàn thành tác vụ chính, quay lại onboarding và khôi phục phiên.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "profiles/booking-services.md",
+      "id": "BKG-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test no slots, slot contention, timezone, cancellation/reschedule, receipt và reminders opt-in theo quy định.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "booking-services"
+      ],
+      "requirement": "Chọn service/provider/location/date/slot theo năng lực, timezone rõ. Availability backend, hold expiration nếu có, waitlist/walk-in chỉ nếu thật, tránh lời hứa xác nhận sai.",
+      "title": "Lịch thật và thời gian",
+      "verify": "Test no slots, slot contention, timezone, cancellation/reschedule, receipt và reminders opt-in theo quy định.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "profiles/booking-services.md",
+      "id": "BKG-002",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Quan sát người mới/cũ, long labels, mobile và offline recovery.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "booking-services"
+      ],
+      "requirement": "Đo completed/attempted, time-to-book, no-show, lỗi và số lần hỏi lại; không dùng 3 bước làm KPI. Chỉ hỏi thông tin cần cho dịch vụ.",
+      "title": "Đo booking completion",
+      "verify": "Quan sát người mới/cũ, long labels, mobile và offline recovery.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/multi-brand.md",
+      "id": "BRD-001",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "All supported combinations resolve; runtime scope tuple complete; measured CSS/JSON parity.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Brand chỉ override token trong vùng cho phép; semantic và component giữ vai trò. Scope runtime phải khai báo đủ brand/theme/density (explicit tuple), kể cả portal render ngoài parent. Không trộn tenant branding với authorization.",
+      "title": "Override giới hạn và scope rõ",
+      "verify": "Build mọi tổ hợp công bố; test nested reset/sibling, alias parity và portal scope; mọi required contrast pair đạt.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/multi-brand.md",
+      "id": "BRD-002",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Test brand khác default, reload/cache, rollback và compare screenshot per theme.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Quản lý brand manifest, owner, logo/font quyền sử dụng, version và rollback; thay palette không được tự đổi nghiệp vụ hoặc bỏ focus.",
+      "title": "Brand lifecycle",
+      "verify": "Test brand khác default, reload/cache, rollback và compare screenshot per theme.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/commerce-booking.md",
+      "id": "CBK-001",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test option/qty, rounding, discount, price change, unavailable fee, timeout và duplicate checkout.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "ecommerce",
+        "booking-services",
+        "mobile-pos"
+      ],
+      "requirement": "Hiện tổng trước commit cùng chi tiết dòng, đơn vị, phí/thuế/discount, currency, điều kiện. Tính live nếu có dữ liệu; phân biệt estimate/confirmed. Server revalidate giá tại checkout, thay đổi phải được thấy và xác nhận lại khi cần.",
+      "title": "Giá và quote",
+      "verify": "Test option/qty, rounding, discount, price change, unavailable fee, timeout và duplicate checkout.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/commerce-booking.md",
+      "id": "CBK-002",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test biến thể, chi nhánh, stale, race, reservation expiry và no stock.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "ecommerce",
+        "booking-services",
+        "mobile-pos"
+      ],
+      "requirement": "Availability theo variant/location/quantity/time/source; cùng scope không mâu thuẫn, unknown khác hết hàng. Lead time/ước lượng có điều kiện và nguồn; recheck lúc giữ chỗ/commit. Không giả tồn kho hay SLA.",
+      "title": "Stock có ngữ cảnh",
+      "verify": "Test biến thể, chi nhánh, stale, race, reservation expiry và no stock.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/commerce-booking.md",
+      "id": "CBK-003",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Test no slots, long service, timezone/DST, mobile, back, slot bị lấy mất.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "ecommerce",
+        "booking-services",
+        "mobile-pos"
+      ],
+      "requirement": "Số bước theo tác vụ: dịch vụ, ngày/giờ, thông tin/xác nhận là mẫu 3 bước; có thể gộp/chia. Chọn slot bằng keyboard, timezone, ngày hợp lệ, đã đầy/hết lịch, walk-in chỉ khi thật sự hỗ trợ.",
+      "title": "Booking flow",
+      "verify": "Test no slots, long service, timezone/DST, mobile, back, slot bị lấy mất.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/commerce-booking.md",
+      "id": "CBK-004",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test simultaneous booking, lost response, notification failure, cancel/reschedule và refund nếu có.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "ecommerce",
+        "booking-services",
+        "mobile-pos"
+      ],
+      "requirement": "Server xác nhận slot/quyền, idempotency; hiển thị pending/confirmed/cancelled đúng. Receipt mã/lịch/dịch vụ/địa điểm nếu có, chính sách sửa/hủy, thông tin liên hệ đã xác minh; gửi notification theo consent và hỗ trợ thật.",
+      "title": "Booking commit và receipt",
+      "verify": "Test simultaneous booking, lost response, notification failure, cancel/reschedule và refund nếu có.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/commerce-booking.md",
+      "id": "CBK-005",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Test cuối trang, keyboard, overlay/video lỗi, mobile, CTA và screen reader.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "ecommerce",
+        "booking-services",
+        "mobile-pos"
+      ],
+      "requirement": "FAB/contact widget chỉ khi có tác vụ thật; mặc định một nút nổi consumer, không chồng CTA, safe area. Số action theo nhu cầu, không ép đúng 2. Gỡ widget lỗi gây cản trở; severity theo tác động.",
+      "title": "Floating actions",
+      "verify": "Test cuối trang, keyboard, overlay/video lỗi, mobile, CTA và screen reader.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/components.md",
+      "id": "CMP-001",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Chọn một contract tier, ghi rõ các mục không áp dụng; mỗi state thực tế có test/evidence; với interactive/high-risk, critical interaction và error/recovery phải chạy được trước release.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Component có contract tỷ lệ với rủi ro. Minimal: mục đích, API, token, states áp dụng, responsive và acceptance. Interactive: thêm focus/keyboard/ARIA, event, errors và interaction tests. High-risk: thêm authorization/data integrity, rollback/retry, approval và evidence E2E. Không bắt một heading tĩnh phải có controlled/uncontrolled API; không tạo variant không có case.",
+      "title": "Component contract",
+      "verify": "Chọn một contract tier, ghi rõ các mục không áp dụng; mỗi state thực tế có test/evidence; với interactive/high-risk, critical interaction và error/recovery phải chạy được trước release.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/components.md",
+      "id": "CMP-002",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Audit trùng lặp theo hành vi; giải thích thay đổi công khai và chi phí migration.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Ưu tiên Button/Input/Select/Dialog/Toast/Tabs/Table/Badge/Tooltip/Card khi dự án cần; consumer thêm Image/Filter/Search, booking thêm Date/Time/Price. Không bắt buộc đúng 10, không gộp hai component chỉ vì giống hình; tái sử dụng khi hành vi, meaning và evolution phù hợp. Prop-driven và composable có thể cùng tồn tại với quy ước rõ.",
+      "title": "Tái sử dụng đúng ngữ nghĩa",
+      "verify": "Audit trùng lặp theo hành vi; giải thích thay đổi công khai và chi phí migration.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/components.md",
+      "id": "CMP-003",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Keyboard, click, async lỗi/thành công; đo hit area; kiểm tra button type trong form.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Button thực thi hành động, link điều hướng. Inline link trong văn bản mặc định gạch chân (chính sách nội bộ), hoặc dấu hiệu thị giác khác đáp ứng WCAG 1.4.1. Không ép gạch chân navigation/CTA dạng button nếu đã có dấu hiệu nhận diện. Nhãn động từ + đối tượng; ưu tiên một primary mỗi nhóm tác vụ, không cấm nhiều vùng độc lập. Focus/hover/active/disabled/loading có behavior rõ; loading chống submit trùng; disabled lý do nằm cạnh control, không phụ thuộc tooltip không focus được.",
+      "title": "Button và link",
+      "verify": "Keyboard, click, async lỗi/thành công; đo hit area; kiểm tra button type trong form.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/components.md",
+      "id": "CMP-004",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Kiểm tra tiếng Việt IME, autocomplete, lỗi, required, read-only, disabled, keyboard và screen reader.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Input/Select/Textarea có accessible name và instruction; chọn native theo nhu cầu. Money, date, search là pattern riêng, có thể dùng chung primitive. Không tự ép định dạng khi gõ gây mất caret, hỗ trợ IME/paste. Select nhiều lựa chọn cân nhắc search nếu giúp tìm.",
+      "title": "Field và lựa chọn",
+      "verify": "Kiểm tra tiếng Việt IME, autocomplete, lỗi, required, read-only, disabled, keyboard và screen reader.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/components.md",
+      "id": "CMP-005",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test focus/close/route, tab state, timeouts, live region; không dùng toast thay receipt quan trọng.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Dialog/Drawer/Sheet chọn theo task, không theo breakpoint cứng. Toast là feedback tạm thời; lỗi quan trọng hoặc hành động cần đọc phải tồn tại ở vùng nội dung; thông báo không che focus/CTA. Tabs có quan hệ panel và keyboard; tooltip chỉ bổ trợ.",
+      "title": "Overlay và feedback",
+      "verify": "Test focus/close/route, tab state, timeouts, live region; không dùng toast thay receipt quan trọng.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/components.md",
+      "id": "CMP-006",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Check semantic, overflow, mobile, image loading, no JS/slow network; contrast badge.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Card là nhóm nội dung, không biến cả card thành nested interactive. Badge có text, icon khi hữu ích; không giới hạn số loại tùy tiện. Ảnh có alt, aspect/dimensions, responsive; carousel có điều khiển và pause nếu autoplay. Thông tin quyết định hiện đúng vị trí.",
+      "title": "Card, badge, media",
+      "verify": "Check semantic, overflow, mobile, image loading, no JS/slow network; contrast badge.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/components.md",
+      "id": "CMP-007",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Test cả 3 density và zoom; thiết bị cảm ứng không dùng compact mặc định nếu thao tác khó.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Control comfortable 44px, compact desktop 36px, touch 48px; small control chỉ dùng khi phù hợp hit area WCAG. Label/body theo density. Không suy ra hit area từ kích thước icon; đừng giảm font cho vừa layout.",
+      "title": "Kích thước mặc định",
+      "verify": "Test cả 3 density và zoom; thiết bị cảm ứng không dùng compact mặc định nếu thao tác khó.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/content.md",
+      "id": "CNT-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "So sánh API/CMS/ERP, cache, bản dịch, source và trạng thái stale; kiểm tra record mẫu.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Giá, tồn kho, lịch, giờ mở cửa, số liệu KPI có source owner, timestamp/validity, đơn vị và phạm vi. Cùng thực thể + phạm vi + thời điểm + quyền phải nhất quán; số khác nhau giữa chi nhánh/thời điểm là hợp lệ khi ghi rõ. Không bịa review, SLA, hotline, giá, stock hoặc nguồn.",
+      "title": "Nguồn sự thật có phạm vi",
+      "verify": "So sánh API/CMS/ERP, cache, bản dịch, source và trạng thái stale; kiểm tra record mẫu.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/content.md",
+      "id": "CNT-002",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Review content theo ngữ cảnh, task test; link có đích và mô tả có nghĩa.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Viết ngắn, động từ cụ thể, nhãn thống nhất. Giá có currency, đơn vị, phí/thuế, điều kiện “từ”; ngày giờ có ngày/múi giờ khi cần. Thông báo lỗi có hành động tiếp theo; không đổ lỗi người dùng.",
+      "title": "Microcopy rõ ràng",
+      "verify": "Review content theo ngữ cảnh, task test; link có đích và mô tả có nghĩa.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/content.md",
+      "id": "CNT-003",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test vi-VN, locale thứ hai, text expansion, font fallback, RTL nếu cam kết, rounding/timezone/DST; locale switch giữ context.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Nếu hỗ trợ nhiều locale, toàn hành trình gồm validation, receipt, auth, chính sách và hỗ trợ phải đúng ngôn ngữ hoặc báo giới hạn rõ. Dùng locale-aware number/currency/date, timezone nguồn, định dạng số không nhập nhằng. Không suy luận timezone từ ngôn ngữ. Không ghép câu dịch bằng nối chuỗi.",
+      "title": "Ngôn ngữ và định dạng",
+      "verify": "Test vi-VN, locale thứ hai, text expansion, font fallback, RTL nếu cam kết, rounding/timezone/DST; locale switch giữ context.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/content.md",
+      "id": "CNT-004",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Test synonym, links, permission, sản phẩm ngừng bán và empty state.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Search/links tìm được nội dung thực sự cung cấp và được phép xem; bài viết nhắc đến hàng không bán không bắt buộc tạo trang giá giả. Review thật có nguồn/thời điểm; không sao chép PII vào ví dụ hoặc tracking.",
+      "title": "Discovery có chủ đích",
+      "verify": "Test synonym, links, permission, sản phẩm ngừng bán và empty state.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/dashboard.md",
+      "id": "DSH-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Đối chiếu dữ liệu mẫu với source; test timezone, thiếu data, filters, permission.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm"
+      ],
+      "requirement": "KPI có definition, đơn vị, phạm vi, timezone, kỳ, source và freshness; so sánh cùng kỳ đúng; null khác zero. Mốc dự báo/ước lượng phân biệt dữ liệu thực.",
+      "title": "KPI có định nghĩa",
+      "verify": "Đối chiếu dữ liệu mẫu với source; test timezone, thiếu data, filters, permission.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/dashboard.md",
+      "id": "DSH-002",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Test color blindness, contrast, keyboard/AT, small viewport, negative/outlier/missing values.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm"
+      ],
+      "requirement": "Chọn biểu đồ theo câu hỏi, axis/unit/legend rõ; tránh 3D, scale gây hiểu sai; bar thường bắt đầu zero, nếu khác giải thích. Màu không là tín hiệu duy nhất; cung cấp text summary/table cho thông tin quan trọng.",
+      "title": "Chart dễ đọc",
+      "verify": "Test color blindness, contrast, keyboard/AT, small viewport, negative/outlier/missing values.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/dashboard.md",
+      "id": "DSH-003",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Test drill-down, source mismatch, filters, one-widget failure, latency.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm"
+      ],
+      "requirement": "Click KPI dẫn đến danh sách cùng filter/context khi phù hợp; giữ kỳ/filter khi back. Hiển thị loading, error từng widget, partial data, stale timestamp; không blank toàn dashboard vì một widget lỗi.",
+      "title": "Drill-down và trạng thái",
+      "verify": "Test drill-down, source mismatch, filters, one-widget failure, latency.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "profiles/ecommerce.md",
+      "id": "ECM-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test search/filter, unavailable variant, cart price change, payment failure/unknown, duplicate và receipt.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "ecommerce"
+      ],
+      "requirement": "Product card/trang có tên, variant, giá/phạm vi, trạng thái, ảnh và thông tin quyết định; cart/checkout giữ cấu hình, tổng và phí rõ, xác nhận server trước payment. Guest checkout tùy nghiệp vụ, không ép tạo account nếu không cần.",
+      "title": "Discovery tới checkout",
+      "verify": "Test search/filter, unavailable variant, cart price change, payment failure/unknown, duplicate và receipt.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "profiles/ecommerce.md",
+      "id": "ECM-002",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Review tracking privacy, copy, actual catalog, RUM mobile/desktop và usability test.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "ecommerce"
+      ],
+      "requirement": "KPI discovery success, add-to-cart, completion, refund/error; không dark pattern, không countdown/review/stock giả. Public SEO chỉ cho nội dung có ích và đúng.",
+      "title": "Đo conversion đúng",
+      "verify": "Review tracking privacy, copy, actual catalog, RUM mobile/desktop và usability test.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "profiles/saas-erp-crm.md",
+      "id": "ENT-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test role/tenant switching, direct API, draft, multi-tab, filters, batch partial và latency.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm"
+      ],
+      "requirement": "Tenant/branch/team context rõ, list/detail/draft, saved views và quyền theo action; route/refresh không lộ dữ liệu. Table/filter/bulk/export có scope, audit, server validation.",
+      "title": "Workspace theo vai trò",
+      "verify": "Test role/tenant switching, direct API, draft, multi-tab, filters, batch partial và latency.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "profiles/saas-erp-crm.md",
+      "id": "ENT-002",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test simultaneous agents, handoff, retry, provider outage, revoked token, dedup, failed attachment và no permission.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm"
+      ],
+      "requirement": "Conversation có channel, customer identity/scope, ownership, unread, sync status, draft, message delivery state (queued/sent/delivered/failed chỉ khi provider báo), retry an toàn. Không nhầm sent với read; channel policy/consent theo API hiện hành, không hard-code window ngoài integration contract.",
+      "title": "CRM messaging",
+      "verify": "Test simultaneous agents, handoff, retry, provider outage, revoked token, dedup, failed attachment và no permission.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "profiles/saas-erp-crm.md",
+      "id": "ENT-003",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test stale, partial sync, duplicate mapping, missing entity, conflict và reconciliation.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm"
+      ],
+      "requirement": "Nguồn master record, mapping IDs, sync timestamp, pending/failed/conflict; giá/stock/customer không merge giả. Không cho AI hay CRM override ERP authority ngoài quy trình có quyền.",
+      "title": "ERP integration",
+      "verify": "Test stale, partial sync, duplicate mapping, missing entity, conflict và reconciliation.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "profiles/saas-erp-crm.md",
+      "id": "ENT-004",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Test đại diện vai trò, keyboard shortcuts, 1000+ rows, mobile fallback và RUM.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm"
+      ],
+      "requirement": "Đo time-to-task, error/rework, first response, resolution, batch latency và p95 nghiệp vụ theo baseline; không áp SEO cho private app. Mobile hỗ trợ tác vụ cam kết, không buộc toàn bộ power features giống desktop.",
+      "title": "Đo năng suất",
+      "verify": "Test đại diện vai trò, keyboard shortcuts, 1000+ rows, mobile fallback và RUM.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "governance/exceptions.md",
+      "id": "EXC-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Ghi rule ID, scope, lý do, nguồn và phê duyệt; không tự tuyên bố conformance khi vi phạm.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Luật/chính sách bảo mật và accessibility bắt buộc áp dụng (sàn bắt buộc: luật, chính sách của Host, Rule `SEC-*`, mọi Rule `A11Y-*` và mọi Rule có ánh xạ WCAG) > Luật dự án (`projectRules` trong `design.config.json`; không đổi kết quả verify) > các Rule còn lại của Framework: Core MUST > Profile/Pattern MUST tương thích > default SHOULD theo profile > MAY. Nếu MUST xung đột, dừng phần liên quan và yêu cầu owner quyết định; không tự chọn. WCAG exception đúng criterion khác exception nội bộ.",
+      "title": "Thứ tự ưu tiên",
+      "verify": "Ghi rule ID, scope, lý do, nguồn và phê duyệt; không tự tuyên bố conformance khi vi phạm.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "governance/exceptions.md",
+      "id": "EXC-002",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Audit exception register, expiry, reviewer, ticket và retest; expired không hợp lệ.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "MUST nội bộ chỉ exception có owner, lý do, tác động, mitigation, test, deadline và tracking; không được miễn nghĩa vụ luật/contract/WCAG đã cam kết. SHOULD lệch ghi trong PR khi có ảnh hưởng; MAY không cần duyệt riêng nếu trong policy.",
+      "title": "Ngoại lệ có hạn",
+      "verify": "Audit exception register, expiry, reviewer, ticket và retest; expired không hợp lệ.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "governance/exceptions.md",
+      "id": "EXC-003",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Triage bằng reproduction, scope, evidence, owner; release decision ghi rõ remaining risk.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "P0: mất dữ liệu, unauthorized disclosure, giao dịch sai nghiêm trọng, critical path không thể dùng; stop release. P1: task quan trọng bị cản trở hoặc requirement MUST fail; fix trước release trừ exception hợp lệ cho nội bộ. P2: vấn đề nhỏ/SHOULD; backlog theo risk. NOT RUN không được đánh PASS; N/A có lý do.",
+      "title": "Release gate và severity",
+      "verify": "Triage bằng reproduction, scope, evidence, owner; release decision ghi rõ remaining risk.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/feedback-states.md",
+      "id": "FDB-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test API 200 empty/403/500/offline, stale cache, filters; AT đọc trạng thái.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "First-run: giải thích và CTA nếu có; filtered-empty: giữ query/filter và clear; no-data thật: nêu phạm vi; forbidden: không lộ data; error/offline: retry hoặc phương án; stale: timestamp. Lapsed-user chỉ khi phù hợp. Illustration tùy chọn, không bắt buộc.",
+      "title": "Phân biệt trạng thái",
+      "verify": "Test API 200 empty/403/500/offline, stale cache, filters; AT đọc trạng thái.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/feedback-states.md",
+      "id": "FDB-002",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test timeout, partial failure, retry từng phần, cancel nếu backend hỗ trợ.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Có thể thao tác tiếp nếu an toàn; batch hiện count thành công/thất bại/pending, chỉ retry phần hợp lệ. Unknown commit cần đối soát; tránh false success. Progress xác định khi có số liệu, indeterminate khi không biết.",
+      "title": "Pending và partial",
+      "verify": "Test timeout, partial failure, retry từng phần, cancel nếu backend hỗ trợ.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/feedback-states.md",
+      "id": "FDB-003",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Test nhanh/chậm, layout shift, live region, focus và multiple messages.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Skeleton tương ứng layout, giữ dữ liệu cũ khi refresh nếu không gây hiểu sai; lỗi quan trọng ở content. Toast ngắn cho thông báo không quan trọng, có pause/close phù hợp; không đẩy thông báo liên tục cho screen reader.",
+      "title": "Không giật và không spam",
+      "verify": "Test nhanh/chậm, layout shift, live region, focus và multiple messages.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/foundations.md",
+      "id": "FND-001",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "No undeclared raw design literal, primitive usage (Framework or repo) or unknown token in supported CSS adapter; a token declared in an approved Token bridge (owner, a reviewer other than the owner, approval date, approved digest equal to the current bridge content) and mapped to a semantic or component role of the same type is a valid token, not an unknown token; a repo that uses a Token bridge gets at most NO_NEW_ISSUES (TOKEN_BRIDGE_ACTIVE), never PASS; exceptions explicit and unexpired.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Màu, typography, khoảng cách, radius, border, shadow, motion, lớp overlay dùng token đã được phê duyệt. Primitive giữ giá trị; semantic mang ý nghĩa; component alias semantic khi cần. Không dùng primitive trực tiếp trong UI sản phẩm. Ngoại lệ: giá trị do dữ liệu sinh, CSS cấu trúc, hình ảnh brand, thuật toán đồ thị hoặc platform API; ghi quyết định và kiểm tra an toàn.\n\nToken khai trong Token bridge đã được phê duyệt (có người sở hữu, người duyệt khác người sở hữu, ngày duyệt, và digest đã duyệt khớp nội dung hiện tại của Token bridge) và ánh xạ tới vai trò semantic hoặc component cùng kiểu là token đã được phê duyệt. Sửa ánh xạ sau khi duyệt làm phê duyệt hết hiệu lực. Dùng trực tiếp primitive của Framework hay của repo vẫn vi phạm. Token bridge không miễn accessibility. Token bridge chưa có ánh xạ nào không ảnh hưởng kết quả.\n\nÁp dụng cho repo cũ: token đã bridge và đã phê duyệt không sinh Issue; repo dùng Token bridge nhận `NO_NEW_ISSUES`, không nhận `PASS`. Lý do: phê duyệt là dữ liệu do repo tự ghi mà Framework không kiểm được ai đã duyệt; repo chỉ nhận `PASS` khi dùng token của Framework.",
+      "title": "Token và nguồn chuẩn",
+      "verify": "Build token; kiểm tra diff CSS/JS; không có literal thiết kế mới ngoài nguồn token hoặc ngoại lệ ghi nhận.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/foundations.md",
+      "id": "FND-002",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Kiểm tra từng cặp màu thực tế trong mọi theme và state; xem cả gamut, alpha, nền và màu trong forced colors.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Dùng neutral, brand và success/warning/danger/info khi có nhu cầu; thang brand và neutral 50–950 là mẫu 11 bước. OKLCH hỗ trợ thiết kế palette nhưng không đảm bảo gamut, độ đồng đều tuyệt đối hay contrast. Màu trạng thái có foreground/background/border theo vai trò; không đồng nhất brand và info chỉ vì cùng xanh.",
+      "title": "Palette có mục đích",
+      "verify": "Kiểm tra từng cặp màu thực tế trong mọi theme và state; xem cả gamut, alpha, nền và màu trong forced colors.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/foundations.md",
+      "id": "FND-003",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Chạy contrast matrix và kiểm tra control trên surface thực; không thay border control bằng divider.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Border trang trí khác border control và focus ring. Khi boundary cần để nhận diện input/control, dùng semantic control border đạt non-text contrast với nền liền kề. Disabled có ngoại lệ WCAG nhưng vẫn cần dễ hiểu.",
+      "title": "Phân biệt border",
+      "verify": "Chạy contrast matrix và kiểm tra control trên surface thực; không thay border control bằng divider.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/foundations.md",
+      "id": "FND-004",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Test resize 200%, text spacing, tiếng Việt có dấu, số tabular và nội dung dài; so sánh 14/16px bằng task test.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Thang 12/14/16/18/20/24/30/36/48 CSS px tương đương ở root 16px, là thang thực dụng (không gọi là tỷ lệ 1.25 chính xác). Body 16px mặc định, compact desktop 14px khi đọc được; caption 12px chỉ cho thông tin phụ. Dùng rem cho text, line-height không đơn vị, weight có chủ đích, font hỗ trợ tiếng Việt; ưu tiên 1–2 family nhưng cho phép fallback đa ngôn ngữ.",
+      "title": "Typography semantic",
+      "verify": "Test resize 200%, text spacing, tiếng Việt có dấu, số tabular và nội dung dài; so sánh 14/16px bằng task test.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/foundations.md",
+      "id": "FND-005",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Review layout ở compact/comfortable/touch; không cắt dấu hoặc chồng nội dung.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Base 4px, spacing 0/2/4/8/12/16/24/32/48/64/96; 2px dùng cho vi chi tiết. Radius 4/8/12/16/full, shadow 3 mức tham khảo; không dùng shadow thay boundary cần contrast. Semantic cho control, card, section, density. Dòng văn dài 45–75 ký tự là heuristic, không bắt buộc trên mobile, bảng, CJK.",
+      "title": "Spacing, radius, shadow",
+      "verify": "Review layout ở compact/comfortable/touch; không cắt dấu hoặc chồng nội dung.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/foundations.md",
+      "id": "FND-006",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Kiểm thử reduced motion, nested overlay, focus, vùng cuộn; không có overlay che thao tác chính.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Motion 0/100/200/300ms mặc định, có easing token; tôn trọng reduced motion, tránh flash nguy hiểm và chuyển động không cần thiết. Dùng lớp overlay có chủ đích, ưu tiên top layer native khi phù hợp; z-index không tự giải quyết stacking context.",
+      "title": "Motion và overlay",
+      "verify": "Kiểm thử reduced motion, nested overlay, focus, vùng cuộn; không có overlay che thao tác chính.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/foundations.md",
+      "id": "FND-007",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Each declared tuple builds; nested full scopes match resolved JSON; sibling isolation and reset verified.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Consumer chọn mode theo scope; package phải export và verify mọi mode trong capability contract. Light là mặc định; dark, high contrast/forced colors tùy nền tảng. Theme đổi alias semantic, density đổi kích thước không làm đổi ý nghĩa. Không ép dark bằng filter invert. Giữ tùy chọn người dùng nếu có.",
+      "title": "Theme và density độc lập",
+      "verify": "Build toàn bộ tổ hợp mode đã công bố; browser xác minh alias trong scope đầy đủ và reset, sibling isolation; consumer chỉ khai báo mode được test; không đánh đồng compact với touch.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/forms.md",
+      "id": "FRM-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test required, invalid, server error, keyboard và AT; lỗi summary đưa focus hợp lý.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Label, required/instructions, input, helper/error liên kết; lỗi inline và summary có link tới field khi nhiều lỗi. Nêu cách sửa, không báo lỗi chỉ bằng màu. Giữ dữ liệu đúng đã nhập.",
+      "title": "Anatomy và lỗi",
+      "verify": "Test required, invalid, server error, keyboard và AT; lỗi summary đưa focus hợp lý.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/forms.md",
+      "id": "FRM-002",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Test IME/paste, blur, async race, repeated submit và error correction.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Validation khi blur/submit mặc định; validate live khi có ích như password criteria, sau lỗi sửa hoặc search. Không báo đỏ khi IME/gõ chưa xong; debounce async và loại bỏ kết quả stale. Submit thường enable để chỉ ra lỗi; disabled khi rủi ro/pending và có lý do.",
+      "title": "Timing validation",
+      "verify": "Test IME/paste, blur, async race, repeated submit và error correction.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/forms.md",
+      "id": "FRM-003",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test back, refresh, expired auth, timeout, success, duplicate, missing receipt.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Form dài giữ state giữa bước, progress khi hữu ích, save/resume an toàn. Thành công quan trọng có receipt/trạng thái rõ, dữ liệu và bước tiếp theo đã được xác minh; không hứa SLA không có.",
+      "title": "State và completion",
+      "verify": "Test back, refresh, expired auth, timeout, success, duplicate, missing receipt.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/forms.md",
+      "id": "FRM-004",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Test leading zero, paste, invalid date, locale/currency và lịch sử nhập.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Money nhập theo locale, decimal precision theo currency; date hỗ trợ nhập/keyboard phù hợp, timezone rõ; phone có tel/autocomplete, không giả định mọi số 10 chữ số nếu quốc tế. Không dùng type=number cho mã định danh có leading zero.",
+      "title": "Dữ liệu chuyên biệt",
+      "verify": "Test leading zero, paste, invalid date, locale/currency và lịch sử nhập.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "governance/contribution.md",
+      "id": "GOV-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Review RFC, owner approval, change record và release notes.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Repo chỉ định owner (design/engineering), reviewer accessibility/security theo phạm vi; RFC nêu problem, alternatives, contract, impact, test, migration và rollback. Không thay shared token/component âm thầm.",
+      "title": "Ownership và quyết định",
+      "verify": "Review RFC, owner approval, change record và release notes.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "governance/contribution.md",
+      "id": "GOV-002",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Diff API/tokens, visual regression, consumer test, migration notes, version pin và rollback.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "SemVer theo public API và contract đã công bố: breaking → major; backward-compatible addition → minor; compatible fix → patch. Đổi giá trị token có thể breaking nếu làm vỡ layout/contrast/contract; đánh giá visual/behavior impact, không mặc định patch. Deprecation có replacement, thời hạn/alias khi khả thi.",
+      "title": "Versioning theo compatibility",
+      "verify": "Diff API/tokens, visual regression, consumer test, migration notes, version pin và rollback.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "governance/contribution.md",
+      "id": "GOV-003",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Audit import/dependency, CI drift, consumer feedback, baseline và migration milestones.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Chọn package/registry hoặc vendored theo repo; pin version, generated assets reproducible, mapping Figma-code nếu dùng. Đo coverage, violations, duplicate, adoption và time-to-ship; không đo số component đơn thuần.",
+      "title": "Adoption và phân phối",
+      "verify": "Audit import/dependency, CI drift, consumer feedback, baseline và migration milestones.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "governance/contribution.md",
+      "id": "GOV-004",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Review artifact và acceptance criteria; ghi unresolved findings.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Feedback nêu điểm mạnh cụ thể, vấn đề/tác động, rule ID hoặc test evidence, đề xuất và quyết định. Severity P0/P1/P2 theo tác động chứ không mặc định mọi lỗi visual P0.",
+      "title": "Review dựa bằng chứng",
+      "verify": "Review artifact và acceptance criteria; ghi unresolved findings.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/interaction.md",
+      "id": "INT-001",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test slow/failed network, empty thật, forbidden, duplicate, unknown outcome; mapping API → UI.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Xác định initial, loading, success, empty, error, unauthorized, offline/stale, pending và partial khi có thể xảy ra; không gọi timeout là thất bại chắc chắn khi server có thể đã commit. Chỉ báo success sau xác nhận thích hợp.",
+      "title": "State machine",
+      "verify": "Test slow/failed network, empty thật, forbidden, duplicate, unknown outcome; mapping API → UI.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/interaction.md",
+      "id": "INT-002",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test cancel, deny, partial, retry, undo sau commit, double-click và timeout.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Phân loại reversible/irreversible, phạm vi, quyền và chi phí. Hành động thấp rủi ro có thể dùng undo; rủi ro cao cần preview/confirm hậu quả, lựa chọn an toàn và audit. Không mô tả undo nếu server không hỗ trợ.",
+      "title": "Hành động rủi ro",
+      "verify": "Test cancel, deny, partial, retry, undo sau commit, double-click và timeout.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/interaction.md",
+      "id": "INT-003",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test refresh/back/session expiry/concurrency; xem retention và shared-device logout.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Giữ input/filter/draft khi retry hoặc quay lại, báo unsaved changes hoặc autosave phù hợp dữ liệu nhạy cảm. Không lưu bí mật vào local storage. Không tự động ghi đè dữ liệu người khác.",
+      "title": "Không mất công việc",
+      "verify": "Test refresh/back/session expiry/concurrency; xem retention và shared-device logout.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/interaction.md",
+      "id": "INT-004",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Thử mạng nhanh/chậm; kiểm tra live region, focus, copy lỗi và recovery.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Skeleton khi cấu trúc biết trước, spinner/progress có tên khi cần; không flicker hoặc chặn toàn màn hình nếu có thể làm việc khác. Feedback gần tác vụ, dùng status phù hợp; error nói điều gì xảy ra và bước tiếp theo, không lộ stack trace.",
+      "title": "Feedback vừa đủ",
+      "verify": "Thử mạng nhanh/chậm; kiểm tra live region, focus, copy lỗi và recovery.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/interaction.md",
+      "id": "INT-005",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Test route, deep link, back/forward, keyboard, long labels và permission change.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Điều hướng theo kiến trúc thông tin và tác vụ; breadcrumb khi giúp định vị, back giữ context, deep link khi phù hợp. Global search/command palette và Ctrl/Cmd+K là tùy tính năng; không xung đột OS/browser/AT.",
+      "title": "Navigation và phím tắt",
+      "verify": "Test route, deep link, back/forward, keyboard, long labels và permission change.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "profiles/landing-content.md",
+      "id": "LND-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test links, form, heading/AT, long text, language và mobile.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "landing-content"
+      ],
+      "requirement": "Heading/landmark rõ, CTA mô tả đích, claims/giá/review có nguồn, form có privacy notice thích hợp; không fake scarcity hay blocking overlay.",
+      "title": "Nội dung thật và CTA",
+      "verify": "Test links, form, heading/AT, long text, language và mobile.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "profiles/landing-content.md",
+      "id": "LND-002",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Test crawl/index config, slow network, source truth; không mở private content để lấy SEO.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "landing-content"
+      ],
+      "requirement": "SEO technical có phạm vi public, metadata/canonical/structured data chính xác, performance budget LCP/CLS/INP; llms.txt chỉ khi consumer yêu cầu.",
+      "title": "Public discoverability",
+      "verify": "Test crawl/index config, slow network, source truth; không mở private content để lấy SEO.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/media-banner.md",
+      "id": "MED-001",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Đo layout ở 320/390/768/1280/1440; ảnh đủ resolution theo DPR/budget, không stretch/crop ngoài safe area; CTA và heading không bị che.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "landing-content",
+        "ecommerce",
+        "booking-services"
+      ],
+      "requirement": "Phân biệt logical display size, source pixels, aspect ratio, DPR, safe area và art direction. Hero homepage desktop 440–640 CSS px cao, mobile 240–360; campaign 240–400 / 160–260; category 160–280 / 120–200. Đây là điểm khởi đầu, không phải cap; nội dung dài có thể làm tăng chiều cao. ERP notice tự co theo tác vụ.\n\nFull container hoặc full bleed theo chủ đích; ví dụ placement 1440×480 và 390×280 có thể dùng asset 2880×960 và 780×560 ở DPR 2 nếu budget cho phép. Không dùng cùng crop nếu mất subject. Không tự động lấy kích thước website làm kích thước Facebook cover; kiểm tra spec nền tảng và preview desktop/mobile tại thời điểm xuất.",
+      "title": "Kích thước hiển thị và ảnh nguồn",
+      "verify": "Đo layout ở 320/390/768/1280/1440; ảnh đủ resolution theo DPR/budget, không stretch/crop ngoài safe area; CTA và heading không bị che.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/media-banner.md",
+      "id": "MED-002",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Lưu license/owner evidence hoặc chưa duyệt; test asset thật, alt, crop, contrast, CLS/LCP và keyboard.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "landing-content",
+        "ecommerce",
+        "booking-services"
+      ],
+      "requirement": "Ảnh có quyền sử dụng và provenance; không đưa PII vào demo. Alt đúng mục đích, decorative alt rỗng; thông điệp/CTA quan trọng bằng HTML. Đặt width/height hoặc aspect-ratio để giữ chỗ, srcset/sizes hoặc picture cho crop; lazy-load dưới fold, đo LCP trước preload. Carousel nếu dùng có pause/keyboard và reduced motion.",
+      "title": "Nội dung, quyền sử dụng và hiệu năng ảnh",
+      "verify": "Lưu license/owner evidence hoặc chưa duyệt; test asset thật, alt, crop, contrast, CLS/LCP và keyboard.",
+      "wcag": [
+        "1.1.1",
+        "2.2.2"
+      ]
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/native-mobile.md",
+      "id": "NAT-001",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Trên iOS/Android thật: font scaling, orientation, safe area, target size, AT; native adapter chưa được công bố ở RC này.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "native"
+      ],
+      "profiles": [
+        "mobile-pos"
+      ],
+      "requirement": "Giữ semantic roles; ánh xạ kích thước logical sang pt/dp theo platform và design, không khẳng định CSS px bằng kích thước vật lý. Dùng Dynamic Type/font scaling, VoiceOver/TalkBack, native safe area/keyboard, haptic chỉ bổ trợ.",
+      "title": "Ánh xạ theo platform",
+      "verify": "Trên iOS/Android thật: font scaling, orientation, safe area, target size, AT; native adapter chưa được công bố ở RC này.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/navigation.md",
+      "id": "NAV-001",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Test route direct/back, active, permission, long labels, mobile và keyboard.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Top nav/sidebar/tab/workspace theo task, số section và vai trò. Không giới hạn cứng 7 mục. Nhãn rõ, active state, route thật, breadcrumb nếu có phân cấp, back giữ filter/scroll khi phù hợp.",
+      "title": "IA và điều hướng",
+      "verify": "Test route direct/back, active, permission, long labels, mobile và keyboard.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/navigation.md",
+      "id": "NAV-002",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test query rỗng, IME, race, Enter/Escape, permission, no results; không ép Ctrl+K cho local search.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Label và scope rõ, loading/empty/error khác nhau; kết quả async chống stale, keyboard phù hợp widget (combobox/dialog nếu dùng). Không highlight bằng màu đơn độc, không lộ dữ liệu restricted qua count/suggestion. Recent/popular tùy privacy.",
+      "title": "Search accessible",
+      "verify": "Test query rỗng, IME, race, Enter/Escape, permission, no results; không ép Ctrl+K cho local search.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/navigation.md",
+      "id": "NAV-003",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Test combined filters, reset, pagination, no results, query performance, keyboard và privacy.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Hiện filter đã áp dụng, clear, count nếu biết, sort/pagination; mobile có panel phù hợp. Filter range có input/đơn vị thay cho slider-only. Apply tức thời hoặc nút Apply theo chi phí query; lưu state trong URL nếu không chứa thông tin nhạy cảm.",
+      "title": "Filters có thể phục hồi",
+      "verify": "Test combined filters, reset, pagination, no results, query performance, keyboard và privacy.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/notifications.md",
+      "id": "NTF-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test retry/duplicate, permission revoked, stale/deleted target, read/unread nhiều tab và screen reader.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "ecommerce",
+        "booking-services",
+        "ai-native"
+      ],
+      "requirement": "Mỗi event có type, time, actor/source, state và deep link được kiểm quyền; read/unread không đồng nghĩa nghiệp vụ completed. Dedup theo event ID; thông báo quan trọng tồn tại đến khi xử lý.",
+      "title": "Thông báo có nguồn và quyền",
+      "verify": "Test retry/duplicate, permission revoked, stale/deleted target, read/unread nhiều tab và screen reader.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/notifications.md",
+      "id": "NTF-002",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Test mute/category preferences, timezone quiet hours và không gửi trùng; review notification volume.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "ecommerce",
+        "booking-services",
+        "ai-native"
+      ],
+      "requirement": "Phân biệt operational critical, action required, FYI; tùy chọn kênh, quiet hours và tần suất khi áp dụng; không ẩn cảnh báo an toàn bắt buộc.",
+      "title": "Preferences và mức ưu tiên",
+      "verify": "Test mute/category preferences, timezone quiet hours và không gửi trùng; review notification volume.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/data-operations.md",
+      "id": "OPS-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test encoding/locale, invalid headers, duplicate rows, large file, partial failure/retry.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "ecommerce",
+        "mobile-pos"
+      ],
+      "requirement": "Nêu format/schema/limit, sample file synthetic; validate mapping và preview, báo lỗi theo dòng/cột, quyết định all-or-nothing hay partial, dedup và idempotency. Không commit trước khi user biết phạm vi.",
+      "title": "Import có preview",
+      "verify": "Test encoding/locale, invalid headers, duplicate rows, large file, partial failure/retry.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/data-operations.md",
+      "id": "OPS-002",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test quyền đổi giữa request/download, large export, expiry, formula escaping.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "ecommerce",
+        "mobile-pos"
+      ],
+      "requirement": "Nêu scope/filters/cột/định dạng, thời gian tạo, queued/progress/download expiry; kiểm tra authorization tại generate và download, không log file contents; CSV injection được xử lý.",
+      "title": "Export đúng quyền",
+      "verify": "Test quyền đổi giữa request/download, large export, expiry, formula escaping.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/data-operations.md",
+      "id": "OPS-003",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test invalid transition, approval reject, concurrent approval, revoked permission, audit visibility.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "ecommerce",
+        "mobile-pos"
+      ],
+      "requirement": "Status transitions có role/guard, owner, next action; approval tách requester/approver khi yêu cầu, audit before/after phù hợp privacy; history có timezone và source. Không để client tự chuyển state ngoài contract.",
+      "title": "Workflow và audit",
+      "verify": "Test invalid transition, approval reject, concurrent approval, revoked permission, audit visibility.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/performance.md",
+      "id": "PERF-001",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "RUM/CrUX nếu đủ mẫu; ghi thời kỳ, device, route, p75, sample count. Lab chạy nhiều lần cùng profile, lưu median và raw.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Mục tiêu tốt: LCP ≤2.5s, INP ≤200ms, CLS ≤0.1, field p75 tách mobile/desktop và phạm vi route/origin phù hợp. Nếu thiếu mẫu, ghi insufficient data, không suy ra PASS. Lab LCP/CLS hữu ích để debug; TBT ≤200ms là budget lab khởi đầu, không phải INP.",
+      "title": "Core Web Vitals",
+      "verify": "RUM/CrUX nếu đủ mẫu; ghi thời kỳ, device, route, p75, sample count. Lab chạy nhiều lần cùng profile, lưu median và raw.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/performance.md",
+      "id": "PERF-002",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Approved production budget with metric/threshold/method and owner exists; measured results meet budget or release held.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Mọi production scope phải có budget, method và owner. Lighthouse performance ≥90 là mục tiêu tùy profile, không phải chuẩn WCAG hay gate tuyệt đối mọi trang. Đặt budget bundle, request, long task và regression theo baseline; ERP đo time-to-task, p95 API, filter/scroll/submit latency, startup/cold cache. Không đặt số KiB unused JS chung cho mọi ứng dụng.",
+      "title": "Budget theo nghiệp vụ",
+      "verify": "Lưu baseline và budget trước khi merge; so sánh cùng device/network/fixtures; điều tra regression vượt budget.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/performance.md",
+      "id": "PERF-003",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Network waterfall, bundle analyzer, cache-control test, reload/slow network, logout và stale data.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Giảm JS không cần; tránh layout shift do media; chỉ ưu tiên/preload LCP khi đo thấy cần. Cache dài immutable cho asset có hash, không cache dữ liệu riêng tư/shared response tùy tiện. Bảo vệ session và dữ liệu khi offline.",
+      "title": "Tài nguyên và cache an toàn",
+      "verify": "Network waterfall, bundle analyzer, cache-control test, reload/slow network, logout và stale data.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/performance.md",
+      "id": "PERF-004",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Kiểm tra URL public/indexability, structured data, sitemap khi dùng; private route yêu cầu auth thật. Xem [Google AI search guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Chỉ public content cần index mới áp dụng SEO: title, canonical, crawl/index, structured data đúng nội dung và accessibility. Private app không cần điểm SEO 100; noindex không thay authorization. llms.txt tùy consumer thật; Google Search không dùng nó như tín hiệu xếp hạng.",
+      "title": "SEO có phạm vi",
+      "verify": "Kiểm tra URL public/indexability, structured data, sitemap khi dùng; private route yêu cầu auth thật. Xem [Google AI search guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "profiles/mobile-pos.md",
+      "id": "POS-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test thiết bị thật, one-hand/touch/gloves nếu liên quan, scanner unplug, orientation, zoom/AT.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "mobile-pos"
+      ],
+      "requirement": "Hit area phù hợp nền tảng; thao tác chính không bị keyboard/safe area che, đọc dưới ánh sáng thực tế, barcode scanner/keyboard có fallback nhập tay; trạng thái thiết bị rõ.",
+      "title": "Touch và môi trường quầy",
+      "verify": "Test thiết bị thật, one-hand/touch/gloves nếu liên quan, scanner unplug, orientation, zoom/AT.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "profiles/mobile-pos.md",
+      "id": "POS-002",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test duplicate payment, disconnect, unknown transaction, refund, printer failure, cash rounding và logout.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "mobile-pos"
+      ],
+      "requirement": "Giá/thuế/discount/payment/reprint có trạng thái đúng; offline queue chỉ khi nghiệp vụ cho phép, reconcile trước retry, không đánh dấu paid khi chưa xác nhận; shared login/role/receipt bảo mật.",
+      "title": "Giao dịch và offline",
+      "verify": "Test duplicate payment, disconnect, unknown transaction, refund, printer failure, cash rounding và logout.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "profiles/mobile-pos.md",
+      "id": "POS-003",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Usability test nhân viên, stress test và kiểm tra theo ca.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "mobile-pos"
+      ],
+      "requirement": "Đo time-to-sale, error/correction, queue wait và offline recovery; chế độ compact chỉ khi phù hợp input và accessibility.",
+      "title": "Năng suất",
+      "verify": "Usability test nhân viên, stress test và kiểm tra theo ca.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/print-documents.md",
+      "id": "PRT-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Đối chiếu tổng và ID với server; test unauthorized export, bản nhiều trang, locale và draft/final.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "ecommerce",
+        "booking-services",
+        "mobile-pos"
+      ],
+      "requirement": "Print/export dùng dữ liệu chính thức, locale, currency, timezone, số tài liệu và version; phân biệt draft/final. Phạm vi xuất và quyền được server kiểm; không làm lộ dữ liệu qua print CSS.",
+      "title": "Tài liệu chính thức và bản nháp",
+      "verify": "Đối chiếu tổng và ID với server; test unauthorized export, bản nhiều trang, locale và draft/final.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/print-documents.md",
+      "id": "PRT-002",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Kiểm A4/receipt theo thiết bị, print preview và PDF thật, text dài, trang tiếp theo và contrast grayscale.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "ecommerce",
+        "booking-services",
+        "mobile-pos"
+      ],
+      "requirement": "Ẩn navigation không thiết yếu; không cắt cột, lặp header bảng, tránh chia một hàng khi có thể, page breaks có chủ đích. Mã QR/watermark nếu cần nghiệp vụ; PDF accessibility theo yêu cầu sản phẩm.",
+      "title": "Bố cục in và PDF",
+      "verify": "Kiểm A4/receipt theo thiết bị, print preview và PDF thật, text dài, trang tiếp theo và contrast grayscale.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/operational-recovery.md",
+      "id": "REC-001",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test mất mạng trước/sau commit, resume, concurrent update; không tạo transaction trùng.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Không coi queued/offline là committed; hiển thị last sync, conflict, retry idempotent, hạn chế thao tác không thể bảo đảm an toàn khi offline. Giữ draft theo policy dữ liệu.",
+      "title": "Offline và trạng thái commit",
+      "verify": "Test mất mạng trước/sau commit, resume, concurrent update; không tạo transaction trùng.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/operational-recovery.md",
+      "id": "REC-002",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Test undo hết hạn, quyền thay đổi, server failure và history.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Undo cho hành động đảo ngược được, xác nhận rủi ro cho irreversible. Audit log không thể bị xóa bởi undo giao diện; phân biệt undo local draft với compensation server.",
+      "title": "Undo và lịch sử",
+      "verify": "Test undo hết hạn, quyền thay đổi, server failure và history.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/operational-recovery.md",
+      "id": "REC-003",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test midnight/timezone, locale vi-VN, rounding, số âm, empty/zero và tổng server.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Lưu instant/timezone và currency code theo contract; hiển thị Intl/localization, không parse chuỗi hiển thị làm nguồn chính thức. Đơn vị, làm tròn, kỳ và thời gian dữ liệu phải rõ.",
+      "title": "Ngày, giờ, số và tiền",
+      "verify": "Test midnight/timezone, locale vi-VN, rounding, số âm, empty/zero và tổng server.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/responsive.md",
+      "id": "RSP-001",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Viewport 320/390/768/1280/1440 no global horizontal scroll; intended table region scrolls.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Không có page-level horizontal overflow ngoài nội dung thực sự cần hai chiều theo WCAG. Với bảng/chart/map, vùng cuộn cục bộ có tên/hướng dẫn, focus và cách tiếp cận thông tin; không cắt dữ liệu.",
+      "title": "Reflow có kiểm soát",
+      "verify": "Test 320, 360/390, 768, 1024, 1280, 1440 và zoom; kiểm tra scrollbar cục bộ và keyboard.",
+      "wcag": [
+        "1.4.10"
+      ]
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/responsive.md",
+      "id": "RSP-002",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Test device/viewport thật, pointer coarse/fine, landscape, split view, long text và density.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Consumer/booking ưu tiên mobile; ERP thường desktop; POS ưu tiên touch; xác nhận bằng nghiên cứu. Grid 4/12 cột là mặc định, không ép mọi layout. Chuyển đổi card/table/sheet/dialog dựa tác vụ.",
+      "title": "Thiết bị ưu tiên",
+      "verify": "Test device/viewport thật, pointer coarse/fine, landscape, split view, long text và density.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/responsive.md",
+      "id": "RSP-003",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Cuộn đầu/cuối, focus trường cuối, mở keyboard, zoom, xoay màn hình.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Sticky header, bottom CTA, FAB, safe area, bàn phím ảo và overlay không che dữ liệu/điều khiển cần dùng. Tôn trọng vùng an toàn và vùng cuộn.",
+      "title": "Không che tác vụ",
+      "verify": "Cuộn đầu/cuối, focus trường cuối, mở keyboard, zoom, xoay màn hình.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/responsive.md",
+      "id": "RSP-004",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Test Safari/Android theo matrix, download size và network waterfall; không lazy-load LCP.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Input text mobile 16px mặc định để giảm zoom focus không mong muốn ở Safari; không chặn zoom. Dùng inputmode/autocomplete phù hợp; ảnh srcset/sizes, width/height, ưu tiên tài nguyên LCP thực tế, lazy ảnh dưới fold. Không mặc định preload mọi hero.",
+      "title": "Form và tài nguyên",
+      "verify": "Test Safari/Android theo matrix, download size và network waterfall; không lazy-load LCP.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/responsive.md",
+      "id": "RSP-005",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Hero fits available width; heading and CTA visible, no clipping at tested widths and text enlargement.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Banner/ảnh không được làm mất nội dung, CTA hoặc chức năng khi đổi viewport. Không áp đặt chiều cao marketing lên workspace. Dùng nguyên tắc responsive chung; kích thước, safe area, crop và art direction xem [Media & banner](../patterns/media-banner.md).",
+      "title": "Media responsive theo ngữ cảnh",
+      "verify": "So sánh khung hiển thị với container; tại viewport 320/390/768/1280/1440 không có overflow ngoài vùng cuộn được duyệt, CTA còn sử dụng được, ảnh quan trọng không bị crop ngoài chủ đích.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/realtime.md",
+      "id": "RTL-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test offline, reconnect, duplicate/out-of-order event, missed updates và stale display.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "ai-native"
+      ],
+      "requirement": "Hiển thị connected/reconnecting/offline/stale khi ảnh hưởng quyết định, last sync; reconnect dùng cursor/snapshot để bắt event thiếu; deduplicate event ID, reconcile order. Không coi optimistic local là server-confirmed.",
+      "title": "Connection và sync",
+      "verify": "Test offline, reconnect, duplicate/out-of-order event, missed updates và stale display.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/realtime.md",
+      "id": "RTL-002",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test hai agent mở/sửa/gửi, handoff, permission revoke và stale ownership.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "ai-native"
+      ],
+      "requirement": "Ownership/assignment/lock có server authority, không silent overwrite. Khi version conflict, giữ bản nháp, show thay đổi và reload/merge/retry an toàn.",
+      "title": "Conflict và ownership",
+      "verify": "Test hai agent mở/sửa/gửi, handoff, permission revoke và stale ownership.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/realtime.md",
+      "id": "RTL-003",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Test bàn phím, resize, new event khi đang đọc/soạn, navigation và mobile fallback.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "ai-native"
+      ],
+      "requirement": "Split pane/list/detail, resizable với alternative; giữ scroll/selection/draft khi chuyển hội thoại. Unread/count theo quy ước server, không cướp focus khi tin mới đến; notification có mute/priority.",
+      "title": "Workspace hiệu quả",
+      "verify": "Test bàn phím, resize, new event khi đang đọc/soạn, navigation và mobile fallback.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/security-privacy.md",
+      "id": "SEC-001",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test direct URL/API, quyền ngang/dọc, tenant khác, revoked permission và session hết hạn.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Deny-by-default, least privilege, kiểm tra quyền server cho từng object/action/tenant, kể cả export/search/AI. Không xem hidden/disabled UI là security. Không lộ tên, số lượng hoặc dữ liệu hạn chế qua lỗi và cache.",
+      "title": "Authorization thực",
+      "verify": "Test direct URL/API, quyền ngang/dọc, tenant khác, revoked permission và session hết hạn.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/security-privacy.md",
+      "id": "SEC-002",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test click lặp, retry, replay, race, timeout-after-commit và lỗi validation server.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Client validation hỗ trợ UX; server validation là nguồn quyết định. Mutations nhạy cảm dùng idempotency/dedup theo contract, kiểm tra giá/stock/quyền/version tại commit; request timeout có reconcile trước retry, không double charge/send.",
+      "title": "Validation và idempotency",
+      "verify": "Test click lặp, retry, replay, race, timeout-after-commit và lỗi validation server.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/security-privacy.md",
+      "id": "SEC-003",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Kiểm tra telemetry, URL, logs, local storage, exports, screenshots, third parties; dùng synthetic fixtures.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Chỉ thu thập dữ liệu cần; mask PII phù hợp, log tối thiểu, retention và deletion có owner. Session recording/analytics không ghi password, token, nội dung nhạy cảm; consent và quyền theo yêu cầu pháp lý/sản phẩm. Không đưa PII thật vào prompt/test/screenshot.",
+      "title": "Privacy by design",
+      "verify": "Kiểm tra telemetry, URL, logs, local storage, exports, screenshots, third parties; dùng synthetic fixtures.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/security-privacy.md",
+      "id": "SEC-004",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test logout, timeout, browser back, shared POS, stale permission, reauth và audit correlation.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Giải thích session expired và re-auth; giữ bản nháp an toàn khi có thể, không giữ secrets trên shared device. Không hiển thị chi tiết kỹ thuật nhạy cảm. Hành động high-risk cần xác nhận/re-auth theo threat model, audit server.",
+      "title": "Session và recovery",
+      "verify": "Test logout, timeout, browser back, shared POS, stale permission, reauth và audit correlation.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/security-privacy.md",
+      "id": "SEC-005",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test hai người sửa, out-of-order events, reconnect, rollback, partial batch, reconciliation.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Optimistic UI chỉ khi rollback/reconcile được; giao dịch quan trọng hiển thị pending/confirmed/unknown đúng trạng thái. Phát hiện write conflict bằng version/ETag hoặc cơ chế tương đương; cho reload/merge, không silently overwrite. Audit bất biến phù hợp nghiệp vụ.",
+      "title": "Integrity và concurrency",
+      "verify": "Test hai người sửa, out-of-order events, reconnect, rollback, partial batch, reconciliation.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/data-table.md",
+      "id": "TBL-001",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test AT header/sort, row ID, long content, numeric locale, keyboard, zoom.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "mobile-pos"
+      ],
+      "requirement": "Caption/name, header có association, đơn vị và sort accessible. Số canh phải khi so sánh, null/zero/unknown phân biệt; stable row ID. Grid edit có navigation mode/edit mode và keyboard contract, không thêm role grid cho bảng tĩnh.",
+      "title": "Cấu trúc và định dạng",
+      "verify": "Test AT header/sort, row ID, long content, numeric locale, keyboard, zoom.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/data-table.md",
+      "id": "TBL-002",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Test 0/1/1000+ dòng, pinned columns, narrow viewport, virtualization focus, scroll và performance.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "mobile-pos"
+      ],
+      "requirement": "Compact/comfortable/touch theo profile. Sticky header/pinned column không che focus; resize/reorder có keyboard/alternative. Pagination server, virtualization khi có nhu cầu và test focus/row counts; mobile chọn scroll có kiểm soát hoặc cards nếu không mất so sánh.",
+      "title": "Mật độ và cột",
+      "verify": "Test 0/1/1000+ dòng, pinned columns, narrow viewport, virtualization focus, scroll và performance.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/data-table.md",
+      "id": "TBL-003",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test selection across pages, changed filter, permission revoke, partial/timeout và duplicate.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "mobile-pos"
+      ],
+      "requirement": "Phân biệt chọn trang hiện tại và tất cả kết quả lọc, số lượng/đối tượng rõ, snapshot/filter version, quyền per item. Preview tác động; partial result và retry phần lỗi; audit mutation.",
+      "title": "Selection và bulk",
+      "verify": "Test selection across pages, changed filter, permission revoke, partial/timeout và duplicate.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/data-table.md",
+      "id": "TBL-004",
+      "level": "MUST",
+      "method": "manual",
+      "passWhen": "Test invalid, concurrent edit, export scope, authorization và file escaping.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "mobile-pos"
+      ],
+      "requirement": "Edit có save/cancel hoặc autosave rõ, validation, conflict handling; export theo scope/permission, báo tiến trình nếu lớn, không lộ cột ẩn bị hạn chế. Không dùng spreadsheet formula không an toàn trong CSV xuất.",
+      "title": "Inline edit và export",
+      "verify": "Test invalid, concurrent edit, export scope, authorization và file escaping.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/upload-media.md",
+      "id": "UPL-001",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Test file sai loại/kích thước, scan pending/rejected, không quyền, keyboard; không hiển thị ready trước server commit.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "ecommerce",
+        "ai-native"
+      ],
+      "requirement": "Có file picker keyboard thay drag-and-drop; client gợi ý loại/kích thước, server kiểm MIME thật, kích thước, quyền và scan theo threat model. Pending scan khác ready; preview cách ly active content, không mở file không tin cậy tùy tiện.",
+      "title": "Upload an toàn và dễ tiếp cận",
+      "verify": "Test file sai loại/kích thước, scan pending/rejected, không quyền, keyboard; không hiển thị ready trước server commit.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/upload-media.md",
+      "id": "UPL-002",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Ngắt mạng giữa upload, retry và cancel; dữ liệu đã commit đúng một lần, trạng thái cập nhật từ server.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "saas-erp-crm",
+        "ecommerce",
+        "ai-native"
+      ],
+      "requirement": "Hiển thị per-file progress chỉ khi đo được, cancel/retry và lỗi từng file. Dùng resumable/chunk theo network và kích thước; tránh retry tạo bản ghi trùng.",
+      "title": "Tiến trình và recovery",
+      "verify": "Ngắt mạng giữa upload, retry và cancel; dữ liệu đã commit đúng một lần, trạng thái cập nhật từ server.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/research.md",
+      "id": "UXR-001",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Ghi research question, giả thuyết, nguồn, stakeholder và tác vụ; kiểm tra tree/first-click khi hữu ích.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Xác định nhóm người dùng, công việc, mục tiêu, rủi ro, workflow hiện tại và thiết bị; map hành trình, domain language và permission. Navigation theo task, không copy sidebar/top nav vì xu hướng.",
+      "title": "Khám phá và IA",
+      "verify": "Ghi research question, giả thuyết, nguồn, stakeholder và tác vụ; kiểm tra tree/first-click khi hữu ích.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/research.md",
+      "id": "UXR-002",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Review happy path + failure path trước build; xác nhận acceptance criteria.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Wireframe mô tả hierarchy, flow, state, dữ liệu dài, lỗi, loading, no results, no permission, offline, small viewport; chú thích để stakeholder hiểu. Prototype mức fidelity theo câu hỏi nghiên cứu.",
+      "title": "Wireframe trước polish",
+      "verify": "Review happy path + failure path trước build; xác nhận acceptance criteria.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/research.md",
+      "id": "UXR-003",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Lưu script, sample/context, success definition, thời gian, lỗi, findings, severity và iteration.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Test formative với nhóm nhỏ đại diện (ví dụ 5 người mỗi nhóm khi phù hợp), quan sát do dự, lỗi, hỏi lại, completion. Không coi 4/5 là kết luận thống kê; threshold theo rủi ro/task. Không thu PII không cần. Sửa và test lại.",
+      "title": "Usability test và học",
+      "verify": "Lưu script, sample/context, success definition, thời gian, lỗi, findings, severity và iteration.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/research.md",
+      "id": "UXR-004",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Có baseline, event definitions, segment, privacy review, goal và guardrail; so sánh sau release.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Đo conversion/booking completion, task completion/time/error, first response/resolution, correction rate hoặc cost tùy profile; tránh chỉ đo pageview/đẹp. Phân biệt signal (rage clicks) với nguyên nhân; xác minh trước đổi nhãn.",
+      "title": "Đo giá trị",
+      "verify": "Có baseline, event definitions, segment, privacy review, goal và guardrail; so sánh sau release.",
+      "wcag": []
+    }
+  ],
+  "version": "4.0.0-alpha.2"
+}

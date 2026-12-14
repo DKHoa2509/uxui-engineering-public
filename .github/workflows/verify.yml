@@ -1,0 +1,184 @@
+name: UXUI Verify (Read-Only PR Gate)
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      os:
+        # A manual run may limit the OS matrix (e.g. iterate on a Windows fix without paying for macOS and Linux).
+        # `all` (default) keeps the full matrix. The Linux-only jobs always run (they are cheap and gate every PR).
+        description: "OS matrix of the verify and wheel-install jobs"
+        type: choice
+        default: all
+        options: [all, ubuntu, macos, windows]
+
+permissions:
+  contents: read
+
+# Story 1.9a (FR-20; audit TP-10): a newer push to the same pull request cancels the older run; runs on
+# main and manual runs are never cancelled. Every job has timeout-minutes, every checkout drops its
+# credentials, and every action is pinned to a release-tag commit (tag in the comment; Dependabot bumps it).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Every job runs on a fresh checkout of one commit (no git history needed). The history gate (tests marked
+# `history_parity`, listed in tests/history_parity_ids.txt, plus the ledger baseline-cli proof against the alpha.1
+# baseline commit, tests/ledger/proof.py) needs the private Framework history: it runs outside these public workflows,
+# on a private checkout with full history, before each public release (see tests/ledger/CLAUDE.md).
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Pull requests run Linux only to save Actions minutes on the Free plan
+        # (Windows bills x2, macOS x10). Push to main and manual runs cover all three OS (a manual run's `os` input may limit it).
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || (github.event_name == 'workflow_dispatch' && inputs.os != 'all' && format('["{0}-latest"]', inputs.os)) || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
+        python-version: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install locked dependencies & uxui CLI
+        run: |
+          python -m pip install tinycss2==1.5.1 tree-sitter==0.27.0 tree-sitter-typescript==0.23.2 jsonschema==4.26.0 markdown-it-py==4.2.0 defusedxml==0.7.1 pyyaml==6.0.2 pytest==9.2.0
+          python -m pip install --no-deps -e .
+      # Story 1.3 (FR-38, AD-15): rerun every generator of tools/generated-files.json in fixed order,
+      # then fail on `git diff --exit-code`, new untracked files or missing markers; prints each drifted file.
+      # A step of this job (not its own job) so pull requests pay no extra runner setup.
+      - name: generated-drift (regenerate and compare with git)
+        run: python tools/check_generated_drift.py
+      # Story 1.6a (AD-3): build uxui_cli/_data (untracked) before Verify gói and tests, then check that
+      # the consumer ZIP and _data/runtime carry the same Runtime digest. Runs on the clean checkout.
+      - name: Build the Runtime payload (uxui_cli/_data)
+        run: python tools/build_runtime_payload.py
+      - name: runtime-payload-parity (consumer ZIP digest == _data/runtime digest)
+        run: python tools/check_runtime_payload.py
+      - name: Verify canonical package, tokens, rules & skills
+        run: |
+          uxui verify --package --json
+          python tools/validate_skills.py
+      - name: Run all tests (v4 suite, audit regression ledger, CLI helper)
+        env:
+          UXUI_LEDGER_OUTCOMES: ${{ runner.temp }}/pr-outcomes.json
+        run: python -m pytest -v -p no:cacheprovider -p tests.ledger.outcome_plugin -m "not history_parity" tests
+      # Linux only: the Linux job's outcomes are the SM-1 evidence (some ledger tests are Linux-only, e.g. LC-03, and
+      # are `skipped` elsewhere). macOS and Windows still run the whole suite above; any failure there fails the job.
+      - name: SM-1 ledger gate (PR mode, milestones at or below pyproject version)
+        if: matrix.os == 'ubuntu-latest'
+        run: python -m tests.ledger.gate --pyproject pyproject.toml --pr-outcomes "${{ runner.temp }}/pr-outcomes.json" --history-parity-ids tests/history_parity_ids.txt
+      # SM-1 evidence: the PR outcomes file the gate read is kept as a run artifact (one per matrix entry), so a
+      # release decision never needs the CI log. Uploaded even when a test or the gate fails.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pr-outcomes-${{ matrix.os }}-py${{ matrix.python-version }}
+          path: ${{ runner.temp }}/pr-outcomes.json
+          retention-days: 30
+          if-no-files-found: error
+
+  # Story 1.4 (FR-38, AD-25): PR gate for the browser suite (tools/browser_smoke.py) and the negative
+  # regression suite (tools/mutation_tests.py). The expected cases come only from tools/regression-cases.json;
+  # tools/run_suite.py fails on any NOT_RUN or FAIL case and when the cases run differ from the cases declared.
+  # No flag, env or continue-on-error skips a case. Linux and one Python only (Free plan Actions minutes).
+  browser-and-negative:
+    # Pinned: ubuntu-latest moved to Ubuntu 26.04, where Playwright 1.57 refuses to install
+    # chromium-headless-shell ("does not support ... ubuntu26.04-x64"). Revisit when Playwright is bumped.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install locked dependencies, browser extra & uxui CLI
+        run: |
+          python -m pip install tinycss2==1.5.1 tree-sitter==0.27.0 tree-sitter-typescript==0.23.2 jsonschema==4.26.0 markdown-it-py==4.2.0 defusedxml==0.7.1 pyyaml==6.0.2 playwright==1.57.0 beautifulsoup4==4.14.3
+          python -m pip install --no-deps -e .
+          echo "PLAYWRIGHT_VERSION=$(python -c 'import importlib.metadata as m; print(m.version("playwright"))')" >> "$GITHUB_ENV"
+      - name: Cache the Playwright Chromium build (keyed on the installed playwright version)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-headless-shell-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}
+      # The Chromium build that playwright==1.57.0 requires (headless shell only; the suites run headless).
+      - name: Install Chromium for the pinned playwright, with its system dependencies
+        run: python -m playwright install --with-deps --only-shell chromium
+      # The suites launch Chromium with its sandbox on. Ubuntu 24.04 blocks the unprivileged user
+      # namespaces the sandbox needs unless this AppArmor restriction is lifted on the (ephemeral) runner.
+      - name: Allow the Chromium sandbox
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+      - name: Build the consumer distribution
+        run: python tools/release.py --out "$RUNNER_TEMP/dist"
+      # Story 3.3 (AD-4): `uxui verify` grades a project Runtime against this CLI's own payload (`local-dev`) and
+      # uses it without a Lock (`cli-bundled`); the negative suite runs `uxui verify`, so the payload must exist.
+      - name: Build the Runtime payload (uxui_cli/_data)
+        run: python tools/build_runtime_payload.py
+      - name: Run the browser suite and the negative regression suite
+        run: python tools/run_suite.py --dist "$RUNNER_TEMP/dist/consumer" --out "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: browser-and-negative-evidence
+          path: ${{ runner.temp }}/evidence
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # Story 1.7 (FR-19, AD-3; audit TP-01): build the wheel after the payload generator, check its contents,
+  # install it into a clean venv and run `verify --package`, `init --dry-run`, `skills list` from a temporary
+  # directory with no PYTHONPATH (tools/check_wheel.py), then again with `_data/runtime` removed (exit 3).
+  # Same OS policy as `verify`: pull requests run Linux only; push to main and manual runs cover all three OS.
+  wheel-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || (github.event_name == 'workflow_dispatch' && inputs.os != 'all' && format('["{0}-latest"]', inputs.os)) || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
+        python-version: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install build tools, locked dependencies & uxui CLI (checkout side)
+        run: |
+          python -m pip install build==1.2.2 setuptools==80.9.0 tinycss2==1.5.1 tree-sitter==0.27.0 tree-sitter-typescript==0.23.2 jsonschema==4.26.0 markdown-it-py==4.2.0 defusedxml==0.7.1 pyyaml==6.0.2
+          python -m pip install --no-deps -e .
+      - name: Build the Runtime payload, then the wheel
+        run: |
+          python tools/build_runtime_payload.py
+          python -m build --wheel --no-isolation --outdir "$RUNNER_TEMP/wheel"
+      - name: wheel-contents (only uxui_cli, every module, payload matches its Artifact manifest)
+        run: python tools/check_wheel.py contents --wheel "$(ls "$RUNNER_TEMP"/wheel/*.whl)"
+      - name: Install the wheel into a clean venv
+        run: |
+          python -m venv "$RUNNER_TEMP/wheel-venv"
+          if [ -x "$RUNNER_TEMP/wheel-venv/Scripts/python.exe" ]; then VPY="$RUNNER_TEMP/wheel-venv/Scripts/python.exe"; else VPY="$RUNNER_TEMP/wheel-venv/bin/python"; fi
+          "$VPY" -m pip install "$(ls "$RUNNER_TEMP"/wheel/*.whl)"
+      - name: wheel-smoke (three commands outside the checkout, release build refused, then without the payload)
+        run: python tools/check_wheel.py smoke --venv "$RUNNER_TEMP/wheel-venv" --remove-payload

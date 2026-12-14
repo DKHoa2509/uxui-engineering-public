@@ -1,0 +1,206 @@
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created, ready for development
+#   - in-progress: Developer actively working on implementation
+#   - review: Implementation complete, ready for review
+#   - done: Story completed
+
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when its first story starts (via build's sprint sync)
+# - Follow epics.md order and dependencies. Confirm each story before coding and after completion.
+# - R1 (1–4) → R2 (5–9) → R3 (10) → R4 (11–13). Check PRD §7 and readiness before advancing.
+# - Developer typically creates the next story after the previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; the status view surfaces open ones
+generated: 12-11-2026 14:19
+last_updated: '2026-12-13'
+project: uxui-engineering
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+development_status:
+  epic-1: in-progress
+  1-1-create-the-audit-regression-ledger: review
+  1-2a-extract-the-kernel-package-with-the-reason-code-enum: done
+  1-2b-extract-the-tokens-and-rules-packages: done
+  1-2c-move-release-building-and-package-verify-into-release: done
+  1-3-fail-ci-when-generated-files-drift-from-sources: done
+  1-4-run-browser-and-negative-regression-suites-on-every-pr: done
+  1-5-declare-the-version-once-and-stamp-it-everywhere: done
+  1-6a-generate-the-runtime-payload-once-for-zip-and-wheel: done
+  1-6b-route-framework-data-reads-through-frameworkdata: done
+  1-7-make-the-wheel-install-run-every-command: done
+  1-8-build-release-artifacts-from-the-committed-tree: done
+  1-9a-harden-the-ci-and-release-workflow-files: done
+  1-9b-rehearse-the-release-and-ship-the-consumer-ci-template: done
+  1-10-remove-status-claims-without-reproducible-runs: done
+  epic-1-retrospective: optional
+
+  epic-2: in-progress
+  2-1a-move-lock-and-runtime-digest-code-into-frameworkdata: done
+  2-1b-move-host-and-config-code-into-their-packages: done
+  2-1c-split-the-lifecycle-module-into-a-package: done
+  2-2-route-write-commands-through-one-planner: done
+  2-3-upgrade-legacy-lock-and-ownership-files: done
+  2-4-refuse-writes-over-unmanaged-files: done
+  2-5-stop-on-modified-managed-files: done
+  2-6a-re-plan-under-lock-and-reject-stale-plans: done
+  2-6b-verify-postconditions-before-writing-the-lock: done
+  2-6c-tell-lock-contention-from-lock-system-errors: done
+  2-7-journal-transactions-with-directional-recovery: done
+  2-8-recover-legacy-journals-with-a-repair-command: done
+  2-9-keep-backup-slots-from-committed-transactions: done
+  2-10a-guard-reinstall-against-downgrade-and-version-drift: done
+  2-10b-check-runtime-trust-before-installing: done
+  2-11-read-each-release-artifact-exactly-once: done
+  2-12-make-configuration-the-source-of-hosts-and-channel: done
+  2-13-clean-up-uninstall-and-bound-write-targets: done
+  epic-2-retrospective: optional
+
+  epic-3: in-progress
+  3-1-move-the-consumer-verifier-into-the-verify-package: done
+  3-2-run-verify-only-from-the-installed-cli: done
+  3-3-trust-runtime-data-only-through-the-trust-catalog: done
+  3-4a-map-verify-reason-codes-to-levels-and-exit-codes: done
+  3-4b-aggregate-verify-status-and-conformance-gaps-in-the-engine: done
+  3-5-resolve-changed-and-staged-scope-through-git: done
+  3-6-describe-every-verify-run-in-the-envelope: done
+  3-7-export-sarif-with-stable-issue-fingerprints: done
+  3-8-read-runtime-consistently-during-concurrent-writes: done
+  epic-3-retrospective: optional
+
+  epic-4: in-progress
+  4-1a-build-the-context-package-with-status-and-doctor: done
+  4-1b-move-the-mcp-server-onto-shared-service-functions: done
+  4-2-survive-malformed-and-oversized-json-rpc-lines: done
+  4-3-validate-tool-arguments-against-published-schemas: done
+  4-4-resolve-every-call-per-project-and-paginate-results: done
+  epic-4-retrospective: optional
+
+  epic-5: in-progress
+  5-1-extend-config-schema-with-app-scopes-and-paths: done
+  5-2-detect-stack-from-package-manifests-and-workspaces: done
+  5-3-seed-app-scopes-and-adapters-during-init: done
+  5-4-run-verify-and-context-per-app-scope: done
+  5-5-rank-project-rules-and-disable-checks-with-reasons: done
+  5-6-place-seeded-files-and-warn-before-writing: done
+  5-7-verify-read-only-with-an-external-config: done
+  5-8-report-unusable-adapters-and-missing-hosts-in-doctor: done
+  epic-5-retrospective: optional
+
+  epic-6: in-progress
+  6-1-emit-facts-from-existing-css-and-html-adapters: done
+  6-2-assign-source-adapters-per-file-and-report-unsupported: done
+  6-3-parse-jsx-and-tsx-files-into-facts: done
+  6-4-resolve-tailwind-classes-in-class-merge-calls: done
+  6-5-check-static-accessibility-on-jsx-elements: done
+  6-6-accept-modern-css-at-rules-and-check-media-queries: done
+  6-7-read-tailwind-configuration-statically: done
+  6-8-export-framework-tokens-to-tailwind-and-typescript: done
+  6-9-apply-structured-exceptions-and-structural-values: done
+  6-9b-sweep-raw-literals-across-every-code-file: done
+  6-10a-run-verify-adapters-in-parallel-with-a-private-cache: done
+  6-10b-benchmark-verify-and-status-and-measure-the-target-repo: done
+  epic-6-retrospective: optional
+
+  epic-7: in-progress
+  7-1a-declare-a-token-bridge-for-existing-tokens: done
+  7-1b-state-approved-bridged-tokens-in-rule-fnd-001: done
+  7-2-resolve-consumer-token-values-per-app-scope: done
+  7-3a-check-contrast-on-bridged-tokens: done
+  7-3b-check-contrast-within-one-element-or-rule: done
+  7-4-record-a-baseline-through-the-write-pipeline: done
+  7-5a-filter-verify-results-through-the-baseline: done
+  7-5b-block-every-shortcut-to-pass: done
+  7-6a-report-cache-state-per-theme-contrast-and-file-code-sources: done
+  7-6-measure-adoption-on-a-copy-of-the-target-repo: done
+  epic-7-retrospective: optional
+
+  epic-8: done
+  8-1-move-skill-generators-into-the-hosts-package: done
+  8-2-generate-skills-from-the-living-workflow-contract: done
+  8-3-gate-skill-activation-with-descriptions-and-flags: done
+  8-4-project-skills-into-the-minimal-set-of-host-folders: done
+  8-5-slim-the-consumer-package-to-runtime-data-only: done
+  8-6-resolve-the-uxui-cli-from-any-consumer-repo: done
+  8-7-write-a-complete-managed-block-once-per-host: done
+  8-8-install-claude-and-codex-adapters-for-real-in-ci: done
+  8-9-align-gemini-and-antigravity-adapters-with-host-specs: done
+  8-10-validate-skill-references-and-description-budget: done
+  8-11-detect-duplicate-skills-from-user-level-plugins: done
+  epic-8-retrospective: optional
+
+  epic-9: done
+  9-1-match-task-hints-by-whole-words-in-two-languages: done
+  9-2-reject-unknown-task-hints-with-suggestions: done
+  9-3-prove-task-hint-quality-per-skill-and-question-set: done
+  9-4-return-compact-context-by-default-and-full-rules-by-id: done
+  epic-9-retrospective: optional
+
+  epic-10: backlog
+  10-1-lock-dependencies-with-hashes-and-generate-the-sbom: backlog
+  10-2-reproduce-identical-release-checksums-on-three-oses: backlog
+  10-3-generate-status-documents-from-ci-results: backlog
+  10-4-split-remaining-oversized-files-below-the-line-limit: backlog
+  10-5-enforce-size-lint-type-and-coverage-gates-in-ci: backlog
+  10-6-consolidate-the-release-builder-and-clean-up-the-repo: backlog
+  10-7-reconcile-the-v3-audit-register: backlog
+  epic-10-retrospective: optional
+
+  epic-11: backlog
+  11-1-serve-mcp-2026-07-28-alongside-handshake-clients: backlog
+  11-2-publish-mcp-output-schemas-and-rule-resource-templates: backlog
+  11-3-merge-the-catalog-into-nine-core-skills: backlog
+  11-4-migrate-merged-skills-through-one-release-stubs: backlog
+  11-5-ship-an-opt-in-verify-hook-in-host-adapters: backlog
+  11-6-add-copilot-and-cursor-hosts: backlog
+  11-7-measure-skill-activation-on-real-hosts: backlog
+  epic-11-retrospective: optional
+
+  epic-12: backlog
+  12-1-generate-rule-automation-metadata-from-the-check-registry: backlog
+  12-2-replace-boilerplate-rule-metadata-with-per-rule-criteria: backlog
+  12-3-tag-automated-browser-accessibility-checks-with-rule-ids: backlog
+  12-4-make-chart-palettes-distinguishable-without-color: backlog
+  12-5-separate-links-from-body-text-and-accent-text: backlog
+  12-6-map-every-wcag-a-and-aa-criterion-to-a-rule: backlog
+  12-7-add-the-data-visualization-rule-group: backlog
+  12-8-add-the-modern-web-platform-rule-group: backlog
+  12-9-add-internationalization-and-vietnamese-typography-rules: backlog
+  12-10-add-the-expanded-ai-ux-rule-group: backlog
+  12-11-consolidate-duplicate-rules-and-add-legal-scope: backlog
+  12-12-cite-primary-sources-and-check-links-on-a-schedule: backlog
+  12-13a-declare-package-and-browser-checks-for-tokens-and-layout: backlog
+  12-13b-declare-browser-interaction-checks-with-rule-ids: backlog
+  12-13c-add-static-checks-for-focus-motion-and-typography: backlog
+  12-13d-reach-25-percent-rule-coverage-by-named-checks: backlog
+  epic-12-retrospective: optional
+
+  epic-13: backlog
+  13-1-emit-only-per-mode-differences-in-token-css: backlog
+  13-2-follow-the-system-theme-and-add-a-high-contrast-mode: backlog
+  13-3-generate-media-queries-from-breakpoint-tokens: backlog
+  13-4-flag-orphan-tokens-and-enforce-one-naming-pattern: backlog
+  13-5-harden-focus-rings-and-contrast-for-alpha-and-disabled: backlog
+  13-6-publish-a-dtcg-resolver-for-brand-theme-and-density: backlog
+  13-7-add-typography-composites-and-oklch-colors-with-fallback: backlog
+  13-8-fix-accessibility-defects-in-existing-reference-consumers: backlog
+  13-9-add-a-react-and-tailwind-reference-consumer-verified-in-ci: backlog
+  epic-13-retrospective: optional

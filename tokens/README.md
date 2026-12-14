@@ -1,0 +1,32 @@
+# Token contract — v4.0.0-alpha.2
+
+DTCG 2025.10 Format/Color **supported subset**, not full DTCG/Resolver certification. Supports structured opaque/alpha sRGB (optional hex fallback), px/rem, ms/s, numbers, font weight, font family strings/arrays, cubicBezier, shadow object or array, whole-token references, group metadata/inherited type/deprecated, token extensions preserved in source. Internal rules: description required per token, three layers with whole-value aliases, names collision-free. No `$extends`, JSON Pointer, property-level refs, arbitrary color spaces or general composite support; not a Figma/native adapter (Tailwind and TypeScript: `uxui tokens export`, below). Hex fallback is preserved, canonical components used; review inconsistent fallbacks. Generated resolved bundle is our JSON contract, not DTCG Resolver Module.
+
+- `primitive.json`, `semantic.json`, `component.json`: canonical typed source. `modes.json` declares brand/theme/density overlays; build discovers declared files and rejects missing/undeclared overlays. Brand overrides brand primitive palette only; theme changes semantic colors/elevation; density size/space/font only.
+- `tokens.json` merged base DTCG-style source; `tokens.bundle.json` resolved all declared mode tuples (source repository only; the installed Runtime does not ship it, `uxui_tokens` resolves the modes in memory); `tokens.css` complete selectors; `runtime.css` motion/forced colors/focus foundation. Import both CSS files; runtime after app styles. Never use primitive variables directly in application UI.
+- Use full explicit tuple at each scope boundary (root/nested/portal): `[data-brand][data-theme][data-density]`; descendants inherit. Partial attributes not supported, consumer HTML linter rejects. Keep tuple atomic in JS. CSS custom properties do not dynamically flow through computed alias values inherited from another scope; re-declare all layers at explicit boundaries to prevent that.
+- `contrast-pairs.json` measured declared opaque sRGB pairs. `coverage-contract.json` records required roles, modes and pair floor, including explicit change history from v2 danger fill boundary to distinct danger border. Do not delete required pairs to make build pass. This inventory does not cover images, gradients, alpha or every context. Dark shadow uses rim + shadow, not sole accessible boundary. APCA remains informational; not tested in this RC.
+
+```css
+.button {
+  background: var(--ds-component-button-primary-bg);
+  color: var(--ds-component-button-primary-fg);
+  min-height: var(--ds-component-button-height);
+  padding: var(--ds-semantic-space-control-padding-y) var(--ds-component-button-padding-x);
+  border-radius: var(--ds-component-button-radius);
+}
+```
+
+## Export to Tailwind and TypeScript (`uxui tokens export`)
+
+`uxui tokens export --format tailwind-v3|tailwind-v4|ts --out <dir> [--dry-run|--apply] --json` writes the semantic tokens of the pinned Runtime into the app: `tailwind-preset.cjs` (Tailwind 3 preset, `presets: [require("./<dir>/tailwind-preset.cjs")]`), `tailwind-theme.css` (Tailwind 4 `@theme inline` block, imported after `@import "tailwindcss";`) or `tokens.ts` (typed constants). Theme values are the `--ds-semantic-*` variables, so keep importing `tokens.css`. Without `--apply` nothing is written. The files are managed by the command (Ownership manifest source `tokens-export`; the Lock records each format and path): do not edit them; re-run `uxui tokens export --apply` (no flags: every recorded format) after `uxui update`. A hand-edited export stops the command (exit 4, `MODIFIED_MANAGED_FILE`); `--out` outside the project, in `vendor/rulebook/` or in `.uxui/` is `PATH_BOUNDARY_DENIED` (exit 2).
+
+TS code that needs a colour or length value (email templates, canvas) imports it from the generated module instead of writing a literal:
+
+```ts
+import { SEMANTIC_TOKENS, tokenValue } from "./design/tokens";
+ctx.fillStyle = tokenValue("color.text.primary", "default/dark/comfortable");
+const emailLink = { color: SEMANTIC_TOKENS["color.text.link"] };
+```
+
+Run `python tools/build_tokens.py` and `python tools/verify.py --mode package`; build index separately. Do not edit generated output by hand. CSS structural breakpoints are not runtime custom properties; use build-time/layout rules and documented structural exceptions. Deprecated tokens remain until reviewed migration. See [migration](migration.md) and [Rulebook](../RULEBOOK.md).

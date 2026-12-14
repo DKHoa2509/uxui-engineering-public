@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uxui-engineering.local/schemas/token-bridge.v1.schema.json",
+  "title": "Token bridge (Story 7.1a; AD-14, AD-22: owned by the tokens package)",
+  "description": "Maps tokens a Consumer repo already defines to Framework token roles (full semantic.* or component.* paths). It cannot disable a Check: any key outside this schema is TOKEN_BRIDGE_INVALID. Independent of the Framework token resolver format (AD-14).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "mappings"],
+  "properties": {
+    "$comment": {"type": "string"},
+    "schemaVersion": {"const": 1},
+    "owner": {"type": "string"},
+    "reviewer": {"type": "string"},
+    "approvedOn": {"type": "string", "pattern": "^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$"},
+    "approvedDigest": {"type": "string", "pattern": "^(|[0-9a-f]{64})$"},
+    "mappings": {"$ref": "#/$defs/mappings"},
+    "tokenSources": {"$ref": "#/$defs/tokenSources"},
+    "themes": {"$ref": "#/$defs/selectors"},
+    "density": {"$ref": "#/$defs/selectors"},
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "mappings"],
+        "properties": {
+          "name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"},
+          "mappings": {"$ref": "#/$defs/mappings"},
+          "tokenSources": {"$ref": "#/$defs/tokenSources"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "tokenSources": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "role": {"type": "string", "pattern": "^(semantic|component)(\\.[a-z0-9][a-z0-9-]*)+$"},
+    "mappings": {
+      "type": "object",
+      "propertyNames": {"pattern": "^--(?!ds-)[A-Za-z0-9_-]+$"},
+      "additionalProperties": {
+        "oneOf": [
+          {"$ref": "#/$defs/role"},
+          {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/role"}}
+        ]
+      }
+    },
+    "selectors": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"},
+      "additionalProperties": {"type": "string", "minLength": 1}
+    }
+  }
+}

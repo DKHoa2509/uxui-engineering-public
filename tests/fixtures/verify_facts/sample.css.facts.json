@@ -1,0 +1,1079 @@
+{
+  "diagnostics": [
+    {
+      "column": 11,
+      "file": "sample.css",
+      "kind": "parse-error",
+      "line": 42,
+      "message": "Expected ':' after declaration name, got EOF",
+      "snippet": "Expected ':' after declaration name, got EOF"
+    }
+  ],
+  "facts": [
+    {
+      "column": 1,
+      "file": "sample.css",
+      "kind": "at_rule",
+      "line": 1,
+      "name": "import",
+      "prelude": " url(\"theme.css\")",
+      "preludeTokens": [
+        {
+          "children": [
+            {
+              "column": 13,
+              "line": 1,
+              "type": "string",
+              "value": "theme.css"
+            }
+          ],
+          "column": 9,
+          "line": 1,
+          "name": "url",
+          "type": "function"
+        }
+      ],
+      "snippet": "@import url(\"theme.css\")",
+      "supported": true
+    },
+    {
+      "column": 3,
+      "context": [
+        ":root"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "custom_property",
+      "line": 3,
+      "property": "--brand-gap",
+      "snippet": "--brand-gap: 12px",
+      "value": "12px",
+      "valueTokens": [
+        {
+          "column": 16,
+          "line": 3,
+          "type": "dimension",
+          "unit": "px",
+          "value": 12.0
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ":root"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "custom_property",
+      "line": 4,
+      "property": "--ds-semantic-color-text",
+      "snippet": "--ds-semantic-color-text: #000",
+      "value": "#000",
+      "valueTokens": [
+        {
+          "column": 29,
+          "line": 4,
+          "type": "hash",
+          "value": "000"
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ":root"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "custom_property",
+      "line": 5,
+      "property": "--local-shadow",
+      "snippet": "--local-shadow: 0 1px 2px rgba(0, 0, 0, 0.2)",
+      "value": "0 1px 2px rgba(0, 0, 0, 0.2)",
+      "valueTokens": [
+        {
+          "column": 19,
+          "line": 5,
+          "type": "number",
+          "value": 0.0
+        },
+        {
+          "column": 21,
+          "line": 5,
+          "type": "dimension",
+          "unit": "px",
+          "value": 1.0
+        },
+        {
+          "column": 25,
+          "line": 5,
+          "type": "dimension",
+          "unit": "px",
+          "value": 2.0
+        },
+        {
+          "children": [
+            {
+              "column": 34,
+              "line": 5,
+              "type": "number",
+              "value": 0.0
+            },
+            {
+              "column": 35,
+              "line": 5,
+              "type": "literal",
+              "value": ","
+            },
+            {
+              "column": 37,
+              "line": 5,
+              "type": "number",
+              "value": 0.0
+            },
+            {
+              "column": 38,
+              "line": 5,
+              "type": "literal",
+              "value": ","
+            },
+            {
+              "column": 40,
+              "line": 5,
+              "type": "number",
+              "value": 0.0
+            },
+            {
+              "column": 41,
+              "line": 5,
+              "type": "literal",
+              "value": ","
+            },
+            {
+              "column": 43,
+              "line": 5,
+              "type": "number",
+              "value": 0.2
+            }
+          ],
+          "column": 29,
+          "line": 5,
+          "name": "rgba",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 8,
+      "property": "color",
+      "snippet": "color: #abcdef",
+      "value": "#abcdef",
+      "valueTokens": [
+        {
+          "column": 10,
+          "line": 8,
+          "type": "hash",
+          "value": "abcdef"
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 9,
+      "property": "background",
+      "snippet": "background: hsl(210 40% 50% / 0.5)",
+      "value": "hsl(210 40% 50% / 0.5)",
+      "valueTokens": [
+        {
+          "children": [
+            {
+              "column": 19,
+              "line": 9,
+              "type": "number",
+              "value": 210.0
+            },
+            {
+              "column": 23,
+              "line": 9,
+              "type": "percentage",
+              "value": 40.0
+            },
+            {
+              "column": 27,
+              "line": 9,
+              "type": "percentage",
+              "value": 50.0
+            },
+            {
+              "column": 31,
+              "line": 9,
+              "type": "literal",
+              "value": "/"
+            },
+            {
+              "column": 33,
+              "line": 9,
+              "type": "number",
+              "value": 0.5
+            }
+          ],
+          "column": 15,
+          "line": 9,
+          "name": "hsl",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 10,
+      "property": "border",
+      "snippet": "border: 1px solid red",
+      "value": "1px solid red",
+      "valueTokens": [
+        {
+          "column": 11,
+          "line": 10,
+          "type": "dimension",
+          "unit": "px",
+          "value": 1.0
+        },
+        {
+          "column": 15,
+          "line": 10,
+          "type": "ident",
+          "value": "solid"
+        },
+        {
+          "column": 21,
+          "line": 10,
+          "type": "ident",
+          "value": "red"
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 11,
+      "property": "padding",
+      "snippet": "padding: 13px 1rem",
+      "value": "13px 1rem",
+      "valueTokens": [
+        {
+          "column": 12,
+          "line": 11,
+          "type": "dimension",
+          "unit": "px",
+          "value": 13.0
+        },
+        {
+          "column": 17,
+          "line": 11,
+          "type": "dimension",
+          "unit": "rem",
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 12,
+      "property": "margin",
+      "snippet": "margin: 0",
+      "value": "0",
+      "valueTokens": [
+        {
+          "column": 11,
+          "line": 12,
+          "type": "number",
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 13,
+      "property": "width",
+      "snippet": "width: calc(100% - var(--ds-semantic-space-card-padding))",
+      "value": "calc(100% - var(--ds-semantic-space-card-padding))",
+      "valueTokens": [
+        {
+          "children": [
+            {
+              "column": 15,
+              "line": 13,
+              "type": "percentage",
+              "value": 100.0
+            },
+            {
+              "column": 20,
+              "line": 13,
+              "type": "literal",
+              "value": "-"
+            },
+            {
+              "children": [
+                {
+                  "column": 26,
+                  "line": 13,
+                  "type": "ident",
+                  "value": "--ds-semantic-space-card-padding"
+                }
+              ],
+              "column": 22,
+              "line": 13,
+              "name": "var",
+              "type": "function"
+            }
+          ],
+          "column": 10,
+          "line": 13,
+          "name": "calc",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 14,
+      "property": "font",
+      "snippet": "font: 14px/1.5 system-ui",
+      "value": "14px/1.5 system-ui",
+      "valueTokens": [
+        {
+          "column": 9,
+          "line": 14,
+          "type": "dimension",
+          "unit": "px",
+          "value": 14.0
+        },
+        {
+          "column": 13,
+          "line": 14,
+          "type": "literal",
+          "value": "/"
+        },
+        {
+          "column": 14,
+          "line": 14,
+          "type": "number",
+          "value": 1.5
+        },
+        {
+          "column": 18,
+          "line": 14,
+          "type": "ident",
+          "value": "system-ui"
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 15,
+      "property": "outline-color",
+      "snippet": "outline-color: CanvasText",
+      "value": "CanvasText",
+      "valueTokens": [
+        {
+          "column": 18,
+          "line": 15,
+          "type": "ident",
+          "value": "CanvasText"
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 16,
+      "property": "fill",
+      "snippet": "fill: Teal",
+      "value": "Teal",
+      "valueTokens": [
+        {
+          "column": 9,
+          "line": 16,
+          "type": "ident",
+          "value": "Teal"
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 17,
+      "property": "color",
+      "snippet": "color: var(--ds-primitive-color-white)",
+      "value": "var(--ds-primitive-color-white)",
+      "valueTokens": [
+        {
+          "children": [
+            {
+              "column": 14,
+              "line": 17,
+              "type": "ident",
+              "value": "--ds-primitive-color-white"
+            }
+          ],
+          "column": 10,
+          "line": 17,
+          "name": "var",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 18,
+      "property": "background-color",
+      "snippet": "background-color: var(--ds-semantic-absent, #fff)",
+      "value": "var(--ds-semantic-absent, #fff)",
+      "valueTokens": [
+        {
+          "children": [
+            {
+              "column": 25,
+              "line": 18,
+              "type": "ident",
+              "value": "--ds-semantic-absent"
+            },
+            {
+              "column": 45,
+              "line": 18,
+              "type": "literal",
+              "value": ","
+            },
+            {
+              "column": 47,
+              "line": 18,
+              "type": "hash",
+              "value": "fff"
+            }
+          ],
+          "column": 21,
+          "line": 18,
+          "name": "var",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 19,
+      "property": "background-image",
+      "snippet": "background-image: url(https://cdn.example.com/a.png)",
+      "value": "url(https://cdn.example.com/a.png)",
+      "valueTokens": [
+        {
+          "column": 21,
+          "line": 19,
+          "type": "url",
+          "value": "https://cdn.example.com/a.png"
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 20,
+      "property": "transform",
+      "snippet": "transform: translate(4px, 2em) rotate(1deg)",
+      "value": "translate(4px, 2em)  rotate(1deg)",
+      "valueTokens": [
+        {
+          "children": [
+            {
+              "column": 24,
+              "line": 20,
+              "type": "dimension",
+              "unit": "px",
+              "value": 4.0
+            },
+            {
+              "column": 27,
+              "line": 20,
+              "type": "literal",
+              "value": ","
+            },
+            {
+              "column": 29,
+              "line": 20,
+              "type": "dimension",
+              "unit": "em",
+              "value": 2.0
+            }
+          ],
+          "column": 14,
+          "line": 20,
+          "name": "translate",
+          "type": "function"
+        },
+        {
+          "children": [
+            {
+              "column": 55,
+              "line": 20,
+              "type": "dimension",
+              "unit": "deg",
+              "value": 1.0
+            }
+          ],
+          "column": 48,
+          "line": 20,
+          "name": "rotate",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 21,
+      "property": "grid-template-columns",
+      "snippet": "grid-template-columns: [full-start] minmax(1em, 1fr) [full-end]",
+      "value": "[full-start] minmax(1em, 1fr) [full-end]",
+      "valueTokens": [
+        {
+          "children": [
+            {
+              "column": 27,
+              "line": 21,
+              "type": "ident",
+              "value": "full-start"
+            }
+          ],
+          "column": 26,
+          "line": 21,
+          "type": "[] block"
+        },
+        {
+          "children": [
+            {
+              "column": 46,
+              "line": 21,
+              "type": "dimension",
+              "unit": "em",
+              "value": 1.0
+            },
+            {
+              "column": 49,
+              "line": 21,
+              "type": "literal",
+              "value": ","
+            },
+            {
+              "column": 51,
+              "line": 21,
+              "type": "dimension",
+              "unit": "fr",
+              "value": 1.0
+            }
+          ],
+          "column": 39,
+          "line": 21,
+          "name": "minmax",
+          "type": "function"
+        },
+        {
+          "children": [
+            {
+              "column": 57,
+              "line": 21,
+              "type": "ident",
+              "value": "full-end"
+            }
+          ],
+          "column": 56,
+          "line": 21,
+          "type": "[] block"
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": true,
+      "kind": "declaration",
+      "line": 22,
+      "property": "gap",
+      "snippet": "gap: var( --ds-semantic-space-card-padding )",
+      "value": "var( --ds-semantic-space-card-padding )",
+      "valueTokens": [
+        {
+          "children": [
+            {
+              "column": 13,
+              "line": 22,
+              "type": "ident",
+              "value": "--ds-semantic-space-card-padding"
+            }
+          ],
+          "column": 8,
+          "line": 22,
+          "name": "var",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 23,
+      "property": "box-shadow",
+      "snippet": "box-shadow: 0 2px 4px #123",
+      "value": "0 2px 4px\n    #123",
+      "valueTokens": [
+        {
+          "column": 5,
+          "line": 24,
+          "type": "number",
+          "value": 0.0
+        },
+        {
+          "column": 7,
+          "line": 24,
+          "type": "dimension",
+          "unit": "px",
+          "value": 2.0
+        },
+        {
+          "column": 11,
+          "line": 24,
+          "type": "dimension",
+          "unit": "px",
+          "value": 4.0
+        },
+        {
+          "column": 5,
+          "line": 25,
+          "type": "hash",
+          "value": "123"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "sample.css",
+      "kind": "at_rule",
+      "line": 27,
+      "name": "media",
+      "prelude": " (min-width: 40em) ",
+      "preludeTokens": [
+        {
+          "children": [
+            {
+              "column": 9,
+              "line": 27,
+              "type": "ident",
+              "value": "min-width"
+            },
+            {
+              "column": 18,
+              "line": 27,
+              "type": "literal",
+              "value": ":"
+            },
+            {
+              "column": 20,
+              "line": 27,
+              "type": "dimension",
+              "unit": "em",
+              "value": 40.0
+            }
+          ],
+          "column": 8,
+          "line": 27,
+          "type": "() block"
+        }
+      ],
+      "snippet": "@media (min-width: 40em)",
+      "supported": true
+    },
+    {
+      "column": 11,
+      "context": [
+        "@media (min-width: 40em)",
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 28,
+      "property": "padding",
+      "snippet": "padding: 2px",
+      "value": "2px",
+      "valueTokens": [
+        {
+          "column": 20,
+          "line": 28,
+          "type": "dimension",
+          "unit": "px",
+          "value": 2.0
+        }
+      ]
+    },
+    {
+      "column": 25,
+      "context": [
+        "@media (min-width: 40em)",
+        ".card"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 28,
+      "property": "color",
+      "snippet": "color: color-mix(in srgb, white 10%, transparent)",
+      "value": "color-mix(in srgb, white 10%, transparent)",
+      "valueTokens": [
+        {
+          "children": [
+            {
+              "column": 42,
+              "line": 28,
+              "type": "ident",
+              "value": "in"
+            },
+            {
+              "column": 45,
+              "line": 28,
+              "type": "ident",
+              "value": "srgb"
+            },
+            {
+              "column": 49,
+              "line": 28,
+              "type": "literal",
+              "value": ","
+            },
+            {
+              "column": 51,
+              "line": 28,
+              "type": "ident",
+              "value": "white"
+            },
+            {
+              "column": 57,
+              "line": 28,
+              "type": "percentage",
+              "value": 10.0
+            },
+            {
+              "column": 60,
+              "line": 28,
+              "type": "literal",
+              "value": ","
+            },
+            {
+              "column": 62,
+              "line": 28,
+              "type": "ident",
+              "value": "transparent"
+            }
+          ],
+          "column": 32,
+          "line": 28,
+          "name": "color-mix",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "sample.css",
+      "kind": "at_rule",
+      "line": 30,
+      "name": "font-face",
+      "prelude": " ",
+      "preludeTokens": [],
+      "snippet": "@font-face",
+      "supported": true
+    },
+    {
+      "column": 3,
+      "context": [
+        "@font-face"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 31,
+      "property": "font-family",
+      "snippet": "font-family: X",
+      "value": "X",
+      "valueTokens": [
+        {
+          "column": 16,
+          "line": 31,
+          "type": "ident",
+          "value": "X"
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        "@font-face"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 32,
+      "property": "src",
+      "snippet": "src: url(fonts/x.woff2)",
+      "value": "url(fonts/x.woff2)",
+      "valueTokens": [
+        {
+          "column": 8,
+          "line": 32,
+          "type": "url",
+          "value": "fonts/x.woff2"
+        }
+      ]
+    },
+    {
+      "column": 3,
+      "context": [
+        "@font-face"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 33,
+      "property": "line-height",
+      "snippet": "line-height: 3pt",
+      "value": "3pt",
+      "valueTokens": [
+        {
+          "column": 16,
+          "line": 33,
+          "type": "dimension",
+          "unit": "pt",
+          "value": 3.0
+        }
+      ]
+    },
+    {
+      "column": 1,
+      "file": "sample.css",
+      "kind": "at_rule",
+      "line": 35,
+      "name": "font-feature-values",
+      "prelude": " Font One ",
+      "preludeTokens": [
+        {
+          "column": 22,
+          "line": 35,
+          "type": "ident",
+          "value": "Font"
+        },
+        {
+          "column": 27,
+          "line": 35,
+          "type": "ident",
+          "value": "One"
+        }
+      ],
+      "snippet": "@font-feature-values Font One",
+      "supported": false
+    },
+    {
+      "column": 1,
+      "file": "sample.css",
+      "kind": "at_rule",
+      "line": 38,
+      "name": "keyframes",
+      "prelude": " fade ",
+      "preludeTokens": [
+        {
+          "column": 12,
+          "line": 38,
+          "type": "ident",
+          "value": "fade"
+        }
+      ],
+      "snippet": "@keyframes fade",
+      "supported": true
+    },
+    {
+      "column": 10,
+      "context": [
+        "@keyframes fade",
+        "from"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 39,
+      "property": "opacity",
+      "snippet": "opacity: 0",
+      "value": "0",
+      "valueTokens": [
+        {
+          "column": 19,
+          "line": 39,
+          "type": "number",
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "column": 8,
+      "context": [
+        "@keyframes fade",
+        "to"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 40,
+      "property": "opacity",
+      "snippet": "opacity: 1",
+      "value": "1",
+      "valueTokens": [
+        {
+          "column": 17,
+          "line": 40,
+          "type": "number",
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "column": 20,
+      "context": [
+        "@keyframes fade",
+        "to"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 40,
+      "property": "letter-spacing",
+      "snippet": "letter-spacing: 1px",
+      "value": "1px",
+      "valueTokens": [
+        {
+          "column": 36,
+          "line": 40,
+          "type": "dimension",
+          "unit": "px",
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "column": 10,
+      "context": [
+        ".after"
+      ],
+      "file": "sample.css",
+      "important": false,
+      "kind": "declaration",
+      "line": 43,
+      "property": "color",
+      "snippet": "color: #fff",
+      "value": "#fff",
+      "valueTokens": [
+        {
+          "column": 17,
+          "line": 43,
+          "type": "hash",
+          "value": "fff"
+        }
+      ]
+    }
+  ],
+  "file": "sample.css",
+  "schemaVersion": 5
+}

@@ -1,0 +1,564 @@
+# Changelog
+
+## [Unreleased] — R2
+
+### License: Apache-2.0
+
+- The repository is distributed under the Apache License, Version 2.0 (`LICENSE`, `NOTICE`), chosen by the owner on
+  2026-12-14; `LICENSE-NOTICE.md` records the owner's authorship statement. The wheel (`license = "Apache-2.0"`,
+  PEP 639) and the consumer Runtime carry `LICENSE` and `NOTICE`.
+- The 11 generated v1.2 illustrations (`images/*.svg`) and `tools/build_illustrations.py` are withheld from this
+  release pending provenance confirmation; the rule pages carry a text note in their place.
+- The WCAG 2.2 criterion numbers, titles and levels in `testing/wcag-criteria.json` and
+  `testing/accessibility-checklist.md` are third-party material under the W3C Document License, not Apache-2.0;
+  `NOTICE` carries the W3C attribution and both files point to it.
+
+### Verify reports cache state, per-theme contrast pairs and file code sources (Story 7.6a, FR-22, FR-52, FR-57; AD-21, NFR-1)
+
+- New optional verify Envelope fields, after `svgAssetCount` and before `configPath`:
+  - `cache`: `{state, hits, misses}` of the private verify cache in the run (`off`, `cold` = no hit, `warm` = no
+    miss, else `partial`); null when the run stopped before its files were analysed.
+  - `contrastPairsByTheme`: `[{appScope, theme, contrastPairsEvaluated, contrastPairsNotEvaluated}]`; the sums are
+    the existing run counts and each `tokenContrast` entry's counts.
+  - `fileReasonCodeSources`: `{code: {files, bySource}}` for every file Reason code: which Source adapter, which
+    `raw-literal-sweep` lexer (or its safe reader, the import graph, the file selection) emitted it.
+- None of them changes `status`, `reasonCode(s)`, `conformanceGaps` or the exit code; Envelopes without them stay
+  valid. The benchmark measures `changed`/`staged` with 20 files on an empty cache (≤ 60 s) and warm (≤ 5 s), and
+  prints each run's `cache.state` (NFR-1 amended 2026-12-14).
+
+### `TOKEN_BRIDGE_ACTIVE` count equals `bridgedTokenUsageCount` (Story 7.1a follow-up, FR-51; AD-5, AD-14)
+
+- The run's `TOKEN_BRIDGE_ACTIVE` `count` is now `bridgedTokenUsageCount`, at least 1 once for the run, as AD-14 and
+  Story 7.1a state (was: one more for each selected App scope using the bridge without a checked use; copy of the target repo:
+  36,807 vs 36,794). The gap is still present whenever a selected App scope uses the bridge, and each App scope's
+  own result still carries it: no status or exit code changes.
+
+### Verify reports `svgAssetCount` (Story 6.2 follow-up, FR-21; AD-9, PRD §3)
+
+- New verify Envelope field `svgAssetCount` (after `tsFilesPrefiltered`, before `configPath`): standalone `.svg` files
+  of the whole project, listed like File UI, whatever the scope keys say, in every scope (`vendor/rulebook/` left out
+  only with a trusted Lock). They stay assets: not File UI, not swept, outside what `PASS` says; null when the run
+  stopped before its files were selected. No change to status or exit code.
+
+### Faster `verify --scope changed` / `staged` on large repos (perf, NFR-1)
+
+- Same Envelope, byte for byte (but `runId`, `timestamp`); `changed`/`staged` are still never `PASS`.
+- The private verify cache (Story 6.10a) also keeps each JS/TS file's import specifiers (by content hash, stat
+  signature or index blob id), the resolved import graph, a «valid» verdict for the exact Baseline bytes and the
+  index blobs a staged run reads. Every entry is integrity-checked (SHA-256 seal, git object id) and keyed by CLI
+  version, parser versions and project root; anything else is a miss.
+- A cold run parses unknown JS/TS files in `verify.workers` processes; placement, glob matching and path
+  normalization are memoized within a run.
+
+### `--scope staged` selects the same File UI as `--scope changed` (FR-22; AD-13, PRD §3)
+
+- A staged run now reads a relative `tsconfig`/`jsconfig` `extends` target from the index too, so a Framework
+  test/story file reached through an alias declared there (`tsconfig.base.json`) is File UI and checked, as in a
+  `changed` or `full` run (was: left out of a staged run only).
+
+### The Baseline follows `paths.root` (Story 7.4 follow-up, FR-52; AD-7, AD-8)
+
+- `uxui baseline` writes the Baseline at `paths.baseline`, by default `<paths.root>/governance/uxui-baseline.json`
+  (was: only `governance/uxui-baseline.json`, so `paths.root: "docs/uxui"` stopped it with `PATH_BOUNDARY_DENIED`).
+- The file name stays `uxui-baseline.json`; the path must be relative, inside the project root, without a symlink
+  component and outside `.uxui/`, `vendor/rulebook/` and the Host Skill directories, else `PATH_BOUNDARY_DENIED`
+  (exit 2, 0 bytes).
+- The Framework zone admits the Baseline by that name in any other directory, so the Journal and recovery accept it
+  and still refuse every other repo path; recovery proves it by the Ownership manifest hash.
+- When `paths` changes, `baseline` moves its entry: the old file is deleted when its bytes still equal the recorded
+  hash, else kept. New Envelope field `baselineMoves` (`from`, `to`, `action`: `deleted`, `kept-modified`,
+  `missing`).
+
+### `init` seeds only generated roots that exist
+
+- A fresh config lists in `generatedRoots` only the roots of `config.SEEDED_GENERATED_ROOTS` (`vendor`) that are
+  directories of the repo when `init` runs (was always `vendor`): a config drafted for a repo without `vendor/` no
+  longer stops verify with `MISSING_PATH`. A declared root that does not exist is still `MISSING_PATH`.
+- `detectedStack` adds `suggestedGeneratedRoots`.
+
+### Block every shortcut to PASS (Story 7.5b, FR-51, FR-52, FR-57, FR-25; AD-5, AD-9, AD-10, AD-14)
+
+- Tests only; no change to `verify`. Every consumer verify Envelope the suite builds in process is checked against
+  the meaning of `PASS` (`tests/pass_invariant.py`, applied by `tests/conftest.py`): a `PASS` has no gap, no Token
+  bridge in use, no Issue, no part not checked, scope `full`, every App scope `PASS` or `N/A`; an App scope is never
+  `PASS` in a run that is not.
+- Matrices read their flag list from the argument parser and their key lists from the `config` and Token bridge
+  JSON Schemas (a flag or key added later fails until the table has a value): with each of the seven gaps in every
+  App scope, and from a clean `PASS` repo with an Issue or an unsupported file, no flag, key value, `--config`
+  elsewhere or Token bridge value gives `PASS`. An approved Token bridge mapping every role is `NO_NEW_ISSUES` /
+  `TOKEN_BRIDGE_ACTIVE`; the only way to `PASS` is the Framework's `--ds-*` tokens.
+
+### Filter verify through the Baseline (Story 7.5a, FR-52; AD-5, AD-10, AD-12, AD-13)
+
+- `verify` filters its Issues through the Baseline last (raw Issues -> live exceptions -> Baseline): an Issue is
+  filtered only when an entry has both its `file` and its fingerprint (no line: inserting lines changes nothing).
+  `baselinedIssueCount` counts them; `contrastIssueCount` still counts the contrast Issues, filtered or not.
+- Gap `BASELINE_NOT_EMPTY` (no `detail`) with `count` = entries the engine assigns to the selected App scopes plus the
+  shared entries (files no App scope checks), whatever the Scope file: a run that filters an Issue is never `PASS`
+  (best `NO_NEW_ISSUES`; `--release` exit 1). An App scope with no entry is not affected.
+- `verify` recomputes every entry's fingerprint from its stored inputs: an entry whose `file` or hash was edited is
+  `BASELINE_INVALID` (exit 2), `baselineErrors` naming `/entries/<i>/fingerprint`.
+- `uxui baseline --apply` on an existing Baseline only shrinks it (entries whose Issue is gone are removed; a new
+  Issue is never added); `--rewrite` records every current Issue again. The plan adds `rewrite`,
+  `baselineEntries.added`/`removed` and `baselineChanges` (first 50 entries per side). The command reads every current
+  Issue through a verify run that does not filter (`run_verify(baseline_filter=False)`, not exposed by `verify`).
+
+### Record a Baseline (Story 7.4, FR-52; AD-6, AD-8, AD-10, AD-12, AD-22)
+
+- New write command `uxui baseline [--dry-run|--apply]`: one `verify --scope full` run (raw Issues, then live
+  exceptions) is rendered into `governance/uxui-baseline.json` (`schemaVersion` 1; per entry `ruleId`, `checkId`,
+  `file`, `snippet`, `occurrence`, `formula` `uxuiFingerprint/v1`, `fingerprint`; spine JSON, no run time). Issues
+  without a file (`EXCEPTION_EXPIRED`, the strict-tier Issue) never enter it. The plan lists the entry count in total,
+  per App scope and `shared` (files no App scope checks). The file is a Managed file of source `baseline` (Journal
+  kind `baseline`); an edited Baseline stops the command (`MODIFIED_MANAGED_FILE`, exit 4). It is written at
+  `paths.baseline` (default `<paths.root>/governance/uxui-baseline.json`, AD-8); see the follow-up below.
+- `verify` reads `paths.baseline` when it exists and stops on a file failing its schema: new Reason code
+  `BASELINE_INVALID` (`run`, `ERROR`, exit 2), Envelope `baselineErrors`. Story 7.5a filters through it.
+
+### Export Framework tokens to Tailwind and TypeScript (Story 6.8, FR-23; AD-6, AD-8, AD-14, AD-15)
+
+- New write command `uxui tokens export --format tailwind-v3|tailwind-v4|ts --out <dir> [--dry-run|--apply]`:
+  a Tailwind v3 preset (`tailwind-preset.cjs`, values `var(--ds-semantic-…)`), a Tailwind v4 `@theme inline` block
+  (`tailwind-theme.css`) or a typed TS module (`tokens.ts`), each covering every semantic token of the pinned Runtime.
+  It runs through the AD-6 write pipeline (Journal kind `tokens-export`); the files are Managed files of source
+  `tokens-export`, and the Lock records `tokensExports` (`{format, path}`, optional field of Lock `schemaVersion` 2).
+  `--format` left out re-exports every recorded format. A hand-edited export stops it (`MODIFIED_MANAGED_FILE`, exit 4).
+- `PATH_BOUNDARY_DENIED` is now a CLI contract: `--out` outside the project root, in `vendor/rulebook/` or in `.uxui/`
+  stops the command with `ERROR`, exit 2 (was exit 5 from the base error in alpha.1, MCP only). MCP keeps the
+  `isError` result; its `exitCode` field now reads 2.
+- `tokens.is_framework_token_file(path, bytes, runtime)` is true only for a token file of the trusted Runtime or an
+  export the trusted Lock records whose bytes equal the export rebuilt from the pinned Runtime; the Ownership manifest
+  alone never proves it (Story 6.9b uses it). The Framework zone admits the three export file names in any directory.
+- Sample outputs in `consumers/token-exports/` are generated by `tools/build_tokens.py` and drift-checked (AD-15).
+- Follow-up: `init` run again and `rollback` keep the Lock's `tokensExports` (`update` already did). `rollback` keeps,
+  per format, the Backup slot Lock's path (else the current one) and re-renders those exports from the slot's Runtime;
+  a hand-edited export stops it (`MODIFIED_MANAGED_FILE`, exit 4). Recovery and `repair` delete or put back a file the
+  Framework zone admits by its export file name only when its bytes equal an export rebuilt from a trusted Runtime;
+  a forged Journal plus a forged Ownership manifest entry no longer removes a user's own `src/tokens.ts`.
+
+### Tailwind configuration read statically (Story 6.7, FR-23; AD-2, AD-9, AD-11; TR-05)
+
+- verify reads the repo's Tailwind config without running it (tree-sitter; `.ts` → `typescript`, else `tsx`):
+  `tailwind.config.*` from each App scope's `sourceRoots` up to the root, `config` paths in `postcss.config.*`
+  (`tailwindcss({ config })`, `require('tailwindcss')(…)`, `plugins: { tailwindcss: { config } }`), CSS `@config`,
+  and v4 `@theme` / `@import "tailwindcss" prefix(tw)`. Presets resolve by relative path or workspace `name`
+  (`pnpm-workspace.yaml`, `package.json#workspaces`); `tailwindcss/colors` is the shipped palette. Every candidate is
+  read; `adapterOptions.tailwind.configPath` (root, and new `scopes[].adapterOptions.tailwind.configPath`) only adds
+  one; outside the project root it is `CONFIG_INVALID` (exit 2).
+- Themes: Tailwind defaults of the major (static data, source versions recorded; raw values) overlaid with the config
+  (presets, `theme`, `theme.extend`, `prefix`); `hsl(var(--x) / <alpha-value>)` reads as `var(--x)`. Classes are
+  resolved under every candidate: `p-4`, `bg-red-500`, `text-sm` and literal theme entries (`brand: '#ff0000'`) are
+  `FND-001` at each place of use; `bg-primary` → `var(--primary)`.
+- A config value that is not static (call, spread, identifier, template with substitution, unknown import, dynamic
+  `config` path) is listed in the new Envelope field `tailwindUnresolved` (`{appScope, file, keyPath, reason}`); a
+  file using a class of that theme section has the Check `NOT_RUN` with the new `check` code
+  `TAILWIND_CONFIG_UNRESOLVED` (run at most `PARTIAL`). Plugins are only listed. New field `tailwindConfigPaths`.
+- HTML `class` classes are resolved like `className` (`css-design-values` now reads HTML class tokens). `@config` is
+  an accepted at-rule. Tests of Stories 6.3/6.4/6.6 updated: `p-4` now gives `FND-001` (`padding: 1rem`).
+- Reference consumer `marketing`: the unused class `text-link` renamed `collection-link` (it is a Tailwind color
+  utility name no theme defines).
+
+### Modern CSS at-rules and media query widths (Story 6.6, FR-23; AD-10, AD-11, AD-25; CT-10, TR-05)
+
+- The CSS adapter reads `@import` with a local target (path or package, `@import "tailwindcss"`), `@tailwind`,
+  `@theme` (each variable a `custom_property` fact; a literal theme value is raw, `FND-001`; `--color-*: initial`
+  is read, not a parse error), `@utility`, `@property`, `@scope` and `@apply` (each class a `class_token` fact
+  resolved like a `className` class; an unresolved one is `TAILWIND_CLASS_UNRESOLVED`). A remote/`data:` `@import`
+  and every other at-rule (`@custom-variant`, `@plugin`, `@font-feature-values` ...) keep the alpha.1 Issue.
+- Media query widths (`@media`, `@import ... (…)`): `rem`/`em` converted to px at the 16px initial font size
+  (Media Queries 4), absolute units by CSS Values 4, then compared with `primitive.breakpoint.*`; a width matching
+  no token is `FND-001` («Media query width is not a breakpoint token») at the value's line and column. The range
+  form (`width < 48rem`, `40rem <= width < 64rem`) is read like `min-`/`max-`. A width the adapter cannot read
+  (`calc()`, `vw`, custom media `(--narrow)`) and a Tailwind theme function in a value (`theme()`, `--spacing()`,
+  `--value()` ...) are counted in `unanalyzedClassExpressions` (file `PARTIAL`, `CLASS_EXPRESSION_UNANALYZED`).
+- Facts schema 4: `at_rule.preludeTokens`. The CSS adapter emits `class_token` facts (`checksRun` unchanged).
+- Reference consumers: `@media (max-width: 47.99rem)` → `@media (width < 48rem)` (same layout at every measured
+  width). Negative regression suite: two `V-04` cases (unclosed bracket still rejected, off-token media width), 54.
+- The local `@import url("theme.css")` of the Story 6.1 CSS sample no longer gives an Issue.
+
+### Static accessibility on JSX elements (Story 6.5, FR-22; AD-5, AD-10, AD-11)
+
+- New Checks `img-alt` and `click-non-interactive` (both `A11Y-005`, fact kind `element`, on HTML and JSX/TSX facts,
+  decision in `verify/a11y_elements.py`): `<img>` without `alt` (`alt=""` is fine); `onClick` on an element that is
+  not a native control (`button`, `select`, `textarea`, `option`, `summary`, `input` not hidden, `a`/`area` with
+  `href`, `audio`/`video` with `controls`) unless it has an interactive `role`, `tabIndex` >= 0 and a key handler.
+- Components (`<Image />`, `<motion.div>`) and custom elements (`<my-el>`) are not decided. Elements with a spread
+  prop are not decided and the spread is counted (`CLASS_EXPRESSION_UNANALYZED`, file `PARTIAL`); a `role`,
+  `tabIndex` or `input` `type` expression that keeps the click Check from deciding is counted the same way
+  (`unanalyzedClassExpressions`), so no undecided element passes silently. An `alt={expr}` counts as an `alt`.
+- HTML: `Missing image alt` moves from `html-document` to `img-alt` (message unchanged; `checkId`, so the AD-12
+  fingerprint, and the Issue order within a file change). A `<div onclick>` in HTML now also gets the click Issue.
+  `checksRun` lists the two new Checks wherever HTML or JSX files are checked.
+
+### Tailwind classes in class-merge calls are resolved (Story 6.4, FR-22; AD-9, AD-10, AD-11)
+
+- The JSX/TSX adapter reads the classes of class-merge calls: `cn`, `cva`, `clsx`, `twMerge` (defaults in `config`)
+  plus the names `adapterOptions.jsx.classMergeFunctions` adds; the config can only add (`[]` keeps the defaults), a
+  bad value is `CONFIG_INVALID`. Strings, `cond && '…'`, ternary branches, static object keys and the `cva` variants
+  config are read; any other argument (`base`, `getVariant()`, `...rest`) counts in `unanalyzedClassExpressions`.
+- Each class is resolved: variants (`hover:`, `md:`), `!`, `-`, opacity (`/50` -> `alpha` 0.5, also for an
+  unresolved theme color), arbitrary values (`bg-[#123456]` -> `background-color: #123456`, `text-[11px]` ->
+  `font-size: 11px`) and properties (`[color:#f00]`). `css-design-values` checks the resolved declarations:
+  `bg-[#123456]`, `text-[11px]`, `rounded-[18px]` give `FND-001`. Classes with no color or size
+  (`grid-cols-[1fr_2fr]`, `content-['']`) give nothing.
+- Owner decisions: a Tailwind default-palette class (`bg-red-500`, data of tailwindcss 3.4.19 and 4.3.3) is a raw
+  value (`FND-001`). A color or length utility whose value comes from the theme (`bg-primary`, `p-4`, `text-sm`) is
+  not guessed: the Check is `NOT_RUN` for that file with the new `check` code `TAILWIND_CLASS_UNRESOLVED`, listed in
+  the new last Envelope field `unresolvedTailwindClasses`; the run is at most `PARTIAL`. Story 6.7 reads the theme.
+- `.ts`/`.mts`/`.cts` files (not File UI) are read for class strings where the App scope enables `jsx`
+  (`cva()` in `button.variants.ts` gives its Issue); new last Envelope field `tsFilesScanned` counts them.
+- Facts schema 3: `class_token.variants`, `elementId` null outside a JSX element (a class-merge call inside an
+  attribute shares its element's `elementId`), diagnostic `unresolved-class`. Golden facts regenerated.
+
+### Test and story files imported by product code are File UI (Stories 6.2/6.3 follow-up, FR-22; AD-9, AD-11)
+
+- The engine builds the static import graph of the project's JS/TS files (`import`, `export … from`, `import()` and
+  `require()` with a static string; relative paths, folder `index`, `.js` naming a `.ts`, `tsconfig.json` /
+  `jsconfig.json` `paths` and `baseUrl` with relative `extends`). A file matching the Framework test/story globs
+  (`*.test.*`, `*.spec.*`, `*.stories.*`, `__tests__/`) is File UI and checked when a file outside the globs imports
+  it, directly or through other glob files (a barrel `__tests__/index.ts`); `Page.stories.tsx` with a raw color
+  imported from `App.tsx` now gives `FAIL`.
+- Behavior change: a test/story file no product file imports is no longer read inside a checked App scope (R1 read
+  it); it is counted in `excludedFileCount` (root and its `appScopes` entry) and is not a gap (PRD §3 File UI).
+- When the parser cannot be loaded, the graph is unknown: every test/story file a run could read is listed in
+  `notRunFiles` (`NOT_RUN` / `ADAPTER_DEPENDENCY_MISSING`) and the run is `PARTIAL` at best, never `PASS`.
+
+### Source adapter per file; unsupported files no longer stop the run (Story 6.2, FR-21; AD-5, AD-9, AD-10)
+
+- Behavior change: one File UI that no Source adapter reads (a `.vue`, `.astro`, `.mdx` ...) no longer makes the whole
+  run `NOT_RUN`. It is listed in `unsupportedFiles` (file status `UNSUPPORTED`, `UNSUPPORTED_SOURCE_FILE`), every other
+  file is checked, and the run is at most `PARTIAL` (exit 0; `--release` exit 3), with no ratio threshold. The
+  internal engine parameter `legacy_unsupported_blocks_run` is removed. A config key under `verify` such as
+  `unsupportedRatioMax` is `CONFIG_INVALID`.
+- Behavior change: `--scope full` no longer needs both CSS and HTML; a CSS-only project is checked.
+  `REQUIRED_ADAPTER_EMPTY` is no longer emitted (the code stays in the enum).
+- Each file goes to the Source adapter of its App scope that reads its suffix (`config` defaults:
+  `css-html` reads `.css`, `.html`, `.htm`; `jsx` reads `.tsx`, `.jsx`, `.js`, `.mjs`, `.cjs`), case-insensitive. An
+  App scope must list `jsx` in `adapters` for its `.tsx`/`.jsx` to be read; without it they are `UNSUPPORTED`
+  (`.js`/`.mjs`/`.cjs`, not File UI, are read whatever `adapters` says, as alpha.1 checked `app.js`). `init` seeds
+  `jsx` for an App scope with `.tsx`/`.jsx`. `.htm` is read by the HTML adapter (was `UNSUPPORTED`). `.ts` is not
+  File UI: no longer `UNSUPPORTED`, not counted.
+- Files of a checked-out git submodule are listed (`git ls-files --recurse-submodules`) and checked; a submodule not
+  checked out or an untracked nested repository is one `SCOPE_EXCLUDED` entry per directory with detail `submodule`.
+- Envelope: new last field `excludedFileCount` (File UI left out by `excludeGlobs`/`generatedRoots`, plus Framework
+  test/story files no App scope reads; null when the run stopped before selecting files), and the same count per
+  `appScopes` entry. `config.imported_framework_files` takes a test/story file imported by product code as File UI
+  (the engine wires the import graph with the parser).
+- Audit regression ledger: `E2E-01` and `E2E-02` closed.
+
+### Verify reads JSX, TSX and JS (Story 6.3, FR-22; AD-2, AD-11)
+
+- New Source adapter `jsx`: `tree-sitter` 0.27.0 and `tree-sitter-typescript` 0.23.2 are pinned required
+  dependencies. `.tsx`, `.jsx`, `.js`, `.mjs`, `.cjs` are parsed in-process (grammar `tsx`; `.ts`/`.mts`/`.cts` use
+  `typescript`; Story 6.2: `.ts` is not File UI); no code of the Consumer repo is run. Static `className` /
+  `class` strings become `class_token` facts; literal `style` values (a bare number is px), `fill`/`stroke`/`color`
+  and CSS-in-JS templates without substitution become `declaration` facts, so `FND-001` reports raw values in
+  components as in CSS. Facts schema 2 adds the diagnostics `recovered-parse-error` and `unanalyzed-expression`.
+- `JS_SYNTAX_NOT_CHECKED` is no longer emitted (the code stays in the enum). A JS/TS file with a syntax error is now
+  `PARTIAL` / `PARSE_ERROR_RECOVERED` and makes the run `PARTIAL` (exit 0; `--release` exit 3), where alpha.2 gave
+  `PASS` with the warning. A dynamic class or style expression (template with `${}`, `className={cls}`, spread
+  props, `style={box}`, `fill={c}`, `iconClassName`, `classNames`) makes the file `PARTIAL` /
+  `CLASS_EXPRESSION_UNANALYZED`. A parser that cannot be loaded makes the file `NOT_RUN` /
+  `ADAPTER_DEPENDENCY_MISSING`; the CSS and HTML are still checked; the run is never `PASS`.
+- Envelope: new fields `partiallyCheckedFiles`, `unanalyzedClassExpressions`, `partialFiles`, `notRunFiles` (last);
+  `filesByAdapter` has a `jsx` key; `support` adds `"jsx-tsx": "supported"` and says so in
+  `jsx-tsx-vue-css-in-js`. SARIF lists `partialFiles` and `notRunFiles` as notifications.
+
+## [4.0.0-alpha.2] — R1 «An toàn và PASS thật», prepared 2026-12-13, not published
+
+> Not published: no tag, no GitHub release; the `publish` job stays disabled until the owner's license sign-off
+> (`AUD-53`, PRD §7.3). The release build is rehearsed by `release.yml` (`workflow_dispatch`) only.
+
+### Summary
+
+R1 covers FR-1…FR-14, FR-16, FR-17, FR-19, FR-20, FR-38, FR-39, FR-58 (PRD §7.1). Every R1 entry of the audit
+regression ledger (`tests/audit-regression-ledger.json`, baseline `a1e18fb`) is `closed`; the SM-1 gate
+(`tests.ledger.gate`) checks it at this version. Closed entries (`baseline-cli` tests fail on alpha.1, `post-fix-only`
+ones are checked on this code only):
+
+- Lifecycle (`init`, `install`, `update`, `rollback`, `uninstall`): `LC-01`, `LC-02` (critical); `LC-03`…`LC-07`,
+  `LC-08` (high); `LC-10`, `LC-11`, `LC-14` (medium); `LC-15`, `LC-17`, `LC-18`, `LC-19` (low).
+- Verify, MCP and release: `MV-01` (critical); `MV-02`…`MV-06` (high); `MV-08`, `MV-13` (medium); `MV-16`,
+  `MV-17`, `MV-18`, `MV-20` (low).
+- Tests, packaging and CI: `TP-01` (critical); `TP-02`, `TP-03`, `TP-04` (high); `TP-06`, `TP-08`, `TP-10`,
+  `TP-11`, `TP-13` (medium); `TP-15` (low).
+- Documentation: `DOC-03`, `DOC-04` (medium).
+
+Behaviour changes from alpha.1 that a Consumer repo can see (details in the entries below):
+
+- `PASS` is narrower: a live exception register entry, a narrow `--scope`, File UI outside `sourceRoots`, a
+  `--config` other than the root `design.config.json` or a File UI suffix without a Source adapter give
+  `NO_NEW_ISSUES` with a conformance gap (or `UNSUPPORTED` per file), never `PASS`; `platform: no-ui` with File UI
+  is `ERROR` / `CONFIG_INVALID`, exit 2 (alpha.1: `N/A`).
+- Verify runs only the installed CLI and reads Runtime data only through the Trust catalog: a Runtime whose digest
+  is not trusted is `BLOCKED` / `UNTRUSTED_RUNTIME`, exit 4; without a Lock the CLI's own data is used
+  (`cli-bundled`) and `vendor/rulebook/`, `packagePath`, `packageManifestSha256` are not read;
+  `verify --release` without a Lock is `BLOCKED` / `LOCK_MISSING`.
+- `--scope changed` / `staged` go through git (files of untracked directories count; `staged` reads the index);
+  new flag `--base`; `projectRoot` is relative to the git root.
+- New verify Envelope fields (`conformanceGaps`, `runtimeTrust`, `runtimeVersion`, `filesByAdapter`, `checksRun`,
+  `rulesNotStaticallyChecked`, ...), `--format sarif`, `--redact-paths`; the JS syntax Issue is gone;
+  `tools/verify.py --mode consumer` exits 2.
+- Lifecycle commands no longer overwrite or delete Consumer-owned or Consumer-edited files, refuse a silent
+  downgrade on an installed repo, keep backup slots only for committed updates, take Hosts and Channel from the
+  config, and check the Runtime against the Trust catalog before installing. The Lock is `schemaVersion` 2
+  (pinned by the Runtime digest); an alpha.1 Lock is still read and upgraded by the next write command.
+- `uxui mcp serve` survives malformed lines, never answers notifications, answers requests other than
+  `initialize` and `ping` sent before `initialize` with `-32600`, validates tool arguments against their
+  `inputSchema`, reads the project each call names and pages Rules instead of cutting output at 120 000 characters.
+- Release: the wheel and ZIPs are built from the git export of the commit; the workflow checks the version input
+  against `VERSION` and the Trust catalog, runs the SM-1 gate, and pins every action to a commit.
+- Trust catalog (`uxui_cli/frameworkdata/trust-catalog.json`, append only) lists the `4.0.0-alpha.2` Runtime digest
+  next to alpha.1's. The digest is not written here: this file ships in the Runtime, so it would change the digest.
+
+### Changes
+
+- **`PASS` only when every File UI was checked and nothing was self-declared (review C-1, H-3; AD-5):** a live exception
+  register entry is `EXCEPTIONS_ACTIVE` even when no Issue matches it. Every File UI suffix of the Framework list
+  (`.tsx`, `.jsx`, `.css`, `.html`, `.htm`, `.vue`, `.svelte`, `.astro`, `.mdx`, `.scss`, `.sass`, `.less`, `.pcss`,
+  `.postcss`, `.styl`, `.stylus`) is File UI; one without a Source adapter is `UNSUPPORTED` (alpha.1 skipped `.htm`,
+  `.astro`, `.mdx`, `.pcss` ... silently). File UI outside every `sourceRoots` (files git lists, or every file without
+  git; `vendor/rulebook/` only without a Lock) are `SCOPE_EXCLUDED`; a `--config` other than the root
+  `design.config.json` is `EXTERNAL_CONFIG`; so these runs are `NO_NEW_ISSUES` (exit 1 with `--release`), never `PASS`.
+  `platform: no-ui` with File UI is `ERROR` / `CONFIG_INVALID`, exit 2 (alpha.1: `N/A`).
+
+- **Consistent Runtime reads during concurrent writes (Story 3.8, FR-10, AD-21):** verify reads the Lock only through
+  `frameworkdata.open_runtime` (loaded once with the Runtime bytes, digest checked on those bytes, re-read once; a
+  changed Lock is retried once, then `NOT_RUN` / `RUNTIME_CHANGED_DURING_READ`, exit 3). `lockManifestSha256` now
+  comes from that same Lock: a run retried after `uxui update` replaced the Lock no longer reports the old Lock's
+  value next to the new Runtime. An open Journal (`.uxui/transactions/active.json`, valid or not JSON) stops verify
+  (`BLOCKED`) and `context` (`ERROR`) with `INCOMPLETE_TRANSACTION`, exit 4; `status` and `doctor` report it as before.
+
+- **Runtime data only through the Trust catalog (Story 3.3, FR-10, AD-4, AD-20, AD-21):** verify, `context`, `rules`,
+  `skills list`, `tokens` and every MCP tool and resource read Runtime data only through `frameworkdata.open_runtime`:
+  the Runtime's bytes are read once, the tree is checked against its Artifact manifest with no skip list (an extra
+  file or `__pycache__/x.pyc` is `PIN_MISMATCH`), the digest against the Lock's Pin, then graded by the Trust catalog.
+  A Runtime whose digest is neither in the catalog nor the CLI's own payload is `BLOCKED` / `UNTRUSTED_RUNTIME`, exit 4
+  (so a PR that lowers a Rule and regenerates the manifest and Lock no longer passes), as is a Lock written with
+  `--allow-untrusted-runtime`. An open Journal is `INCOMPLETE_TRANSACTION` (exit 4); a Lock that changes during the
+  read `RUNTIME_CHANGED_DURING_READ`. Without a Lock the CLI's own data is used (`cli-bundled`): the repo's
+  `packagePath`, `packageManifestSha256` and `vendor/rulebook/` are not read (alpha.1 used them, so `rules`, `tokens`,
+  Skills and the MCP resources of a repo without a Lock now show the CLI's data). `verify --release` without a Lock
+  checks schema, `owner` and `status` first (`ERROR` / `CONFIG_INVALID`, exit 2), then is `BLOCKED` / `LOCK_MISSING`
+  (new code, exit 4). Every verify Envelope has `runtimeTrust` (`catalog`, `local-dev`, `cli-bundled`); it is null for
+  every `BLOCKED` and `ERROR`, for `NOT_RUN` before the Runtime was read and for `--package` (declared in the Envelope
+  schema). `context` no longer reports `pinStatus` `V3_PINNED_OK`. With a Lock the config's `packagePath` and
+  `packageManifestSha256` are not compared either, and `rulebookVersion` is not checked (Story 2.12, above).
+- **`runtimeVersion` of the Runtime used (Story 3.6 AC 5, AD-5):** `runtimeVersion` is the version of the Runtime the
+  run read (`PASS` is conformance to the pinned rulebook), null when `runtimeTrust` is null, and so is
+  `rulesNotStaticallyChecked`. A Runtime older than the CLI's own payload adds the warning
+  `{code: "RUNTIME_OLDER_THAN_CLI", count: 1}` (status unchanged); one older than `MIN_SUPPORTED_RUNTIME`
+  (`4.0.0-alpha.1`) is `BLOCKED` / `RUNTIME_UNSUPPORTED`, exit 4.
+- **SARIF and stable Issue fingerprints (Story 3.7, FR-12, AD-5, AD-12):** `uxui verify --format sarif` prints one
+  SARIF 2.1.0 document (exit code as `--json`; `--format json` is the Envelope). `runs[0].invocations[0].properties`
+  carry the run's `status`, `reasonCode` and `conformanceGaps`, so 0 results is never read as `PASS`; every
+  `UNSUPPORTED` file is a tool execution notification with its path and Reason code. Every Issue gains `checkId`,
+  `snippet` (from the CSS or HTML Source adapter fact) and `fingerprint` (SHA-256 of Rule ID, Check ID, POSIX NFC path,
+  `snippet` and occurrence number; no line number), exported as `partialFingerprints["uxuiFingerprint/v1"]`. HTML
+  Issues now have `line`/`column`, and missing ID references are listed in document order (alpha.1: set order).
+- **Every verify Envelope describes its run (Story 3.6, FR-12, AD-5; audit MV-20 closed):** added after every
+  earlier field: `filesByAdapter` (checked files per Source adapter, `css`/`html`), `checksRun` (kebab-case Check
+  IDs: `css-design-values`, `html-document`), `checksDisabled` and `checksNotApplicable` (item shapes in the
+  Envelope schema; empty in R1, never because of a Profile), `baselinedIssueCount` and `bridgedTokenUsageCount`
+  (0 in R1), and `rulesNotStaticallyChecked` (Rules of the Runtime with no `static` Check; null when the run
+  stopped before reading the Runtime; never changes the status: `PASS` says nothing about those Rules). A Runtime
+  without `rule-index.json` is `ERROR` `MISSING_RULE_INDEX`. New flag `uxui verify --redact-paths` and MCP argument
+  `redactPaths`: every path of the Envelope relative to the project root (`runtimeRoot` and `environment.cwd` null
+  when outside it; other absolute paths in messages become `<redacted-path>`); without it the path fields are
+  alpha.1's. `runtimeVersion`, `RUNTIME_OLDER_THAN_CLI` and `RUNTIME_UNSUPPORTED` came with Story 3.3 (see above).
+- **`--scope changed` / `--scope staged` through git (Story 3.5, FR-11; audit MV-02, TP-02 closed):** `changed` is every
+  File UI of the work tree that differs from the base, including files of untracked directories (alpha.1 read
+  `git status --porcelain`, which names `?? src/widgets/` instead of its files, so an Issue there was dropped and the
+  run was `PASS`). `staged` checks the content in the index, not the disk. Base: `--base <rev>` (new flag and MCP
+  argument, fork point with `HEAD`), else the fork point with the upstream (`changed`), else `HEAD`. A narrow run is
+  never `PASS`: at best `NO_NEW_ISSUES` with `SCOPE_EXCLUDED` / `partial-scope`; no change is `N/A` /
+  `NO_CHANGED_FILES`; missing git `NO_GIT`, git < 2.30 `GIT_VERSION_UNSUPPORTED`, unknown base `BASE_NOT_FOUND`.
+  New Envelope fields `base`, `baseRef`, `scopeFileCount`, `changedFiles`, `changedFilesOutsideAppScope`,
+  `issuesOutsideScope`; new config key `verify.gitTimeoutSeconds` (default 15).
+- **`projectRoot` is relative to the git root (Story 3.5, AD-5):** `apps/web`, `.` at the git root, `null` without
+  git (alpha.1 printed the absolute path); every consumer verify Envelope has it.
+- **`tools/verify.py --mode consumer` removed (fix after Story 3.4b, AD-5):** the Framework shell printed the alpha.1
+  report status, so a repo with a live exception register entry got `PASS` there while `uxui verify` gives
+  `NO_NEW_ISSUES` / `EXCEPTIONS_ACTIVE`. No Runtime ships the shell since Story 3.2; its consumer mode now exits 2
+  and points to `uxui verify --project <root> --json`, the one path for consumer verify. `--mode package` is
+  unchanged.
+- **Verify aggregates status and conformance gaps in its engine (Story 3.4b, FR-12, FR-25, AD-5):** `PASS` now
+  means every File UI in scope was checked, every applicable Check ran, no Issue and no conformance gap. Intended
+  change against alpha.1: a live entry of the exception register (alpha.1 form `file` + `property` + `value`) makes
+  a `lite` or `standard` run `NO_NEW_ISSUES` with `reasonCode` `EXCEPTIONS_ACTIVE`, exit 0 (alpha.1: `PASS`); with
+  `--release` it stays exit 0 when it is the only gap (Rule `EXC-003`). `strict` is still `FAIL`. Every verify
+  Envelope (every status, error Envelopes and `--package` included) adds `conformanceGaps` (`{code, count,
+  detail?}` items, empty when there is no gap; `EXCEPTIONS_ACTIVE` counts the exempted places) and the consumer
+  Envelope adds `reasonCodes` (every cited code). The verify Envelope schema ships in `uxui_cli/kernel`.
+- **Clean uninstall and bounded write targets (Story 2.13, FR-8, AD-6, AD-8, audit `LC-10`, `LC-17`, `LC-18`):**
+  `uninstall --apply` also removes the directories the Framework created that are empty once its files are gone
+  (Ownership manifest `directories`, the parents of Host Skill projections; for an alpha.1 manifest also above
+  `vendor/rulebook`); a directory holding a customer file stays. An Ownership manifest that fails its schema or lists a path
+  outside the project (`..`, absolute, drive letter) stops `init`, `update`, `rollback`, `uninstall` and
+  `repair` with `MALFORMED_MANIFEST`, exit 4, before anything is written or removed. Envelope adds `directoriesToRemove` and
+  `backupSlotsToRemove`, and after apply `directoriesRemoved` and `backupSlotsRemoved`. Backup slots stay by
+  default; new flag `uninstall --purge-backups` deletes them. `update`, `rollback`, `uninstall` and `repair` now act
+  on `--project` exactly and never search parent directories: a directory without `.uxui/lock.json` is `ERROR`
+  `UNINITIALIZED`, exit 2, in dry-run and apply, and nothing is created (alpha.1: `update`/`rollback` exited 2 with
+  `INVALID_INPUT`, `uninstall` exited 0 and created `.uxui/`, a subdirectory acted on the installed parent). A Host
+  instruction file that is a relative symlink to another instruction file in the repo (`CLAUDE.md -> AGENTS.md`) is
+  accepted: the Managed block is written once into the target, the link is kept, and `init`/`update`/`rollback`
+  Envelopes list it in `instructionLinks`; any other symlink is still `SYMLINK_FORBIDDEN`, exit 4. An Ownership
+  manifest written while that file was a regular file (its block keyed by `CLAUDE.md`) is read as the target's
+  block: `update`, `rollback` and `uninstall` no longer stop with exit 5 `INTERNAL_ERROR`.
+- **The config is the source of Hosts and Channel (Story 2.12, FR-8, FR-9, AD-9, audit `LC-11`, `LC-14`):**
+  once `design.config.json` exists, `init`/`install --agents` and `init`/`update --channel` stop with the new Reason
+  code `CONFIG_IS_SOURCE` (`ERROR`, exit 2, nothing written); the Envelope field `configKeys` names the key to edit
+  (`agentIntegration.hosts`, `agentIntegration.channel`). The flags only seed a fresh config (defaults `claude,codex,gemini`
+  and `preview`, from `uxui_cli/config/defaults.py`). No write command writes the config after `init` creates it:
+  `init` reruns and `update` no longer convert it on disk (a schema 1 config stays schema 1 and is read as schema 2 in
+  memory; `configDiff` is `""`), and `rollback --apply` keeps the user's config (the Backup slot's copy is only shown
+  in `configDiff`), so `ROLLBACK_CONFIG_CONFLICT` is no longer raised (the code stays in the enum). A Host removed from
+  `agentIntegration.hosts` loses, at the next `update` or `rollback`, its Skill Projection, its Managed block (the
+  instruction file is deleted when nothing else is left) and its Lock `adapters` entry. `agentIntegration.channel` is
+  the Channel `update` checks against; it is never copied into the Lock, whose `channel` stays the installed Runtime's.
+  Meaning change of three alpha.1 config fields (NFR-5): `rulebookVersion`, `packageManifestSha256` and
+  `packagePath` are no longer written or read: version and Pin live in the Lock only. With a Lock, `verify` and
+  `context` read `vendor/rulebook/` checked against the Lock's Pin; without one they use the CLI's bundled data and
+  ignore the repo's own Runtime directory. `verify` drops the `rulebookVersion` check; `--release` still needs a
+  Lock («Production requires installed package pin»). `context` no longer returns `pinStatus` `V3_PINNED_OK` /
+  `V3_PIN_MISMATCH`: without a Lock it is `UNINITIALIZED`; `status` shows `installedVersion` null without a Lock.
+  The v2 config schema no longer requires `rulebookVersion`. A config that is valid JSON but not an object (array,
+  string, number, null) is `CONFIG_INVALID`, exit 2, in every command (alpha.1 crashed with exit 5).
+- **`init`/`install` on an installed repo guard the version (Story 2.10a, FR-4, AD-20, audit `LC-04`, `LC-13`):**
+  rerunning `init`/`install` applies the same downgrade (`DOWNGRADE_REFUSED`), major (`MAJOR_UPGRADE_REFUSED`) and
+  Channel (`CHANNEL_EXCLUDED`) checks as `update`, exit 4, nothing written (alpha.1 silently downgraded). New Reason
+  code `CLI_OLDER_THAN_RUNTIME` (exit 4): the CLI install is older than the installed Runtime; checked first. A rerun
+  that replaces the Runtime keeps a Backup slot of the old version (Story 2.9 rules); a rerun with the installed
+  version and Pin is a no-op (exit 0, 0 bytes, `transaction: null`). `install --version X` must match the Artifact
+  manifest's version (`VERSION_MISMATCH`, exit 4; alpha.1 ignored it); `init --version X` without `--artifact` is
+  `INVALID_INPUT`, exit 2, unless X is the payload's version. Lock of a payload install: `channel` `dev`, `assetName`
+  `uxui-cli-bundled-payload`, `assetSha256` null (alpha.1 copied `manifestSha256`); `commitSha` comes from the
+  Artifact manifest or is null (alpha.1 read the CLI checkout's git HEAD). `lock.schema.json` allows null for both.
+- **Runtime trust check before installing (Story 2.10b, FR-4, FR-10, FR-39, AD-4):** `init`, `install` and
+  `update` refuse a Runtime whose AD-20 digest is neither in the CLI's Trust catalog
+  (`uxui_cli/frameworkdata/trust-catalog.json`, append only, outside the payload) nor the CLI's own payload:
+  `ERROR` `UNTRUSTED_RUNTIME`, exit 4, nothing written. New flag `--allow-untrusted-runtime` installs it anyway and
+  the Lock records `runtimeTrust: "untrusted-allowed"` (dropped by a later trusted update). The release workflow
+  fails when the catalog lacks the digest of the version being released (`python tools/trust_catalog.py add`).
+- **Backup slots only from committed updates (Story 2.9, FR-6, audit `LC-07`, `LC-15`):** `update` builds the
+  Backup slot of the installed version inside `.uxui/transactions/` and moves it into `backups/` only after the
+  new Lock is written; a failed or rolled-back `update` adds no slot and removes none (alpha.1 kept a slot before
+  committing, so failed updates pushed the good slot out). Slots kept: new config key
+  `lifecycle.backupRetention` (integer ≥ 1, default 2), newest first, and never two slots of the same version.
+  `rollback --to` takes only a full SemVer: `alpha.1` or `4.0` is `ERROR` `INVALID_SEMVER`, exit 2 (alpha.1 matched
+  a suffix of the slot directory name), and the slot is found by the `version` in its `meta.json`, exactly
+  (else `BACKUP_NOT_FOUND`, exit 4). `meta.json` gains `schemaVersion: 2` (JSON Schema
+  `uxui_cli/lifecycle/backup-slot.schema.json`; the alpha.1 form is still read); a slot whose descriptor fails it
+  is refused with `BACKUP_INTEGRITY_FAILED`, exit 4. The Journal adds the optional field `backupSlot`.
+- **Verify status and exit code come from Reason codes (Story 3.4a, FR-12, AD-5, audit `MV-15`):** verify no
+  longer matches error text (`schema`, `config`, `placeholder`, `pin mismatch`, `manifest`) to pick an exit code.
+  Intended changes against alpha.1: `INVALID_SCOPE` and `MISSING_CONFIG` print `status: "ERROR"` (was `FAIL`),
+  exit 2 unchanged; config errors print `ERROR` with `CONFIG_INVALID`, exit 2, and `adapters` other than
+  `["css-html"]` moves from `FAIL` exit 1 to `ERROR` exit 2 (as do other config checks alpha.1 exited 1 for,
+  e.g. «Production requires installed package pin»); a Pin or Artifact manifest mismatch prints `BLOCKED` with
+  `PIN_MISMATCH`, exit 4 (was `FAIL`, exit 4); a `--scope full` run where the CSS or HTML adapter selects no file
+  is `NOT_RUN` with `REQUIRED_ADAPTER_EMPTY`, exit 3, and empty `sourceRoots` is `NOT_RUN` with
+  `NO_SUPPORTED_FILES`, exit 3 (both were `FAIL`, exit 1); the CSS+HTML condition no longer applies to
+  `--scope changed`. A file with an unsupported suffix (`.ts` included in R1) still makes the run `NOT_RUN`,
+  exit 3, now with `UNSUPPORTED_SOURCE_FILE` and the file listed in the new `unsupportedFiles` field. Other
+  errors take their own code (e.g. a symlink in `sourceRoots` is `BLOCKED` `SYMLINK_FORBIDDEN`, exit 4; was exit
+  1); a repo or Runtime file that cannot be read is `ERROR` `MISSING_PATH` (absent) or `INVALID_INPUT`, exit 2
+  (was `FAIL`, exit 1; e.g. «Missing path: vendor»). `--release` runs only with `--scope full` at the git root (or with no git): a subdirectory of a git repo
+  is `ERROR` `INVALID_SCOPE`, exit 2, and `.git` present with git failing is `NOT_RUN` `NO_GIT`, exit 3.
+  `--scope staged` is accepted and refused with `INVALID_SCOPE` until Story 3.5 resolves it. New config key
+  `verify.timeoutSeconds` (integer ≥ 1, default 90): a run past it is `NOT_RUN` `TIMEOUT`, exit 3. An
+  unexpected exception in a check is `ERROR` `INTERNAL_ERROR`, exit 5, with the diagnostic on stderr (the
+  traceback with the new common flag `--verbose`). MCP `uxui_verify` marks such `ERROR` results `isError` (exit
+  other than 0 or 1, as before) and lists `staged` in its scope enum. The Envelope adds `reasonCode` and `unsupportedFiles` after
+  `warnings`.
+- **Verify runs only the installed CLI (Story 3.2, FR-10, audit `MV-01`):** `uxui verify` and the MCP tool
+  `uxui_verify` run the verify engine of the installed `uxui_cli` in process and read `vendor/rulebook/` as data
+  only; a script in the Runtime or the repo is never run or imported. The Runtime payload (consumer ZIP and
+  `uxui_cli/_data/runtime`) ships no `.py`/`.pyc`/`.sh`/`.js`/`.mjs`/`.cjs` file and no executable file, so
+  `vendor/rulebook/tools/` is gone after `update`. The Consumer CI template runs `uxui verify --json` from the
+  checked wheel. `environment.os` in reports is now `<system>-<release>-<machine>` (read without starting
+  `uname`/`file`). The MCP server is again documented as strictly read-only.
+- **Consumer verify moved into the `uxui_cli/verify` package (Story 3.1, FR-10):** `tools/lint_consumer.py`
+  and the consumer mode of `tools/verify.py` are thin shells; `uxui_cli/verifier.py` is gone (import
+  `run_verify` from `uxui_cli.verify`).
+- **No more JS syntax Issue (Story 3.1, AD-2):** verify no longer starts `node` on files of the Consumer repo,
+  so the Issue `JS-SYNTAX` is removed and a machine without Node no longer gets `NOT_RUN` («Node not
+  installed; JS syntax check NOT RUN»). `.js`/`.mjs` files are still listed in `checkedFiles`; the Envelope
+  cites `{code: "JS_SYNTAX_NOT_CHECKED", count}` in `warnings` (a warning: no status, no exit code).
+- **Release workflow rehearsal (Story 1.9b, FR-20):** `.github/workflows/release.yml` ran once in rehearsal mode
+  (`workflow_dispatch`, `release_version` = `4.0.0-alpha.1`, the current `VERSION`; no tag, no GitHub release,
+  publish job disabled): run `48947356003` on commit `8c21550`, jobs `check-input`, `sm1-gate`, `build` succeeded.
+  Run artifact `uxui-release-8c21550980988f28ea52f6ab48a5740d614bd1b7` holds the wheel, the ZIPs, the SBOM,
+  `release-manifest.json` and `SHA256SUMS.txt` (wheel `uxui_engineering-4.0.0a1-py3-none-any.whl`,
+  SHA-256 `700822f6082c218218475b89c29c50ac0ad24ec08df20aae59a4f661315fb7c3`, identical in both builds).
+- **Release wheel from the git export:** `tools/build_release_wheel.py` builds the wheel from the export of the
+  commit; `uxui release build --wheel` checks it file by file against the commit and lists it in `SHA256SUMS.txt`.
+- **Consumer CI template:** `templates/ci/uxui-verify.yml` downloads the wheel asset with `gh release download`
+  and a read-only token, checks its SHA-256 against the value the Consumer pins, then installs it.
+- **MCP on the CLI services (Story 4.1b):** the MCP server is the `uxui_cli/mcp` package; each tool calls the
+  service function and typed request of its CLI command. `uxui_context` now stops with `[PIN_MISMATCH]` or
+  `[API_INCOMPATIBLE]` like `uxui context` (alpha.1 MCP returned the mismatch under `gaps`).
+- **MCP survives bad lines (Story 4.2, MV-03, MV-04, MV-18):** a `method` that is not a string, an `id` that is
+  null, and any non-object message get `-32600` and the server keeps serving; messages without `id` are never
+  answered; lines longer than `uxui mcp serve --max-line-bytes` (default 4 MiB) get `-32600` without being read
+  whole. Changed on purpose: requests other than `initialize` and `ping` sent before `initialize` now get `-32600`.
+- **MCP validates tool arguments (Story 4.3, FR-13, audit `MV-05`):** every `tools/call` argument is checked with
+  `jsonschema` against the tool's published `inputSchema`, which is now built from the request type of the tool's
+  service. A wrong type (`{"release": "false"}`), a value outside `enum` (`{"scope": "everything"}`), an unknown
+  argument or a missing required one gives a tool result with `isError: true`, Reason code `INVALID_ARGUMENTS`
+  (new: `run`, `ERROR`, exit 2) and the JSON Pointer of each bad argument; no service runs and nothing is coerced
+  or dropped. Every tool in `tools/list` carries `annotations.readOnlyHint: true`. Changed on purpose: an unknown
+  tool name, a `tools/call` without a string `name`, and non-object `params` of `tools/call`, `resources/read` or
+  `prompts/get` now get the protocol error `-32602` (alpha.1: an `isError` tool result for an unknown tool,
+  `-32603` for non-object `params`).
+- **MCP reads the project each call names and pages Rules (Story 4.4, FR-14, audits `MV-08`, `MV-16`, `MV-17`):**
+  a relative `projectPath` is resolved against `uxui mcp serve --project`, not the server's working directory.
+  Every resource (`uxui://config`, `uxui://rulebook`, `uxui://rule-index`, `uxui://skills`) takes
+  `?projectPath=<path>` with the same boundary rules (alpha.1 always read the server's project); another query
+  parameter gets `-32602`. Tool text is no longer cut at 120 000 characters (alpha.1 appended `[TRUNCATED]` and
+  broke the JSON): `uxui rules` and `uxui_rules` return at most 50 Rules and a `nextCursor` while more remain;
+  pass it back as `--cursor` / `cursor` for the next page (`matchedCount` still counts every match). A cursor of
+  another query is `INVALID_ARGUMENTS`. Changed on purpose: a `projectPath` outside the boundary
+  (`PATH_BOUNDARY_DENIED`), a missing project directory (`MISSING_PATH`) and a bad cursor are now `isError` tool
+  results with the Reason code (alpha.1: JSON-RPC error `-32000`). The results of `uxui context`, `uxui rules`,
+  `uxui skills list` and of `uxui_context`, `uxui_rules`, `uxui_skills_list`, `uxui_skill_read`, `uxui_tokens` carry
+  `runtimeTrust` (`catalog`, `local-dev`, `cli-bundled`) of the Runtime read, so a call after `update` shows the new
+  Runtime and its trust without a server restart. While `.uxui/transactions/active.json` exists these five tools
+  and `uxui_verify` return an `isError` result with `INCOMPLETE_TRANSACTION` (was JSON-RPC `-32000` for all but
+  `uxui_verify`); `uxui_status` and `uxui_doctor` still answer with `incompleteTransaction: true` and the finding.
+- **Consumer CI template trust root (audit `TP-13` closed):** the template states that its trust root is the Trust
+  catalog inside the SHA-256-checked wheel; its lint rejects a `pip install` of anything but that wheel (`.`, `-e`,
+  a path of the repository being verified).
+- **One JSON-RPC line never stops `uxui mcp serve` (review H-4, Story 4.2):** a line nested deeper than the JSON
+  decoder's stack, an integer over Python's digit limit or `NaN`/`Infinity` is a `-32700` parse error; a string `id`
+  holding a lone surrogate (`"\ud800"`) is `-32600` with `id` null; a reply echoing such text is written with
+  `\uXXXX` escapes. Before, the server stopped on such a line and answered nothing after it.
+
+## 4.0.0-alpha.1 — 2026-12-09
+
+> Historical text as released. Later audit findings are counterexamples to some of it: «strictly read-only» MCP (`MV-01`), Claude Code «0 manifest warnings» and host statuses (`SA-04`, `SA-05`), the local `112/112` / `52/52` runs (no CI run for alpha.1). See `docs/v4-verification-report.md`.
+
+Agent-native UX/UI Engineering Framework built directly on top of `v3.0.0-rc.1`:
+
+- **Portable `uxui` CLI (`uxui_cli/`):** `init`, `install`, `status`, `doctor`, `context`, `check-update`, `update`, `rollback`, `uninstall`, `verify`, `rules`, `skills list`, `release build`, and optional `mcp serve` with structured JSON output and `SPEC.md §7` exit codes (`0..5`).
+- **Safe Transactional Lifecycle (`L-01..L-16`):** Cross-platform per-project locking (`fcntl` POSIX + `msvcrt` Windows), crash-recovery transaction journal, bounded backup retention, secure ZIP validator (SHA-256 pre-check, path traversal/symlink/casefold duplicate/zip-bomb guards), deep `vendor/rulebook/` file-hash tamper verification, managed-block merging preserving CRLF and BMAD/Superpowers files, and `design.config.json` `schemaVersion 1 -> 2` migration.
+- **18 Portable Agent Skills & Workflow Contracts:** 9 Alpha + 9 Beta `skills/<name>/SKILL.md` skills conforming to `agentskills.io`, machine-readable `workflows/workflow-contracts.json`, and `tools/validate_skills.py`.
+- **5 Generated Host Adapters:** `adapters/claude/` (validated with Claude Code `2.1.334`, 0 manifest warnings), `adapters/codex/`, `adapters/gemini/`, `adapters/antigravity/`, and optional strictly **read-only stdio MCP server** (`adapters/mcp/`, 8 tools, 4 resources, 4 prompts, per-repo or global setup).
+- **Cross-Platform CI & Reproducible Releases:** GitHub Actions verified green (6/6 jobs: `ubuntu-latest`, `macos-latest`, `windows-latest` × Python `3.11` & `3.13`), byte-identical double-build release bundles + CycloneDX SBOM, plus full local `112/112` Chromium + `52/52` `V-01..V-20` pass.
+
+## 3.0.0-rc.1 — 2026-12-07
+
+Breaking scope tuple/config/distribution contract; source/consumer/evidence separated. 12 mode tuples, required contrast contract, dynamic overlays, rule metadata/index generator, CSS AST consumer lint, adversarial suite, 55-row WCAG worksheet, new UX patterns and two reference consumers. Candidate only; independent audit, rights, cross-platform/AT/product gates open.
+
+## 2.0.0 — 2026-12-07
+
+Breaking documentation/token API: Core + six profiles + patterns; MUST/SHOULD/MAY; ID mới không trùng; DTCG 2025.10 typed token, alias 3 lớp, light/dark + 3 density, generated CSS, contrast tests; WCAG 2.2 AA và field/lab chính xác; Enterprise/AI UX/security/data ops; source provenance, migration map, verify scripts và demo. Thay 10 hình bằng SVG minh họa cập nhật, thêm AI draft; giữ archive ảnh cũ và Markdown nguyên văn. Không tự triển khai trên repo thật.
+
+Added RSP-005: marketing hero, campaign/category and in-app banner sizing by profile, with responsive text-only demo and browser checks.
+
+Migration: tên token CSS đổi sang `--ds-*`, dùng [migration map](references/migration-map.md) và [token map](tokens/migration.md); không cung cấp alias legacy tự động vì một số nghĩa thay đổi (divider/control). Cần kiểm thử consumer trước adopt.
+
+## 1.2 / 1.1 / 1.0 — 2026-12-05
+
+Lịch sử đầy đủ trong bản gốc trong evidence package. v1.2 bổ sung kinh nghiệm community; v1.1 thêm ảnh; v1.0 tổng hợp design-system playbook và audit website. Claims trong bản lịch sử không được tái xác nhận toàn bộ ở v2.0.

@@ -1,0 +1,33 @@
+{
+  "absentProfiles": [
+    "booking-services"
+  ],
+  "expectedProfiles": [],
+  "manifests": {
+    ".": {
+      "name": "root",
+      "private": true,
+      "workspaces": [
+        "apps/*"
+      ]
+    },
+    "apps/app": {
+      "dependencies": {
+        "date-fns": "1.0.0",
+        "react": "^19.0.0"
+      },
+      "name": "app"
+    }
+  },
+  "note": "a booking component directory outside pages/app routes",
+  "paths": [
+    "apps/app/src/main.tsx",
+    "apps/app/src/modules/crm-like/components/booking/Badge.tsx"
+  ],
+  "sourceRoots": [
+    "apps/app/src"
+  ],
+  "workspacePatterns": [
+    "apps/*"
+  ]
+}

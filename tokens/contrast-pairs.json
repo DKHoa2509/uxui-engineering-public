@@ -1,0 +1,548 @@
+[
+  {
+    "background": "semantic.color.bg.page",
+    "foreground": "semantic.color.text.primary",
+    "minimum": 4.5,
+    "purpose": "Text on surface"
+  },
+  {
+    "background": "semantic.color.bg.page",
+    "foreground": "semantic.color.text.secondary",
+    "minimum": 4.5,
+    "purpose": "Text on surface"
+  },
+  {
+    "background": "semantic.color.bg.page",
+    "foreground": "semantic.color.text.muted",
+    "minimum": 4.5,
+    "purpose": "Text on surface"
+  },
+  {
+    "background": "semantic.color.bg.page",
+    "foreground": "semantic.color.text.link",
+    "minimum": 4.5,
+    "purpose": "Text on surface"
+  },
+  {
+    "background": "semantic.color.bg.page",
+    "foreground": "semantic.color.border.control",
+    "minimum": 3,
+    "purpose": "Control boundary against adjacent surface"
+  },
+  {
+    "background": "semantic.color.bg.page",
+    "foreground": "semantic.color.focus.ring",
+    "minimum": 3,
+    "purpose": "Focus ring against adjacent surface (internal design check)"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.text.primary",
+    "minimum": 4.5,
+    "purpose": "Text on surface"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.text.secondary",
+    "minimum": 4.5,
+    "purpose": "Text on surface"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.text.muted",
+    "minimum": 4.5,
+    "purpose": "Text on surface"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.text.link",
+    "minimum": 4.5,
+    "purpose": "Text on surface"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.border.control",
+    "minimum": 3,
+    "purpose": "Control boundary against adjacent surface"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.focus.ring",
+    "minimum": 3,
+    "purpose": "Focus ring against adjacent surface (internal design check)"
+  },
+  {
+    "background": "semantic.color.bg.subtle",
+    "foreground": "semantic.color.text.primary",
+    "minimum": 4.5,
+    "purpose": "Text on surface"
+  },
+  {
+    "background": "semantic.color.bg.subtle",
+    "foreground": "semantic.color.text.secondary",
+    "minimum": 4.5,
+    "purpose": "Text on surface"
+  },
+  {
+    "background": "semantic.color.bg.subtle",
+    "foreground": "semantic.color.text.muted",
+    "minimum": 4.5,
+    "purpose": "Text on surface"
+  },
+  {
+    "background": "semantic.color.bg.subtle",
+    "foreground": "semantic.color.text.link",
+    "minimum": 4.5,
+    "purpose": "Text on surface"
+  },
+  {
+    "background": "semantic.color.bg.subtle",
+    "foreground": "semantic.color.border.control",
+    "minimum": 3,
+    "purpose": "Control boundary against adjacent surface"
+  },
+  {
+    "background": "semantic.color.bg.subtle",
+    "foreground": "semantic.color.focus.ring",
+    "minimum": 3,
+    "purpose": "Focus ring against adjacent surface (internal design check)"
+  },
+  {
+    "background": "semantic.color.action.primary.bg",
+    "foreground": "semantic.color.action.primary.fg",
+    "minimum": 4.5,
+    "purpose": "Button text bg"
+  },
+  {
+    "background": "semantic.color.action.primary.hover",
+    "foreground": "semantic.color.action.primary.fg",
+    "minimum": 4.5,
+    "purpose": "Button text hover"
+  },
+  {
+    "background": "semantic.color.action.primary.active",
+    "foreground": "semantic.color.action.primary.fg",
+    "minimum": 4.5,
+    "purpose": "Button text active"
+  },
+  {
+    "background": "semantic.color.action.secondary.bg",
+    "foreground": "semantic.color.action.secondary.fg",
+    "minimum": 4.5,
+    "purpose": "Button text bg"
+  },
+  {
+    "background": "semantic.color.action.secondary.hover",
+    "foreground": "semantic.color.action.secondary.fg",
+    "minimum": 4.5,
+    "purpose": "Button text hover"
+  },
+  {
+    "background": "semantic.color.action.secondary.active",
+    "foreground": "semantic.color.action.secondary.fg",
+    "minimum": 4.5,
+    "purpose": "Button text active"
+  },
+  {
+    "background": "semantic.color.action.danger.bg",
+    "foreground": "semantic.color.action.danger.fg",
+    "minimum": 4.5,
+    "purpose": "Button text bg"
+  },
+  {
+    "background": "semantic.color.action.danger.hover",
+    "foreground": "semantic.color.action.danger.fg",
+    "minimum": 4.5,
+    "purpose": "Button text hover"
+  },
+  {
+    "background": "semantic.color.action.danger.active",
+    "foreground": "semantic.color.action.danger.fg",
+    "minimum": 4.5,
+    "purpose": "Button text active"
+  },
+  {
+    "background": "semantic.color.bg.page",
+    "foreground": "semantic.color.action.primary.bg",
+    "minimum": 3,
+    "purpose": "Filled button boundary (internal check)"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.action.primary.bg",
+    "minimum": 3,
+    "purpose": "Filled button boundary (internal check)"
+  },
+  {
+    "background": "semantic.color.bg.subtle",
+    "foreground": "semantic.color.action.primary.bg",
+    "minimum": 3,
+    "purpose": "Filled button boundary (internal check)"
+  },
+  {
+    "background": "semantic.color.bg.page",
+    "foreground": "semantic.color.action.primary.hover",
+    "minimum": 3,
+    "purpose": "Filled button boundary (internal check)"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.action.primary.hover",
+    "minimum": 3,
+    "purpose": "Filled button boundary (internal check)"
+  },
+  {
+    "background": "semantic.color.bg.subtle",
+    "foreground": "semantic.color.action.primary.hover",
+    "minimum": 3,
+    "purpose": "Filled button boundary (internal check)"
+  },
+  {
+    "background": "semantic.color.bg.page",
+    "foreground": "semantic.color.action.primary.active",
+    "minimum": 3,
+    "purpose": "Filled button boundary (internal check)"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.action.primary.active",
+    "minimum": 3,
+    "purpose": "Filled button boundary (internal check)"
+  },
+  {
+    "background": "semantic.color.bg.subtle",
+    "foreground": "semantic.color.action.primary.active",
+    "minimum": 3,
+    "purpose": "Filled button boundary (internal check)"
+  },
+  {
+    "background": "semantic.color.status.success.bg",
+    "foreground": "semantic.color.status.success.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on subtle fill"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.status.success.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on surface"
+  },
+  {
+    "background": "semantic.color.status.success.bg",
+    "foreground": "semantic.color.status.success.border",
+    "minimum": 3,
+    "purpose": "Meaningful status boundary"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.status.success.border",
+    "minimum": 3,
+    "purpose": "Status/input boundary against surface"
+  },
+  {
+    "background": "semantic.color.status.warning.bg",
+    "foreground": "semantic.color.status.warning.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on subtle fill"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.status.warning.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on surface"
+  },
+  {
+    "background": "semantic.color.status.warning.bg",
+    "foreground": "semantic.color.status.warning.border",
+    "minimum": 3,
+    "purpose": "Meaningful status boundary"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.status.warning.border",
+    "minimum": 3,
+    "purpose": "Status/input boundary against surface"
+  },
+  {
+    "background": "semantic.color.status.danger.bg",
+    "foreground": "semantic.color.status.danger.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on subtle fill"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.status.danger.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on surface"
+  },
+  {
+    "background": "semantic.color.status.danger.bg",
+    "foreground": "semantic.color.status.danger.border",
+    "minimum": 3,
+    "purpose": "Meaningful status boundary"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.status.danger.border",
+    "minimum": 3,
+    "purpose": "Status/input boundary against surface"
+  },
+  {
+    "background": "semantic.color.status.info.bg",
+    "foreground": "semantic.color.status.info.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on subtle fill"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.status.info.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on surface"
+  },
+  {
+    "background": "semantic.color.status.info.bg",
+    "foreground": "semantic.color.status.info.border",
+    "minimum": 3,
+    "purpose": "Meaningful status boundary"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.status.info.border",
+    "minimum": 3,
+    "purpose": "Status/input boundary against surface"
+  },
+  {
+    "background": "semantic.color.selection.bg",
+    "foreground": "semantic.color.selection.fg",
+    "minimum": 4.5,
+    "purpose": "Selected text"
+  },
+  {
+    "background": "semantic.color.bg.page",
+    "foreground": "semantic.color.focus-outer",
+    "minimum": 3,
+    "purpose": "Meaningful boundary/focus against bg.page"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.focus-outer",
+    "minimum": 3,
+    "purpose": "Meaningful boundary/focus against bg.surface"
+  },
+  {
+    "background": "semantic.color.bg.subtle",
+    "foreground": "semantic.color.focus-outer",
+    "minimum": 3,
+    "purpose": "Meaningful boundary/focus against bg.subtle"
+  },
+  {
+    "background": "semantic.color.bg.elevated",
+    "foreground": "semantic.color.text.primary",
+    "minimum": 4.5,
+    "purpose": "Normal text on bg.elevated"
+  },
+  {
+    "background": "semantic.color.bg.elevated",
+    "foreground": "semantic.color.text.secondary",
+    "minimum": 4.5,
+    "purpose": "Normal text on bg.elevated"
+  },
+  {
+    "background": "semantic.color.bg.elevated",
+    "foreground": "semantic.color.text.muted",
+    "minimum": 4.5,
+    "purpose": "Normal text on bg.elevated"
+  },
+  {
+    "background": "semantic.color.bg.elevated",
+    "foreground": "semantic.color.text.link",
+    "minimum": 4.5,
+    "purpose": "Normal text on bg.elevated"
+  },
+  {
+    "background": "semantic.color.bg.elevated",
+    "foreground": "semantic.color.border.control",
+    "minimum": 3,
+    "purpose": "Meaningful boundary/focus against bg.elevated"
+  },
+  {
+    "background": "semantic.color.bg.elevated",
+    "foreground": "semantic.color.focus-outer",
+    "minimum": 3,
+    "purpose": "Meaningful boundary/focus against bg.elevated"
+  },
+  {
+    "background": "semantic.color.bg.hover",
+    "foreground": "semantic.color.text.primary",
+    "minimum": 4.5,
+    "purpose": "Normal text on bg.hover"
+  },
+  {
+    "background": "semantic.color.bg.hover",
+    "foreground": "semantic.color.text.secondary",
+    "minimum": 4.5,
+    "purpose": "Normal text on bg.hover"
+  },
+  {
+    "background": "semantic.color.bg.hover",
+    "foreground": "semantic.color.text.muted",
+    "minimum": 4.5,
+    "purpose": "Normal text on bg.hover"
+  },
+  {
+    "background": "semantic.color.bg.hover",
+    "foreground": "semantic.color.text.link",
+    "minimum": 4.5,
+    "purpose": "Normal text on bg.hover"
+  },
+  {
+    "background": "semantic.color.bg.hover",
+    "foreground": "semantic.color.border.control",
+    "minimum": 3,
+    "purpose": "Meaningful boundary/focus against bg.hover"
+  },
+  {
+    "background": "semantic.color.bg.hover",
+    "foreground": "semantic.color.focus-outer",
+    "minimum": 3,
+    "purpose": "Meaningful boundary/focus against bg.hover"
+  },
+  {
+    "background": "semantic.color.bg.active",
+    "foreground": "semantic.color.text.primary",
+    "minimum": 4.5,
+    "purpose": "Normal text on bg.active"
+  },
+  {
+    "background": "semantic.color.bg.active",
+    "foreground": "semantic.color.text.secondary",
+    "minimum": 4.5,
+    "purpose": "Normal text on bg.active"
+  },
+  {
+    "background": "semantic.color.bg.active",
+    "foreground": "semantic.color.text.muted",
+    "minimum": 4.5,
+    "purpose": "Normal text on bg.active"
+  },
+  {
+    "background": "semantic.color.bg.active",
+    "foreground": "semantic.color.text.link",
+    "minimum": 4.5,
+    "purpose": "Normal text on bg.active"
+  },
+  {
+    "background": "semantic.color.bg.active",
+    "foreground": "semantic.color.border.control",
+    "minimum": 3,
+    "purpose": "Meaningful boundary/focus against bg.active"
+  },
+  {
+    "background": "semantic.color.bg.active",
+    "foreground": "semantic.color.focus-outer",
+    "minimum": 3,
+    "purpose": "Meaningful boundary/focus against bg.active"
+  },
+  {
+    "background": "semantic.color.action.ghost.bg",
+    "foreground": "semantic.color.action.ghost.fg",
+    "minimum": 4.5,
+    "purpose": "Ghost button text"
+  },
+  {
+    "background": "semantic.color.action.ghost.hover",
+    "foreground": "semantic.color.action.ghost.fg",
+    "minimum": 4.5,
+    "purpose": "Ghost button text"
+  },
+  {
+    "background": "semantic.color.action.ghost.active",
+    "foreground": "semantic.color.action.ghost.fg",
+    "minimum": 4.5,
+    "purpose": "Ghost button text"
+  },
+  {
+    "background": "semantic.color.bg.page",
+    "foreground": "semantic.color.input.focus-border",
+    "minimum": 3,
+    "purpose": "Focused input boundary"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.input.focus-border",
+    "minimum": 3,
+    "purpose": "Focused input boundary"
+  },
+  {
+    "background": "semantic.color.input.readonly-bg",
+    "foreground": "semantic.color.text.primary",
+    "minimum": 4.5,
+    "purpose": "Readonly text"
+  },
+  {
+    "background": "semantic.color.bg.inverse",
+    "foreground": "semantic.color.text.inverse",
+    "minimum": 4.5,
+    "purpose": "Inverse text"
+  },
+  {
+    "background": "semantic.color.ai.surface",
+    "foreground": "semantic.color.ai.accent",
+    "minimum": 4.5,
+    "purpose": "AI label"
+  },
+  {
+    "background": "semantic.color.ai.surface",
+    "foreground": "semantic.color.text.primary",
+    "minimum": 4.5,
+    "purpose": "AI copy"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.chart.one",
+    "minimum": 3,
+    "purpose": "Chart mark on plot; distinguish series with labels/shapes"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.chart.two",
+    "minimum": 3,
+    "purpose": "Chart mark on plot; distinguish series with labels/shapes"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.chart.three",
+    "minimum": 3,
+    "purpose": "Chart mark on plot; distinguish series with labels/shapes"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.chart.four",
+    "minimum": 3,
+    "purpose": "Chart mark on plot; distinguish series with labels/shapes"
+  },
+  {
+    "background": "semantic.color.bg.page",
+    "foreground": "semantic.color.action.danger.border",
+    "minimum": 3,
+    "purpose": "Destructive control boundary; explicit border, not fill"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.action.danger.border",
+    "minimum": 3,
+    "purpose": "Destructive control boundary; explicit border, not fill"
+  },
+  {
+    "background": "semantic.color.bg.subtle",
+    "foreground": "semantic.color.action.danger.border",
+    "minimum": 3,
+    "purpose": "Destructive control boundary; explicit border, not fill"
+  },
+  {
+    "background": "semantic.color.bg.elevated",
+    "foreground": "semantic.color.action.danger.border",
+    "minimum": 3,
+    "purpose": "Destructive control boundary; explicit border, not fill"
+  }
+]

@@ -1,0 +1,127 @@
+name: Host Adapter Install (Claude Code, Codex)
+
+# Story 8.8 (FR-29; AD-15, AD-16, AD-18; audit SA-03, SA-04, SA-05): add the generated marketplaces, install the
+# plugin and list its Skills with the real Claude Code and Codex CLIs. Its own workflow on purpose: it is not a
+# required check of the core PR gate (verify.yml: Python tests, negative regression suite, generated-file drift),
+# and no core job `needs` it (tests/test_host_adapter_install_ci.py checks both). A Host status in
+# docs/compatibility.md may say PASS only with this workflow's run id.
+# Story 8.9 (SA-05, SA-15): tools/host_adapter_status.py turns the probe result and the Gemini CLI spec check into the
+# Host adapter status file (tools/host-adapter-status.schema.json; PASS only with this run's GITHUB_RUN_ID).
+on:
+  pull_request:
+    paths:
+      - "adapters/claude/**"
+      - "adapters/codex/**"
+      - "adapters/gemini/**"
+      - "uxui_cli/hosts/**"
+      - "workflows/workflow-contracts.json"
+      - "tools/host_install_*.py"
+      - "tools/host_adapter_status.py"
+      - "tools/host-adapter-status.schema.json"
+      - ".github/host-install/**"
+      - ".github/workflows/host-install.yml"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Host CLI versions and npm tarball hashes. .github/host-install/package-lock.json pins the same versions and the
+  # hash of every tarball (platform binaries included); `npm ci` stops on any hash mismatch and the pin check below
+  # stops when the lockfile and these values differ. Bump all three places together.
+  CLAUDE_CODE_VERSION: "2.1.346"
+  CLAUDE_CODE_INTEGRITY: "sha512-V43QT4ASZlnSE5Jo0gUkg/JDWcjUS2OhQNuNp5d2ULYUj+NuvWg5LRCc4jizUSTnt63Pci6E+4aZOMDSX5whVA=="
+  CODEX_VERSION: "0.177.3"
+  CODEX_INTEGRITY: "sha512-BsV11FZ+jcJCSurNPJjNBellFaer9zdc9V4U5JWDnxWuwxIyk7BiC3oVY8GSk4qF0Byewn3qf55TEDUqb98LPw=="
+  # Time limit (seconds) of each pre-check command (version, marketplace add); stdin is always closed, so a CLI
+  # that waits for a login or any input hits this limit and its Host is NOT_RUN.
+  PREFLIGHT_TIMEOUT_SEC: "60"
+  # Time limit (seconds) of the install and Skill listing steps.
+  STEP_TIMEOUT_SEC: "180"
+
+jobs:
+  host-install:
+    # Same pin as verify.yml's browser job (ubuntu-latest moved to 26.04).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install locked dependencies & uxui CLI
+        run: |
+          python -m pip install tinycss2==1.5.1 jsonschema==4.26.0 markdown-it-py==4.2.0 defusedxml==0.7.1 pyyaml==6.0.2
+          python -m pip install --no-deps -e .
+      - name: Check the lockfile pins the workflow's Host CLI versions and hashes
+        working-directory: .github/host-install
+        run: |
+          python - <<'EOF'
+          import json, os, sys
+          lock = json.load(open("package-lock.json", encoding="utf-8"))["packages"]
+          pins = {"@anthropic-ai/claude-code": ("CLAUDE_CODE_VERSION", "CLAUDE_CODE_INTEGRITY"),
+                  "@openai/codex": ("CODEX_VERSION", "CODEX_INTEGRITY")}
+          bad = [f"{name}: lock {lock.get('node_modules/' + name, {}).get('version')} "
+                 f"{lock.get('node_modules/' + name, {}).get('integrity')} != {os.environ[v]} {os.environ[i]}"
+                 for name, (v, i) in pins.items()
+                 if (lock.get("node_modules/" + name, {}).get("version"), lock.get("node_modules/" + name, {}).get("integrity"))
+                 != (os.environ[v], os.environ[i])]
+          print("\n".join(bad) or "lockfile matches the pinned versions and hashes")
+          sys.exit(1 if bad else 0)
+          EOF
+      # `npm ci` installs exactly the lockfile and fails on any tarball whose hash differs from it.
+      - name: Install the pinned Host CLIs (npm ci, hash-checked)
+        working-directory: .github/host-install
+        run: |
+          npm ci --no-audit --no-fund
+          echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+      # The probe gives each Host a temporary HOME, CLAUDE_CONFIG_DIR and CODEX_HOME, closes stdin, passes no
+      # credential (no secret is referenced by this workflow) and records PASS, FAIL or NOT_RUN per Host.
+      # Exit 1 on FAIL (Skill count other than the Workflow contract's, a version other than the pin, a failed step).
+      - name: Install the adapters and list their Skills
+        run: |
+          python tools/host_install_probe.py --out "$RUNNER_TEMP/host-install/result.json" \
+            --work "$RUNNER_TEMP/host-install/work" \
+            --expect-version "claude=$CLAUDE_CODE_VERSION" --expect-version "codex=$CODEX_VERSION" \
+            --preflight-timeout-sec "$PREFLIGHT_TIMEOUT_SEC" --step-timeout-sec "$STEP_TIMEOUT_SEC"
+      # GITHUB_RUN_ID (set by Actions) marks the run as a CI run; a Host is PASS only with a PASS install here.
+      - name: Write the Host adapter status file
+        if: always()
+        run: |
+          # No probe result (the probe crashed): every installable Host is NOT_RUN.
+          install=(); [ -f "$RUNNER_TEMP/host-install/result.json" ] && install=(--install "$RUNNER_TEMP/host-install/result.json")
+          python tools/host_adapter_status.py "${install[@]}" --out "$RUNNER_TEMP/host-install/host-adapters.json"
+          python tools/host_adapter_status.py --validate "$RUNNER_TEMP/host-install/host-adapters.json"
+      - name: Summary
+        if: always()
+        run: |
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json, os
+          path = os.path.join(os.environ["RUNNER_TEMP"], "host-install", "result.json")
+          if not os.path.exists(path):
+              print("No result file: the probe did not run.")
+          else:
+              doc = json.load(open(path, encoding="utf-8"))
+              print("| Host | CLI version | Status | Skills | Reason |\n|---|---|---|---|---|")
+              for h in doc["hosts"]:
+                  print(f"| {h['host']} | {h['cliVersion']} | {h['status']} | {h['skillCount']}/{doc['contractSkillCount']} | {h['reason'] or ''} |")
+          EOF
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: host-install-result
+          path: |
+            ${{ runner.temp }}/host-install/result.json
+            ${{ runner.temp }}/host-install/host-adapters.json
+          retention-days: 30
+          if-no-files-found: warn

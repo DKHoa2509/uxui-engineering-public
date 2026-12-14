@@ -1,0 +1,185 @@
+"""`verify.scope` (Story 3.5, FR-11, AD-13): the Scope file of `--scope changed` and `--scope staged`, through `kernel.git`.
+
+- `changed`: every path of the work tree that differs from the base (tracked edits, staged or not) plus untracked
+  files not ignored by a `.gitignore` of the tree (`--untracked-files=all` semantics: a new directory lists its files).
+- `staged`: every path of the index that differs from the base; its content is read from the index, never from disk.
+- Base: `--base <rev>` -> the fork point of `<rev>` and `HEAD`; without it, `changed` takes the fork point with the
+  upstream of the current branch when there is one, else `HEAD`; `staged` takes `HEAD`. No commit yet: every
+  file of the index (and, for `changed`, every untracked file) is new.
+- Paths come back relative to the project root (`--project` may be a subdirectory of the git root), POSIX, NFC;
+  paths outside the project and deleted paths are left out. Only File UI suffixes (`file_kinds.UI_SUFFIXES`) and
+  (Story 6.9b) swept files (`file_kinds.is_swept`) are kept.
+- Errors: git missing or not a work tree -> `NO_GIT`; git older than 2.30 -> `GIT_VERSION_UNSUPPORTED` (both
+  `NOT_RUN`, exit 3); a git call past `verify.gitTimeoutSeconds` -> `TIMEOUT`; an unknown base -> `BASE_NOT_FOUND`
+  (`ERROR`, exit 2).
+"""
+from __future__ import annotations
+
+import os
+import unicodedata
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
+
+from ..kernel import (
+    InvalidError,
+    UnavailableError,
+    git_commit,
+    git_diff_names,
+    git_index,
+    git_marker_root,
+    git_merge_base,
+    git_read_blobs,
+    git_untracked,
+    git_upstream,
+    git_version,
+    git_work_tree_root,
+)
+from .file_kinds import UI_SUFFIXES, is_swept
+
+CHANGED_SCOPE = "changed"
+STAGED_SCOPE = "staged"
+NARROW_SCOPES = (CHANGED_SCOPE, STAGED_SCOPE)
+# AD-13: `changed` needs git >= 2.30 (fork-point diff with `-z` name lists as the Scope relies on them).
+MIN_GIT_VERSION = (2, 30)
+HEAD_REF = "HEAD"
+# Index modes read as file content (regular, executable). Gitlinks and symlinks in the index are not read.
+_REGULAR_MODES = frozenset({"100644", "100755"})
+NO_GIT = "NO_GIT"
+GIT_VERSION_UNSUPPORTED = "GIT_VERSION_UNSUPPORTED"
+BASE_NOT_FOUND = "BASE_NOT_FOUND"
+
+
+@dataclass(frozen=True)
+class ScopeFile:
+    """One changed File UI: `path` is the Envelope value (project-relative, POSIX, NFC); `disk` is the same path
+    as git names it (relative to the project root), which may differ from `path` in Unicode normalization."""
+
+    path: str
+    disk: str
+
+
+@dataclass(frozen=True)
+class ScopeSelection:
+    """Resolved Scope of one `changed`/`staged` run. `base`: the commit the Scope is taken against (None: no commit
+    yet); `base_ref`: what named it (`--base` value, upstream, `HEAD`). `index_blobs`: staged content by `path`."""
+
+    scope: str
+    base: str | None
+    base_ref: str
+    files: tuple[ScopeFile, ...]
+    index_blobs: Mapping[str, bytes] | None = None
+
+    @property
+    def paths(self) -> tuple[str, ...]:
+        return tuple(f.path for f in self.files)
+
+
+def nfc(path: str) -> str:
+    return unicodedata.normalize("NFC", path)
+
+
+def project_root_field(project_root: Path, timeout: float) -> str | None:
+    """Envelope `projectRoot`: the project root relative to the git root (`.` when equal), None without git.
+
+    "Without git" is no `.git` entry from the project root up (AD-5); git present but failing is also None here
+    (a `--scope full` run does not need git; `changed`/`staged` stop on `NO_GIT` in `resolve_scope`)."""
+    root = Path(project_root).resolve()
+    if git_marker_root(root) is None:
+        return None
+    try:
+        top = git_work_tree_root(root, timeout)
+    except UnavailableError:
+        return None
+    if top is None or not root.is_relative_to(top.resolve()):
+        return None
+    return nfc(root.relative_to(top.resolve()).as_posix())
+
+
+def _require_git(cwd: Path, timeout: float) -> Path:
+    version = git_version(cwd, timeout)
+    if version is None:
+        raise UnavailableError("git --version could not be read", reason_code=NO_GIT)
+    if version < MIN_GIT_VERSION:
+        raise UnavailableError(f"git {version[0]}.{version[1]} is older than "
+                               f"{MIN_GIT_VERSION[0]}.{MIN_GIT_VERSION[1]}", reason_code=GIT_VERSION_UNSUPPORTED)
+    top = git_work_tree_root(cwd, timeout)
+    if top is None:
+        raise UnavailableError(f"{cwd} is not inside a git work tree", reason_code=NO_GIT)
+    return top.resolve()
+
+
+def _base(top: Path, head: str | None, scope: str, base: str | None, timeout: float) -> tuple[str | None, str]:
+    if base is not None:
+        commit = git_commit(top, base, timeout)
+        if commit is None:
+            raise InvalidError(f"Base {base!r} does not name a commit", reason_code=BASE_NOT_FOUND)
+        if head is None:
+            return commit, base
+        fork = git_merge_base(top, commit, head, timeout)
+        if fork is None:
+            raise InvalidError(f"Base {base!r} has no common ancestor with HEAD", reason_code=BASE_NOT_FOUND)
+        return fork, base
+    if scope == CHANGED_SCOPE and head is not None:
+        upstream = git_upstream(top, timeout)
+        fork = git_merge_base(top, upstream, head, timeout) if upstream else None
+        if upstream and fork:
+            return fork, upstream
+    return head, HEAD_REF
+
+
+def _need(value: list[str] | dict[str, tuple[str, str]] | None, what: str) -> list[str]:
+    if value is None:
+        raise UnavailableError(f"git could not list the {what}", reason_code=NO_GIT)
+    return list(value)
+
+
+def _changed_names(top: Path, scope: str, base: str | None, timeout: float) -> list[str]:
+    staged = scope == STAGED_SCOPE
+    if base is None:
+        names = _need(git_index(top, timeout), "index")
+    else:
+        names = _need(git_diff_names(top, base, cached=staged, timeout=timeout), "changed files")
+    if not staged:
+        names += _need(git_untracked(top, timeout), "untracked files")
+    return names
+
+
+def resolve_scope(project_root: Path, scope: str, *, base: str | None = None, timeout: float) -> ScopeSelection:
+    """The Scope file of a `changed` or `staged` run of the project at `project_root` (see the module text)."""
+    if scope not in NARROW_SCOPES:
+        raise ValueError(f"resolve_scope takes {NARROW_SCOPES}, not {scope!r}")
+    root = Path(project_root).resolve()
+    top = _require_git(root, timeout)
+    if not root.is_relative_to(top):
+        raise UnavailableError(f"{root} is not inside the git work tree {top}", reason_code=NO_GIT)
+    prefix = root.relative_to(top).as_posix()
+    head = git_commit(top, HEAD_REF, timeout)
+    base_commit, base_ref = _base(top, head, scope, base, timeout)
+    files: dict[str, ScopeFile] = {}
+    for name in _changed_names(top, scope, base_commit, timeout):
+        rel = name if prefix == "." else (name[len(prefix) + 1:] if name.startswith(prefix + "/") else None)
+        if rel is None or not (PurePosixPath(rel).suffix.lower() in UI_SUFFIXES or is_swept(rel)):  # Story 6.9b
+            continue
+        if scope == CHANGED_SCOPE and not (os.path.lexists(root / rel) and not (root / rel).is_dir()):
+            continue
+        files.setdefault(nfc(rel), ScopeFile(nfc(rel), rel))
+    selection = tuple(files[p] for p in sorted(files))
+    if scope == CHANGED_SCOPE:
+        return ScopeSelection(scope, base_commit, base_ref, selection)
+    return _with_index_content(top, prefix, scope, base_commit, base_ref, selection, timeout)
+
+
+def _with_index_content(top: Path, prefix: str, scope: str, base: str | None, base_ref: str,
+                        files: tuple[ScopeFile, ...], timeout: float) -> ScopeSelection:
+    index = git_index(top, timeout)
+    if index is None:
+        raise UnavailableError("git could not list the index", reason_code=NO_GIT)
+    top_rel = {f.path: f.disk if prefix == "." else f"{prefix}/{f.disk}" for f in files}
+    kept = tuple(f for f in files if index.get(top_rel[f.path], ("", ""))[0] in _REGULAR_MODES)
+    oids = sorted({index[top_rel[f.path]][1] for f in kept})
+    blobs = git_read_blobs(top, oids, timeout)
+    if blobs is None:
+        raise UnavailableError("git could not read the index content", reason_code=NO_GIT)
+    content = {f.path: blobs[index[top_rel[f.path]][1]] for f in kept}
+    return ScopeSelection(scope, base, base_ref, kept, content)

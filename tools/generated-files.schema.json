@@ -1,0 +1,85 @@
+{
+  "$defs": {
+    "generator": {
+      "enum": [
+        "tools/stamp_version.py",
+        "tools/build_tokens.py",
+        "tools/build_rule_index.py",
+        "tools/build_skills.py",
+        "tools/build_adapters.py"
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Catalog of tracked generated files (Story 1.3, AD-15). A story that adds a generator or a marker kind edits this schema, the catalog and tests/test_generated_files.py in the same change.",
+  "properties": {
+    "description": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "files": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "generator": {
+            "$ref": "#/$defs/generator"
+          },
+          "marker": {
+            "description": "comment-first-line: marker comment on line 1 (CSS, SVG, TOML, Markdown without frontmatter). comment-after-frontmatter: HTML comment on the line right after the closing `---` (SKILL.md). dtcg-extensions: marker in root `$extensions` of a DTCG document. none-external-schema: file follows a schema owned by a host, no marker. none-no-schema: Framework JSON without a JSON Schema, no marker. none-stamped: hand-written file whose version string tools/stamp_version.py stamps from uxui_cli.kernel VERSION (Story 1.5); no marker, so a version line such as RULEBOOK.md line 1 stays the first line. comment-second-line: marker comment on line 2, after the line the file format needs first (Story 8.6: `#!/bin/sh` of adapters/claude/bin/uxui, `@echo off` of adapters/claude/bin/uxui.cmd). canonical-copy: byte copy of the canonical `skills/<name>/<file>` named by the path part after `/skills/` (Story 8.8, AD-16: Host adapter SKILL.md hash equals the canonical one), so it carries the marker of the canonical file's generator.",
+            "enum": [
+              "comment-first-line",
+              "comment-after-frontmatter",
+              "dtcg-extensions",
+              "none-external-schema",
+              "none-no-schema",
+              "none-stamped",
+              "comment-second-line",
+              "canonical-copy"
+            ]
+          }
+        },
+        "required": [
+          "generator",
+          "marker"
+        ],
+        "type": "object"
+      },
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+      },
+      "type": "object"
+    },
+    "generators": {
+      "items": {
+        "$ref": "#/$defs/generator"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "additionalProperties": {
+        "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$",
+        "type": "string"
+      },
+      "description": "Story 8.2 (SA-11): generator -> the source file it reads; the marker of each file that generator writes names it (`Source: <path>.`).",
+      "propertyNames": {
+        "$ref": "#/$defs/generator"
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "description",
+    "generators",
+    "files"
+  ],
+  "title": "UXUI generated-files catalog",
+  "type": "object"
+}

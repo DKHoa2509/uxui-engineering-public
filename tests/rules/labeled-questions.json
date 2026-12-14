@@ -1,0 +1,454 @@
+{
+  "schemaVersion": 1,
+  "questions": [
+    {
+      "lang": "en",
+      "task": "data table with bulk selection",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "ENT",
+        "RSP",
+        "TBL"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "login form",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "AUT",
+        "CMP",
+        "FRM",
+        "SEC"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "password reset flow",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "AUT",
+        "SEC"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "dark mode theme",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "BRD",
+        "FND"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "design tokens for spacing",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "FND",
+        "GOV"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "primary button component",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "CMP",
+        "FND"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "responsive layout for small screens",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "CMP",
+        "RSP"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "file upload for invoices",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "FDB",
+        "SEC",
+        "UPL"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "toast notifications",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "CMP",
+        "NTF"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "checkout page",
+      "profile": "ecommerce",
+      "expectedGroups": [
+        "CBK",
+        "ECM",
+        "SEC"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "appointment booking",
+      "profile": "booking-services",
+      "expectedGroups": [
+        "BKG",
+        "CBK",
+        "FRM",
+        "SEC"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "AI chatbot answers",
+      "profile": "ai-native",
+      "expectedGroups": [
+        "AIP",
+        "AIU",
+        "SEC"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "hero banner image",
+      "profile": "landing-content",
+      "expectedGroups": [
+        "A11Y",
+        "LND",
+        "MED",
+        "PERF",
+        "RSP"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "page performance and core web vitals",
+      "profile": "landing-content",
+      "expectedGroups": [
+        "MED",
+        "PERF"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "print an invoice as pdf",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "CNT",
+        "PRT",
+        "REC"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "keyboard navigation in the sidebar",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "NAV"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "kpi dashboard",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "CNT",
+        "DSH"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "export customers to csv",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "OPS",
+        "SEC",
+        "TBL"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "audit accessibility of the sign up page",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "AGR",
+        "AUT",
+        "CMP",
+        "EXC",
+        "FRM",
+        "GOV"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "modal dialog focus",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "CMP",
+        "FND"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "empty state when search has no results",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "FDB",
+        "INT",
+        "NAV"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "barcode scanner at the cashier",
+      "profile": "mobile-pos",
+      "expectedGroups": [
+        "POS"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "bảng dữ liệu đơn hàng",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "ENT",
+        "RSP",
+        "TBL"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "form đăng nhập",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "AUT",
+        "CMP",
+        "FRM",
+        "SEC"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "nút bấm chính",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "CMP",
+        "FND"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "chế độ tối",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "BRD",
+        "FND"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "giao diện đáp ứng cho màn hình nhỏ",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "CMP",
+        "RSP"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "tải lên ảnh đại diện",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "FDB",
+        "SEC",
+        "UPL"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "thông báo đơn hàng mới",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "CMP",
+        "NTF"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "giỏ hàng và thanh toán",
+      "profile": "ecommerce",
+      "expectedGroups": [
+        "CBK",
+        "ECM",
+        "SEC"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "đặt lịch hẹn khám",
+      "profile": "booking-services",
+      "expectedGroups": [
+        "BKG",
+        "CBK",
+        "FRM",
+        "SEC"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "trợ lý ảo trả lời khách hàng",
+      "profile": "ai-native",
+      "expectedGroups": [
+        "AIP",
+        "AIU",
+        "SEC"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "biểu ngữ trang chủ",
+      "profile": "landing-content",
+      "expectedGroups": [
+        "A11Y",
+        "LND",
+        "MED",
+        "PERF",
+        "RSP"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "hiệu năng trang sản phẩm",
+      "profile": "ecommerce",
+      "expectedGroups": [
+        "MED",
+        "PERF"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "bản in hoá đơn",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "CNT",
+        "PRT",
+        "REC"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "biểu đồ doanh thu",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "CNT",
+        "DSH",
+        "REC"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "xuất dữ liệu khách hàng",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "OPS",
+        "SEC",
+        "TBL"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "bảo mật và quyền riêng tư",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "SEC"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "hộp thoại xác nhận xoá",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "CMP",
+        "INT"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "trạng thái rỗng của danh sách",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "FDB",
+        "INT"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "rà soát trợ năng trang đăng ký",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "AGR",
+        "AUT",
+        "CMP",
+        "EXC",
+        "FRM",
+        "GOV"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "thanh điều hướng",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "NAV"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "thu ngân bán hàng tại quầy",
+      "profile": "mobile-pos",
+      "expectedGroups": [
+        "A11Y",
+        "CBK",
+        "POS",
+        "REC"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "biến thiết kế cho khoảng cách",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "FND",
+        "GOV"
+      ]
+    }
+  ]
+}

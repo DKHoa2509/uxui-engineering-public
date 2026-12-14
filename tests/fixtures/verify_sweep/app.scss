@@ -1,0 +1,6 @@
+$brand: #ff0000;
+.a {
+  color: $brand;
+  padding: 13px; // note
+  width: #{$w}px;
+}

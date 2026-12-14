@@ -1,0 +1,33 @@
+{
+  "absentProfiles": [],
+  "expectedProfiles": [
+    "landing-content"
+  ],
+  "manifests": {
+    ".": {
+      "name": "root",
+      "private": true,
+      "workspaces": [
+        "apps/*"
+      ]
+    },
+    "apps/app": {
+      "dependencies": {
+        "astro": "1.0.0",
+        "react": "^19.0.0"
+      },
+      "name": "app"
+    }
+  },
+  "note": "Astro site with a blog route",
+  "paths": [
+    "apps/app/src/main.tsx",
+    "apps/app/src/pages/blog/first-post.mdx"
+  ],
+  "sourceRoots": [
+    "apps/app/src"
+  ],
+  "workspacePatterns": [
+    "apps/*"
+  ]
+}

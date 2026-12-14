@@ -1,0 +1,772 @@
+{
+  "$id": "https://uxui-engineering.local/schemas/verify-envelope.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Envelope of `uxui verify` (AD-5). Owned by kernel. The Envelope only adds fields to the alpha.1 shape; this schema pins the fields of the result model that every verify Envelope carries, at every status.",
+  "properties": {
+    "appScope": {
+      "description": "Story 5.4 (AD-9): the App scope `--app-scope` selected; null when the run selected every App scope in scope.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "appScopes": {
+      "description": "Story 5.4 (AD-5, AD-9): result per selected App scope (`status`, `inheritedFromRun`, `reasonCode`, `reasonCodes`, `checkedFiles`, `unsupportedFiles`, `issues`; Story 6.2: `excludedFileCount`), from the same engine aggregation as the run. An App scope whose own result is PASS while the run is not PASS carries the run status and `inheritedFromRun: true`, so `status` is PASS only when the run is PASS. Empty for a run decided before the engine.",
+      "type": "object"
+    },
+    "base": {
+      "description": "Story 3.5, changed/staged runs: commit id the Scope is taken against (the fork point of --base, or of the upstream, or HEAD); null when the repository has no commit yet.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "baseRef": {
+      "description": "Story 3.5, changed/staged runs: what named the base: the --base value, the upstream branch, or HEAD.",
+      "type": "string"
+    },
+    "baselinedIssueCount": {
+      "description": "Story 3.6: Issues filtered out by the Baseline (0 in R1; Story 7.5a).",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "bridgedTokenUsageCount": {
+      "description": "Story 3.6: uses of bridged tokens (0 in R1). Informational: always present, 0 when PASS; while a Token bridge is in use the matching gap is TOKEN_BRIDGE_ACTIVE (Story 7.1a).",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "changedFiles": {
+      "description": "Story 3.5, changed/staged runs: the Scope file, project-relative POSIX NFC paths, sorted. The status of the run says nothing about any file outside this list.",
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "changedFilesOutsideAppScope": {
+      "description": "Story 3.5, changed/staged runs: changed File UI outside every sourceRoots; counted only, not checked by the Checks of the app. Does not change the status.",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "checksDisabled": {
+      "description": "Story 3.6: the one definition of a disabled-Check item. reason config-disabled (Story 5.5): detail is the reason the repo declares, replacedBy the gate that replaces the Check (required). Empty in R1; never because of a Profile.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "checkId": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "config-disabled"
+            ]
+          },
+          "replacedBy": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "checkId",
+          "reason",
+          "replacedBy"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "checksNotApplicable": {
+      "description": "Story 3.6: Checks that do not apply, each with its reason; never a bare Check ID and never because of a Profile. Story 7.3a: token-contrast with token-bridge-not-in-use when no selected App scope uses the Token bridge.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "checkId": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "token-bridge-not-in-use"
+            ]
+          }
+        },
+        "required": [
+          "checkId",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "checksRun": {
+      "description": "Story 3.6: kebab-case IDs of the static Checks that ran (a Check runs on every file of its Source adapter). verify does not depend on the Profile (AD-9).",
+      "items": {
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "configPath": {
+      "description": "Story 5.7 (FR-55, AD-9): resolved path of the config file the run read (`--config`, default `<project root>/design.config.json`). Added after every other field. Null with `--redact-paths` when the file is outside the project root.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "configSource": {
+      "description": "Story 5.7 (FR-55, AD-5, AD-9): `project` when the config is `<project root>/design.config.json` (both paths compared after resolving symlinks), else `external`; an external config always adds the gap `EXTERNAL_CONFIG` (never `PASS`).",
+      "enum": [
+        "project",
+        "external"
+      ]
+    },
+    "conformanceGaps": {
+      "description": "Story 3.4b: the conformance gaps of the run, one item per code in reasonCode priority order; empty when there is none. Present in every verify Envelope, at every status. A run with a gap is never PASS.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "EXTERNAL_CONFIG",
+              "CHECKS_DISABLED",
+              "SCOPE_EXCLUDED",
+              "TOKEN_BRIDGE_UNAPPROVED",
+              "TOKEN_BRIDGE_ACTIVE",
+              "BASELINE_NOT_EMPTY",
+              "EXCEPTIONS_ACTIVE"
+            ]
+          },
+          "count": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "count"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "detectedProfiles": {
+      "description": "Story 5.4 (AD-9): Profiles detected per App scope (name -> list). Report only: never changes a Check, the status or the exit code.",
+      "type": "object"
+    },
+    "environment": {
+      "description": "alpha.1: interpreter and OS facts plus cwd. With --redact-paths, cwd is relative to the project root when inside it, else null.",
+      "type": "object"
+    },
+    "exitCode": {
+      "maximum": 5,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "filesByAdapter": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "description": "Story 3.6: project-relative POSIX paths of the files each Source adapter checked in this run, one key per Source adapter (R1: css, html; Story 6.3: jsx); empty lists when the run stopped before the scan.",
+      "type": "object"
+    },
+    "issues": {
+      "description": "Story 3.7 (AD-12): each Issue names its Check (checkId), the snippet of the Source adapter fact it reports on, and its fingerprint: SHA-256 (lowercase hex) of Rule ID, Check ID, project-relative POSIX NFC path, snippet and occurrence number of that snippet in the file; no line number. SARIF partialFingerprints[\"uxuiFingerprint/v1\"] carries the same value.",
+      "items": {
+        "properties": {
+          "checkId": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "fingerprint": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "ruleId": {
+            "type": "string"
+          },
+          "snippet": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ruleId",
+          "checkId",
+          "message",
+          "snippet",
+          "fingerprint"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "issuesOutsideScope": {
+      "description": "Story 3.5, changed/staged runs: Issues left out because their file is outside the Scope file.",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "notRunFiles": {
+      "description": "Story 6.3: files not checked because their Source adapter's parser cannot be loaded: `{file, status: NOT_RUN, reasonCode: ADAPTER_DEPENDENCY_MISSING}`; Story 6.9b: files the safe reader refuses (symlink, outside the root, not a regular file, too large) or a regex-based lexer would not read (a CSS preprocessor or markup line over the length cap): `reasonCode: SOURCE_FILE_REFUSED`.",
+      "items": {
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "status",
+          "reasonCode"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "partialFiles": {
+      "description": "Story 6.3: the files counted in `partiallyCheckedFiles`: `{file, status: PARTIAL, reasonCode, reasonCodes, unanalyzedClassExpressions}`.",
+      "items": {
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "reasonCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "string"
+          },
+          "unanalyzedClassExpressions": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "file",
+          "status",
+          "reasonCode"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "partiallyCheckedFiles": {
+      "description": "Story 6.3 (AD-11): number of files checked only in part (`PARSE_ERROR_RECOVERED` or `CLASS_EXPRESSION_UNANALYZED`, file status PARTIAL); listed in `partialFiles`. Any such file makes the run at most PARTIAL, never PASS.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "outOfScopeAppScopes": {
+      "description": "Story 5.4 (AD-9): App scopes declared `inScope: false`; their File UI are counted in `SCOPE_EXCLUDED` / `out-of-scope-app`.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "profileDetection": {
+      "description": "Story 5.4 (AD-9): `signals` or `none` per App scope. Report only.",
+      "type": "object"
+    },
+    "projectRoot": {
+      "description": "Story 3.5 (AD-5): the project root this run is about, as a POSIX path relative to the git root ('.' at the git root; null when no .git entry exists from the project root up). PASS says nothing about any other file of the git repository. Present in every verify Envelope.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reasonCode": {
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reasonCodes": {
+      "items": {
+        "pattern": "^[A-Z][A-Z0-9_]*$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "rulesNotStaticallyChecked": {
+      "description": "Story 3.6: number of Rules in the Runtime used with no static Check in the registry of verify; null when the run did not read the Runtime. A value above 0 does not change the status. `PASS` chỉ có một nghĩa ở mọi repo và mọi chế độ: mọi Check tầng `static` áp dụng cho các App scope được chọn đã chạy trên mọi File UI trong phạm vi, không có Issue và không có khoảng miễn nào. `PASS` không nói gì về Rule chưa có Check tầng `static`; Envelope ghi số Rule đó trong `rulesNotStaticallyChecked`.",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "runtimeRoot": {
+      "description": "alpha.1: absolute path of the Runtime used. With --redact-paths / redactPaths (Story 3.6): relative to the project root when inside it, else null.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "runtimeTrust": {
+      "description": "Story 3.3 (FR-10, AD-4): trust level of the Runtime the run read, as `frameworkdata.open_runtime` graded it: `catalog` (digest in the CLI's Trust catalog), `local-dev` (the CLI's own payload installed with a Lock), `cli-bundled` (no Lock: the CLI's own data; the repo's `packagePath`, `packageManifestSha256` and `vendor/rulebook/` are not read). Always present; null for every `BLOCKED` and `ERROR`, for `NOT_RUN` before the Runtime was read, and for `--package` (Verify gói reads no project Runtime).",
+      "enum": [
+        "catalog",
+        "local-dev",
+        "cli-bundled",
+        null
+      ]
+    },
+    "runtimeVersion": {
+      "description": "Story 3.6 (AD-5): version of the Runtime the run used; null when `runtimeTrust` is null. `PASS` là đạt bản rulebook đã Pin: it says the files conform to this pinned rulebook version, not to the newest one.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "scope": {
+      "description": "full, changed or staged. Story 3.5: the status of a changed or staged run says only something about the files in changedFiles (with the conformance gaps of the selected App scope), never about files outside its Scope; such a run is never PASS (SCOPE_EXCLUDED, detail partial-scope).",
+      "type": "string"
+    },
+    "scopeFileCount": {
+      "description": "Story 3.5, changed/staged runs: number of distinct paths in the Scope file (changed File UI of the selected App scope). The status covers only these files.",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "status": {
+      "description": "Run status (PRD §3 order). AD-5: `PASS` chỉ có một nghĩa ở mọi repo và mọi chế độ: mọi Check tầng `static` áp dụng cho các App scope được chọn đã chạy trên mọi File UI trong phạm vi, không có Issue và không có khoảng miễn nào. `PASS` không nói gì về Rule chưa có Check tầng `static`; Envelope ghi số Rule đó trong `rulesNotStaticallyChecked`.",
+      "enum": [
+        "PASS",
+        "NO_NEW_ISSUES",
+        "N/A",
+        "PARTIAL",
+        "FAIL",
+        "NOT_RUN",
+        "BLOCKED",
+        "ERROR"
+      ]
+    },
+    "tokenBridgeErrors": {
+      "description": "Story 7.1a (AD-14, AD-22): with reasonCode TOKEN_BRIDGE_INVALID, every entry of the Token bridge in error (JSON Pointer in the file, message).",
+      "items": {
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "appScope": {
+            "description": "Story 7.2: a type mismatch: the App scope where it shows.",
+            "type": "string"
+          },
+          "role": {
+            "description": "Story 7.2: a type mismatch: the Framework role.",
+            "type": "string"
+          },
+          "roleType": {
+            "description": "Story 7.2: a type mismatch: the role's $type.",
+            "type": "string"
+          },
+          "token": {
+            "description": "Story 7.2: a type mismatch: the repo token.",
+            "type": "string"
+          },
+          "valueType": {
+            "description": "Story 7.2: a type mismatch: the kind of the token's resolved value (color, dimension).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "message"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "baselineErrors": {
+      "description": "Story 7.4 (FR-52; AD-12, AD-22): with reasonCode BASELINE_INVALID, the entries of the Baseline file in error (JSON Pointer in the file, message), at most 50.",
+      "items": {
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "pointer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pointer",
+          "error"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "tokenBridgeInUse": {
+      "description": "Story 7.1a (AD-14): the selected App scopes where the Token bridge is in use (effective mapping not empty), sorted. Each carries the gap TOKEN_BRIDGE_ACTIVE: such a run is never PASS.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "contrastPairsEvaluated": {
+      "description": "Story 7.3a (FR-57, AD-14): token-contrast pairs evaluated, summed over the (App scope using the Token bridge, theme) combinations; with contrastPairsNotEvaluated always the Runtime's pair count times those combinations.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "contrastPairsNotEvaluated": {
+      "description": "Story 7.3a: pairs not evaluated (a role no bridged token maps, a token that does not resolve to a color); any makes token-contrast NOT_RUN for its App scope, so the run is at most PARTIAL.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "contrastIssueCount": {
+      "description": "Story 7.3a: Issues of the contrast Checks, apart from the Issue total (each is also in issues).",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "tokenContrast": {
+      "description": "Story 7.3a: token-contrast per selected App scope using the Token bridge: themes, pair counts, roles no token maps (TOKEN_ROLE_UNMAPPED), undeclared selectors and the tokens they redefine (TOKEN_THEME_UNDECLARED), unresolved tokens (TOKEN_UNRESOLVED).",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "appScope": {
+            "type": "string"
+          },
+          "themes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "contrastPairsEvaluated": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "contrastPairsNotEvaluated": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "missingRoles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "undeclaredSelectors": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "selector": {
+                  "type": "string"
+                },
+                "tokens": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "selector",
+                "tokens"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "unresolvedTokens": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "token": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "token",
+                "reason"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "appScope",
+          "themes",
+          "contrastPairsEvaluated",
+          "contrastPairsNotEvaluated",
+          "missingRoles",
+          "undeclaredSelectors",
+          "unresolvedTokens"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "classContrastNotEvaluated": {
+      "description": "Story 7.3b (FR-57, AD-14): elements (class-contrast) and CSS rules (declaration-contrast) whose text or background color could not be evaluated (a color class Tailwind does not resolve, a token without a color value in a theme); any makes that Check NOT_RUN with TOKEN_UNRESOLVED, so the run is at most PARTIAL.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "unanalyzedClassExpressions": {
+      "description": "Story 6.3 (AD-11): number of class and style expressions the JSX/TSX Source adapter could not read statically (dynamic class values, other class props, spread props, `style={var}`, non-literal style entries, CSS-in-JS templates with substitutions, non-literal fill/stroke/color), over every file.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "sweptFileCount": {
+      "description": "Story 6.9b (AD-10): files the Check `raw-literal-sweep` read, by lower-case suffix (every git-listed code and style file, whatever the scope keys say; sweeping never makes a file File UI).",
+      "additionalProperties": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": "object"
+    },
+    "tsFilesPrefiltered": {
+      "description": "Story 6.10a (FR-22, AD-24): number of `.ts`/`.mts`/`.cts` files whose Story 6.4 class-string step was skipped because their text names no class-merge function (`adapterOptions.jsx.classMergeFunctions`); `raw-literal-sweep` still sweeps them, and the Issues are the same as without the pre-filter. `tsFilesScanned` counts only the files parsed for class strings.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "tsFilesScanned": {
+      "description": "Story 6.4 (FR-22): number of `.ts`/`.mts`/`.cts` files (not File UI) the JSX/TSX Source adapter read for their class strings (`cva()` in `button.variants.ts`); their Issues count like any other.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "unresolvedTailwindClasses": {
+      "description": "Story 6.4 (AD-11): files holding Tailwind classes of a color or length utility the resolver cannot give (`bg-primary`, `p-4`): `{file, checkIds, reasonCode: TAILWIND_CLASS_UNRESOLVED, classes}`. Each listed Check is NOT_RUN for that file, so the run is at most PARTIAL, never PASS.",
+      "items": {
+        "properties": {
+          "checkIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "classes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "file": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "const": "TAILWIND_CLASS_UNRESOLVED"
+          }
+        },
+        "required": [
+          "file",
+          "checkIds",
+          "reasonCode",
+          "classes"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "tailwindConfigPaths": {
+      "description": "Story 6.7 (FR-23, AD-9): every Tailwind config candidate the run read, per selected App scope: `tailwind.config.*` from its sourceRoots up to the project root, `config` paths of `postcss.config.*`, CSS `@config`, `adapterOptions.tailwind.configPath`, and the CSS files of a Tailwind v4 App scope (`@import \"tailwindcss\"`, `@theme`). Empty list: the Tailwind v3 defaults (raw values).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "tailwindUnresolved": {
+      "description": "Story 6.7 (FR-23, AD-2, AD-11): each part of a Tailwind config candidate not read statically (call, spread, identifier, template with substitution, unresolved import, dynamic `config` path, plugin): `{appScope, file, keyPath, reason}`. A file using a class of a theme section listed here has each Check consuming `class_token` NOT_RUN (`TAILWIND_CONFIG_UNRESOLVED`), so the run is at most PARTIAL; `plugins` entries are only listed.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "appScope",
+          "file",
+          "keyPath",
+          "reason"
+        ],
+        "properties": {
+          "appScope": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "keyPath": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "uiFilesFound": {
+      "description": "Story 5.4 (PRD §3): the File UI of a `platform: no-ui` project (`CONFIG_INVALID`).",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "uncoveredUiFileCount": {
+      "description": "Story 5.4 (AD-5, AD-9): `count` of the `SCOPE_EXCLUDED` item (File UI the repo leaves unchecked anywhere in the project, plus those of a narrow run outside its Scope file); 0 without the gap; null when the run stopped before its files were selected.",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "excludedFileCount": {
+      "description": "Story 6.2 (AD-9): File UI left out by `excludeGlobs` or `generatedRoots`, plus Framework test/story files (default globs) no App scope in scope reads; each `appScopes` entry carries its own count (files under its roots). The default globs are not a conformance gap; repo globs and `generatedRoots` are also counted in `SCOPE_EXCLUDED`. Null when the run stopped before its files were selected.",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "svgAssetCount": {
+      "description": "Story 6.2 follow-up (PRD §3, decision 2026-12-12): standalone `.svg` files of the project, listed like File UI (whole project, whatever the scope keys say; `vendor/rulebook/` left out only with a trusted Lock). An asset: not File UI, not swept by `raw-literal-sweep`, outside what `PASS` says; SVG written in JSX or HTML is still checked. Null when the run stopped before its files were selected.",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "cache": {
+      "description": "Story 7.6a (NFR-1, AD-21): how much of the private verify cache the run used. `hits`: cache items a previous run kept and this run used (Source adapter facts of a file, import specifiers of a JS/TS file, the resolved import graph, the Baseline verdict, an index blob of a staged run); `misses`: items it computed again. `state`: `off` (cache off), `cold` (no hit), `warm` (no miss), else `partial`. A measurement only: never changes status, reasonCode(s) or conformanceGaps. Null when the run stopped before its files were analysed.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "hits": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "misses": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "state": {
+              "enum": [
+                "off",
+                "cold",
+                "partial",
+                "warm"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "hits",
+            "misses"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "contrastPairsByTheme": {
+      "description": "Story 7.6a (FR-57, AD-14): token-contrast pair counts per (App scope using the Token bridge, theme), in App scope then theme order; summed per App scope they are its tokenContrast counts, summed over all they are contrastPairsEvaluated and contrastPairsNotEvaluated.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "appScope": {
+            "type": "string"
+          },
+          "contrastPairsEvaluated": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "contrastPairsNotEvaluated": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "theme": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "appScope",
+          "theme",
+          "contrastPairsEvaluated",
+          "contrastPairsNotEvaluated"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "fileReasonCodeSources": {
+      "description": "Story 7.6a (FR-22, AD-10, AD-11): per file Reason code of the run (partialFiles, notRunFiles, unsupportedFiles), `files` (files carrying it) and `bySource` (files per source: a Source adapter `css`/`html`/`jsx`, a raw-literal-sweep lexer `raw-literal-sweep:css`/`raw-literal-sweep:markup`/`raw-literal-sweep:js`, `raw-literal-sweep:safe-read`, `import-graph`, `file-selection`). A file whose code two sources emitted counts once in `files` and once under each source.",
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "bySource": {
+            "additionalProperties": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "files": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "files",
+          "bySource"
+        ],
+        "type": "object"
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "status",
+    "exitCode",
+    "reasonCode",
+    "conformanceGaps",
+    "projectRoot",
+    "runtimeTrust"
+  ],
+  "title": "uxui verify Envelope",
+  "type": "object"
+}

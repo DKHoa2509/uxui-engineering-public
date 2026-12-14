@@ -1,0 +1,16 @@
+{
+  "targets": [
+    {
+      "engine": "Chromium",
+      "platform": "web",
+      "scope": "headless fixture",
+      "status": "planned"
+    },
+    {
+      "engine": "Safari/Firefox/AT",
+      "platform": "web",
+      "scope": "production",
+      "status": "NOT RUN"
+    }
+  ]
+}

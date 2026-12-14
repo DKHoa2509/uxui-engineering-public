@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uxui-engineering.local/schemas/managed-files.schema.json",
+  "title": "UXUI Ownership manifest (.uxui/managed-files.json), schemaVersion 2",
+  "description": "Owned by uxui_cli.lifecycle (AD-8, AD-22). files: managed files with hash and the source that generated them (runtime or a command name); only that source replaces them. seeded: files the Framework created once that now belong to the user (path only, no hash). directories: directories the Framework created.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "adapterMode", "files", "managedBlocks", "seeded", "directories"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "adapterMode": { "enum": ["project", "native"] },
+    "files": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/relPath" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sha256", "owner", "source"],
+        "properties": {
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "owner": { "const": "framework" },
+          "source": { "enum": ["runtime", "init", "install", "update", "rollback", "baseline", "tokens-export"] }
+        }
+      }
+    },
+    "managedBlocks": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/relPath" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["blockSha256", "markerId"],
+        "properties": {
+          "blockSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "markerId": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "seeded": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/relPath" }
+    },
+    "directories": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/relPath" }
+    }
+  },
+  "$defs": {
+    "relPath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)[^\\x00]+$"
+    }
+  }
+}

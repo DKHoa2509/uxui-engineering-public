@@ -1,0 +1,34 @@
+{
+  "absentProfiles": [
+    "saas-erp-crm"
+  ],
+  "expectedProfiles": [],
+  "manifests": {
+    ".": {
+      "name": "root",
+      "private": true,
+      "workspaces": [
+        "apps/*"
+      ]
+    },
+    "apps/app": {
+      "dependencies": {
+        "@tanstack/react-query": "1.0.0",
+        "react": "^19.0.0"
+      },
+      "name": "app"
+    }
+  },
+  "note": "a query client and a component named Table are no ERP signal",
+  "paths": [
+    "apps/app/src/main.tsx",
+    "apps/app/src/pages/Home.tsx",
+    "apps/app/src/components/Table.tsx"
+  ],
+  "sourceRoots": [
+    "apps/app/src"
+  ],
+  "workspacePatterns": [
+    "apps/*"
+  ]
+}

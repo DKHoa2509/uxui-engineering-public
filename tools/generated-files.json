@@ -1,0 +1,525 @@
+{
+  "description": "Catalog of tracked generated files (Story 1.3, AD-15): path -> generator -> marker kind. `generators` is the fixed run order of tools/check_generated_drift.py.",
+  "files": {
+    "RELEASE.md": {
+      "generator": "tools/stamp_version.py",
+      "marker": "none-stamped"
+    },
+    "RULEBOOK.md": {
+      "generator": "tools/stamp_version.py",
+      "marker": "none-stamped"
+    },
+    "adapters/claude/.claude-plugin/marketplace.json": {
+      "generator": "tools/build_adapters.py",
+      "marker": "none-external-schema"
+    },
+    "adapters/claude/.claude-plugin/plugin.json": {
+      "generator": "tools/build_adapters.py",
+      "marker": "none-external-schema"
+    },
+    "adapters/claude/README.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/claude/bin/uxui": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-second-line"
+    },
+    "adapters/claude/bin/uxui.cmd": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-second-line"
+    },
+    "adapters/claude/skills/uxui-accessibility/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/skills/uxui-ai/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/skills/uxui-audit/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/skills/uxui-banner/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/skills/uxui-build/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/skills/uxui-component/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/skills/uxui-context/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/skills/uxui-design/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/skills/uxui-enterprise/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/skills/uxui-fix/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/skills/uxui-help/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/skills/uxui-migrate/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/skills/uxui-responsive/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/skills/uxui-review/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/skills/uxui-setup/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/skills/uxui-theme/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/skills/uxui-tokens/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/skills/uxui-verify/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/claude/uxui-compat.json": {
+      "generator": "tools/build_adapters.py",
+      "marker": "none-no-schema"
+    },
+    "adapters/codex/.agents/plugins/marketplace.json": {
+      "generator": "tools/build_adapters.py",
+      "marker": "none-external-schema"
+    },
+    "adapters/codex/.codex-plugin/plugin.json": {
+      "generator": "tools/build_adapters.py",
+      "marker": "none-external-schema"
+    },
+    "adapters/codex/skills/uxui-accessibility/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/skills/uxui-ai/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/skills/uxui-audit/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/skills/uxui-banner/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/skills/uxui-build/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/skills/uxui-component/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/skills/uxui-context/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/skills/uxui-design/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/skills/uxui-enterprise/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/skills/uxui-fix/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/skills/uxui-fix/agents/openai.yaml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "none-external-schema"
+    },
+    "adapters/codex/skills/uxui-help/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/skills/uxui-migrate/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/skills/uxui-migrate/agents/openai.yaml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "none-external-schema"
+    },
+    "adapters/codex/skills/uxui-responsive/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/skills/uxui-review/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/skills/uxui-setup/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/skills/uxui-setup/agents/openai.yaml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "none-external-schema"
+    },
+    "adapters/codex/skills/uxui-theme/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/skills/uxui-tokens/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/skills/uxui-tokens/agents/openai.yaml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "none-external-schema"
+    },
+    "adapters/codex/skills/uxui-verify/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/codex/uxui-compat.json": {
+      "generator": "tools/build_adapters.py",
+      "marker": "none-no-schema"
+    },
+    "adapters/gemini/commands/uxui/accessibility.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/commands/uxui/ai.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/commands/uxui/audit.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/commands/uxui/banner.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/commands/uxui/build.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/commands/uxui/component.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/commands/uxui/context.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/commands/uxui/design.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/commands/uxui/enterprise.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/commands/uxui/fix.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/commands/uxui/help.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/commands/uxui/migrate.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/commands/uxui/responsive.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/commands/uxui/review.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/commands/uxui/setup.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/commands/uxui/theme.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/commands/uxui/tokens.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/commands/uxui/verify.toml": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/gemini/gemini-extension.json": {
+      "generator": "tools/build_adapters.py",
+      "marker": "none-external-schema"
+    },
+    "adapters/gemini/skills/uxui-accessibility/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/skills/uxui-ai/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/skills/uxui-audit/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/skills/uxui-banner/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/skills/uxui-build/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/skills/uxui-component/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/skills/uxui-context/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/skills/uxui-design/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/skills/uxui-enterprise/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/skills/uxui-fix/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/skills/uxui-help/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/skills/uxui-migrate/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/skills/uxui-responsive/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/skills/uxui-review/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/skills/uxui-setup/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/skills/uxui-theme/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/skills/uxui-tokens/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/skills/uxui-verify/SKILL.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "canonical-copy"
+    },
+    "adapters/gemini/uxui-compat.json": {
+      "generator": "tools/build_adapters.py",
+      "marker": "none-no-schema"
+    },
+    "adapters/mcp/README.md": {
+      "generator": "tools/build_adapters.py",
+      "marker": "comment-first-line"
+    },
+    "adapters/mcp/mcp-config.example.json": {
+      "generator": "tools/build_adapters.py",
+      "marker": "none-no-schema"
+    },
+    "consumers/enterprise/src/index.html": {
+      "generator": "tools/stamp_version.py",
+      "marker": "none-stamped"
+    },
+    "consumers/marketing/src/index.html": {
+      "generator": "tools/stamp_version.py",
+      "marker": "none-stamped"
+    },
+    "consumers/token-exports/tailwind-preset.cjs": {
+      "generator": "tools/build_tokens.py",
+      "marker": "comment-first-line"
+    },
+    "consumers/token-exports/tailwind-theme.css": {
+      "generator": "tools/build_tokens.py",
+      "marker": "comment-first-line"
+    },
+    "consumers/token-exports/tokens.ts": {
+      "generator": "tools/build_tokens.py",
+      "marker": "comment-first-line"
+    },
+    "governance/rule-baseline.json": {
+      "generator": "tools/stamp_version.py",
+      "marker": "none-stamped"
+    },
+    "package.json": {
+      "generator": "tools/stamp_version.py",
+      "marker": "none-stamped"
+    },
+    "rule-index.json": {
+      "generator": "tools/build_rule_index.py",
+      "marker": "none-no-schema"
+    },
+    "skills/uxui-accessibility/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "skills/uxui-ai/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "skills/uxui-audit/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "skills/uxui-banner/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "skills/uxui-build/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "skills/uxui-component/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "skills/uxui-context/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "skills/uxui-design/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "skills/uxui-enterprise/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "skills/uxui-fix/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "skills/uxui-fix/agents/openai.yaml": {
+      "generator": "tools/build_skills.py",
+      "marker": "none-external-schema"
+    },
+    "skills/uxui-help/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "skills/uxui-migrate/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "skills/uxui-migrate/agents/openai.yaml": {
+      "generator": "tools/build_skills.py",
+      "marker": "none-external-schema"
+    },
+    "skills/uxui-responsive/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "skills/uxui-review/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "skills/uxui-setup/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "skills/uxui-setup/agents/openai.yaml": {
+      "generator": "tools/build_skills.py",
+      "marker": "none-external-schema"
+    },
+    "skills/uxui-theme/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "skills/uxui-tokens/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "skills/uxui-tokens/agents/openai.yaml": {
+      "generator": "tools/build_skills.py",
+      "marker": "none-external-schema"
+    },
+    "skills/uxui-verify/SKILL.md": {
+      "generator": "tools/build_skills.py",
+      "marker": "comment-after-frontmatter"
+    },
+    "tokens/README.md": {
+      "generator": "tools/stamp_version.py",
+      "marker": "none-stamped"
+    },
+    "tokens/coverage-contract.json": {
+      "generator": "tools/stamp_version.py",
+      "marker": "none-stamped"
+    },
+    "tokens/runtime.css": {
+      "generator": "tools/build_tokens.py",
+      "marker": "comment-first-line"
+    },
+    "tokens/tokens.bundle.json": {
+      "generator": "tools/build_tokens.py",
+      "marker": "none-no-schema"
+    },
+    "tokens/tokens.css": {
+      "generator": "tools/build_tokens.py",
+      "marker": "comment-first-line"
+    },
+    "tokens/tokens.json": {
+      "generator": "tools/build_tokens.py",
+      "marker": "dtcg-extensions"
+    }
+  },
+  "generators": [
+    "tools/stamp_version.py",
+    "tools/build_tokens.py",
+    "tools/build_rule_index.py",
+    "tools/build_skills.py",
+    "tools/build_adapters.py"
+  ],
+  "schemaVersion": 1,
+  "sources": {
+    "tools/build_adapters.py": "workflows/workflow-contracts.json",
+    "tools/build_skills.py": "workflows/workflow-contracts.json"
+  }
+}

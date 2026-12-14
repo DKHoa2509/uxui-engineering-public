@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=77"]  # PEP 639 `license` expression and `license-files`
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uxui-engineering"
+# AD-15 (Story 1.5): the version is declared once, in uxui_cli/kernel/version.py; wheel metadata
+# carries its PEP 440 form.
+dynamic = ["version"]
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+description = "UXUI Engineering Framework v4: portable agent skills, deterministic verification CLI, host adapters, and optional read-only MCP server"
+dependencies = [
+  "tinycss2==1.5.1",
+  "tree-sitter==0.27.0",
+  "tree-sitter-typescript==0.23.2",
+  "jsonschema==4.26.0",
+  "markdown-it-py==4.2.0",
+  "defusedxml==0.7.1",
+  "pyyaml==6.0.2",
+]
+
+[project.optional-dependencies]
+browser = ["playwright==1.57.0", "beautifulsoup4==4.14.3"]
+dev = ["pytest==9.2.0"]  # Story 1.9a: 8.3.5 had PYSEC-2026-1845 (fixed in 9.0.3; audit TP-12)
+
+[project.scripts]
+uxui = "uxui_cli.main:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "uxui_cli.kernel.version.VERSION"}
+
+[tool.setuptools.packages.find]
+include = ["uxui_cli*"]
+
+# Story 1.6a (AD-22): the Artifact manifest JSON Schema ships with `frameworkdata`.
+[tool.setuptools.package-data]
+# Story 2.10b (AD-4): the Trust catalog ships with the package, outside the Runtime payload.
+"uxui_cli.frameworkdata" = ["*.schema.json", "trust-catalog.json"]
+# Story 2.3 (AD-22): JSON Schema of the Ownership manifest, owned by lifecycle.
+"uxui_cli.lifecycle" = ["*.schema.json"]
+# Story 9.1 (AD-22): JSON Schema of the Task hint keyword table, owned by rules.
+"uxui_cli.rules" = ["*.schema.json"]
+# Story 3.4b (AD-5): JSON Schema of the verify Envelope, owned by kernel.
+"uxui_cli.kernel" = ["*.schema.json"]
+# Story 8.2 (AD-22): JSON Schema of the Workflow contract, owned by hosts.
+"uxui_cli.hosts" = ["*.schema.json"]
+# Story 7.1a (AD-22): JSON Schema of the Token bridge, owned by tokens.
+"uxui_cli.tokens" = ["*.schema.json"]
+# Story 7.4 (AD-22): JSON Schema of the Baseline file, owned by verify.
+"uxui_cli.verify.baseline" = ["*.schema.json"]
+# Story 1.7 (FR-19, AD-3): the built Runtime payload and its Artifact manifest ship in the wheel.
+# Python glob skips dot entries, so dotfiles and the files under dot directories need their own patterns;
+# tools/check_wheel.py fails the build when the wheel's `_data/runtime` differs from the Artifact manifest.
+"uxui_cli._data" = [
+  "artifact-manifest.json",
+  "runtime/**/*",
+  "runtime/**/.*",
+  "runtime/**/.*/**/*",
+]

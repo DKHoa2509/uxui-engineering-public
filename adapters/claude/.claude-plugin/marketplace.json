@@ -1,0 +1,15 @@
+{
+  "description": "Custom marketplace for UXUI Engineering Framework v4 portable skills",
+  "name": "uxui-engineering-marketplace",
+  "owner": {
+    "name": "UXUI Framework Maintainer"
+  },
+  "plugins": [
+    {
+      "description": "Enterprise UX/UI Engineering Framework v4 skills",
+      "name": "uxui-engineering",
+      "source": "./",
+      "version": "4.0.0-alpha.2"
+    }
+  ]
+}

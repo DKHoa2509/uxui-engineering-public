@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 720" width="900" height="720" role="img" aria-label="Minh họa gọng kính trên khối đá">
+<title>Studio Optique — original vector concept</title>
+<defs>
+ <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ded7c6"/><stop offset=".55" stop-color="#b4b09a"/><stop offset="1" stop-color="#777c63"/></linearGradient>
+ <linearGradient id="stone" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#f5e7d2"/><stop offset="1" stop-color="#bca68a"/></linearGradient>
+ <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#303d31"/><stop offset=".5" stop-color="#586047"/><stop offset="1" stop-color="#172820"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5f8ed" stop-opacity=".45"/><stop offset=".6" stop-color="#edf0dc" stop-opacity=".1"/><stop offset="1" stop-color="#6b7663" stop-opacity=".28"/></linearGradient>
+ <radialGradient id="shade"><stop offset="0" stop-color="#1c2d20" stop-opacity=".45"/><stop offset="1" stop-color="#1c2d20" stop-opacity="0"/></radialGradient>
+ <pattern id="grain" width="31" height="29" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r=".6" fill="#342f21" opacity=".1"/><circle cx="18" cy="21" r=".4" fill="#ffffff" opacity=".45"/><circle cx="26" cy="8" r=".5" fill="#342f21" opacity=".08"/></pattern>
+</defs>
+<rect x="0" y="0" width="900" height="720" fill="url(#wall)"/>
+<path d="M0 0 H310 L805 720 H535 Z" fill="#f9f0dc" opacity=".38"/>
+<path d="M435 0 H494 L900 550 V650 Z" fill="#f9f0dc" opacity=".15"/>
+<rect x="0" y="0" width="900" height="720" fill="url(#grain)"/>
+<ellipse cx="445" cy="625" rx="400" ry="125" fill="url(#shade)"/>
+<path d="M-70 504 L548 402 980 518 980 720 -70 720 Z" fill="url(#stone)"/>
+<path d="M-70 504 L548 402 980 518 423 638 Z" fill="#e4d4bb"/>
+<path d="M423 638 L980 518 980 720 423 720 Z" fill="#aa9579"/>
+<path d="M-70 504 L423 638 423 720 -70 720 Z" fill="#c3af91"/>
+<path d="M12 512 L428 620 950 515" stroke="#f0e3d1" stroke-width="2" fill="none"/>
+<ellipse cx="454" cy="484" rx="309" ry="48" fill="url(#shade)" transform="rotate(-7 454 484)"/>
+<g transform="translate(100 180) rotate(-8 350 150)">
+ <path d="M52 120 C118 42 254 1 445 5 Q574 4 674 42 L675 59 Q564 22 453 24 C276 23 137 78 85 135" fill="none" stroke="#344034" stroke-width="13" stroke-linecap="round"/>
+ <path d="M621 120 C575 59 481 22 297 12 Q160 7 42 44 L37 59 Q153 28 293 30 C461 33 553 73 597 138" fill="none" stroke="#475140" stroke-width="12" stroke-linecap="round"/>
+ <path d="M44 124 Q66 87 112 82 L263 80 Q301 84 320 112 L329 155 Q312 251 247 268 L116 269 Q59 265 47 211 Z" fill="url(#glass)" stroke="url(#frame)" stroke-width="21" stroke-linejoin="round"/>
+ <path d="M370 112 Q390 84 427 80 L579 82 Q625 87 647 124 L644 211 Q632 265 575 269 L444 268 Q379 251 362 155 Z" fill="url(#glass)" stroke="url(#frame)" stroke-width="21" stroke-linejoin="round"/>
+ <path d="M321 121 Q345 102 369 121" fill="none" stroke="#28382b" stroke-width="17" stroke-linecap="round"/>
+ <path d="M48 135 L13 119 M646 135 L681 119" stroke="#263629" stroke-width="18" stroke-linecap="round"/>
+ <path d="M75 111 Q128 94 251 98 M402 99 Q497 92 600 113" fill="none" stroke="#78816b" stroke-opacity=".66" stroke-width="3" stroke-linecap="round"/>
+ <path d="M100 135 Q144 114 221 116 M424 134 Q480 111 551 116" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="64" cy="143" r="4" fill="#b9a477"/><circle cx="628" cy="143" r="4" fill="#b9a477"/>
+</g>
+<rect x="0" y="0" width="900" height="720" fill="url(#grain)"/>
+</svg>

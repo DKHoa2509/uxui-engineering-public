@@ -1,0 +1,33 @@
+{
+  "description": "Version checklist (Story 1.5, AD-15): the only source of the version stamp generator (tools/stamp_version.py) and of the version tests. `stamped`: hand-written files whose version string tools/stamp_version.py rewrites from uxui_cli.kernel VERSION. `generated`: files whose own generator writes VERSION. `lines` (optional regex) limits the check to matching lines, where the file also holds non-version numbers (WCAG criteria, free text). `patterns`: Framework version spellings; group `v` is the version text. Files outside this list (CHANGELOG.md, historical docs, schema v1, governance/audit-register.md) keep old versions on purpose.",
+  "generated": [
+    {"lines": "^  \"version\": ", "path": "rule-index.json"},
+    {"lines": "^  \"version\": ", "path": "tokens/tokens.bundle.json"},
+    {"lines": "^  version: ", "path": "skills/*/SKILL.md"},
+    {"lines": "^  version: ", "path": "adapters/*/skills/*/SKILL.md"},
+    {"lines": "\"version\": ", "path": "adapters/claude/.claude-plugin/plugin.json"},
+    {"lines": "\"version\": ", "path": "adapters/claude/.claude-plugin/marketplace.json"},
+    {"lines": "\"adapterVersion\": ", "path": "adapters/claude/uxui-compat.json"},
+    {"lines": "\"version\": ", "path": "adapters/codex/.codex-plugin/plugin.json"},
+    {"lines": "\"adapterVersion\": ", "path": "adapters/codex/uxui-compat.json"},
+    {"lines": "\"version\": ", "path": "adapters/gemini/gemini-extension.json"},
+    {"lines": "\"adapterVersion\": ", "path": "adapters/gemini/uxui-compat.json"},
+    {"lines": "^- \\*\\*Version:\\*\\* ", "path": "adapters/mcp/README.md"}
+  ],
+  "patterns": [
+    "(?<![\\w.-])v?(?P<v>[34]\\.\\d+\\.\\d+(?:(?:a|b|rc)\\d+|-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?)(?!\\.?\\w)",
+    "(?<![\\w./-])v(?P<v>[34](?:\\.\\d+)?(?: RC)?)(?![\\w.-])",
+    "(?<![\\w./-])(?P<v>[34]\\.\\d+ RC)(?![\\w.-])"
+  ],
+  "schemaVersion": 1,
+  "stamped": [
+    {"path": "RELEASE.md"},
+    {"path": "RULEBOOK.md"},
+    {"path": "consumers/enterprise/src/index.html"},
+    {"path": "consumers/marketing/src/index.html"},
+    {"path": "governance/rule-baseline.json"},
+    {"path": "package.json"},
+    {"path": "tokens/README.md"},
+    {"path": "tokens/coverage-contract.json"}
+  ]
+}

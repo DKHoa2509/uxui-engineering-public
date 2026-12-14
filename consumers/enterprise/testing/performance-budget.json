@@ -1,0 +1,17 @@
+{
+  "metrics": [
+    {
+      "maximum": 20000,
+      "method": "file size",
+      "metric": "authored-css-bytes",
+      "unit": "bytes"
+    },
+    {
+      "maximum": 30000,
+      "method": "file size; no field performance claim",
+      "metric": "authored-js-bytes",
+      "unit": "bytes"
+    }
+  ],
+  "owner": "Reference fixture maintainer"
+}

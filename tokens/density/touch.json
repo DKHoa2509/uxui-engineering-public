@@ -1,0 +1,55 @@
+{
+  "semantic": {
+    "size": {
+      "control-height": {
+        "$type": "dimension",
+        "$value": "{primitive.size.48}",
+        "$description": "Touch density override: size.control-height."
+      },
+      "control-small": {
+        "$type": "dimension",
+        "$value": "{primitive.size.44}",
+        "$description": "Touch density override: size.control-small."
+      },
+      "control-large": {
+        "$type": "dimension",
+        "$value": "{primitive.size.56}",
+        "$description": "Touch density override: size.control-large."
+      },
+      "hit-target": {
+        "$type": "dimension",
+        "$value": "{primitive.size.48}",
+        "$description": "Touch density override: size.hit-target."
+      }
+    },
+    "font": {
+      "body": {
+        "$type": "dimension",
+        "$value": "{primitive.font.size.16}",
+        "$description": "Touch density override: font.body."
+      },
+      "control": {
+        "$type": "dimension",
+        "$value": "{primitive.font.size.16}",
+        "$description": "Touch density override: font.control."
+      }
+    },
+    "space": {
+      "control-padding-x": {
+        "$type": "dimension",
+        "$value": "{primitive.space.16}",
+        "$description": "Touch density override: space.control-padding-x."
+      },
+      "card-padding": {
+        "$type": "dimension",
+        "$value": "{primitive.space.24}",
+        "$description": "Touch density override: space.card-padding."
+      },
+      "stack-gap": {
+        "$type": "dimension",
+        "$value": "{primitive.space.24}",
+        "$description": "Touch density override: space.stack-gap."
+      }
+    }
+  }
+}

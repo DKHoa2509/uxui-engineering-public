@@ -1,0 +1,551 @@
+{
+  "diagnostics": [],
+  "facts": [
+    {
+      "attributes": [
+        [
+          "lang",
+          "en"
+        ]
+      ],
+      "column": 1,
+      "elementId": 1,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 2,
+      "snippet": "<html lang=\"en\">",
+      "tag": "html"
+    },
+    {
+      "attributes": [],
+      "column": 1,
+      "elementId": 2,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 3,
+      "snippet": "<head>",
+      "tag": "head"
+    },
+    {
+      "attributes": [
+        [
+          "rel",
+          "stylesheet"
+        ],
+        [
+          "href",
+          "app.css"
+        ]
+      ],
+      "column": 3,
+      "elementId": 3,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 4,
+      "snippet": "<link rel=\"stylesheet\" href=\"app.css\">",
+      "tag": "link"
+    },
+    {
+      "attributes": [
+        [
+          "rel",
+          "stylesheet"
+        ],
+        [
+          "href",
+          "missing.css"
+        ]
+      ],
+      "column": 3,
+      "elementId": 4,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 5,
+      "snippet": "<link rel=\"stylesheet\" href=\"missing.css\">",
+      "tag": "link"
+    },
+    {
+      "attributes": [],
+      "column": 3,
+      "elementId": 5,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 6,
+      "snippet": "<style>",
+      "tag": "style"
+    },
+    {
+      "attributes": [],
+      "column": 3,
+      "elementId": 6,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 7,
+      "snippet": "<script>",
+      "tag": "script"
+    },
+    {
+      "attributes": [
+        [
+          "src",
+          "https://cdn.example.com/x.js"
+        ]
+      ],
+      "column": 3,
+      "elementId": 7,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 8,
+      "snippet": "<script src=\"https://cdn.example.com/x.js\">",
+      "tag": "script"
+    },
+    {
+      "attributes": [
+        [
+          "data-brand",
+          "default"
+        ],
+        [
+          "data-theme",
+          "light"
+        ],
+        [
+          "data-density",
+          "comfortable"
+        ]
+      ],
+      "column": 1,
+      "elementId": 8,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 10,
+      "snippet": "<body data-brand=\"default\" data-theme=\"light\" data-density=\"comfortable\">",
+      "tag": "body"
+    },
+    {
+      "attributes": [
+        [
+          "id",
+          "main"
+        ],
+        [
+          "class",
+          "page  page--wide\n     shell"
+        ]
+      ],
+      "column": 3,
+      "elementId": 9,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 11,
+      "snippet": "<main id=\"main\" class=\"page page--wide shell\">",
+      "tag": "main"
+    },
+    {
+      "column": 26,
+      "declarations": null,
+      "elementId": 9,
+      "file": "sample.html",
+      "kind": "class_token",
+      "line": 11,
+      "raw": "page",
+      "snippet": "page",
+      "variants": []
+    },
+    {
+      "column": 32,
+      "declarations": null,
+      "elementId": 9,
+      "file": "sample.html",
+      "kind": "class_token",
+      "line": 11,
+      "raw": "page--wide",
+      "snippet": "page--wide",
+      "variants": []
+    },
+    {
+      "column": 6,
+      "declarations": null,
+      "elementId": 9,
+      "file": "sample.html",
+      "kind": "class_token",
+      "line": 12,
+      "raw": "shell",
+      "snippet": "shell",
+      "variants": []
+    },
+    {
+      "attributes": [
+        [
+          "for",
+          "email"
+        ],
+        [
+          "class",
+          "label"
+        ]
+      ],
+      "column": 5,
+      "elementId": 10,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 13,
+      "snippet": "<label for=\"email\" class=\"label\">",
+      "tag": "label"
+    },
+    {
+      "column": 31,
+      "declarations": null,
+      "elementId": 10,
+      "file": "sample.html",
+      "kind": "class_token",
+      "line": 13,
+      "raw": "label",
+      "snippet": "label",
+      "variants": []
+    },
+    {
+      "attributes": [
+        [
+          "id",
+          "email"
+        ],
+        [
+          "aria-describedby",
+          "hint ghost"
+        ],
+        [
+          "class",
+          "field field--lg"
+        ]
+      ],
+      "column": 5,
+      "elementId": 11,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 14,
+      "snippet": "<input id=\"email\" aria-describedby=\"hint ghost\" CLASS=\"field field--lg\">",
+      "tag": "input"
+    },
+    {
+      "column": 60,
+      "declarations": null,
+      "elementId": 11,
+      "file": "sample.html",
+      "kind": "class_token",
+      "line": 14,
+      "raw": "field",
+      "snippet": "field",
+      "variants": []
+    },
+    {
+      "column": 66,
+      "declarations": null,
+      "elementId": 11,
+      "file": "sample.html",
+      "kind": "class_token",
+      "line": 14,
+      "raw": "field--lg",
+      "snippet": "field--lg",
+      "variants": []
+    },
+    {
+      "attributes": [
+        [
+          "id",
+          "hint"
+        ],
+        [
+          "class",
+          "hint"
+        ]
+      ],
+      "column": 5,
+      "elementId": 12,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 15,
+      "snippet": "<p id=\"hint\" class='hint'>",
+      "tag": "p"
+    },
+    {
+      "column": 25,
+      "declarations": null,
+      "elementId": 12,
+      "file": "sample.html",
+      "kind": "class_token",
+      "line": 15,
+      "raw": "hint",
+      "snippet": "hint",
+      "variants": []
+    },
+    {
+      "attributes": [
+        [
+          "id",
+          "main"
+        ]
+      ],
+      "column": 5,
+      "elementId": 13,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 16,
+      "snippet": "<p id=\"main\">",
+      "tag": "p"
+    },
+    {
+      "attributes": [
+        [
+          "src",
+          "logo.png"
+        ],
+        [
+          "srcset",
+          "logo.png 1x, logo@2x.png 2x"
+        ],
+        [
+          "class",
+          "logo"
+        ]
+      ],
+      "column": 5,
+      "elementId": 14,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 17,
+      "snippet": "<img src=\"logo.png\" srcset=\"logo.png 1x, logo@2x.png 2x\" class=\"logo\">",
+      "tag": "img"
+    },
+    {
+      "column": 69,
+      "declarations": null,
+      "elementId": 14,
+      "file": "sample.html",
+      "kind": "class_token",
+      "line": 17,
+      "raw": "logo",
+      "snippet": "logo",
+      "variants": []
+    },
+    {
+      "attributes": [
+        [
+          "src",
+          "a.png"
+        ],
+        [
+          "alt",
+          "A"
+        ]
+      ],
+      "column": 5,
+      "elementId": 15,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 18,
+      "snippet": "<img src=\"a.png\" alt=\"A\"/>",
+      "tag": "img"
+    },
+    {
+      "attributes": [
+        [
+          "onclick",
+          "go()"
+        ],
+        [
+          "style",
+          "color: red"
+        ],
+        [
+          "class",
+          "btn btn--primary"
+        ]
+      ],
+      "column": 5,
+      "elementId": 16,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 19,
+      "snippet": "<button onclick=\"go()\" style=\"color: red\" class=\"btn btn--primary\">",
+      "tag": "button"
+    },
+    {
+      "column": 54,
+      "declarations": null,
+      "elementId": 16,
+      "file": "sample.html",
+      "kind": "class_token",
+      "line": 19,
+      "raw": "btn",
+      "snippet": "btn",
+      "variants": []
+    },
+    {
+      "column": 58,
+      "declarations": null,
+      "elementId": 16,
+      "file": "sample.html",
+      "kind": "class_token",
+      "line": 19,
+      "raw": "btn--primary",
+      "snippet": "btn--primary",
+      "variants": []
+    },
+    {
+      "attributes": [
+        [
+          "href",
+          "#main"
+        ]
+      ],
+      "column": 5,
+      "elementId": 17,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 20,
+      "snippet": "<a href=\"#main\">",
+      "tag": "a"
+    },
+    {
+      "attributes": [
+        [
+          "href",
+          "#nowhere"
+        ]
+      ],
+      "column": 5,
+      "elementId": 18,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 21,
+      "snippet": "<a href=\"#nowhere\">",
+      "tag": "a"
+    },
+    {
+      "attributes": [
+        [
+          "href",
+          "mailto:a@example.com"
+        ]
+      ],
+      "column": 5,
+      "elementId": 19,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 22,
+      "snippet": "<a href=\"mailto:a@example.com\">",
+      "tag": "a"
+    },
+    {
+      "attributes": [
+        [
+          "href",
+          "//evil.example.com/x"
+        ]
+      ],
+      "column": 5,
+      "elementId": 20,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 23,
+      "snippet": "<a href=\"//evil.example.com/x\">",
+      "tag": "a"
+    },
+    {
+      "attributes": [
+        [
+          "data-theme",
+          "neon"
+        ]
+      ],
+      "column": 5,
+      "elementId": 21,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 24,
+      "snippet": "<section data-theme=\"neon\">",
+      "tag": "section"
+    },
+    {
+      "attributes": [
+        [
+          "data-brand",
+          "default"
+        ],
+        [
+          "data-theme",
+          "dark"
+        ],
+        [
+          "data-density",
+          "dense"
+        ],
+        [
+          "class",
+          "&amp tile"
+        ]
+      ],
+      "column": 5,
+      "elementId": 22,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 25,
+      "snippet": "<div data-brand=\"default\" data-theme=\"dark\" data-density=\"dense\" class=\"&amp;amp tile\">",
+      "tag": "div"
+    },
+    {
+      "column": 77,
+      "declarations": null,
+      "elementId": 22,
+      "file": "sample.html",
+      "kind": "class_token",
+      "line": 25,
+      "raw": "&amp;amp",
+      "snippet": "&amp;amp",
+      "variants": []
+    },
+    {
+      "column": 86,
+      "declarations": null,
+      "elementId": 22,
+      "file": "sample.html",
+      "kind": "class_token",
+      "line": 25,
+      "raw": "tile",
+      "snippet": "tile",
+      "variants": []
+    },
+    {
+      "attributes": [],
+      "column": 5,
+      "elementId": 23,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 26,
+      "snippet": "<br/>",
+      "tag": "br"
+    },
+    {
+      "attributes": [
+        [
+          "aria-labelledby",
+          "missing-label"
+        ],
+        [
+          "aria-controls",
+          "main"
+        ]
+      ],
+      "column": 5,
+      "elementId": 24,
+      "file": "sample.html",
+      "kind": "element",
+      "line": 27,
+      "snippet": "<span aria-labelledby=\"missing-label\" aria-controls=\"main\">",
+      "tag": "span"
+    }
+  ],
+  "file": "sample.html",
+  "schemaVersion": 5
+}

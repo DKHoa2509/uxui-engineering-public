@@ -1,0 +1,34 @@
+{
+  "absentProfiles": [],
+  "expectedProfiles": [
+    "ai-native"
+  ],
+  "manifests": {
+    ".": {
+      "name": "root",
+      "private": true,
+      "workspaces": [
+        "apps/*"
+      ]
+    },
+    "apps/app": {
+      "dependencies": {
+        "@ai-sdk/react": "1.0.0",
+        "ai": "1.0.0",
+        "react": "^19.0.0"
+      },
+      "name": "app"
+    }
+  },
+  "note": "Vercel AI SDK and a chat route",
+  "paths": [
+    "apps/app/src/main.tsx",
+    "apps/app/src/app/chat/page.tsx"
+  ],
+  "sourceRoots": [
+    "apps/app/src"
+  ],
+  "workspacePatterns": [
+    "apps/*"
+  ]
+}

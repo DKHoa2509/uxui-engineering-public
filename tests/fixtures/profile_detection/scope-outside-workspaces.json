@@ -1,0 +1,36 @@
+{
+  "absentProfiles": [],
+  "expectedProfiles": [
+    "saas-erp-crm"
+  ],
+  "manifests": {
+    ".": {
+      "name": "root",
+      "workspaces": [
+        "apps/*"
+      ]
+    },
+    "apps/web": {
+      "dependencies": {
+        "react": "^19.0.0"
+      },
+      "name": "web"
+    },
+    "tools/admin-console": {
+      "dependencies": {
+        "react-admin": "5.0.0"
+      },
+      "name": "admin-console"
+    }
+  },
+  "note": "sourceRoots in no workspace: the nearest package.json above them is read",
+  "paths": [
+    "tools/admin-console/src/App.tsx"
+  ],
+  "sourceRoots": [
+    "tools/admin-console/src"
+  ],
+  "workspacePatterns": [
+    "apps/*"
+  ]
+}

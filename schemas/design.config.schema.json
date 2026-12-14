@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "web"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "accessibility": {
+            "properties": {
+              "target": {
+                "const": "WCAG-2.2-AA"
+              }
+            }
+          },
+          "adapters": {
+            "const": [
+              "css-html"
+            ]
+          },
+          "profiles": {
+            "minItems": 1
+          },
+          "sourceRoots": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ],
+  "dependentRequired": {
+    "packageManifestSha256": [
+      "packagePath"
+    ],
+    "packagePath": [
+      "packageManifestSha256"
+    ]
+  },
+  "properties": {
+    "accessibility": {
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "target": {
+          "enum": [
+            "WCAG-2.2-AA",
+            "not-applicable"
+          ]
+        }
+      },
+      "required": [
+        "target",
+        "scope"
+      ],
+      "type": "object"
+    },
+    "adapters": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 0,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "exceptionRegisterRef": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "generatedRoots": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 0,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "modes": {
+      "additionalProperties": false,
+      "properties": {
+        "brands": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 0,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "densities": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 0,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "themes": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 0,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "themes",
+        "densities",
+        "brands"
+      ],
+      "type": "object"
+    },
+    "owner": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "packageManifestSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "packagePath": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "performanceBudgetRef": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "platform": {
+      "enum": [
+        "web",
+        "no-ui"
+      ]
+    },
+    "product": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "profiles": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 0,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "rulebookVersion": {
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "sourceRoots": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 0,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "approved"
+      ]
+    },
+    "supportMatrixRef": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "tier": {
+      "enum": [
+        "lite",
+        "standard",
+        "strict"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "rulebookVersion",
+    "product",
+    "owner",
+    "status",
+    "tier",
+    "platform",
+    "profiles",
+    "sourceRoots",
+    "generatedRoots",
+    "modes",
+    "adapters",
+    "accessibility",
+    "performanceBudgetRef",
+    "supportMatrixRef",
+    "exceptionRegisterRef"
+  ],
+  "title": "Rulebook consumer config",
+  "type": "object"
+}

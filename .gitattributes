@@ -1,0 +1,22 @@
+# Every text file is stored and checked out with LF on every OS, including Windows with
+# core.autocrlf=true, so hashes of the same commit match across OS (Story 1.3, AD-18, TP-17).
+* text=auto eol=lf
+# Binary formats: never converted, never diffed as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+# Audit regression ledger must stay byte-canonical (LF) on every OS checkout (Story 1.1).
+tests/audit-regression-ledger.json text eol=lf
+tests/audit-regression-ledger.schema.json text eol=lf
+# Fake release data is hashed into a ZIP: keep bytes identical on every OS.
+tests/ledger/fake-consumer/** -text

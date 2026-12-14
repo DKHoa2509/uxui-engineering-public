@@ -1,0 +1,82 @@
+"""Framework root, repo-root discovery and the safe in-root path resolver."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from .errors import ConflictError, InvalidError
+
+# uxui_cli/kernel/paths.py -> repository (or installed site) root two packages up.
+FRAMEWORK_ROOT = Path(__file__).resolve().parents[2]
+IGNORED_DIRS = frozenset({".git", "__pycache__", "node_modules", ".venv", ".pytest_cache"})
+
+
+def list_files(root: Path) -> list[Path]:
+    """Sorted regular files under `root`, skipping `IGNORED_DIRS` (alpha.1 `tools/common.py:files`)."""
+    base = Path(root)
+    return sorted(
+        p for p in base.rglob("*") if p.is_file() and not any(x in IGNORED_DIRS for x in p.relative_to(base).parts)
+    )
+
+
+def find_repo_root(start: Path) -> Path:
+    cur = Path(start).resolve()
+    if cur.is_file():
+        cur = cur.parent
+    for candidate in (cur, *cur.parents):
+        if (candidate / "design.config.json").is_file() or (candidate / ".uxui/lock.json").is_file():
+            return candidate
+        if (candidate / ".git").exists():
+            return candidate
+    return cur
+
+
+def _rooted(raw: Path) -> bool:
+    """Absolute, or anchored without being absolute: on Windows `/etc/passwd` (root, no drive) and `C:x` (drive,
+    no root) are not `is_absolute()` yet name a place outside any project root."""
+    return raw.is_absolute() or bool(raw.drive) or bool(raw.root)
+
+
+def safe_inside(root: Path, rel: str | Path, *, must_exist: bool = False) -> Path:
+    root_res = Path(root).resolve()
+    raw_str = str(rel)
+    if not raw_str or (isinstance(rel, str) and "\\" in rel) or _rooted(Path(raw_str)):
+        raise ConflictError(f"Unsafe path outside project root: {rel}", reason_code="PATH_TRAVERSAL")
+    raw = Path(raw_str)
+    cur = root_res
+    for part in raw.parts:
+        if part in ("", "."):
+            continue
+        if part == "..":
+            raise ConflictError(f"Path traversal forbidden: {rel}", reason_code="PATH_TRAVERSAL")
+        cur = cur / part
+        if cur.is_symlink():
+            raise ConflictError(f"Symlink component not allowed: {rel}", reason_code="SYMLINK_FORBIDDEN")
+    resolved = (root_res / raw).resolve()
+    if not resolved.is_relative_to(root_res):
+        raise ConflictError(f"Path escapes project root: {rel}", reason_code="PATH_TRAVERSAL")
+    if must_exist and not resolved.exists():
+        raise InvalidError(f"Missing required path: {rel}", reason_code="MISSING_PATH")
+    return resolved
+
+
+def source_inside(root: Path, path: str | Path, *, exists: bool = True) -> Path:
+    """Resolve `path` under a Framework source directory with alpha.1 rules and text (Story 1.2b).
+
+    Same checks and messages as `tools/common.py:inside`; errors are `UxuiError` subclasses.
+    """
+    root_res = Path(root).resolve()
+    raw = Path(path)
+    if _rooted(raw) or (isinstance(path, str) and "\\" in path):
+        raise ConflictError(f"Unsafe path: {path}", reason_code="PATH_TRAVERSAL")
+    cur = root_res
+    for part in raw.parts:
+        # Reject symlink components even when they resolve inside the root.
+        cur = cur / part
+        if cur.is_symlink():
+            raise ConflictError(f"Symlink not allowed: {path}", reason_code="SYMLINK_FORBIDDEN")
+    resolved = (root_res / raw).resolve()
+    if not resolved.is_relative_to(root_res):
+        raise ConflictError(f"Path escapes root: {path}", reason_code="PATH_TRAVERSAL")
+    if exists and not resolved.exists():
+        raise InvalidError(f"Missing path: {path}", reason_code="MISSING_PATH")
+    return resolved

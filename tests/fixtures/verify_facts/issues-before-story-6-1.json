@@ -1,0 +1,1140 @@
+{
+  "enterprise/as-is": {
+    "checksRun": [
+      "css-design-values",
+      "html-document"
+    ],
+    "issues": [],
+    "rulesNotStaticallyChecked": 125,
+    "status": "PASS"
+  },
+  "enterprise/with-sample": {
+    "checksRun": [
+      "css-design-values",
+      "html-document"
+    ],
+    "issues": [
+      {
+        "checkId": "css-design-values",
+        "column": 1,
+        "file": "src/sample.css",
+        "fingerprint": "603a05f00d2383d0911831eb5c129ea655b59975975988105b0b9790091ac6d0",
+        "line": 1,
+        "message": "Unsupported at-rule in CSS adapter; @import must be a local HTML link",
+        "ruleId": "FND-001",
+        "snippet": "@import url(\"theme.css\")"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 16,
+        "file": "src/sample.css",
+        "fingerprint": "91c7685b9ca1702c6269d684060a4d78ee17cf2f96d30884a6635be02127839f",
+        "line": 3,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "--brand-gap: 12px"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 3,
+        "file": "src/sample.css",
+        "fingerprint": "9f9302c6700b0075d74b35476c81c0e065b3f3a8ca4aa37b0ee0c8ba8584a1d3",
+        "line": 4,
+        "message": "Override of reserved design token outside generated source",
+        "ruleId": "FND-001",
+        "snippet": "--ds-semantic-color-text: #000"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 29,
+        "file": "src/sample.css",
+        "fingerprint": "65232b8a733b0b496bc3394d50a9951bd4e3d3b5c685540bc9c7f1321e6842c5",
+        "line": 4,
+        "message": "Raw color literal",
+        "ruleId": "FND-001",
+        "snippet": "--ds-semantic-color-text: #000"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 21,
+        "file": "src/sample.css",
+        "fingerprint": "2ac25cb55aa50cadacdaa466b3c24b5532d63ee3d5a05e496fc2112dc4bbfd03",
+        "line": 5,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "--local-shadow: 0 1px 2px rgba(0, 0, 0, 0.2)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 25,
+        "file": "src/sample.css",
+        "fingerprint": "450f2789585681f790cbeccf8b6e8dbf5d9bf13127ed8b5868fa2a2c97bc98b0",
+        "line": 5,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "--local-shadow: 0 1px 2px rgba(0, 0, 0, 0.2)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 29,
+        "file": "src/sample.css",
+        "fingerprint": "f3450463dd8e2540d7491ef37ca13ab21d30f50fdc7c40980ba95689d27482bc",
+        "line": 5,
+        "message": "Raw color function; use approved token or exception",
+        "ruleId": "FND-001",
+        "snippet": "--local-shadow: 0 1px 2px rgba(0, 0, 0, 0.2)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 10,
+        "file": "src/sample.css",
+        "fingerprint": "d91acde5a71687abc3f0d2376250b2aa09309d60123b371265fe25f65c7daebe",
+        "line": 8,
+        "message": "Raw color literal",
+        "ruleId": "FND-001",
+        "snippet": "color: #abcdef"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 15,
+        "file": "src/sample.css",
+        "fingerprint": "e4b859ef5bc13db9291c282257224100bd618d98c599989f9ba3b3e6e05825f1",
+        "line": 9,
+        "message": "Raw color function; use approved token or exception",
+        "ruleId": "FND-001",
+        "snippet": "background: hsl(210 40% 50% / 0.5)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 11,
+        "file": "src/sample.css",
+        "fingerprint": "1368798ded4398621af4ac971bcf9ff5931f3991aae44a69dd7724f43db9324a",
+        "line": 10,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "border: 1px solid red"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 21,
+        "file": "src/sample.css",
+        "fingerprint": "e830fd7e89ecc25f4e5cd16db77cbd5f5100a8bd26f1d24fe20fb65c4a0ffb86",
+        "line": 10,
+        "message": "Raw named color",
+        "ruleId": "FND-001",
+        "snippet": "border: 1px solid red"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 12,
+        "file": "src/sample.css",
+        "fingerprint": "5d1109f147875bf0bdf5f02603bb447512e6aa77542d6720ac089bab31ca310b",
+        "line": 11,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "padding: 13px 1rem"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 17,
+        "file": "src/sample.css",
+        "fingerprint": "e159d6e40e8afbdbd9df3f51cb769636e2c683f7ae7ca40e03451543fc99fe9d",
+        "line": 11,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "padding: 13px 1rem"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 9,
+        "file": "src/sample.css",
+        "fingerprint": "3270aa8fc449ea6347cc52c33371b2435a47d2d91712cf72f947975f347e57fb",
+        "line": 14,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "font: 14px/1.5 system-ui"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 9,
+        "file": "src/sample.css",
+        "fingerprint": "9837bb4f78273222fff8a64b255a06445aa3d13e96c50c31de91db39c6c068b0",
+        "line": 16,
+        "message": "Raw named color",
+        "ruleId": "FND-001",
+        "snippet": "fill: Teal"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 10,
+        "file": "src/sample.css",
+        "fingerprint": "4ede7670db1ca8ec52bcbcef25fe4692582fe515d7b951ad38fd85096cf24eb6",
+        "line": 17,
+        "message": "Direct primitive use",
+        "ruleId": "FND-001",
+        "snippet": "color: var(--ds-primitive-color-white)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 21,
+        "file": "src/sample.css",
+        "fingerprint": "fd8f61292dc276d5a0500ba436df5afe50d75cc629b20c9a0587628ba916676a",
+        "line": 18,
+        "message": "Unknown token --ds-semantic-absent",
+        "ruleId": "FND-001",
+        "snippet": "background-color: var(--ds-semantic-absent, #fff)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 47,
+        "file": "src/sample.css",
+        "fingerprint": "c79388026af3461b964b188107b401b848f2506791dbc296003d37a3ad9bcf24",
+        "line": 18,
+        "message": "Raw color literal",
+        "ruleId": "FND-001",
+        "snippet": "background-color: var(--ds-semantic-absent, #fff)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 3,
+        "file": "src/sample.css",
+        "fingerprint": "0ac1dff1d2c6d7bb5138e226282d01547274fe79217effce0a3950899bcc7078",
+        "line": 19,
+        "message": "Remote/active CSS URL outside offline adapter",
+        "ruleId": "FND-001",
+        "snippet": "background-image: url(https://cdn.example.com/a.png)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 24,
+        "file": "src/sample.css",
+        "fingerprint": "ba1d41b45a5b196af8b85cafc4cba1b3c340bae1a5c7178dfbff24c718773348",
+        "line": 20,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "transform: translate(4px, 2em) rotate(1deg)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 29,
+        "file": "src/sample.css",
+        "fingerprint": "4bdd8af2b799924143d8828677945e565cbf7dcced31eeecf75c0c8f986c9d63",
+        "line": 20,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "transform: translate(4px, 2em) rotate(1deg)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 46,
+        "file": "src/sample.css",
+        "fingerprint": "0fba8cda5a81568edd2ff794024edc473214c6b448181c476e9ddb64c4ee63cf",
+        "line": 21,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "grid-template-columns: [full-start] minmax(1em, 1fr) [full-end]"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 7,
+        "file": "src/sample.css",
+        "fingerprint": "99ca9b434912de3b4f3c202bf5b9ea89874a63b5a7e4c97f4b74cecc65f820f0",
+        "line": 24,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "box-shadow: 0 2px 4px #123"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 11,
+        "file": "src/sample.css",
+        "fingerprint": "242e82c8fd01d1d1fcfbe161b034b599b49668496cc470c75dd61531c65c3bee",
+        "line": 24,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "box-shadow: 0 2px 4px #123"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 5,
+        "file": "src/sample.css",
+        "fingerprint": "8c6d8f8fda966b5ce1eca745fbbe71914f2aec9000bb6599e5b97cc32d378b25",
+        "line": 25,
+        "message": "Raw color literal",
+        "ruleId": "FND-001",
+        "snippet": "box-shadow: 0 2px 4px #123"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 20,
+        "file": "src/sample.css",
+        "fingerprint": "0d187132751ef16a60c3579d6b9eb580bc2c70536a45d8790ab43454d49c80cb",
+        "line": 28,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "padding: 2px"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 32,
+        "file": "src/sample.css",
+        "fingerprint": "522e659abe977784d98acede4e53216efce64b272591d68b2786f428c2817738",
+        "line": 28,
+        "message": "Raw color function; use approved token or exception",
+        "ruleId": "FND-001",
+        "snippet": "color: color-mix(in srgb, white 10%, transparent)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 51,
+        "file": "src/sample.css",
+        "fingerprint": "04a6f0c5b159274c29f2b8d6de7384c462005d36664793e55a08327a8c6d1348",
+        "line": 28,
+        "message": "Raw named color",
+        "ruleId": "FND-001",
+        "snippet": "color: color-mix(in srgb, white 10%, transparent)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 16,
+        "file": "src/sample.css",
+        "fingerprint": "a2747d9dda169fbc6438746203fa17d4b89f9a4d1c725eabff9311e7e298b4a7",
+        "line": 33,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "line-height: 3pt"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 1,
+        "file": "src/sample.css",
+        "fingerprint": "3825756da0b560ff6ff9692e939963116b71497c53a6a42db6f5869c2ab57b2c",
+        "line": 35,
+        "message": "Unsupported at-rule in CSS adapter; @import must be a local HTML link",
+        "ruleId": "FND-001",
+        "snippet": "@font-feature-values Font One"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 36,
+        "file": "src/sample.css",
+        "fingerprint": "0e7d67a51fdae85d7f4c1bafc48eb112cac295400e46b9ef4c523d27524c439c",
+        "line": 40,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "letter-spacing: 1px"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 11,
+        "file": "src/sample.css",
+        "fingerprint": "0c49de7c285d39149fc3841705fdd57ef23ba507d95ea5e5885ee2cb6fe5d920",
+        "line": 42,
+        "message": "Expected ':' after declaration name, got EOF",
+        "ruleId": "FND-001",
+        "snippet": "Expected ':' after declaration name, got EOF"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 17,
+        "file": "src/sample.css",
+        "fingerprint": "5fa2419b2256b6a0f7aa3587aa4ee587fb1dbdb72376887db69b32c128d7f3af",
+        "line": 43,
+        "message": "Raw color literal",
+        "ruleId": "FND-001",
+        "snippet": "color: #fff"
+      },
+      {
+        "checkId": "html-document",
+        "column": 3,
+        "file": "src/sample.html",
+        "fingerprint": "f00ebc0a567df753fc621d1d33c9faa2247fb5709ccb9ae921115cb345ee9ec3",
+        "line": 6,
+        "message": "Inline CSS unsupported; external authored CSS required",
+        "ruleId": "A11Y-005",
+        "snippet": "<style>"
+      },
+      {
+        "checkId": "html-document",
+        "column": 3,
+        "file": "src/sample.html",
+        "fingerprint": "de08872cb6a89c36c22fe060d2a8486b7a8426f898671b35137ad8147ccc783c",
+        "line": 7,
+        "message": "Inline script unsupported",
+        "ruleId": "A11Y-005",
+        "snippet": "<script>"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "fcb2a098193f0038460da400b18d6ce03ae703ccc80568cd2cca2a9d37efb405",
+        "line": 16,
+        "message": "Duplicate ID main",
+        "ruleId": "A11Y-005",
+        "snippet": "<p id=\"main\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "7d213ce6fce0e95fbc5212e1261574799cc8608489d358828586ca44d8d25ba4",
+        "line": 17,
+        "message": "Missing image alt",
+        "ruleId": "A11Y-005",
+        "snippet": "<img src=\"logo.png\" srcset=\"logo.png 1x, logo@2x.png 2x\" class=\"logo\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "fa46d30547e7bc8fc46e68e147e87ffacbde1fab1bb6733ed14a0688f779b3d5",
+        "line": 19,
+        "message": "Inline event handler unsupported",
+        "ruleId": "A11Y-005",
+        "snippet": "<button onclick=\"go()\" style=\"color: red\" class=\"btn btn--primary\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "0a7ee889a16ff7477f516256a69577936763938be433fa9697a6ee6f4b0ac45e",
+        "line": 19,
+        "message": "Inline CSS unsupported; external authored CSS required",
+        "ruleId": "A11Y-005",
+        "snippet": "<button onclick=\"go()\" style=\"color: red\" class=\"btn btn--primary\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "6409d6620a7e03d7d884a8e2fa3e1df8dc0db5e9c9bae78db42c631a0196f747",
+        "line": 24,
+        "message": "Scope requires complete brand/theme/density tuple",
+        "ruleId": "A11Y-005",
+        "snippet": "<section data-theme=\"neon\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "0e6291759335f315f677249315db9f8f4eda8c94c4f823f80e5024b141a4fdda",
+        "line": 14,
+        "message": "Missing ID reference ghost",
+        "ruleId": "A11Y-005",
+        "snippet": "<input id=\"email\" aria-describedby=\"hint ghost\" CLASS=\"field field--lg\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "4e36b6db3c4c9659daae1e88c327b39e6a7856f7445cce2e68c8559b2462c33b",
+        "line": 27,
+        "message": "Missing ID reference missing-label",
+        "ruleId": "A11Y-005",
+        "snippet": "<span aria-labelledby=\"missing-label\" aria-controls=\"main\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "5b411e55b62baee8fc3b6d770ecb8bb2e8794fa276e636e9a6f0e97759574fc9",
+        "line": 24,
+        "message": "HTML mode not declared: neon",
+        "ruleId": "A11Y-005",
+        "snippet": "<section data-theme=\"neon\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "b8671d1d74a26283d5d1b79e04404f73f9704658535a4502594816707a9f3886",
+        "line": 24,
+        "message": "HTML mode not declared: None",
+        "ruleId": "A11Y-005",
+        "snippet": "<section data-theme=\"neon\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "effe1cc707178c62102cf9c04703c63fdfb460e11bc2462d1dd9966d0ad0f1fb",
+        "line": 24,
+        "message": "HTML mode not declared: None",
+        "ruleId": "A11Y-005",
+        "snippet": "<section data-theme=\"neon\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "0324ef4e9b1b50fed54d0c04cd1f1df8c90aed063c9f9b13dac0b6ad6a394c16",
+        "line": 25,
+        "message": "HTML mode not declared: dense",
+        "ruleId": "A11Y-005",
+        "snippet": "<div data-brand=\"default\" data-theme=\"dark\" data-density=\"dense\" class=\"&amp;amp tile\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 3,
+        "file": "src/sample.html",
+        "fingerprint": "9652ae5504dbdb99c9c0f7899b2964ab74fcbcafe4229b64bffe467ba66eaccf",
+        "line": 5,
+        "message": "Missing path: src/missing.css",
+        "ruleId": "A11Y-005",
+        "snippet": "<link rel=\"stylesheet\" href=\"missing.css\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 3,
+        "file": "src/sample.html",
+        "fingerprint": "e7faa271bb090b454ee6bdc0adc3b05f66a7b50c3f1d3e6c35aa3a25d9d95ae8",
+        "line": 8,
+        "message": "External/active resource unsupported: https://cdn.example.com/x.js",
+        "ruleId": "A11Y-005",
+        "snippet": "<script src=\"https://cdn.example.com/x.js\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "d71aa3735a4ecd266a1432366dfa4dcf6f67fd589a14ab9579a4b84f74fe82ed",
+        "line": 17,
+        "message": "Missing path: src/logo.png",
+        "ruleId": "A11Y-005",
+        "snippet": "<img src=\"logo.png\" srcset=\"logo.png 1x, logo@2x.png 2x\" class=\"logo\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "8654d038e91881b07fe9d2685d90b3093bfaeafa7373ea7cff1360bf3ed69695",
+        "line": 17,
+        "message": "Missing path: src/logo.png",
+        "ruleId": "A11Y-005",
+        "snippet": "<img src=\"logo.png\" srcset=\"logo.png 1x, logo@2x.png 2x\" class=\"logo\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "3df562a3f72755e7a48fa4a000a03c084fc8ec04834ee66f354329002617bc6a",
+        "line": 17,
+        "message": "Missing path: src/logo@2x.png",
+        "ruleId": "A11Y-005",
+        "snippet": "<img src=\"logo.png\" srcset=\"logo.png 1x, logo@2x.png 2x\" class=\"logo\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "fd1b0e61958411eb253136b21d8505826ab75c3009ae2b0e245990c94f07c030",
+        "line": 18,
+        "message": "Missing path: src/a.png",
+        "ruleId": "A11Y-005",
+        "snippet": "<img src=\"a.png\" alt=\"A\"/>"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "cc520a88f0f9c6d66277225bbea2387f5e51a1edf329a970c9183be71b2f9b56",
+        "line": 21,
+        "message": "Missing anchor #nowhere",
+        "ruleId": "A11Y-005",
+        "snippet": "<a href=\"#nowhere\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "a868f2ae78d5660496d3c9b62e8269a52fb21843a2690ebe8101b51df31f58f7",
+        "line": 23,
+        "message": "External/active resource unsupported: //evil.example.com/x",
+        "ruleId": "A11Y-005",
+        "snippet": "<a href=\"//evil.example.com/x\">"
+      }
+    ],
+    "rulesNotStaticallyChecked": 125,
+    "status": "FAIL"
+  },
+  "marketing/as-is": {
+    "checksRun": [
+      "css-design-values",
+      "html-document"
+    ],
+    "issues": [],
+    "rulesNotStaticallyChecked": 125,
+    "status": "PASS"
+  },
+  "marketing/with-sample": {
+    "checksRun": [
+      "css-design-values",
+      "html-document"
+    ],
+    "issues": [
+      {
+        "checkId": "css-design-values",
+        "column": 1,
+        "file": "src/sample.css",
+        "fingerprint": "603a05f00d2383d0911831eb5c129ea655b59975975988105b0b9790091ac6d0",
+        "line": 1,
+        "message": "Unsupported at-rule in CSS adapter; @import must be a local HTML link",
+        "ruleId": "FND-001",
+        "snippet": "@import url(\"theme.css\")"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 16,
+        "file": "src/sample.css",
+        "fingerprint": "91c7685b9ca1702c6269d684060a4d78ee17cf2f96d30884a6635be02127839f",
+        "line": 3,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "--brand-gap: 12px"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 3,
+        "file": "src/sample.css",
+        "fingerprint": "9f9302c6700b0075d74b35476c81c0e065b3f3a8ca4aa37b0ee0c8ba8584a1d3",
+        "line": 4,
+        "message": "Override of reserved design token outside generated source",
+        "ruleId": "FND-001",
+        "snippet": "--ds-semantic-color-text: #000"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 29,
+        "file": "src/sample.css",
+        "fingerprint": "65232b8a733b0b496bc3394d50a9951bd4e3d3b5c685540bc9c7f1321e6842c5",
+        "line": 4,
+        "message": "Raw color literal",
+        "ruleId": "FND-001",
+        "snippet": "--ds-semantic-color-text: #000"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 21,
+        "file": "src/sample.css",
+        "fingerprint": "2ac25cb55aa50cadacdaa466b3c24b5532d63ee3d5a05e496fc2112dc4bbfd03",
+        "line": 5,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "--local-shadow: 0 1px 2px rgba(0, 0, 0, 0.2)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 25,
+        "file": "src/sample.css",
+        "fingerprint": "450f2789585681f790cbeccf8b6e8dbf5d9bf13127ed8b5868fa2a2c97bc98b0",
+        "line": 5,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "--local-shadow: 0 1px 2px rgba(0, 0, 0, 0.2)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 29,
+        "file": "src/sample.css",
+        "fingerprint": "f3450463dd8e2540d7491ef37ca13ab21d30f50fdc7c40980ba95689d27482bc",
+        "line": 5,
+        "message": "Raw color function; use approved token or exception",
+        "ruleId": "FND-001",
+        "snippet": "--local-shadow: 0 1px 2px rgba(0, 0, 0, 0.2)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 10,
+        "file": "src/sample.css",
+        "fingerprint": "d91acde5a71687abc3f0d2376250b2aa09309d60123b371265fe25f65c7daebe",
+        "line": 8,
+        "message": "Raw color literal",
+        "ruleId": "FND-001",
+        "snippet": "color: #abcdef"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 15,
+        "file": "src/sample.css",
+        "fingerprint": "e4b859ef5bc13db9291c282257224100bd618d98c599989f9ba3b3e6e05825f1",
+        "line": 9,
+        "message": "Raw color function; use approved token or exception",
+        "ruleId": "FND-001",
+        "snippet": "background: hsl(210 40% 50% / 0.5)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 11,
+        "file": "src/sample.css",
+        "fingerprint": "1368798ded4398621af4ac971bcf9ff5931f3991aae44a69dd7724f43db9324a",
+        "line": 10,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "border: 1px solid red"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 21,
+        "file": "src/sample.css",
+        "fingerprint": "e830fd7e89ecc25f4e5cd16db77cbd5f5100a8bd26f1d24fe20fb65c4a0ffb86",
+        "line": 10,
+        "message": "Raw named color",
+        "ruleId": "FND-001",
+        "snippet": "border: 1px solid red"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 12,
+        "file": "src/sample.css",
+        "fingerprint": "5d1109f147875bf0bdf5f02603bb447512e6aa77542d6720ac089bab31ca310b",
+        "line": 11,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "padding: 13px 1rem"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 17,
+        "file": "src/sample.css",
+        "fingerprint": "e159d6e40e8afbdbd9df3f51cb769636e2c683f7ae7ca40e03451543fc99fe9d",
+        "line": 11,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "padding: 13px 1rem"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 9,
+        "file": "src/sample.css",
+        "fingerprint": "3270aa8fc449ea6347cc52c33371b2435a47d2d91712cf72f947975f347e57fb",
+        "line": 14,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "font: 14px/1.5 system-ui"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 9,
+        "file": "src/sample.css",
+        "fingerprint": "9837bb4f78273222fff8a64b255a06445aa3d13e96c50c31de91db39c6c068b0",
+        "line": 16,
+        "message": "Raw named color",
+        "ruleId": "FND-001",
+        "snippet": "fill: Teal"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 10,
+        "file": "src/sample.css",
+        "fingerprint": "4ede7670db1ca8ec52bcbcef25fe4692582fe515d7b951ad38fd85096cf24eb6",
+        "line": 17,
+        "message": "Direct primitive use",
+        "ruleId": "FND-001",
+        "snippet": "color: var(--ds-primitive-color-white)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 21,
+        "file": "src/sample.css",
+        "fingerprint": "fd8f61292dc276d5a0500ba436df5afe50d75cc629b20c9a0587628ba916676a",
+        "line": 18,
+        "message": "Unknown token --ds-semantic-absent",
+        "ruleId": "FND-001",
+        "snippet": "background-color: var(--ds-semantic-absent, #fff)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 47,
+        "file": "src/sample.css",
+        "fingerprint": "c79388026af3461b964b188107b401b848f2506791dbc296003d37a3ad9bcf24",
+        "line": 18,
+        "message": "Raw color literal",
+        "ruleId": "FND-001",
+        "snippet": "background-color: var(--ds-semantic-absent, #fff)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 3,
+        "file": "src/sample.css",
+        "fingerprint": "0ac1dff1d2c6d7bb5138e226282d01547274fe79217effce0a3950899bcc7078",
+        "line": 19,
+        "message": "Remote/active CSS URL outside offline adapter",
+        "ruleId": "FND-001",
+        "snippet": "background-image: url(https://cdn.example.com/a.png)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 24,
+        "file": "src/sample.css",
+        "fingerprint": "ba1d41b45a5b196af8b85cafc4cba1b3c340bae1a5c7178dfbff24c718773348",
+        "line": 20,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "transform: translate(4px, 2em) rotate(1deg)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 29,
+        "file": "src/sample.css",
+        "fingerprint": "4bdd8af2b799924143d8828677945e565cbf7dcced31eeecf75c0c8f986c9d63",
+        "line": 20,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "transform: translate(4px, 2em) rotate(1deg)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 46,
+        "file": "src/sample.css",
+        "fingerprint": "0fba8cda5a81568edd2ff794024edc473214c6b448181c476e9ddb64c4ee63cf",
+        "line": 21,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "grid-template-columns: [full-start] minmax(1em, 1fr) [full-end]"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 7,
+        "file": "src/sample.css",
+        "fingerprint": "99ca9b434912de3b4f3c202bf5b9ea89874a63b5a7e4c97f4b74cecc65f820f0",
+        "line": 24,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "box-shadow: 0 2px 4px #123"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 11,
+        "file": "src/sample.css",
+        "fingerprint": "242e82c8fd01d1d1fcfbe161b034b599b49668496cc470c75dd61531c65c3bee",
+        "line": 24,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "box-shadow: 0 2px 4px #123"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 5,
+        "file": "src/sample.css",
+        "fingerprint": "8c6d8f8fda966b5ce1eca745fbbe71914f2aec9000bb6599e5b97cc32d378b25",
+        "line": 25,
+        "message": "Raw color literal",
+        "ruleId": "FND-001",
+        "snippet": "box-shadow: 0 2px 4px #123"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 20,
+        "file": "src/sample.css",
+        "fingerprint": "0d187132751ef16a60c3579d6b9eb580bc2c70536a45d8790ab43454d49c80cb",
+        "line": 28,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "padding: 2px"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 32,
+        "file": "src/sample.css",
+        "fingerprint": "522e659abe977784d98acede4e53216efce64b272591d68b2786f428c2817738",
+        "line": 28,
+        "message": "Raw color function; use approved token or exception",
+        "ruleId": "FND-001",
+        "snippet": "color: color-mix(in srgb, white 10%, transparent)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 51,
+        "file": "src/sample.css",
+        "fingerprint": "04a6f0c5b159274c29f2b8d6de7384c462005d36664793e55a08327a8c6d1348",
+        "line": 28,
+        "message": "Raw named color",
+        "ruleId": "FND-001",
+        "snippet": "color: color-mix(in srgb, white 10%, transparent)"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 16,
+        "file": "src/sample.css",
+        "fingerprint": "a2747d9dda169fbc6438746203fa17d4b89f9a4d1c725eabff9311e7e298b4a7",
+        "line": 33,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "line-height: 3pt"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 1,
+        "file": "src/sample.css",
+        "fingerprint": "3825756da0b560ff6ff9692e939963116b71497c53a6a42db6f5869c2ab57b2c",
+        "line": 35,
+        "message": "Unsupported at-rule in CSS adapter; @import must be a local HTML link",
+        "ruleId": "FND-001",
+        "snippet": "@font-feature-values Font One"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 36,
+        "file": "src/sample.css",
+        "fingerprint": "0e7d67a51fdae85d7f4c1bafc48eb112cac295400e46b9ef4c523d27524c439c",
+        "line": 40,
+        "message": "Raw design length; token or reviewed structural exception required",
+        "ruleId": "FND-001",
+        "snippet": "letter-spacing: 1px"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 11,
+        "file": "src/sample.css",
+        "fingerprint": "0c49de7c285d39149fc3841705fdd57ef23ba507d95ea5e5885ee2cb6fe5d920",
+        "line": 42,
+        "message": "Expected ':' after declaration name, got EOF",
+        "ruleId": "FND-001",
+        "snippet": "Expected ':' after declaration name, got EOF"
+      },
+      {
+        "checkId": "css-design-values",
+        "column": 17,
+        "file": "src/sample.css",
+        "fingerprint": "5fa2419b2256b6a0f7aa3587aa4ee587fb1dbdb72376887db69b32c128d7f3af",
+        "line": 43,
+        "message": "Raw color literal",
+        "ruleId": "FND-001",
+        "snippet": "color: #fff"
+      },
+      {
+        "checkId": "html-document",
+        "column": 3,
+        "file": "src/sample.html",
+        "fingerprint": "f00ebc0a567df753fc621d1d33c9faa2247fb5709ccb9ae921115cb345ee9ec3",
+        "line": 6,
+        "message": "Inline CSS unsupported; external authored CSS required",
+        "ruleId": "A11Y-005",
+        "snippet": "<style>"
+      },
+      {
+        "checkId": "html-document",
+        "column": 3,
+        "file": "src/sample.html",
+        "fingerprint": "de08872cb6a89c36c22fe060d2a8486b7a8426f898671b35137ad8147ccc783c",
+        "line": 7,
+        "message": "Inline script unsupported",
+        "ruleId": "A11Y-005",
+        "snippet": "<script>"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "fcb2a098193f0038460da400b18d6ce03ae703ccc80568cd2cca2a9d37efb405",
+        "line": 16,
+        "message": "Duplicate ID main",
+        "ruleId": "A11Y-005",
+        "snippet": "<p id=\"main\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "7d213ce6fce0e95fbc5212e1261574799cc8608489d358828586ca44d8d25ba4",
+        "line": 17,
+        "message": "Missing image alt",
+        "ruleId": "A11Y-005",
+        "snippet": "<img src=\"logo.png\" srcset=\"logo.png 1x, logo@2x.png 2x\" class=\"logo\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "fa46d30547e7bc8fc46e68e147e87ffacbde1fab1bb6733ed14a0688f779b3d5",
+        "line": 19,
+        "message": "Inline event handler unsupported",
+        "ruleId": "A11Y-005",
+        "snippet": "<button onclick=\"go()\" style=\"color: red\" class=\"btn btn--primary\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "0a7ee889a16ff7477f516256a69577936763938be433fa9697a6ee6f4b0ac45e",
+        "line": 19,
+        "message": "Inline CSS unsupported; external authored CSS required",
+        "ruleId": "A11Y-005",
+        "snippet": "<button onclick=\"go()\" style=\"color: red\" class=\"btn btn--primary\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "6409d6620a7e03d7d884a8e2fa3e1df8dc0db5e9c9bae78db42c631a0196f747",
+        "line": 24,
+        "message": "Scope requires complete brand/theme/density tuple",
+        "ruleId": "A11Y-005",
+        "snippet": "<section data-theme=\"neon\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "0e6291759335f315f677249315db9f8f4eda8c94c4f823f80e5024b141a4fdda",
+        "line": 14,
+        "message": "Missing ID reference ghost",
+        "ruleId": "A11Y-005",
+        "snippet": "<input id=\"email\" aria-describedby=\"hint ghost\" CLASS=\"field field--lg\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "4e36b6db3c4c9659daae1e88c327b39e6a7856f7445cce2e68c8559b2462c33b",
+        "line": 27,
+        "message": "Missing ID reference missing-label",
+        "ruleId": "A11Y-005",
+        "snippet": "<span aria-labelledby=\"missing-label\" aria-controls=\"main\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 1,
+        "file": "src/sample.html",
+        "fingerprint": "61227ccb93f919b8aa067d3703beb3a27d079cf2f30b685bcc259985b184728c",
+        "line": 10,
+        "message": "HTML mode not declared: default",
+        "ruleId": "A11Y-005",
+        "snippet": "<body data-brand=\"default\" data-theme=\"light\" data-density=\"comfortable\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "5b411e55b62baee8fc3b6d770ecb8bb2e8794fa276e636e9a6f0e97759574fc9",
+        "line": 24,
+        "message": "HTML mode not declared: neon",
+        "ruleId": "A11Y-005",
+        "snippet": "<section data-theme=\"neon\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "b8671d1d74a26283d5d1b79e04404f73f9704658535a4502594816707a9f3886",
+        "line": 24,
+        "message": "HTML mode not declared: None",
+        "ruleId": "A11Y-005",
+        "snippet": "<section data-theme=\"neon\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "effe1cc707178c62102cf9c04703c63fdfb460e11bc2462d1dd9966d0ad0f1fb",
+        "line": 24,
+        "message": "HTML mode not declared: None",
+        "ruleId": "A11Y-005",
+        "snippet": "<section data-theme=\"neon\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "0324ef4e9b1b50fed54d0c04cd1f1df8c90aed063c9f9b13dac0b6ad6a394c16",
+        "line": 25,
+        "message": "HTML mode not declared: dense",
+        "ruleId": "A11Y-005",
+        "snippet": "<div data-brand=\"default\" data-theme=\"dark\" data-density=\"dense\" class=\"&amp;amp tile\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "6e5f88416f0b91da8e100e529d5f1b5f4ba4ced1dfdf002639327e0b0391ab77",
+        "line": 25,
+        "message": "HTML mode not declared: default",
+        "ruleId": "A11Y-005",
+        "snippet": "<div data-brand=\"default\" data-theme=\"dark\" data-density=\"dense\" class=\"&amp;amp tile\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 3,
+        "file": "src/sample.html",
+        "fingerprint": "9652ae5504dbdb99c9c0f7899b2964ab74fcbcafe4229b64bffe467ba66eaccf",
+        "line": 5,
+        "message": "Missing path: src/missing.css",
+        "ruleId": "A11Y-005",
+        "snippet": "<link rel=\"stylesheet\" href=\"missing.css\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 3,
+        "file": "src/sample.html",
+        "fingerprint": "e7faa271bb090b454ee6bdc0adc3b05f66a7b50c3f1d3e6c35aa3a25d9d95ae8",
+        "line": 8,
+        "message": "External/active resource unsupported: https://cdn.example.com/x.js",
+        "ruleId": "A11Y-005",
+        "snippet": "<script src=\"https://cdn.example.com/x.js\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "d71aa3735a4ecd266a1432366dfa4dcf6f67fd589a14ab9579a4b84f74fe82ed",
+        "line": 17,
+        "message": "Missing path: src/logo.png",
+        "ruleId": "A11Y-005",
+        "snippet": "<img src=\"logo.png\" srcset=\"logo.png 1x, logo@2x.png 2x\" class=\"logo\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "8654d038e91881b07fe9d2685d90b3093bfaeafa7373ea7cff1360bf3ed69695",
+        "line": 17,
+        "message": "Missing path: src/logo.png",
+        "ruleId": "A11Y-005",
+        "snippet": "<img src=\"logo.png\" srcset=\"logo.png 1x, logo@2x.png 2x\" class=\"logo\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "3df562a3f72755e7a48fa4a000a03c084fc8ec04834ee66f354329002617bc6a",
+        "line": 17,
+        "message": "Missing path: src/logo@2x.png",
+        "ruleId": "A11Y-005",
+        "snippet": "<img src=\"logo.png\" srcset=\"logo.png 1x, logo@2x.png 2x\" class=\"logo\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "fd1b0e61958411eb253136b21d8505826ab75c3009ae2b0e245990c94f07c030",
+        "line": 18,
+        "message": "Missing path: src/a.png",
+        "ruleId": "A11Y-005",
+        "snippet": "<img src=\"a.png\" alt=\"A\"/>"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "cc520a88f0f9c6d66277225bbea2387f5e51a1edf329a970c9183be71b2f9b56",
+        "line": 21,
+        "message": "Missing anchor #nowhere",
+        "ruleId": "A11Y-005",
+        "snippet": "<a href=\"#nowhere\">"
+      },
+      {
+        "checkId": "html-document",
+        "column": 5,
+        "file": "src/sample.html",
+        "fingerprint": "a868f2ae78d5660496d3c9b62e8269a52fb21843a2690ebe8101b51df31f58f7",
+        "line": 23,
+        "message": "External/active resource unsupported: //evil.example.com/x",
+        "ruleId": "A11Y-005",
+        "snippet": "<a href=\"//evil.example.com/x\">"
+      }
+    ],
+    "rulesNotStaticallyChecked": 125,
+    "status": "FAIL"
+  }
+}

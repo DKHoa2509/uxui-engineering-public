@@ -1,0 +1,1563 @@
+{
+  "baselineCommit": "a1e18fb7eca6fbd9c06e62f2b824a10aba40a145",
+  "entries": {
+    "CT-01": {
+      "fr": [
+        "FR-42"
+      ],
+      "proof": "baseline-cli",
+      "release": "R4",
+      "severity": "high",
+      "status": "open",
+      "tests": [],
+      "title": "Bảng màu chart không phân biệt được nếu chỉ nhìn màu"
+    },
+    "CT-02": {
+      "fr": [
+        "FR-43"
+      ],
+      "proof": "baseline-cli",
+      "release": "R4",
+      "severity": "high",
+      "status": "open",
+      "tests": [],
+      "title": "Hệ token không có cách nào làm link khác chữ thường bằng contrast"
+    },
+    "CT-03": {
+      "fr": [
+        "FR-45"
+      ],
+      "proof": "baseline-cli",
+      "release": "R4",
+      "severity": "high",
+      "status": "open",
+      "tests": [],
+      "title": "Chỉ khoảng 4% số rule thật sự được máy kiểm"
+    },
+    "CT-04": {
+      "fr": [
+        "FR-45"
+      ],
+      "proof": "baseline-cli",
+      "release": "R4",
+      "severity": "high",
+      "status": "open",
+      "tests": [],
+      "title": "Metadata rule đang dùng văn mẫu lặp lại"
+    },
+    "CT-05": {
+      "fr": [
+        "FR-44"
+      ],
+      "proof": "baseline-cli",
+      "release": "R4",
+      "severity": "high",
+      "status": "open",
+      "tests": [],
+      "title": "15/55 tiêu chí WCAG 2.2 A/AA không gắn với rule nào"
+    },
+    "CT-06": {
+      "fr": [
+        "FR-50"
+      ],
+      "proof": "baseline-cli",
+      "release": "R4",
+      "severity": "high",
+      "status": "open",
+      "tests": [],
+      "title": "Consumer marketing vi phạm 1.3.5 (Identify Input Purpose)"
+    },
+    "CT-20": {
+      "fr": [
+        "FR-25"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "Story 6.9: structural lengths (0, 1px, -1px, 100%) are no raw-length Issue of css-design-values (checks.raw-length-value.structuralValues, only shrinkable), so the .sr-only pattern of the reference consumers now writes 1px instead of borrowing --ds-semantic-border-control-width. alpha.1 flagged 1px as a raw design length, which is the misuse itself; the fix is in the Check and the fixtures, with no alpha.1 CLI behaviour to assert a failure against.",
+      "release": "R2",
+      "severity": "low",
+      "status": "closed",
+      "tests": [
+        "tests/test_verify_structural_values.py::test_story_6_9_ac_ct20_consumers_write_structural_1px_not_a_border_token",
+        "tests/test_verify_structural_values.py::test_story_6_9_ac_ct20_other_lengths_keep_alpha1_behaviour",
+        "tests/test_verify_structural_values.py::test_story_6_9_ac_ct20_sr_only_pattern_and_full_width_have_no_raw_length_issue"
+      ],
+      "title": "Consumer dùng sai token để vượt lint: .sr-only dùng token border cho 1px (giá trị cấu trúc được phép)"
+    },
+    "DOC-03": {
+      "fr": [
+        "FR-58"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_runtime_never_executed_baseline.py::test_mv01_doc03_mcp_verify_never_executes_runtime"
+      ],
+      "title": "README và `adapters/mcp/README.md` gọi MCP là «strictly read-only» trong khi `uxui_verify` chạy mã của project được kiểm"
+    },
+    "DOC-04": {
+      "fr": [
+        "FR-38"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "Documentation finding: the 112 browser checks and 52 negative cases now run in the CI job browser-and-negative on every pull request; the test reads the workflow, there is no alpha.1 CLI behavior to assert.",
+      "release": "R1",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_regression_catalog.py::test_tp08_doc04_ci_job_runs_both_suites_on_every_pr"
+      ],
+      "title": "112 check trình duyệt và 52 case V-01..V-20 không chạy trong CI"
+    },
+    "E2E-01": {
+      "fr": [
+        "FR-21",
+        "FR-22"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "critical",
+      "status": "closed",
+      "tests": [
+        "tests/test_verify_source_adapter_baseline.py::test_e2e_01_unsupported_file_next_to_failing_css_is_not_not_run[src/Page.tsx]",
+        "tests/test_verify_source_adapter_baseline.py::test_e2e_01_unsupported_file_next_to_failing_css_is_not_not_run[src/Page.vue]",
+        "tests/test_verify_source_adapter_baseline.py::test_e2e_01_tsx_accessibility_issues_are_reported"
+      ],
+      "title": "`verify` trả NOT_RUN cho cả project khi có một file TypeScript/JSX"
+    },
+    "E2E-02": {
+      "fr": [
+        "FR-21"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_verify_source_adapter_baseline.py::test_e2e_02_css_only_project_is_checked_without_html"
+      ],
+      "title": "Project chỉ có CSS thì FAIL vì bắt buộc có cả HTML"
+    },
+    "E2E-03": {
+      "fr": [
+        "FR-24"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_init_adapter_seed_baseline.py::test_e2e_03_init_never_seeds_a_source_adapter_that_reads_none_of_the_app_files",
+        "tests/test_doctor_adapter_host_baseline.py::test_e2e_03_doctor_reports_unusable_adapter_and_missing_host"
+      ],
+      "title": "`init` và `doctor` không cảnh báo khi adapter không dùng được"
+    },
+    "E2E-04": {
+      "fixTests": [
+        "tests/test_task_hint_quality.py::test_e2e04_labeled_question_set_precision_and_recall_at_least_0_8"
+      ],
+      "fr": [
+        "FR-26"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_task_hint_baseline.py::test_e2e04_task_hint_matching_no_keyword_exits_2_and_suggests_the_table_keyword",
+        "tests/test_task_hint_baseline.py::test_e2e04_vietnamese_task_hints_select_table_rules_and_login_form_no_perf"
+      ],
+      "title": "Lọc rule theo `--task` hỏng với tiếng Việt và khớp chuỗi con"
+    },
+    "E2E-05": {
+      "fr": [
+        "FR-45",
+        "FR-50"
+      ],
+      "proof": "baseline-cli",
+      "release": "R4",
+      "severity": "high",
+      "status": "open",
+      "tests": [],
+      "title": "Không rule nào được đánh dấu kiểm tự động"
+    },
+    "LC-01": {
+      "docClaims": [
+        {
+          "claim": "L-02",
+          "doc": "docs/v4-verification-report.md"
+        }
+      ],
+      "fr": [
+        "FR-1"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "critical",
+      "status": "closed",
+      "tests": [
+        "tests/test_lifecycle_unmanaged_baseline.py::test_LC_01_update_refuses_to_overwrite_a_customer_skill"
+      ],
+      "title": "`update` ghi đè file của khách mà framework không quản lý"
+    },
+    "LC-02": {
+      "docClaims": [
+        {
+          "claim": "L-11",
+          "doc": "docs/v4-verification-report.md"
+        },
+        {
+          "claim": "L-12",
+          "doc": "docs/v4-verification-report.md"
+        }
+      ],
+      "fr": [
+        "FR-2"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "critical",
+      "status": "closed",
+      "tests": [
+        "tests/test_lifecycle_modified_baseline.py::test_LC_02_rollback_refuses_to_overwrite_a_modified_managed_skill"
+      ],
+      "title": "`rollback` ghi đè và xoá file managed mà khách đã sửa"
+    },
+    "LC-03": {
+      "docClaims": [
+        {
+          "claim": "L-10",
+          "doc": "docs/v4-verification-report.md"
+        }
+      ],
+      "fixTests": [
+        "tests/test_lifecycle_postconditions.py::test_LC_03_managed_file_differing_after_write_rolls_back_with_postcondition_failed",
+        "tests/test_lifecycle_postconditions.py::test_LC_03_postcondition_holds_after_a_normal_update_and_checks_only_entries_the_transaction_answers_for",
+        "tests/test_lifecycle_postconditions.py::test_LC_03_rollback_refuses_backup_slot_failing_integrity[False-descriptor]",
+        "tests/test_lifecycle_postconditions.py::test_LC_03_rollback_refuses_backup_slot_failing_integrity[False-lock_pin]",
+        "tests/test_lifecycle_postconditions.py::test_LC_03_rollback_refuses_backup_slot_failing_integrity[False-lock_version]",
+        "tests/test_lifecycle_postconditions.py::test_LC_03_rollback_refuses_backup_slot_failing_integrity[False-runtime_file]",
+        "tests/test_lifecycle_postconditions.py::test_LC_03_rollback_refuses_backup_slot_failing_integrity[True-descriptor]",
+        "tests/test_lifecycle_postconditions.py::test_LC_03_rollback_refuses_backup_slot_failing_integrity[True-lock_pin]",
+        "tests/test_lifecycle_postconditions.py::test_LC_03_rollback_refuses_backup_slot_failing_integrity[True-lock_version]",
+        "tests/test_lifecycle_postconditions.py::test_LC_03_rollback_refuses_backup_slot_failing_integrity[True-runtime_file]",
+        "tests/test_lifecycle_postconditions.py::test_LC_03_rollback_uses_an_intact_backup_slot",
+        "tests/test_lifecycle_postconditions.py::test_LC_03_runtime_differing_from_pin_after_write_rolls_back_with_postcondition_failed[descriptor]",
+        "tests/test_lifecycle_postconditions.py::test_LC_03_runtime_differing_from_pin_after_write_rolls_back_with_postcondition_failed[runtime_file]",
+        "tests/test_lifecycle_slot_integrity.py::test_LC_03_alpha1_slot_with_its_pin_is_used",
+        "tests/test_lifecycle_slot_integrity.py::test_LC_03_alpha1_slot_with_wrong_pin_is_backup_integrity_failed[False]",
+        "tests/test_lifecycle_slot_integrity.py::test_LC_03_alpha1_slot_with_wrong_pin_is_backup_integrity_failed[True]",
+        "tests/test_lifecycle_slot_integrity.py::test_LC_03_damaged_backup_slot_is_backup_integrity_failed[False-config-corrupt]",
+        "tests/test_lifecycle_slot_integrity.py::test_LC_03_damaged_backup_slot_is_backup_integrity_failed[False-config-missing]",
+        "tests/test_lifecycle_slot_integrity.py::test_LC_03_damaged_backup_slot_is_backup_integrity_failed[False-lock-corrupt]",
+        "tests/test_lifecycle_slot_integrity.py::test_LC_03_damaged_backup_slot_is_backup_integrity_failed[False-lock-missing]",
+        "tests/test_lifecycle_slot_integrity.py::test_LC_03_damaged_backup_slot_is_backup_integrity_failed[False-lock-not-object]",
+        "tests/test_lifecycle_slot_integrity.py::test_LC_03_damaged_backup_slot_is_backup_integrity_failed[False-lock-schema]",
+        "tests/test_lifecycle_slot_integrity.py::test_LC_03_damaged_backup_slot_is_backup_integrity_failed[True-config-corrupt]",
+        "tests/test_lifecycle_slot_integrity.py::test_LC_03_damaged_backup_slot_is_backup_integrity_failed[True-config-missing]",
+        "tests/test_lifecycle_slot_integrity.py::test_LC_03_damaged_backup_slot_is_backup_integrity_failed[True-lock-corrupt]",
+        "tests/test_lifecycle_slot_integrity.py::test_LC_03_damaged_backup_slot_is_backup_integrity_failed[True-lock-missing]",
+        "tests/test_lifecycle_slot_integrity.py::test_LC_03_damaged_backup_slot_is_backup_integrity_failed[True-lock-not-object]",
+        "tests/test_lifecycle_slot_integrity.py::test_LC_03_damaged_backup_slot_is_backup_integrity_failed[True-lock-schema]"
+      ],
+      "fr": [
+        "FR-3"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_lifecycle_stale_plan_baseline.py::test_LC_03_update_planned_before_another_commit_never_downgrades"
+      ],
+      "title": "Lập kế hoạch ngoài khoá, cam kết trong khoá, không kiểm lại sau cam kết"
+    },
+    "LC-04": {
+      "docClaims": [
+        {
+          "claim": "L-03",
+          "doc": "docs/v4-verification-report.md"
+        }
+      ],
+      "fixTests": [
+        "tests/test_lifecycle_reinstall_guards.py::test_lc_04_cli_older_than_runtime_is_a_kernel_run_code",
+        "tests/test_lifecycle_reinstall_guards.py::test_lc_04_cli_older_than_the_installed_runtime_wins_over_downgrade",
+        "tests/test_lifecycle_reinstall_guards.py::test_lc_04_init_from_the_payload_refuses_another_version",
+        "tests/test_lifecycle_reinstall_guards.py::test_lc_04_init_rerun_applies_the_channel_check",
+        "tests/test_lifecycle_reinstall_guards.py::test_lc_04_init_rerun_refuses_a_major_upgrade",
+        "tests/test_lifecycle_reinstall_guards.py::test_lc_04_init_rerun_replacing_the_runtime_keeps_a_backup_slot_of_the_old_version",
+        "tests/test_lifecycle_reinstall_guards.py::test_lc_04_init_rerun_with_the_installed_version_and_pin_writes_nothing",
+        "tests/test_lifecycle_reinstall_guards.py::test_lc_04_init_runs_no_git_on_the_cli_checkout",
+        "tests/test_lifecycle_reinstall_guards.py::test_lc_04_install_refuses_a_lower_runtime_on_an_installed_repo",
+        "tests/test_lifecycle_reinstall_guards.py::test_lc_04_install_version_must_match_the_artifact_manifest",
+        "tests/test_lifecycle_reinstall_guards.py::test_lc_04_lock_commit_sha_comes_from_the_artifact_manifest[manifest0-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+        "tests/test_lifecycle_reinstall_guards.py::test_lc_04_lock_commit_sha_comes_from_the_artifact_manifest[manifest1-None]",
+        "tests/test_lifecycle_reinstall_guards.py::test_lc_04_lock_commit_sha_comes_from_the_artifact_manifest[manifest2-None]",
+        "tests/test_lifecycle_reinstall_guards.py::test_lc_04_payload_lock_records_a_dev_channel_and_no_made_up_provenance",
+        "tests/test_lifecycle_reinstall_guards.py::test_lc_04_zip_lock_keeps_the_release_channel_and_asset_digest"
+      ],
+      "fr": [
+        "FR-4"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_lifecycle_reinstall_baseline.py::test_LC_04_init_on_an_installed_repo_refuses_a_lower_runtime"
+      ],
+      "title": "`init`/`install` trên dự án đã cài: hạ bậc im lặng, không backup"
+    },
+    "LC-05": {
+      "fixTests": [
+        "tests/test_lifecycle_journal_ownership.py::test_LC_05_planted_journal_keeps_user_skill_and_claude_md_on_init[FILES_WRITTEN-created]",
+        "tests/test_lifecycle_journal_ownership.py::test_LC_05_planted_journal_keeps_user_skill_and_claude_md_on_init[FILES_WRITTEN-replaced]",
+        "tests/test_lifecycle_journal_ownership.py::test_LC_05_planted_journal_keeps_user_skill_and_claude_md_on_init[PREIMAGES_SAVED-created]",
+        "tests/test_lifecycle_journal_ownership.py::test_LC_05_planted_journal_keeps_user_skill_and_claude_md_on_init[PREIMAGES_SAVED-replaced]",
+        "tests/test_lifecycle_journal_ownership.py::test_LC_05_planted_preimages_never_overwrite_user_files_on_repair",
+        "tests/test_lifecycle_journal_symlink.py::test_LC_05_symlinked_journal_path_is_symlink_forbidden_and_nothing_is_written_outside[repair-journal-dangling]",
+        "tests/test_lifecycle_journal_symlink.py::test_LC_05_symlinked_journal_path_is_symlink_forbidden_and_nothing_is_written_outside[repair-journal-existing]",
+        "tests/test_lifecycle_journal_symlink.py::test_LC_05_symlinked_journal_path_is_symlink_forbidden_and_nothing_is_written_outside[repair-lock]",
+        "tests/test_lifecycle_journal_symlink.py::test_LC_05_symlinked_journal_path_is_symlink_forbidden_and_nothing_is_written_outside[repair-manifest]",
+        "tests/test_lifecycle_journal_symlink.py::test_LC_05_symlinked_journal_path_is_symlink_forbidden_and_nothing_is_written_outside[repair-transactions-dir]",
+        "tests/test_lifecycle_journal_symlink.py::test_LC_05_symlinked_journal_path_is_symlink_forbidden_and_nothing_is_written_outside[update-journal-dangling]",
+        "tests/test_lifecycle_journal_symlink.py::test_LC_05_symlinked_journal_path_is_symlink_forbidden_and_nothing_is_written_outside[update-journal-existing]",
+        "tests/test_lifecycle_journal_symlink.py::test_LC_05_symlinked_journal_path_is_symlink_forbidden_and_nothing_is_written_outside[update-lock]",
+        "tests/test_lifecycle_journal_symlink.py::test_LC_05_symlinked_journal_path_is_symlink_forbidden_and_nothing_is_written_outside[update-manifest]",
+        "tests/test_lifecycle_journal_symlink.py::test_LC_05_symlinked_journal_path_is_symlink_forbidden_and_nothing_is_written_outside[update-transactions-dir]",
+        "tests/test_lifecycle_journal_v2.py::test_LC_05_untrusted_journal_is_refused_and_readme_kept[created-readme]",
+        "tests/test_lifecycle_journal_v2.py::test_LC_05_untrusted_journal_is_refused_and_readme_kept[legacy-readme]",
+        "tests/test_lifecycle_journal_v2.py::test_LC_05_untrusted_journal_is_refused_and_readme_kept[missing-complete]",
+        "tests/test_lifecycle_journal_v2.py::test_LC_05_untrusted_journal_is_refused_and_readme_kept[replaced-readme]",
+        "tests/test_lifecycle_recovery_errors.py::test_LC_05_created_directory_error_is_collected",
+        "tests/test_lifecycle_recovery_errors.py::test_LC_05_publish_error_after_the_lock_is_incomplete_transaction_and_keeps_the_journal",
+        "tests/test_lifecycle_recovery_errors.py::test_LC_05_publish_error_in_commit_and_recovery_is_incomplete_transaction",
+        "tests/test_lifecycle_recovery_errors.py::test_LC_05_publish_error_in_the_commit_is_finished_by_forward_recovery",
+        "tests/test_lifecycle_recovery_errors.py::test_LC_05_symlinked_runtime_pre_is_collected_and_nothing_outside_is_touched",
+        "tests/test_lifecycle_recovery_proof_trust.py::test_LC_05_forged_instruction_preimage_never_injects_a_managed_block[damaged]",
+        "tests/test_lifecycle_recovery_proof_trust.py::test_LC_05_forged_instruction_preimage_never_injects_a_managed_block[usable]",
+        "tests/test_lifecycle_recovery_proof_trust.py::test_LC_05_planted_runtime_tree_never_proves_a_user_skill_on_rebuild",
+        "tests/test_lifecycle_recovery_proof_trust.py::test_LC_05_planted_runtime_tree_never_proves_a_user_skill_on_recovery[created]",
+        "tests/test_lifecycle_recovery_proof_trust.py::test_LC_05_planted_runtime_tree_never_proves_a_user_skill_on_recovery[replaced]",
+        "tests/test_lifecycle_repair_created.py::test_LC_05_repair_keeps_and_reports_skill_of_an_untrusted_runtime",
+        "tests/test_lifecycle_repair_created.py::test_LC_05_repair_removes_skill_created_by_interrupted_update[FILES_WRITTEN]",
+        "tests/test_lifecycle_repair_created.py::test_LC_05_repair_removes_skill_created_by_interrupted_update[RUNTIME_SWAPPED]"
+      ],
+      "fr": [
+        "FR-5"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_lifecycle_journal_baseline.py::test_LC_05_alpha1_journal_listing_src_app_is_refused_by_init",
+        "tests/test_lifecycle_journal_baseline.py::test_LC_05_alpha1_journal_preimages_never_overwrite_user_skill_or_claude_md",
+        "tests/test_lifecycle_journal_baseline.py::test_LC_05_forged_v2_journal_listing_readme_is_refused_by_init[created]",
+        "tests/test_lifecycle_journal_baseline.py::test_LC_05_forged_v2_journal_listing_readme_is_refused_by_init[replaced]"
+      ],
+      "title": "Journal được tin tuyệt đối, có thể xoá file bất kỳ trong dự án"
+    },
+    "LC-06": {
+      "fr": [
+        "FR-1"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_lifecycle_unmanaged_baseline.py::test_LC_06_init_refuses_an_untracked_managed_block"
+      ],
+      "title": "Managed block có sẵn nhưng manifest không theo dõi bị ghi đè im lặng; marker trùng chỉ xử lý block đầu"
+    },
+    "LC-07": {
+      "fixTests": [
+        "tests/test_lifecycle_backup_slots.py::test_LC_07_config_retention_three_keeps_three",
+        "tests/test_lifecycle_backup_slots.py::test_LC_07_default_retention_keeps_the_two_newest_after_four_updates",
+        "tests/test_lifecycle_backup_slots.py::test_LC_07_dry_run_plan_operations_follow_the_configured_retention",
+        "tests/test_lifecycle_backup_slots.py::test_LC_07_slot_is_published_only_after_the_lock_is_written",
+        "tests/test_lifecycle_backup_slots.py::test_LC_07_transaction_recovered_backward_publishes_and_prunes_nothing[FILES_WRITTEN]",
+        "tests/test_lifecycle_backup_slots.py::test_LC_07_transaction_recovered_backward_publishes_and_prunes_nothing[PREIMAGES_SAVED]",
+        "tests/test_lifecycle_backup_slots.py::test_LC_07_transaction_recovered_backward_publishes_and_prunes_nothing[PREPARED]",
+        "tests/test_lifecycle_backup_slots.py::test_LC_07_transaction_recovered_backward_publishes_and_prunes_nothing[RUNTIME_SWAPPED]",
+        "tests/test_lifecycle_backup_slots.py::test_LC_07_transaction_recovered_forward_publishes_its_slot[COMMITTED]",
+        "tests/test_lifecycle_backup_slots.py::test_LC_07_transaction_recovered_forward_publishes_its_slot[LOCK_WRITTEN]",
+        "tests/test_lifecycle_backup_slots.py::test_LC_07_two_slots_of_one_version_never_coexist",
+        "tests/test_lifecycle_recovery_errors.py::test_LC_07_forward_recovery_prunes_with_the_config_retention_not_the_journal"
+      ],
+      "fr": [
+        "FR-6"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_lifecycle_backup_slots_baseline.py::test_LC_07_three_failed_updates_keep_the_alpha1_slot_and_rollback_succeeds"
+      ],
+      "title": "Backup tạo trước khi cam kết, update thất bại vẫn đẩy backup tốt ra khỏi retention"
+    },
+    "LC-08": {
+      "fr": [
+        "FR-7"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "cần vá hàm băm trong tiến trình để tráo ZIP ngay sau khi băm; cửa sổ race không tái hiện được qua CLI",
+      "release": "R1",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_lifecycle_artifact_intake.py::test_lc_08_zip_swapped_after_hashing_is_never_installed"
+      ],
+      "title": "TOCTOU giữa lúc tính SHA và lúc mở ZIP"
+    },
+    "LC-10": {
+      "fixTests": [
+        "tests/test_lifecycle_cleanup.py::test_LC_10_alpha1_manifest_counts_projection_parents_as_framework_directories",
+        "tests/test_lifecycle_cleanup.py::test_LC_10_alpha1_manifest_with_a_path_outside_the_project_is_refused",
+        "tests/test_lifecycle_cleanup.py::test_LC_10_backup_slots_are_kept_by_default",
+        "tests/test_lifecycle_cleanup.py::test_LC_10_cleanup_never_walks_an_unsafe_path[absolute]",
+        "tests/test_lifecycle_cleanup.py::test_LC_10_cleanup_never_walks_an_unsafe_path[backslash]",
+        "tests/test_lifecycle_cleanup.py::test_LC_10_cleanup_never_walks_an_unsafe_path[dot-part]",
+        "tests/test_lifecycle_cleanup.py::test_LC_10_cleanup_never_walks_an_unsafe_path[dotdot]",
+        "tests/test_lifecycle_cleanup.py::test_LC_10_cleanup_never_walks_an_unsafe_path[drive]",
+        "tests/test_lifecycle_cleanup.py::test_LC_10_cleanup_never_walks_an_unsafe_path[empty-part]",
+        "tests/test_lifecycle_cleanup.py::test_LC_10_cleanup_never_walks_an_unsafe_path[empty]",
+        "tests/test_lifecycle_cleanup.py::test_LC_10_directory_holding_a_customer_file_is_kept",
+        "tests/test_lifecycle_cleanup.py::test_LC_10_manifest_directory_outside_the_project_is_refused[--apply-absolute]",
+        "tests/test_lifecycle_cleanup.py::test_LC_10_manifest_directory_outside_the_project_is_refused[--apply-dotdot]",
+        "tests/test_lifecycle_cleanup.py::test_LC_10_manifest_directory_outside_the_project_is_refused[--dry-run-absolute]",
+        "tests/test_lifecycle_cleanup.py::test_LC_10_manifest_directory_outside_the_project_is_refused[--dry-run-dotdot]",
+        "tests/test_lifecycle_cleanup.py::test_LC_10_purge_backups_deletes_every_backup_slot",
+        "tests/test_lifecycle_manifest_guard.py::test_LC_10_write_command_refuses_a_manifest_path_outside_the_project[init-absolute]",
+        "tests/test_lifecycle_manifest_guard.py::test_LC_10_write_command_refuses_a_manifest_path_outside_the_project[init-dotdot]",
+        "tests/test_lifecycle_manifest_guard.py::test_LC_10_write_command_refuses_a_manifest_path_outside_the_project[repair-absolute]",
+        "tests/test_lifecycle_manifest_guard.py::test_LC_10_write_command_refuses_a_manifest_path_outside_the_project[repair-dotdot]",
+        "tests/test_lifecycle_manifest_guard.py::test_LC_10_write_command_refuses_a_manifest_path_outside_the_project[rollback-absolute]",
+        "tests/test_lifecycle_manifest_guard.py::test_LC_10_write_command_refuses_a_manifest_path_outside_the_project[rollback-dotdot]",
+        "tests/test_lifecycle_manifest_guard.py::test_LC_10_write_command_refuses_a_manifest_path_outside_the_project[update-absolute]",
+        "tests/test_lifecycle_manifest_guard.py::test_LC_10_write_command_refuses_a_manifest_path_outside_the_project[update-dotdot]"
+      ],
+      "fr": [
+        "FR-5",
+        "FR-8"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_lifecycle_cleanup_baseline.py::test_LC_10_uninstall_removes_the_empty_directories_the_framework_created"
+      ],
+      "title": "Rác còn lại sau crash và sau uninstall"
+    },
+    "LC-11": {
+      "fixTests": [
+        "tests/test_config_is_source.py::test_lc_11_dropped_host_file_keeps_the_user_text_around_the_block",
+        "tests/test_config_is_source.py::test_lc_11_init_flags_still_seed_a_fresh_config",
+        "tests/test_config_is_source.py::test_lc_11_schema_1_config_keeps_its_bytes_and_default_hosts_until_the_user_sets_them",
+        "tests/test_config_is_source.py::test_lc_11_source_flag_on_an_existing_config_names_the_key_and_writes_nothing[argv0-keys0]",
+        "tests/test_config_is_source.py::test_lc_11_source_flag_on_an_existing_config_names_the_key_and_writes_nothing[argv1-keys1]",
+        "tests/test_config_is_source.py::test_lc_11_source_flag_on_an_existing_config_names_the_key_and_writes_nothing[argv2-keys2]",
+        "tests/test_config_is_source.py::test_lc_11_source_flag_on_an_existing_config_names_the_key_and_writes_nothing[argv3-keys3]",
+        "tests/test_config_is_source.py::test_lc_11_source_flag_on_an_existing_config_names_the_key_and_writes_nothing[argv4-keys4]",
+        "tests/test_config_is_source.py::test_lc_11_update_drops_every_managed_entry_of_a_removed_host_and_keeps_the_others"
+      ],
+      "fr": [
+        "FR-8"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_config_is_source_baseline.py::test_LC_11_install_with_other_agents_on_an_existing_config_is_config_is_source",
+        "tests/test_config_is_source_baseline.py::test_LC_11_update_channel_flag_is_config_is_source",
+        "tests/test_config_is_source_baseline.py::test_LC_11_update_removes_the_block_and_projection_of_a_host_dropped_from_config"
+      ],
+      "title": "Đổi host trên config v2 không được lưu, lock và config lệch nhau; `update --channel` bị bỏ qua"
+    },
+    "LC-14": {
+      "fr": [
+        "FR-9"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_config_is_source_baseline.py::test_LC_14_config_that_is_not_an_object_is_config_invalid_exit_2[array-status]",
+        "tests/test_config_is_source_baseline.py::test_LC_14_config_that_is_not_an_object_is_config_invalid_exit_2[array-update]",
+        "tests/test_config_is_source_baseline.py::test_LC_14_config_that_is_not_an_object_is_config_invalid_exit_2[null-status]",
+        "tests/test_config_is_source_baseline.py::test_LC_14_config_that_is_not_an_object_is_config_invalid_exit_2[null-update]",
+        "tests/test_config_is_source_baseline.py::test_LC_14_config_that_is_not_an_object_is_config_invalid_exit_2[number-status]",
+        "tests/test_config_is_source_baseline.py::test_LC_14_config_that_is_not_an_object_is_config_invalid_exit_2[number-update]",
+        "tests/test_config_is_source_baseline.py::test_LC_14_config_that_is_not_an_object_is_config_invalid_exit_2[string-status]",
+        "tests/test_config_is_source_baseline.py::test_LC_14_config_that_is_not_an_object_is_config_invalid_exit_2[string-update]",
+        "tests/test_lc14_exit_codes_baseline.py::test_LC_14_non_utf8_instruction_file_is_non_utf8_file_exit_4",
+        "tests/test_lc14_exit_codes_baseline.py::test_LC_14_zip_member_both_file_and_directory_is_archive_path_conflict_exit_4[file-and-directory-member]",
+        "tests/test_lc14_exit_codes_baseline.py::test_LC_14_zip_member_both_file_and_directory_is_archive_path_conflict_exit_4[file-member]"
+      ],
+      "title": "Exit code sai so với SPEC §7 (config không phải object: Story 2.12; file UTF-8: Story 2.4; ZIP trùng tên file/thư mục: Story 2.11)"
+    },
+    "LC-15": {
+      "fixTests": [
+        "tests/test_lifecycle_backup_slots.py::test_LC_15_rollback_partial_version_is_invalid_semver[4.0]",
+        "tests/test_lifecycle_backup_slots.py::test_LC_15_rollback_partial_version_is_invalid_semver[alpha.1]",
+        "tests/test_lifecycle_backup_slots.py::test_LC_15_slot_is_found_by_its_descriptor_not_its_directory_name",
+        "tests/test_lifecycle_backup_slots.py::test_LC_15_valid_semver_without_exact_slot_is_backup_not_found"
+      ],
+      "fr": [
+        "FR-6"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "low",
+      "status": "closed",
+      "tests": [
+        "tests/test_lifecycle_backup_slots_baseline.py::test_LC_15_rollback_to_a_partial_version_is_invalid_semver[4.0]",
+        "tests/test_lifecycle_backup_slots_baseline.py::test_LC_15_rollback_to_a_partial_version_is_invalid_semver[alpha.1]"
+      ],
+      "title": "`rollback --to` khớp theo hậu tố, không validate semver"
+    },
+    "LC-17": {
+      "fixTests": [
+        "tests/test_lifecycle_cleanup.py::test_LC_17_repair_on_a_subdirectory_or_uninstalled_directory_is_uninitialized[apply]",
+        "tests/test_lifecycle_cleanup.py::test_LC_17_repair_on_a_subdirectory_or_uninstalled_directory_is_uninitialized[plan]"
+      ],
+      "fr": [
+        "FR-8"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "low",
+      "status": "closed",
+      "tests": [
+        "tests/test_lifecycle_cleanup_baseline.py::test_LC_17_write_command_on_a_directory_never_installed_creates_nothing[rollback-apply]",
+        "tests/test_lifecycle_cleanup_baseline.py::test_LC_17_write_command_on_a_directory_never_installed_creates_nothing[rollback-dry-run]",
+        "tests/test_lifecycle_cleanup_baseline.py::test_LC_17_write_command_on_a_directory_never_installed_creates_nothing[uninstall-apply]",
+        "tests/test_lifecycle_cleanup_baseline.py::test_LC_17_write_command_on_a_directory_never_installed_creates_nothing[uninstall-dry-run]",
+        "tests/test_lifecycle_cleanup_baseline.py::test_LC_17_write_command_on_a_directory_never_installed_creates_nothing[update-apply]",
+        "tests/test_lifecycle_cleanup_baseline.py::test_LC_17_write_command_on_a_directory_never_installed_creates_nothing[update-dry-run]",
+        "tests/test_lifecycle_cleanup_baseline.py::test_LC_17_write_command_on_an_uninstalled_subdirectory_never_climbs_to_the_installed_parent[uninstall-apply]",
+        "tests/test_lifecycle_cleanup_baseline.py::test_LC_17_write_command_on_an_uninstalled_subdirectory_never_climbs_to_the_installed_parent[uninstall-dry-run]",
+        "tests/test_lifecycle_cleanup_baseline.py::test_LC_17_write_command_on_an_uninstalled_subdirectory_never_climbs_to_the_installed_parent[update-apply]",
+        "tests/test_lifecycle_cleanup_baseline.py::test_LC_17_write_command_on_an_uninstalled_subdirectory_never_climbs_to_the_installed_parent[update-dry-run]"
+      ],
+      "title": "`uninstall` đi ngược lên thư mục cha / ghi vào thư mục chưa cài"
+    },
+    "LC-18": {
+      "fixTests": [
+        "tests/test_lifecycle_cleanup.py::test_LC_18_other_instruction_file_symlinks_stay_forbidden[absolute]",
+        "tests/test_lifecycle_cleanup.py::test_LC_18_other_instruction_file_symlinks_stay_forbidden[chain]",
+        "tests/test_lifecycle_cleanup.py::test_LC_18_other_instruction_file_symlinks_stay_forbidden[dangling]",
+        "tests/test_lifecycle_cleanup.py::test_LC_18_other_instruction_file_symlinks_stay_forbidden[not-instruction]",
+        "tests/test_lifecycle_cleanup.py::test_LC_18_other_instruction_file_symlinks_stay_forbidden[outside]",
+        "tests/test_lifecycle_cleanup.py::test_LC_18_other_instruction_file_symlinks_stay_forbidden[self]",
+        "tests/test_lifecycle_cleanup.py::test_LC_18_update_and_uninstall_keep_the_symlink_and_one_block"
+      ],
+      "fr": [
+        "FR-8"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "low",
+      "status": "closed",
+      "tests": [
+        "tests/test_lifecycle_cleanup_baseline.py::test_LC_18_init_writes_the_managed_block_once_through_a_claude_md_symlink"
+      ],
+      "title": "Bố cục phổ biến `CLAUDE.md -> AGENTS.md` (symlink) bị chặn hẳn"
+    },
+    "LC-19": {
+      "fr": [
+        "FR-9"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "cần vá `msvcrt` trong tiến trình; không tái hiện được qua CLI",
+      "release": "R1",
+      "severity": "low",
+      "status": "closed",
+      "tests": [
+        "tests/test_lifecycle_lock_errors.py::test_lc_19_msvcrt_system_error_stops_at_once_with_lock_system_error[EBADF]",
+        "tests/test_lifecycle_lock_errors.py::test_lc_19_msvcrt_system_error_stops_at_once_with_lock_system_error[EIO]"
+      ],
+      "title": "Khoá trên Windows coi mọi `OSError` là có tiến trình khác giữ khoá"
+    },
+    "MV-01": {
+      "docClaims": [
+        {
+          "claim": "Optional MCP Server",
+          "doc": "docs/compatibility.md"
+        }
+      ],
+      "fixTests": [
+        "tests/test_verify_installed_cli.py::test_mv01_alpha1_runtime_scripts_and_sitecustomize_never_run",
+        "tests/test_verify_installed_cli.py::test_mv01_bundled_runtime_and_consumer_zip_hold_no_code_or_executable_file",
+        "tests/test_verify_installed_cli.py::test_mv01_changed_scope_starts_only_git_through_kernel_git",
+        "tests/test_verify_installed_cli.py::test_mv01_exec_guard_reports_other_programs_launchers_and_outside_code",
+        "tests/test_verify_installed_cli.py::test_mv01_generator_leaves_code_files_out_of_a_consumer_tree",
+        "tests/test_verify_installed_cli.py::test_mv01_no_tool_imports_the_verify_shell_or_runs_a_runtime_script",
+        "tests/test_verify_installed_cli.py::test_mv01_runtime_code_check_reports_execute_bits_and_code_suffixes"
+      ],
+      "fr": [
+        "FR-10"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "critical",
+      "status": "closed",
+      "tests": [
+        "tests/test_runtime_never_executed_baseline.py::test_mv01_doc03_mcp_verify_never_executes_runtime",
+        "tests/test_runtime_never_executed_baseline.py::test_mv01_runtime_script_never_executed"
+      ],
+      "title": "`uxui_verify` chạy verifier do chính repo được kiểm cung cấp; không có trust root ngoài repo"
+    },
+    "MV-02": {
+      "fr": [
+        "FR-11"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_verify_changed_scope_baseline.py::test_mv02_tp02_changed_scope_includes_untracked_dir"
+      ],
+      "title": "`--scope changed` cho PASS giả khi file lỗi nằm trong thư mục chưa track"
+    },
+    "MV-03": {
+      "docClaims": [
+        {
+          "claim": "Optional MCP Server",
+          "doc": "docs/compatibility.md"
+        }
+      ],
+      "fr": [
+        "FR-13"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_mcp_jsonrpc_baseline.py::test_mv03_non_string_method_keeps_server_alive"
+      ],
+      "title": "MCP: message có `method` không phải chuỗi làm chết cả server"
+    },
+    "MV-04": {
+      "docClaims": [
+        {
+          "claim": "Optional MCP Server",
+          "doc": "docs/compatibility.md"
+        }
+      ],
+      "fr": [
+        "FR-13"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_mcp_jsonrpc_baseline.py::test_mv04_notification_never_answered"
+      ],
+      "title": "MCP: trả lời notification và chấp nhận `id: null`"
+    },
+    "MV-05": {
+      "docClaims": [
+        {
+          "claim": "Optional MCP Server",
+          "doc": "docs/compatibility.md"
+        }
+      ],
+      "fr": [
+        "FR-13"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_mcp_arguments_baseline.py::test_mv05_string_release_rejected",
+        "tests/test_mcp_arguments_baseline.py::test_mv05_unknown_scope_and_unknown_rules_argument_rejected",
+        "tests/test_mcp_arguments_baseline.py::test_mv05_unknown_tool_missing_name_and_non_object_params_get_invalid_params"
+      ],
+      "title": "MCP: không validate input theo `inputSchema` đã khai"
+    },
+    "MV-06": {
+      "fixTests": [
+        "tests/test_release_from_git.py::test_MV_06_tracked_edit_stops_with_worktree_dirty_and_writes_nothing",
+        "tests/test_release_from_git.py::test_MV_06_clean_build_source_zip_equals_commit_tree_and_rebuild_is_identical"
+      ],
+      "fr": [
+        "FR-16"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_release_committed_tree.py::test_MV_06_build_uses_committed_tree"
+      ],
+      "title": "Source zip đóng gói từ filesystem, không phải từ commit"
+    },
+    "MV-08": {
+      "fixTests": [
+        "tests/test_mcp_project_scope.py::test_mv08_bad_cursor_is_invalid_arguments",
+        "tests/test_mcp_project_scope.py::test_mv08_cli_cursor_returns_the_same_page",
+        "tests/test_mcp_project_scope.py::test_mv08_long_tool_text_is_never_cut",
+        "tests/test_mcp_project_scope.py::test_mv08_page_size_is_declared_on_the_request_type",
+        "tests/test_mcp_project_scope.py::test_mv08_rules_pages_join_to_the_full_list"
+      ],
+      "fr": [
+        "FR-14"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_mcp_project_baseline.py::test_mv08_every_reply_is_whole_json[enterprise]",
+        "tests/test_mcp_project_baseline.py::test_mv08_every_reply_is_whole_json[marketing]"
+      ],
+      "title": "MCP: cắt output ở 120k ký tự làm JSON hỏng; client không parse được"
+    },
+    "MV-11": {
+      "fixTests": [
+        "tests/stack/test_stack_detection.py::test_mv11_detection_does_not_depend_on_file_count"
+      ],
+      "fr": [
+        "FR-24"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_stack_detection_baseline.py::test_mv11_build_output_never_caps_detection_and_workspaces_are_read"
+      ],
+      "title": "`detect_stack` sai trên Next.js và monorepo: quét 500 file đầu, không đọc workspace"
+    },
+    "MV-13": {
+      "fr": [
+        "FR-20"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "The fix is in workflow files: every action of .github/workflows/ and templates/ci/ is pinned to a release-tag commit SHA (tag in a comment) and Dependabot updates github-actions; tests read the YAML, alpha.1 has no CLI command that reports CI pins. Build provenance attestation and signing are out of scope per PRD FR-20 (GitHub offers attestation for private repos only on Enterprise Cloud); the pinned SHAs and SHA256SUMS are the provenance evidence of this phase.",
+      "release": "R1",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_ci_workflows.py::test_mv13_tp10_every_uses_line_is_pinned_to_a_commit_sha_with_tag_comment",
+        "tests/test_ci_workflows.py::test_mv13_tp10_pin_check_fails_on_tag_branch_short_sha_or_missing_tag_comment[branch]",
+        "tests/test_ci_workflows.py::test_mv13_tp10_pin_check_fails_on_tag_branch_short_sha_or_missing_tag_comment[comment-not-a-tag]",
+        "tests/test_ci_workflows.py::test_mv13_tp10_pin_check_fails_on_tag_branch_short_sha_or_missing_tag_comment[no-comment]",
+        "tests/test_ci_workflows.py::test_mv13_tp10_pin_check_fails_on_tag_branch_short_sha_or_missing_tag_comment[short-sha]",
+        "tests/test_ci_workflows.py::test_mv13_tp10_pin_check_fails_on_tag_branch_short_sha_or_missing_tag_comment[tag]",
+        "tests/test_ci_workflows.py::test_mv13_tp10_pin_check_fails_on_tag_branch_short_sha_or_missing_tag_comment[uppercase-sha]",
+        "tests/test_ci_workflows.py::test_mv13_tp10_pins_reach_story_tags_and_agree_across_workflows_and_template",
+        "tests/test_ci_workflows.py::test_mv13_tp10_workflow_files_include_every_workflow_and_the_consumer_template"
+      ],
+      "title": "Không ký, không attestation; action ghim theo tag, không theo SHA"
+    },
+    "MV-16": {
+      "fixTests": [
+        "tests/test_mcp_project_scope.py::test_mv16_missing_project_is_an_is_error_result"
+      ],
+      "fr": [
+        "FR-14"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "low",
+      "status": "closed",
+      "tests": [
+        "tests/test_mcp_project_baseline.py::test_mv16_relative_project_path_resolved_against_server_root"
+      ],
+      "title": "MCP: `projectPath` tương đối được resolve theo cwd của tiến trình host, không theo `--project`"
+    },
+    "MV-17": {
+      "fixTests": [
+        "tests/test_mcp_project_scope.py::test_mv17_resource_query_is_checked_like_the_tool_argument"
+      ],
+      "fr": [
+        "FR-14"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "low",
+      "status": "closed",
+      "tests": [
+        "tests/test_mcp_project_baseline.py::test_mv17_resources_read_the_project_asked"
+      ],
+      "title": "MCP: resources luôn đọc theo `default_root`, không nhận `projectPath`"
+    },
+    "MV-18": {
+      "fixTests": [
+        "tests/test_mcp_jsonrpc_lines.py::test_mv18_max_line_bytes_flag_limits_lines",
+        "tests/test_mcp_jsonrpc_lines.py::test_mv18_max_line_bytes_must_be_positive[-1]",
+        "tests/test_mcp_jsonrpc_lines.py::test_mv18_max_line_bytes_must_be_positive[0]",
+        "tests/test_mcp_jsonrpc_lines.py::test_mv18_mcp_never_imports_config_and_config_has_no_mcp_server_key",
+        "tests/test_mcp_jsonrpc_lines.py::test_mv18_oversized_line_never_held_whole_in_memory"
+      ],
+      "fr": [
+        "FR-13"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "low",
+      "status": "closed",
+      "tests": [
+        "tests/test_mcp_jsonrpc_baseline.py::test_mv18_oversized_line_answered_and_server_continues",
+        "tests/test_mcp_jsonrpc_baseline.py::test_mv18_request_before_initialize_rejected"
+      ],
+      "title": "MCP: không giới hạn độ dài dòng stdin; không bắt buộc `initialize` trước các request khác"
+    },
+    "MV-20": {
+      "fr": [
+        "FR-12"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "cờ `--redact-paths` chỉ có sau khi sửa",
+      "release": "R1",
+      "severity": "low",
+      "status": "closed",
+      "tests": [
+        "tests/test_verify_redact_paths.py::test_mv20_redact_paths_envelope_holds_no_absolute_path"
+      ],
+      "title": "Envelope verify chứa `cwd` và đường dẫn tuyệt đối"
+    },
+    "SA-01": {
+      "fixTests": [
+        "tests/test_task_hint_quality.py::test_sa01_every_skill_default_task_hint_returns_a_must_rule_of_each_labeled_group"
+      ],
+      "fr": [
+        "FR-26"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "critical",
+      "status": "closed",
+      "tests": [
+        "tests/test_task_hint_baseline.py::test_sa01_skill_task_hint_build_returns_rules",
+        "tests/test_task_hint_baseline.py::test_sa01_unknown_task_hint_exits_2_with_suggestions"
+      ],
+      "title": "`--task <tên skill>` gần như không lọc được rule nào"
+    },
+    "SA-02": {
+      "fr": [
+        "FR-28"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "critical",
+      "status": "closed",
+      "tests": [
+        "tests/test_sa02_cli_resolvable_baseline.py::test_sa02_claude_plugin_launcher_starts_the_cli_outside_the_project",
+        "tests/test_sa02_cli_resolvable_baseline.py::test_sa02_doctor_reports_cli_not_resolvable_with_the_three_steps"
+      ],
+      "title": "Repo consumer không có lệnh `uxui`, mà skill nào cũng gọi `uxui …` trần"
+    },
+    "SA-03": {
+      "docClaims": [
+        {
+          "claim": "Codex CLI",
+          "doc": "docs/compatibility.md"
+        }
+      ],
+      "fr": [
+        "FR-29"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_sa03_sa04_host_marketplaces_baseline.py::test_sa03_codex_marketplace_and_manifest_follow_the_codex_plugin_schema"
+      ],
+      "title": "Marketplace Codex sai schema, không cài được"
+    },
+    "SA-04": {
+      "docClaims": [
+        {
+          "claim": "Claude Code",
+          "doc": "docs/compatibility.md"
+        },
+        {
+          "claim": "Real Host Manifest Validation",
+          "doc": "docs/v4-verification-report.md"
+        }
+      ],
+      "fr": [
+        "FR-29"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_sa03_sa04_host_marketplaces_baseline.py::test_sa04_claude_marketplace_sits_in_dot_claude_plugin_with_name_owner_and_local_plugins"
+      ],
+      "title": "`marketplace.json` của Claude đặt sai chỗ"
+    },
+    "SA-05": {
+      "docClaims": [
+        {
+          "claim": "Claude Code",
+          "doc": "docs/compatibility.md"
+        },
+        {
+          "claim": "Codex CLI",
+          "doc": "docs/compatibility.md"
+        },
+        {
+          "claim": "Antigravity",
+          "doc": "docs/compatibility.md"
+        },
+        {
+          "claim": "Real Host Manifest Validation",
+          "doc": "docs/v4-verification-report.md"
+        }
+      ],
+      "fr": [
+        "FR-29"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_sa05_host_adapter_status_baseline.py::test_sa05_compatibility_host_adapter_rows_match_the_result_file"
+      ],
+      "title": "`docs/compatibility.md` khẳng định quá mức"
+    },
+    "SA-06": {
+      "fr": [
+        "FR-30"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_sa06_skill_descriptions_baseline.py::test_sa06_all_18_skill_descriptions_hold_use_when_and_do_not_use"
+      ],
+      "title": "`description` không nói khi nào dùng; phần «không dùng khi» nằm trong thân skill nên host không thấy"
+    },
+    "SA-07": {
+      "fr": [
+        "FR-34",
+        "FR-50"
+      ],
+      "proof": "baseline-cli",
+      "release": "R4",
+      "severity": "high",
+      "status": "open",
+      "tests": [],
+      "title": "Skill chồng lấn, không có hướng dẫn chọn"
+    },
+    "SA-09": {
+      "fr": [
+        "FR-30"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "The no-implicit-invocation flags are written by the build-time Skill generators (tools/build_skills.py, tools/build_adapters.py) and checked by tools/validate_skills.py through uxui_cli.hosts; no alpha.1 CLI command or flag reports Skill frontmatter flags or agents/openai.yaml.",
+      "release": "R2",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_skill_activation_gate.py::test_sa09_projection_for_claude_and_codex_carries_the_flags_of_explicit_write_skills",
+        "tests/test_skill_activation_gate.py::test_sa09_check_names_skill_host_and_flag_when_codex_policy_is_missing",
+        "tests/test_skill_activation_gate.py::test_sa09_check_names_skill_host_and_flag_when_claude_frontmatter_flag_is_missing",
+        "tests/test_skill_activation_gate.py::test_sa09_check_rejects_a_flag_on_a_skill_whose_mode_is_not_explicit_write",
+        "tests/test_skill_activation_generator.py::test_sa09_review_switched_to_explicit_write_gets_both_flags_and_loses_them_when_switched_back",
+        "tests/test_skill_activation_generator.py::test_sa09_flags_are_declared_nowhere_but_derived_from_mode",
+        "tests/test_skill_activation_generator.py::test_sa09_validate_skills_fails_naming_skill_host_and_flag_when_a_flag_is_missing",
+        "tests/test_skill_activation_generator.py::test_sa09_validate_skills_fails_when_the_codex_adapter_copy_lacks_the_policy"
+      ],
+      "title": "Skill có quyền ghi vẫn cho agent tự kích hoạt"
+    },
+    "SA-10": {
+      "fr": [
+        "FR-56"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "The Workflow contract is read only by the build-time Skill generators (tools/build_skills.py, tools/build_adapters.py, tools/validate_skills.py) through uxui_cli.hosts; no alpha.1 CLI command or flag reads workflows/workflow-contracts.json or generates Skills.",
+      "release": "R2",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_workflow_contract.py::test_sa10_no_mode_release_or_task_hint_declared_outside_the_contract",
+        "tests/test_workflow_contract.py::test_sa10_detector_catches_a_spec_that_declares_mode",
+        "tests/test_workflow_contract.py::test_sa10_skill_metadata_matches_the_contract_entry_field_by_field",
+        "tests/test_workflow_contract.py::test_sa10_skill_check_rejects_metadata_that_differs_from_the_contract",
+        "tests/test_skill_generator_contract.py::test_sa10_review_mode_change_regenerates_only_the_review_files"
+      ],
+      "title": "`workflow-contracts.json` gần như chỉ là tài liệu"
+    },
+    "SA-11": {
+      "fr": [
+        "FR-56"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "The drift check (tools/check_generated_drift.py) and the source-naming marker of generated Skill and Host adapter files are build-time tooling added by the fix; no alpha.1 CLI command or flag rebuilds or compares generated Skills.",
+      "release": "R2",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_skill_generator_contract.py::test_sa11_every_skill_and_adapter_file_names_the_contract_and_generator",
+        "tests/test_skill_generator_contract.py::test_sa11_hand_edited_build_skill_fails_the_ci_drift_step"
+      ],
+      "title": "Không có kiểm drift trong CI; \"canonical\" thực chất là file sinh"
+    },
+    "SA-13": {
+      "fr": [
+        "FR-31"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_skill_projection_baseline.py::test_sa13_doctor_reports_a_skill_also_in_an_enabled_user_level_claude_plugin",
+        "tests/test_skill_projection_baseline.py::test_sa13_doctor_reports_a_skill_one_host_reads_from_two_folders",
+        "tests/test_skill_projection_baseline.py::test_sa13_init_for_codex_gemini_antigravity_creates_only_the_shared_agents_folder"
+      ],
+      "title": "Skill bị chiếu trùng giữa các thư mục host, và `doctor` không phát hiện được"
+    },
+    "SA-14": {
+      "fixTests": [
+        "tests/test_managed_block_complete.py::test_story_8_7_sa14_validator_names_the_missing_part[cli-order]",
+        "tests/test_managed_block_complete.py::test_story_8_7_sa14_validator_names_the_missing_part[skill-table]",
+        "tests/test_managed_block_complete.py::test_story_8_7_sa14_validator_names_the_missing_part[no-ui-rule]",
+        "tests/test_managed_block_complete.py::test_story_8_7_sa14_validator_names_the_missing_part[token-bridge]"
+      ],
+      "fr": [
+        "FR-32"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_sa14_managed_block_baseline.py::test_sa14_block_has_cli_order_skill_table_and_no_ui_rule",
+        "tests/test_sa14_managed_block_baseline.py::test_sa14_init_for_gemini_antigravity_writes_the_block_once"
+      ],
+      "title": "Managed block quá mỏng và bị nạp trùng"
+    },
+    "SA-17": {
+      "fr": [
+        "FR-33"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "Content finding in the generated Skill texts: the check takes the paths of a Consumer repo built by the PR CLI (`init --apply` for every Host) and the Skill texts as parameters of uxui_cli.hosts.skill_path_errors; no alpha.1 CLI command or flag reports which paths a Skill names.",
+      "release": "R2",
+      "severity": "low",
+      "status": "closed",
+      "tests": [
+        "tests/hosts/test_skill_references.py::test_story_8_10_sa17_every_skill_path_exists_in_the_consumer_repo_of_every_host",
+        "tests/hosts/test_skill_references.py::test_story_8_10_sa17_path_check_names_the_skill_and_the_missing_path",
+        "tests/hosts/test_skill_references.py::test_story_8_10_sa17_enterprise_points_to_vendor_rulebook_patterns_like_banner",
+        "tests/hosts/test_skill_references.py::test_story_8_10_sa17_path_refs_are_code_spans_with_a_folder_or_a_file_extension"
+      ],
+      "title": "Đường dẫn tham chiếu trong skill không nhất quán"
+    },
+    "SA-18": {
+      "fr": [
+        "FR-32"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "Content finding: AGENTS.md and DESIGN.md ship in the Runtime as agent-facing text. The tests scan the shipped files and the built payload; the alpha.1 CLI builds no payload from this tree, so no alpha.1 CLI run can show the text. A test reads AGENTS.md at the commit before Story 8.7 from git and proves the scan fails there. Without git history (public CI) a test builds a two-commit repository with a Vietnamese AGENTS.md before the story and an English one after, and proves the same scan fails on the first and passes on the second.",
+      "release": "R2",
+      "severity": "low",
+      "status": "closed",
+      "tests": [
+        "tests/test_alpha1_install_synthetic.py::test_sa18_synthetic_the_scan_fails_on_the_commit_before_the_story",
+        "tests/test_managed_block_complete.py::test_story_8_7_sa18_agents_md_keeps_seven_sections_and_points_to_projection_folders",
+        "tests/test_managed_block_complete.py::test_story_8_7_sa18_runtime_texts_are_english_without_absolute_paths[AGENTS.md]",
+        "tests/test_managed_block_complete.py::test_story_8_7_sa18_runtime_texts_are_english_without_absolute_paths[DESIGN.md]",
+        "tests/test_managed_block_complete.py::test_story_8_7_sa18_the_scan_fails_on_the_checkout_before_the_story"
+      ],
+      "title": "Ngôn ngữ và nội dung lệch nhau"
+    },
+    "SA-20": {
+      "fr": [
+        "FR-33"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "tools/validate_skills.py and the uxui_cli.hosts Skill checks are build-time validators outside the CLI; no alpha.1 CLI command or flag validates Skill references, Task hints or the description budget.",
+      "release": "R2",
+      "severity": "low",
+      "status": "closed",
+      "tests": [
+        "tests/hosts/test_skill_catalog_rules.py::test_story_8_10_sa20_every_task_value_in_the_skills_is_their_default_task_hint",
+        "tests/hosts/test_skill_catalog_rules.py::test_story_8_10_sa20_task_value_other_than_the_default_task_hint_fails[enterprise]",
+        "tests/hosts/test_skill_catalog_rules.py::test_story_8_10_sa20_task_value_other_than_the_default_task_hint_fails[<task>]",
+        "tests/hosts/test_skill_catalog_rules.py::test_story_8_10_sa20_task_value_other_than_the_default_task_hint_fails[uxui-banner]",
+        "tests/hosts/test_skill_catalog_rules.py::test_story_8_10_sa20_current_catalog_fits_the_description_budget",
+        "tests/hosts/test_skill_catalog_rules.py::test_story_8_10_sa20_catalog_over_the_budget_fails_with_total_and_budget",
+        "tests/hosts/test_skill_catalog_rules.py::test_story_8_10_sa20_validate_skills_exits_non_zero_over_the_budget",
+        "tests/hosts/test_skill_catalog_rules.py::test_story_8_10_sa20_ci_job_runs_validate_skills_and_the_tests_holding_tests_hosts",
+        "tests/hosts/test_skill_references.py::test_story_8_10_sa20_every_uxui_command_and_flag_in_the_skills_exists",
+        "tests/hosts/test_skill_references.py::test_story_8_10_sa20_command_check_fails_on_a_missing_command_subcommand_or_flag[verfy]",
+        "tests/hosts/test_skill_references.py::test_story_8_10_sa20_command_check_fails_on_a_missing_command_subcommand_or_flag[subcommand]",
+        "tests/hosts/test_skill_references.py::test_story_8_10_sa20_command_check_fails_on_a_missing_command_subcommand_or_flag[no-subcommand]",
+        "tests/hosts/test_skill_references.py::test_story_8_10_sa20_command_check_fails_on_a_missing_command_subcommand_or_flag[flag]",
+        "tests/hosts/test_skill_references.py::test_story_8_10_sa20_command_check_fails_on_a_missing_command_subcommand_or_flag[flag-of-other-command]",
+        "tests/hosts/test_skill_references.py::test_story_8_10_sa20_command_check_fails_on_a_missing_command_subcommand_or_flag[bare-flag]",
+        "tests/hosts/test_skill_references.py::test_story_8_10_sa20_command_check_fails_on_a_missing_command_subcommand_or_flag[prose]",
+        "tests/hosts/test_skill_references.py::test_story_8_10_sa20_command_check_ignores_values_skill_names_and_css_properties",
+        "tests/hosts/test_skill_references.py::test_story_8_10_sa20_command_table_comes_from_the_cli_parser",
+        "tests/hosts/test_skill_references.py::test_story_8_10_sa20_hosts_and_validate_skills_import_neither_cli_nor_lifecycle"
+      ],
+      "title": "Validator yếu so với chính mục đích của nó"
+    },
+    "TP-01": {
+      "fr": [
+        "FR-19"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "critical",
+      "status": "closed",
+      "tests": [
+        "tests/test_wheel_install.py::test_TP_01_wheel_install_runs_commands"
+      ],
+      "title": "Cài bằng wheel thì CLI hỏng, có lệnh hỏng mà không báo lỗi"
+    },
+    "TP-02": {
+      "fr": [
+        "FR-11"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_verify_changed_scope_baseline.py::test_mv02_tp02_changed_scope_includes_untracked_dir"
+      ],
+      "title": "`verify --scope changed` cho PASS sai khi file lỗi nằm trong thư mục chưa track"
+    },
+    "TP-03": {
+      "fixTests": [
+        "tests/test_release_from_git.py::test_TP_03_untracked_file_stops_with_worktree_dirty_and_writes_nothing",
+        "tests/test_release_from_git.py::test_TP_03_ignored_files_do_not_make_the_tree_dirty_and_are_not_packaged",
+        "tests/test_release_from_git.py::test_TP_03_cli_dirty_build_exit_4_without_allow_dirty"
+      ],
+      "fr": [
+        "FR-16"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_release_committed_tree.py::test_TP_03_untracked_secrets_not_packaged"
+      ],
+      "title": "Release build quét cả cây làm việc, rò file bí mật vào source zip"
+    },
+    "TP-04": {
+      "fixTests": [
+        "tests/test_release_version.py::test_TP_04_version_stamped_everywhere",
+        "tests/test_release_workflow.py::test_tp11_tp04_input_check_fails_when_input_or_tag_differs_from_version[input-differs]",
+        "tests/test_release_workflow.py::test_tp11_tp04_input_check_fails_when_input_or_tag_differs_from_version[tag-differs]",
+        "tests/test_release_workflow.py::test_tp11_tp04_input_check_fails_when_input_or_tag_differs_from_version[tag-without-v]",
+        "tests/test_release_workflow.py::test_tp11_tp04_input_check_fails_when_input_or_tag_differs_from_version[v-prefixed-input]",
+        "tests/test_release_workflow.py::test_tp11_tp04_input_check_fails_when_input_or_tag_differs_from_version[workflow-command-text]",
+        "tests/test_version_stamps.py::test_TP_04_story_1_5_release_build_with_other_version_stops_before_writing"
+      ],
+      "fr": [
+        "FR-17"
+      ],
+      "proof": "baseline-cli",
+      "release": "R1",
+      "severity": "high",
+      "status": "closed",
+      "tests": [
+        "tests/test_release_version_stamp_baseline.py::test_TP_04_release_build_with_another_version_never_ships_two_versions"
+      ],
+      "title": "`--version` chỉ đóng dấu một phần; `release.yml` không kiểm version khớp code hay tag"
+    },
+    "TP-06": {
+      "fr": [
+        "FR-38"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "Generated-file drift is checked by tools/check_generated_drift.py and the generated-files catalog, both added by the fix; no alpha.1 CLI command or flag checks drift of skills, adapters or illustrations.",
+      "release": "R1",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_generated_drift.py::test_tp06_drift_check_passes_on_a_commit_without_drift",
+        "tests/test_generated_drift.py::test_tp06_hand_edited_rule_index_fails_the_drift_check",
+        "tests/test_generated_drift.py::test_tp06_hand_edited_adapter_skill_fails_the_drift_check",
+        "tests/test_generated_drift.py::test_tp06_generator_output_missing_from_git_fails_as_untracked"
+      ],
+      "title": "CI không có bước «build lại rồi `git diff --exit-code`»; drift skills và adapters lọt qua"
+    },
+    "TP-07": {
+      "fr": [
+        "FR-33"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "tools/build_skills.py and tools/build_adapters.py are build-time generators outside the CLI; no alpha.1 CLI command or flag generates Skills or Host adapters.",
+      "release": "R2",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_skill_generator_contract.py::test_tp07_stale_skill_is_deleted_with_adapter_copies_and_report_counts_real_changes",
+        "tests/test_skill_generator_contract.py::test_tp07_adapter_build_never_projects_a_skill_outside_the_contract"
+      ],
+      "title": "Generator không dọn skill cũ, báo số lượng sai"
+    },
+    "TP-08": {
+      "fr": [
+        "FR-38"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "The case catalog tools/regression-cases.json, its reconcile step, the BROWSER_UNAVAILABLE code and the CI job browser-and-negative are added by the fix; alpha.1 has no CLI command or flag that runs the browser suite or the negative regression suite.",
+      "release": "R1",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_regression_catalog.py::test_tp08_catalog_case_counts_are_pinned_to_the_story_1_4_baseline",
+        "tests/test_regression_catalog.py::test_tp08_catalog_declares_needs_browser_for_every_case",
+        "tests/test_regression_catalog.py::test_tp08_catalog_header_states_ad25_rule",
+        "tests/test_regression_catalog.py::test_tp08_catalog_is_canonical_json",
+        "tests/test_regression_catalog.py::test_tp08_ci_job_has_no_way_to_skip_or_tolerate_a_case",
+        "tests/test_regression_catalog.py::test_tp08_doc04_ci_job_runs_both_suites_on_every_pr",
+        "tests/test_regression_catalog.py::test_tp08_launch_adds_no_sandbox_only_with_explicit_container_var",
+        "tests/test_regression_catalog.py::test_tp08_launch_with_chromium_path_without_container_var_has_no_no_sandbox",
+        "tests/test_regression_catalog.py::test_tp08_reconcile_fails_on_missing_undeclared_duplicate_or_misflagged_case",
+        "tests/test_regression_catalog.py::test_tp08_reconcile_fails_when_a_case_is_deleted_from_catalog_and_run",
+        "tests/test_regression_catalog.py::test_tp08_reconcile_reports_browser_cases_not_run_without_chromium",
+        "tests/test_regression_suites.py::test_tp08_disabled_verifier_check_fails_negative_suite",
+        "tests/test_regression_suites.py::test_tp08_no_chromium_browser_suite_is_not_run_with_exit_3",
+        "tests/test_regression_suites.py::test_tp08_no_chromium_runs_non_browser_negative_cases_and_reports_not_run",
+        "tests/test_regression_suites.py::test_tp08_without_playwright_non_browser_cases_still_run"
+      ],
+      "title": "Suite trình duyệt và negative regression (V-01..V-20) không chạy trong CI"
+    },
+    "TP-10": {
+      "fr": [
+        "FR-20"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "Supply-chain hardening of the workflow files (SHA pins, Dependabot, timeout-minutes, persist-credentials: false, concurrency, no unpinned pip upgrade); tests read the YAML, there is no alpha.1 CLI behavior to assert.",
+      "release": "R1",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_ci_workflows.py::test_mv13_tp10_every_uses_line_is_pinned_to_a_commit_sha_with_tag_comment",
+        "tests/test_ci_workflows.py::test_mv13_tp10_pin_check_fails_on_tag_branch_short_sha_or_missing_tag_comment[branch]",
+        "tests/test_ci_workflows.py::test_mv13_tp10_pin_check_fails_on_tag_branch_short_sha_or_missing_tag_comment[comment-not-a-tag]",
+        "tests/test_ci_workflows.py::test_mv13_tp10_pin_check_fails_on_tag_branch_short_sha_or_missing_tag_comment[no-comment]",
+        "tests/test_ci_workflows.py::test_mv13_tp10_pin_check_fails_on_tag_branch_short_sha_or_missing_tag_comment[short-sha]",
+        "tests/test_ci_workflows.py::test_mv13_tp10_pin_check_fails_on_tag_branch_short_sha_or_missing_tag_comment[tag]",
+        "tests/test_ci_workflows.py::test_mv13_tp10_pin_check_fails_on_tag_branch_short_sha_or_missing_tag_comment[uppercase-sha]",
+        "tests/test_ci_workflows.py::test_mv13_tp10_pins_reach_story_tags_and_agree_across_workflows_and_template",
+        "tests/test_ci_workflows.py::test_mv13_tp10_workflow_files_include_every_workflow_and_the_consumer_template",
+        "tests/test_ci_workflows.py::test_tp10_dependabot_updates_github_actions",
+        "tests/test_ci_workflows.py::test_tp10_every_job_has_timeout_checkout_drops_credentials_workflow_has_concurrency",
+        "tests/test_ci_workflows.py::test_tp10_hardening_check_reports_missing_concurrency_timeout_and_credentials",
+        "tests/test_ci_workflows.py::test_tp10_pin_check_accepts_sha_with_tag_comment",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_installs_the_checked_wheel_then_runs_uxui_verify",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[credentials]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[no-hash-check]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[no-uxui-verify]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[pip-from-checkout]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[python-not-isolated]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[requirements]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[timeout]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[uxui-from-checkout]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[uses-no-tag-comment]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[uses-tag]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[vendor-import]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[vendor-requirements]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[vendor-script]"
+      ],
+      "title": "CI chưa cứng hoá supply chain"
+    },
+    "TP-11": {
+      "fr": [
+        "FR-17",
+        "FR-20"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "The release workflow, tools/check_release_input.py, the --wheel check of uxui release build and tools/build_release_wheel.py are added by the fix (input through env, SemVer first step, input and tag equal VERSION, SM-1 gate before a build on a clean checkout, wheel and ZIPs from the git export with a wheel line in SHA256SUMS); alpha.1 has no CLI command that runs a workflow. Closed in Story 1.9b after the workflow ran once in rehearsal mode (FR-20): run 48947356003 on commit 8c21550 at 4.0.0-alpha.1, check-input, sm1-gate and build succeeded, publish skipped.",
+      "release": "R1",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_ci_workflows.py::test_tp11_injection_check_flags_untrusted_expressions_beyond_inputs",
+        "tests/test_release_wheel.py::test_tp11_release_build_lists_a_wheel_built_from_the_commit",
+        "tests/test_release_wheel.py::test_tp11_release_build_refuses_a_wheel_not_built_from_the_commit[code-edited]",
+        "tests/test_release_wheel.py::test_tp11_release_build_refuses_a_wheel_not_built_from_the_commit[extra-module]",
+        "tests/test_release_wheel.py::test_tp11_release_build_refuses_a_wheel_not_built_from_the_commit[payload-stale]",
+        "tests/test_release_wheel.py::test_tp11_release_build_refuses_a_wheel_of_another_version",
+        "tests/test_release_wheel.py::test_tp11_wheel_and_zips_come_from_the_git_export_and_sha256sums_lists_the_wheel",
+        "tests/test_release_wheel.py::test_tp11_wheel_source_is_the_commit_export_with_its_payload",
+        "tests/test_release_workflow.py::test_tp11_build_runs_on_a_fresh_clean_checkout_and_writes_outside_it",
+        "tests/test_release_workflow.py::test_tp11_check_input_job_runs_the_version_and_tag_check",
+        "tests/test_release_workflow.py::test_tp11_first_step_refuses_a_non_semver_input_before_anything_else",
+        "tests/test_release_workflow.py::test_tp11_tp04_input_check_fails_when_input_or_tag_differs_from_version[input-differs]",
+        "tests/test_release_workflow.py::test_tp11_tp04_input_check_fails_when_input_or_tag_differs_from_version[tag-differs]",
+        "tests/test_release_workflow.py::test_tp11_tp04_input_check_fails_when_input_or_tag_differs_from_version[tag-without-v]",
+        "tests/test_release_workflow.py::test_tp11_tp04_input_check_fails_when_input_or_tag_differs_from_version[v-prefixed-input]",
+        "tests/test_release_workflow.py::test_tp11_tp04_input_check_fails_when_input_or_tag_differs_from_version[workflow-command-text]",
+        "tests/test_release_workflow.py::test_tp11_input_check_flags_an_input_expression_in_run",
+        "tests/test_release_workflow.py::test_tp11_input_check_passes_on_version_and_v_tag",
+        "tests/test_release_workflow.py::test_tp11_no_run_step_interpolates_an_input_in_any_workflow",
+        "tests/test_release_workflow.py::test_tp11_rehearsal_at_alpha_1_passes_no_milestone_and_release_version_passes_r1_only",
+        "tests/test_release_workflow.py::test_tp11_release_input_reaches_steps_only_as_env_variable",
+        "tests/test_release_workflow.py::test_tp11_sm1_gate_runs_on_this_commit_before_the_build"
+      ],
+      "title": "`release.yml` chưa sẵn sàng phát hành"
+    },
+    "TP-12": {
+      "fr": [
+        "FR-18"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "A dependency pin, not CLI behavior. R1 only bumps pytest past PYSEC-2026-1845 (PRD FR-18 note); the lockfile with hashes and the SBOM from it close the entry in R3.",
+      "release": "R3",
+      "severity": "medium",
+      "status": "open",
+      "tests": [
+        "tests/test_ci_workflows.py::test_tp12_pytest_pinned_at_or_above_9_0_3_in_pyproject_and_every_ci_install"
+      ],
+      "title": "Pin dependency lặp ở 5 nơi, không lockfile hay hash, có CVE"
+    },
+    "TP-13": {
+      "fr": [
+        "FR-10"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "test đọc file mẫu của cây đang kiểm, không gọi CLI; test CLI của TP-13 kiểm Trust catalog của Story 3.3 (`UNTRUSTED_RUNTIME`, `runtimeTrust`), thứ alpha.1 không có",
+      "release": "R1",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_installs_the_checked_wheel_then_runs_uxui_verify",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[credentials]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[no-hash-check]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[no-uxui-verify]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[pip-from-checkout]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[python-not-isolated]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[requirements]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[timeout]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[uxui-from-checkout]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[uses-no-tag-comment]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[uses-tag]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[vendor-import]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[vendor-requirements]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[vendor-script]",
+        "tests/test_consumer_ci_template.py::test_tp13_consumer_template_lint_fails_when_the_cli_comes_from_the_work_tree[editable]",
+        "tests/test_consumer_ci_template.py::test_tp13_consumer_template_lint_fails_when_the_cli_comes_from_the_work_tree[repo-path]",
+        "tests/test_consumer_ci_template.py::test_tp13_consumer_template_lint_fails_when_the_cli_comes_from_the_work_tree[wheel-and-work-tree]",
+        "tests/test_runtime_trust_cli.py::test_tp13_pr_rewriting_runtime_manifest_lock_and_config_pin_is_untrusted_and_leaves_no_file"
+      ],
+      "title": "Template CI consumer chạy được nhưng tự kiểm chính nó"
+    },
+    "TP-15": {
+      "fr": [
+        "FR-16",
+        "FR-39"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "`uxui release build --allow-dirty` (commitSha <sha>+dirty, channel dev) and the release fixture built from git commits with kernel VERSION and the stamp generator exist only after the fix (Story 1.8); alpha.1 has no such flag and its fixture built from the work tree, so no alpha.1 CLI call can assert them.",
+      "release": "R1",
+      "severity": "low",
+      "status": "closed",
+      "tests": [
+        "tests/test_release_from_git.py::test_TP_15_allow_dirty_keeps_committed_files_when_index_drops_them[mv]",
+        "tests/test_release_from_git.py::test_TP_15_allow_dirty_keeps_committed_files_when_index_drops_them[rm-cached]",
+        "tests/test_release_from_git.py::test_TP_15_allow_dirty_marks_commit_and_dev_channel_and_ships_committed_bytes",
+        "tests/test_release_from_git.py::test_TP_15_index_only_file_is_not_exported_under_allow_dirty",
+        "tests/test_release_from_git.py::test_TP_15_release_fixture_built_from_git_commits",
+        "tests/test_release_from_git.py::test_TP_15_staged_rename_is_one_named_change_in_worktree_dirty"
+      ],
+      "title": "Test phụ thuộc trạng thái máy: fixture `two_releases` build từ cây làm việc"
+    },
+    "TP-17": {
+      "fr": [
+        "FR-18"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "The guard is a git attribute plus a blob-hash test on the CI checkout; alpha.1 has no CLI command that reports checkout line endings. Cross-OS SHA256SUMS comparison closes the entry with FR-18 in R3.",
+      "release": "R3",
+      "severity": "low",
+      "status": "open",
+      "tests": [
+        "tests/test_line_endings.py::test_tp17_gitattributes_forces_lf_and_marks_binaries",
+        "tests/test_line_endings.py::test_tp17_checked_out_text_files_match_git_blob_hashes"
+      ],
+      "title": "Không có `.gitattributes`, build không tái lập giữa OS"
+    },
+    "TR-08": {
+      "fixTests": [
+        "tests/test_init_seeded_placement.py::test_ac_tr08_planned_files_carry_an_action_and_instruction_files_merge"
+      ],
+      "fr": [
+        "FR-55"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_init_placement_baseline.py::test_tr08_dry_run_says_which_files_are_created_and_which_get_a_merged_block"
+      ],
+      "title": "Đồng tồn tại với AGENTS.md/CLAUDE.md: mỗi mục plannedFiles của init mang action (create, merge-managed-block, replace-managed, skip-seeded)"
+    },
+    "TR-09": {
+      "fixTests": [
+        "tests/test_context_project_rules.py::test_ac_tr09_exc001_ranks_project_rules_after_the_floor_and_matches_policy_precedence"
+      ],
+      "fr": [
+        "FR-54"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_project_rules_baseline.py::test_tr09_context_ranks_project_rules_after_the_mandatory_floor"
+      ],
+      "title": "Thứ bậc luật: luật dự án phải xếp ngay sau sàn bắt buộc, trước Rule còn lại của Framework"
+    },
+    "TR-11": {
+      "fr": [
+        "FR-11",
+        "FR-12",
+        "FR-55"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "alpha.1 has no `verify --scope staged`, no `--format sarif` and no hook snippet in its docs, so no alpha.1 command or flag can express the finding; and the hook test runs the CLI through `git commit` and a `uxui` shim on PATH, not through tests.ledger.cli. The diff modes and SARIF are covered by Stories 3.5 and 3.7 (tests/test_verify_scope_cli.py, tests/test_verify_sarif.py); Story 5.7 adds the README pre-commit snippet, copied verbatim into .git/hooks/pre-commit: a staged raw colour blocks the commit, a clean staged file commits (NO_NEW_ISSUES, exit 0), no CI assumed.",
+      "release": "R2",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_pre_commit_hook_snippet.py::test_tr11_hook_snippet_calls_only_uxui_and_needs_no_ci",
+        "tests/test_pre_commit_hook_snippet.py::test_tr11_pre_commit_hook_blocks_a_raw_colour_and_lets_a_clean_file_through"
+      ],
+      "title": "Kết hợp gate sẵn có: verify xuất JSON/SARIF, chạy được từ hook theo diff (--scope changed/staged) bằng đoạn hook mẫu trong README, không cần CI"
+    },
+    "TR-12": {
+      "fixTests": [
+        "tests/test_verify_checks_disabled.py::test_ac_tr12_disabled_check_does_not_run_and_is_listed_with_reason_and_gate"
+      ],
+      "fr": [
+        "FR-54"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_project_rules_baseline.py::test_tr12_check_replaced_by_the_repo_gate_is_disabled_with_reason"
+      ],
+      "title": "Không báo trùng: Check trùng gate sẵn có của repo phải tắt được, có lý do, thành khoảng miễn CHECKS_DISABLED"
+    },
+    "TR-14": {
+      "fr": [
+        "FR-54"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "Closed only for «ngưỡng đọc từ cấu hình, không viết cứng» (Story 5.5, reviewer-checked): Check parameters come from checks.<checkId> with Framework defaults in config/defaults.py and only stricter values load (x-uxui-direction); an AST test finds no numeric threshold literal in Check modules. Narrowed scope: R2 has no Check that counts Consumer file lines, so the 300/360/500 line thresholds of research/target-repo.md TR-14 are not implemented; alpha.1 has no Check parameter to assert through the CLI.",
+      "release": "R2",
+      "severity": "low",
+      "status": "closed",
+      "tests": [
+        "tests/config/test_check_parameters.py::test_ac_tr14_check_modules_hold_no_numeric_threshold_literal",
+        "tests/config/test_check_parameters.py::test_ac_tr14_current_checks_have_no_parameter_to_tighten"
+      ],
+      "title": "Ngưỡng cấu hình: ngưỡng đọc từ config, không viết cứng (thu hẹp: chưa có Check đếm dòng file ở R2)"
+    },
+    "TR-17": {
+      "fr": [
+        "FR-55"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "alpha.1 init already stopped with UNMANAGED_COLLISION when an Unmanaged file held a Framework Skill path (.claude/skills/uxui-verify/SKILL.md) and left other Skills (bmad-ux, supabase) alone: a baseline-cli test passed on a1e18fb in the local proof run (Story 5.6). The test guards against a regression; doctor's duplicateSkillConflicts (both Skill directories) exists since alpha.1.",
+      "release": "R2",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_init_seeded_placement.py::test_ac_tr17_init_stops_on_an_unmanaged_uxui_skill_and_leaves_other_skills_alone"
+      ],
+      "title": "Skill sống chung: Skill uxui-* trùng Unmanaged file thì init dừng trước khi ghi (UNMANAGED_COLLISION), Skill khác tên không bị đụng"
+    },
+    "TR-18": {
+      "fixTests": [
+        "tests/test_init_seeded_placement.py::test_ac_tr18_gitignored_targets_warn_through_git_and_keep_the_exit_code",
+        "tests/test_init_seeded_placement.py::test_ac_tr18_outside_git_there_is_no_gitignored_warning"
+      ],
+      "fr": [
+        "FR-55"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_init_placement_baseline.py::test_tr18_dry_run_warns_about_gitignored_targets"
+      ],
+      "title": "Thư mục gitignored: kế hoạch init cảnh báo TARGET_GITIGNORED (qua git check-ignore) và nêu hệ quả"
+    },
+    "TR-19": {
+      "fixTests": [
+        "tests/test_init_seeded_placement.py::test_ac_tr19_paths_root_places_seeded_files_and_baseline_under_it",
+        "tests/test_init_seeded_placement.py::test_ac_tr19_apply_drafts_declared_paths_outside_the_journal_and_records_them_seeded",
+        "tests/test_init_seeded_placement.py::test_ac_tr19_recovery_never_touches_a_repo_declared_seeded_path",
+        "tests/test_init_seeded_placement.py::test_ac_tr19_declared_path_inside_the_framework_zone_is_not_drafted",
+        "tests/test_init_seeded_placement.py::test_ac_tr19_declared_path_outside_the_project_stops_before_any_write"
+      ],
+      "fr": [
+        "FR-55"
+      ],
+      "proof": "baseline-cli",
+      "release": "R2",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_init_placement_baseline.py::test_tr19_paths_root_moves_seeded_files_under_the_chosen_directory"
+      ],
+      "title": "Vị trí file sinh ra cấu hình được (thu hẹp, AD-8): chỉ file seeded và Baseline dời theo paths.root; vendor/rulebook/ và .uxui/ (Lock, Ownership manifest) vẫn ở gốc repo"
+    },
+    "TR-20": {
+      "fr": [
+        "FR-55"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "alpha.1 init already left .mcp.json, .codex/config.toml, .claude/settings.local.json, .githooks/, .gitignore, package.json and pnpm-lock.yaml unchanged, so a baseline test would pass on a1e18fb; the test guards against a regression (Story 5.6, AD-8: the Framework never edits the root .gitignore, hooks, MCP config, Host settings or package files).",
+      "release": "R2",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_init_seeded_placement.py::test_ac_tr20_init_apply_leaves_mcp_hooks_and_package_files_byte_identical"
+      ],
+      "title": "Không đụng MCP/hook/gói của dự án: init --apply giữ nguyên hash các file đó"
+    },
+    "TR-21": {
+      "fr": [
+        "FR-21",
+        "FR-22"
+      ],
+      "proof": "post-fix-only",
+      "proofReason": "alpha.1 had no benchmark, no worker pool and no SM-2 coverage ratio, so there is no alpha.1 behaviour to replay (Story 6.10b). The tests guard the p95 rank rule, the benchmark harness on a small synthetic project and the File UI coverage ratio (94/100 misses SM-2, 95/100 never PASS); the full-size budgets run opt-in (UXUI_BENCHMARK=1).",
+      "release": "R2",
+      "severity": "medium",
+      "status": "closed",
+      "tests": [
+        "tests/test_verify_benchmark.py::test_ac_tr21_p95_is_the_sample_at_rank_ceil_095_n",
+        "tests/test_verify_benchmark.py::test_ac_tr21_benchmark_runs_on_a_tiny_project",
+        "tests/test_verify_benchmark.py::test_ac_tr21_coverage_94_of_100_misses_sm2_and_95_is_never_pass"
+      ],
+      "title": "Hiệu năng và độ phủ trên repo cỡ Chuẩn đích: verify full/changed/staged và uxui status trong ngân sách NFR-1 (p95), tỉ lệ File UI được Source adapter kiểm theo SM-2"
+    }
+  },
+  "schemaVersion": 1
+}

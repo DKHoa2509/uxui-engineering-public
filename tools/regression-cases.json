@@ -1,0 +1,856 @@
+{
+  "$schema": "./regression-cases.schema.json",
+  "rule": "AD-25: the job browser-and-negative of .github/workflows/verify.yml runs both suites on every pull request and is a PR gate. A story that changes a behavior a case asserts fixes that case, and this catalog, in the same story; the suites never stay red between two stories. This catalog is the only source of the expected cases: a suite fails when it runs a case not declared here or does not run a declared case. No flag or config skips a case or lets a case fail; a case with needsBrowser on a machine without Chromium is NOT_RUN (BROWSER_UNAVAILABLE), never PASS.",
+  "suites": {
+    "browser": {
+      "cases": [
+        {
+          "id": "B-LOAD",
+          "name": "enterprise",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-PREFERENCES",
+          "name": "actual controls",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MODE",
+          "name": "default/dark/comfortable",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/dark/comfortable/320",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/dark/comfortable/390",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/dark/comfortable/768",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/dark/comfortable/1280",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/dark/comfortable/1440",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MODE",
+          "name": "default/dark/compact",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/dark/compact/320",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/dark/compact/390",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/dark/compact/768",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/dark/compact/1280",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/dark/compact/1440",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MODE",
+          "name": "default/dark/touch",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/dark/touch/320",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/dark/touch/390",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/dark/touch/768",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/dark/touch/1280",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/dark/touch/1440",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MODE",
+          "name": "default/light/comfortable",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/light/comfortable/320",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/light/comfortable/390",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/light/comfortable/768",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/light/comfortable/1280",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/light/comfortable/1440",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MODE",
+          "name": "default/light/compact",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/light/compact/320",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/light/compact/390",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/light/compact/768",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/light/compact/1280",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/light/compact/1440",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MODE",
+          "name": "default/light/touch",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/light/touch/320",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/light/touch/390",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/light/touch/768",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/light/touch/1280",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/default/light/touch/1440",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MODE",
+          "name": "emerald/dark/comfortable",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/dark/comfortable/320",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/dark/comfortable/390",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/dark/comfortable/768",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/dark/comfortable/1280",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/dark/comfortable/1440",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MODE",
+          "name": "emerald/dark/compact",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/dark/compact/320",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/dark/compact/390",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/dark/compact/768",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/dark/compact/1280",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/dark/compact/1440",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MODE",
+          "name": "emerald/dark/touch",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/dark/touch/320",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/dark/touch/390",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/dark/touch/768",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/dark/touch/1280",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/dark/touch/1440",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MODE",
+          "name": "emerald/light/comfortable",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/light/comfortable/320",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/light/comfortable/390",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/light/comfortable/768",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/light/comfortable/1280",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/light/comfortable/1440",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MODE",
+          "name": "emerald/light/compact",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/light/compact/320",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/light/compact/390",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/light/compact/768",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/light/compact/1280",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/light/compact/1440",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MODE",
+          "name": "emerald/light/touch",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/light/touch/320",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/light/touch/390",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/light/touch/768",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/light/touch/1280",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-REFLOW",
+          "name": "enterprise/emerald/light/touch/1440",
+          "needsBrowser": true
+        },
+        {
+          "id": "V-11-positive",
+          "name": "nested scopes/portal",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-STATUS",
+          "name": "repeat action",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-FORM",
+          "name": "invalid email",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-FORM",
+          "name": "invalid submit",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-FORM",
+          "name": "valid submit",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-SEARCH",
+          "name": "đồng bộ",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-SEARCH",
+          "name": "dong bo",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-SEARCH",
+          "name": "  DONG   BO  ",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-EMPTY",
+          "name": "enterprise",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-CLEAR",
+          "name": "enterprise",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-DIALOG",
+          "name": "mixed tabbables",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-DIALOG",
+          "name": "Escape restore",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-DIALOG",
+          "name": "destructive reverse wrap",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-DANGER",
+          "name": "simulation",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-PRICE",
+          "name": "simulation",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-AI",
+          "name": "empty draft",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-AI",
+          "name": "approval",
+          "needsBrowser": true
+        },
+        {
+          "id": "V-20-positive",
+          "name": "removed trigger",
+          "needsBrowser": true
+        },
+        {
+          "id": "V-09-positive",
+          "name": "actual transition",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-FOCUS",
+          "name": "dual ring",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-TEXT-200",
+          "name": "enterprise 320px",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-NETWORK",
+          "name": "enterprise",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-LOAD",
+          "name": "marketing",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-HERO",
+          "name": "light/320",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-HERO",
+          "name": "light/390",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-HERO",
+          "name": "light/768",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-HERO",
+          "name": "light/1280",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-HERO",
+          "name": "light/1440",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-HERO",
+          "name": "dark/320",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-HERO",
+          "name": "dark/390",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-HERO",
+          "name": "dark/768",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-HERO",
+          "name": "dark/1280",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-HERO",
+          "name": "dark/1440",
+          "needsBrowser": true
+        },
+        {
+          "id": "V-10-positive",
+          "name": "actual forced colors CTA boundary",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-BOOK",
+          "name": "invalid",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-BOOK",
+          "name": "valid",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-TEXT-200",
+          "name": "marketing long CTA 320px",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-NETWORK",
+          "name": "marketing",
+          "needsBrowser": true
+        }
+      ],
+      "expectedCount": 112,
+      "keyFields": [
+        "checkId",
+        "scope"
+      ],
+      "script": "tools/browser_smoke.py"
+    },
+    "negative": {
+      "cases": [
+        {
+          "id": "V-01",
+          "name": "remove required contrast pairs",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-01",
+          "name": "weaken threshold",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-02",
+          "name": "control border fails contrast",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-03",
+          "name": "cycle",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-03",
+          "name": "missing",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-03",
+          "name": "type mismatch",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-03",
+          "name": "duplicate JSON key",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-03",
+          "name": "CSS name collision",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-03",
+          "name": "valid metadata and shadow array",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-04",
+          "name": "raw color and design length",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-04",
+          "name": "allowed structural math",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-04",
+          "name": "unclosed bracket rejected",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-04",
+          "name": "media query width off breakpoint token",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-05",
+          "name": "primitive and unknown variable",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-05",
+          "name": "generated CSS edited",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-06",
+          "name": "anchor",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-06",
+          "name": "ref",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-06",
+          "name": "escape",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-06",
+          "name": "valid",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-07",
+          "name": "event",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-07",
+          "name": "foreign",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-07",
+          "name": "ref",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-07",
+          "name": "doctype",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-07",
+          "name": "good",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-08",
+          "name": "harmless closing-tag sentinel contained",
+          "needsBrowser": true
+        },
+        {
+          "id": "V-09",
+          "name": "remove reduced motion CSS",
+          "needsBrowser": true
+        },
+        {
+          "id": "V-10",
+          "name": "remove forced colors CSS",
+          "needsBrowser": true
+        },
+        {
+          "id": "V-11",
+          "name": "remove nested scope alias declarations",
+          "needsBrowser": true
+        },
+        {
+          "id": "V-12",
+          "name": "duplicate",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-12",
+          "name": "delete",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-12",
+          "name": "profile",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-12",
+          "name": "verify",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-12",
+          "name": "multiline",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-12",
+          "name": "generated rule index drift",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-13",
+          "name": "owner",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-13",
+          "name": "version",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-13",
+          "name": "profile",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-13",
+          "name": "expiry",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-13",
+          "name": "draft",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-13",
+          "name": "tier floor and strict accepted-risk gate",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-14",
+          "name": "change blue to independent valid brand value",
+          "needsBrowser": true
+        },
+        {
+          "id": "V-15",
+          "name": "thin install/reinstall and wrong digest",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-16",
+          "name": "add",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-16",
+          "name": "remove",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-17",
+          "name": "UTF-8 Unicode path and LF normalization",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-18",
+          "name": "empty",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-18",
+          "name": "adapter",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-18",
+          "name": "unsupported",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-19",
+          "name": "missing",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-19",
+          "name": "version",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-19",
+          "name": "time",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-19",
+          "name": "digest",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-19",
+          "name": "altered",
+          "needsBrowser": false
+        },
+        {
+          "id": "V-20",
+          "name": "remove dialog fallback focus",
+          "needsBrowser": true
+        }
+      ],
+      "expectedCount": 54,
+      "keyFields": [
+        "id",
+        "name"
+      ],
+      "script": "tools/mutation_tests.py"
+    }
+  }
+}

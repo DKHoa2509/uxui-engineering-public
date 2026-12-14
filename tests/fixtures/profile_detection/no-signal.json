@@ -1,0 +1,31 @@
+{
+  "absentProfiles": [],
+  "expectedProfiles": [],
+  "manifests": {
+    ".": {
+      "name": "root",
+      "private": true,
+      "workspaces": [
+        "apps/*"
+      ]
+    },
+    "apps/app": {
+      "dependencies": {
+        "react": "^19.0.0"
+      },
+      "name": "app"
+    }
+  },
+  "note": "no signal: detectedProfiles empty, profileDetection none",
+  "paths": [
+    "apps/app/src/main.tsx",
+    "apps/app/src/App.tsx",
+    "apps/app/src/index.css"
+  ],
+  "sourceRoots": [
+    "apps/app/src"
+  ],
+  "workspacePatterns": [
+    "apps/*"
+  ]
+}

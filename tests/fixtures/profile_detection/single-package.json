@@ -1,0 +1,23 @@
+{
+  "absentProfiles": [],
+  "expectedProfiles": [
+    "ecommerce"
+  ],
+  "manifests": {
+    ".": {
+      "dependencies": {
+        "@shopify/hydrogen": "1.0.0",
+        "react": "^19.0.0"
+      },
+      "name": "shop"
+    }
+  },
+  "note": "a repo without workspaces is one App scope read from the root package.json",
+  "paths": [
+    "src/App.tsx"
+  ],
+  "sourceRoots": [
+    "src"
+  ],
+  "workspacePatterns": []
+}

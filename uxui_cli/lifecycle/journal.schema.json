@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uxui-engineering.local/schemas/journal.schema.json",
+  "title": "UXUI Transaction Journal (.uxui/transactions/active.json), schemaVersion 2",
+  "description": "Owned by uxui_cli.lifecycle (AD-7, AD-22). States in order: PREPARED, PREIMAGES_SAVED, RUNTIME_SWAPPED, FILES_WRITTEN, LOCK_WRITTEN, COMMITTED. Before LOCK_WRITTEN recovery goes back to the preimages; from LOCK_WRITTEN on it only cleans up. createdFiles: files that did not exist and the Transaction creates; createdHashes: the SHA-256 of the bytes the Transaction writes to each (recovery deletes a created file only when it still has them). replacedFiles: files that existed and the Transaction replaces or deletes (preimage saved in pre-<txId>/). createdDirectories: directories that did not exist above a created file. runtime: what the Transaction does to the Runtime directory. backupSlot (Story 2.9, update only): the Backup slot built in slot-new-<name>/ before the Journal opened; published into backups/ and pruned to `retention` only once the Lock is written (forward recovery finishes it), never by a Transaction that fails or recovers backward.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "txId", "kind", "state", "startedAt", "createdFiles", "createdHashes", "replacedFiles", "createdDirectories", "runtime"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "txId": { "type": "string", "pattern": "^[0-9a-f]{12}$" },
+    "kind": { "enum": ["init", "install", "update", "rollback", "uninstall", "tokens-export", "baseline"] },
+    "state": { "enum": ["PREPARED", "PREIMAGES_SAVED", "RUNTIME_SWAPPED", "FILES_WRITTEN", "LOCK_WRITTEN", "COMMITTED"] },
+    "startedAt": { "type": "string", "minLength": 1 },
+    "committedAt": { "type": "string", "minLength": 1 },
+    "createdFiles": { "$ref": "#/$defs/pathList" },
+    "createdHashes": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/relPath" },
+      "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+    },
+    "replacedFiles": { "$ref": "#/$defs/pathList" },
+    "createdDirectories": { "$ref": "#/$defs/pathList" },
+    "backupSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "retention"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[0-9]+-[0-9a-f]{6}-[0-9A-Za-z.+-]+$" },
+        "retention": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "hadPrior"],
+      "properties": {
+        "action": { "enum": ["none", "install", "replace", "remove"] },
+        "hadPrior": { "type": "boolean" }
+      }
+    }
+  },
+  "$defs": {
+    "pathList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/relPath" }
+    },
+    "relPath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)[^\\x00]+$"
+    }
+  }
+}

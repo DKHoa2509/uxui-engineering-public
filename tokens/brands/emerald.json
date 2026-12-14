@@ -1,0 +1,151 @@
+{
+  "primitive": {
+    "color": {
+      "brand": {
+        "100": {
+          "$description": "Emerald brand sample 100",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8196078431372549,
+              0.9803921568627451,
+              0.8980392156862745
+            ],
+            "hex": "#d1fae5"
+          }
+        },
+        "200": {
+          "$description": "Emerald brand sample 200",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6549019607843137,
+              0.9529411764705882,
+              0.8156862745098039
+            ],
+            "hex": "#a7f3d0"
+          }
+        },
+        "300": {
+          "$description": "Emerald brand sample 300",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.43137254901960786,
+              0.9058823529411765,
+              0.7176470588235294
+            ],
+            "hex": "#6ee7b7"
+          }
+        },
+        "400": {
+          "$description": "Emerald brand sample 400",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.20392156862745098,
+              0.8274509803921568,
+              0.6
+            ],
+            "hex": "#34d399"
+          }
+        },
+        "50": {
+          "$description": "Emerald brand sample 50",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9254901960784314,
+              0.9921568627450981,
+              0.9607843137254902
+            ],
+            "hex": "#ecfdf5"
+          }
+        },
+        "500": {
+          "$description": "Emerald brand sample 500",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.06274509803921569,
+              0.7254901960784313,
+              0.5058823529411764
+            ],
+            "hex": "#10b981"
+          }
+        },
+        "600": {
+          "$description": "Emerald brand sample 600",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.01568627450980392,
+              0.47058823529411764,
+              0.3411764705882353
+            ],
+            "hex": "#047857"
+          }
+        },
+        "700": {
+          "$description": "Emerald brand sample 700",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.023529411764705882,
+              0.37254901960784315,
+              0.27450980392156865
+            ],
+            "hex": "#065f46"
+          }
+        },
+        "800": {
+          "$description": "Emerald brand sample 800",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.023529411764705882,
+              0.3058823529411765,
+              0.23137254901960785
+            ],
+            "hex": "#064e3b"
+          }
+        },
+        "900": {
+          "$description": "Emerald brand sample 900",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.023529411764705882,
+              0.3058823529411765,
+              0.23137254901960785
+            ],
+            "hex": "#064e3b"
+          }
+        },
+        "950": {
+          "$description": "Emerald brand sample 950",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.00784313725490196,
+              0.17254901960784313,
+              0.13333333333333333
+            ],
+            "hex": "#022c22"
+          }
+        }
+      }
+    }
+  }
+}

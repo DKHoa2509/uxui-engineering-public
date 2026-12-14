@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html data-brand="default" data-density="comfortable" data-theme="light" lang="vi">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Operations workspace — Enterprise reference
+  </title>
+  <link href="../vendor/rulebook/tokens/tokens.css" rel="stylesheet"/>
+  <link href="app.css" rel="stylesheet"/>
+  <link href="../vendor/rulebook/tokens/runtime.css" rel="stylesheet"/>
+ </head>
+ <body>
+  <a class="skip" href="#main">
+   Bỏ qua điều hướng
+  </a>
+  <header class="site">
+   <div>
+    <p class="eyebrow">
+     OPERATIONS / REFERENCE WORKSPACE
+    </p>
+    <h1>
+     Không gian vận hành
+    </h1>
+    <p>
+     Dữ liệu mẫu · Không kết nối ERP hoặc AI thật.
+    </p>
+   </div>
+   <div class="settings">
+    <label>
+     Theme
+     <select id="theme">
+      <option value="light">
+       Light
+      </option>
+      <option value="dark">
+       Dark
+      </option>
+     </select>
+    </label>
+    <label>
+     Density
+     <select id="density">
+      <option value="comfortable">
+       Comfortable
+      </option>
+      <option value="compact">
+       Compact
+      </option>
+      <option value="touch">
+       Touch
+      </option>
+     </select>
+    </label>
+   </div>
+  </header>
+  <main id="main" tabindex="-1">
+   <section aria-labelledby="overview-title" class="overview">
+    <div class="overview-top">
+     <div>
+      <p class="eyebrow">
+       TỔNG QUAN / DỮ LIỆU MẪU
+      </p>
+      <h2 id="overview-title">
+       Tình trạng đồng bộ
+      </h2>
+      <p class="helper">
+       Snapshot giả lập · Chưa kết nối hệ thống thật
+      </p>
+     </div>
+     <span class="badge success">
+      ● Đang hoạt động (mô phỏng)
+     </span>
+    </div>
+    <div class="metrics">
+     <article>
+      <p>
+       Đã xử lý
+      </p>
+      <strong>
+       120
+      </strong>
+      <span class="helper">
+       Bản ghi mẫu
+      </span>
+     </article>
+     <article>
+      <p>
+       Cần xác nhận
+      </p>
+      <strong>
+       14
+      </strong>
+      <span class="helper">
+       Chưa được duyệt
+      </span>
+     </article>
+     <article>
+      <p>
+       Cần thử lại
+      </p>
+      <strong>
+       3
+      </strong>
+      <span class="helper">
+       Không tự retry thật
+      </span>
+     </article>
+    </div>
+   </section>
+   <section aria-labelledby="component-title" class="panel">
+    <p class="eyebrow">
+     01 / COMPONENTS
+    </p>
+    <h2 id="component-title">
+     Button &amp; form
+    </h2>
+    <div class="actions">
+     <button class="primary" id="primary-demo" type="button">
+      Lưu thay đổi
+     </button>
+     <button class="secondary" id="dialog-open" type="button">
+      Xem chi tiết
+     </button>
+     <button class="danger" id="remove-open" type="button">
+      Xóa bản ghi
+     </button>
+     <button aria-describedby="disabled-reason" disabled="" type="button">
+      Không thể lưu
+     </button>
+    </div>
+    <p class="helper" id="disabled-reason">
+     Nút cuối bị tắt vì không có thay đổi.
+    </p>
+    <p id="button-result" role="status">
+    </p>
+    <form id="form" novalidate="">
+     <div class="field">
+      <label for="email">
+       Email (bắt buộc)
+      </label>
+      <input aria-describedby="email-help email-error" autocomplete="email" id="email" name="email" placeholder="ten@example.test" required="" type="email"/>
+      <span class="helper" id="email-help">
+       Dùng địa chỉ mẫu để thử validation.
+      </span>
+      <span class="error" hidden="" id="email-error">
+       Nhập địa chỉ email đầy đủ.
+      </span>
+     </div>
+     <button class="primary" type="submit">
+      Kiểm tra email
+     </button>
+     <p id="form-status" role="status">
+     </p>
+    </form>
+   </section>
+   <section aria-labelledby="table-title" class="panel">
+    <p class="eyebrow">
+     02 / ENTERPRISE
+    </p>
+    <h2 id="table-title">
+     Danh sách công việc
+    </h2>
+    <div class="field">
+     <label for="search">
+      Tìm theo tên
+     </label>
+     <input autocomplete="off" id="search" placeholder="Ví dụ: Đồng bộ" type="search"/>
+    </div>
+    <p class="helper" id="search-status" role="status">
+     3 kết quả mẫu
+    </p>
+    <p class="helper" id="table-help">
+     ↔ Cuộn ngang bảng nếu chưa thấy tất cả cột.
+    </p>
+    <div aria-describedby="table-help" aria-label="Bảng công việc, có thể cuộn ngang" class="tablewrap" role="region" tabindex="0">
+     <table>
+      <caption class="sr-only">
+       Công việc giả lập
+      </caption>
+      <thead>
+       <tr>
+        <th scope="col">
+         Công việc
+        </th>
+        <th scope="col">
+         Trạng thái
+        </th>
+        <th class="numeric" scope="col">
+         Số bản ghi
+        </th>
+       </tr>
+      </thead>
+      <tbody id="rows">
+       <tr data-name="đồng bộ sản phẩm">
+        <th scope="row">
+         Đồng bộ sản phẩm
+        </th>
+        <td>
+         <span class="badge success">
+          Đã hoàn tất
+         </span>
+        </td>
+        <td class="numeric">
+         120
+        </td>
+       </tr>
+       <tr data-name="xác minh dữ liệu">
+        <th scope="row">
+         Xác minh dữ liệu
+        </th>
+        <td>
+         <span class="badge warning">
+          Cần xác nhận
+         </span>
+        </td>
+        <td class="numeric">
+         14
+        </td>
+       </tr>
+       <tr data-name="nhập danh mục">
+        <th scope="row">
+         Nhập danh mục
+        </th>
+        <td>
+         <span class="badge danger-badge">
+          Thất bại
+         </span>
+        </td>
+        <td class="numeric">
+         3
+        </td>
+       </tr>
+      </tbody>
+     </table>
+    </div>
+    <div hidden="" id="empty">
+     <p>
+      Không có kết quả phù hợp.
+     </p>
+     <button class="secondary" id="clear" type="button">
+      Xóa tìm kiếm
+     </button>
+    </div>
+   </section>
+   <section aria-labelledby="ai-title" class="panel">
+    <p class="eyebrow">
+     03 / AI UX
+    </p>
+    <h2 id="ai-title">
+     Bản nháp hỗ trợ khách hàng
+    </h2>
+    <p class="bubble">
+     Khách: Sản phẩm này còn hàng không?
+    </p>
+    <div class="draft">
+     <p class="eyebrow">
+      AI DRAFT · CHƯA GỬI
+     </p>
+     <label for="draft">
+      Nội dung đề xuất
+     </label>
+     <textarea id="draft" rows="3">Em sẽ kiểm tra tình trạng hàng và phản hồi khi có thông tin.</textarea>
+     <p class="helper">
+      Nguồn: chưa truy vấn ERP. Không xác nhận tồn kho.
+     </p>
+     <div class="actions">
+      <button class="secondary" id="draft-reset" type="button">
+       Đặt lại bản nháp
+      </button>
+      <button class="primary" id="approve-open" type="button">
+       Duyệt bản nháp
+      </button>
+     </div>
+     <p id="draft-status" role="status">
+     </p>
+    </div>
+   </section>
+   <section aria-labelledby="price-title" class="panel">
+    <p class="eyebrow">
+     04 / COMMERCE
+    </p>
+    <h2 id="price-title">
+     Tổng giá dự kiến
+    </h2>
+    <p>
+     Giá mẫu, đơn vị VND, chưa có thanh toán thật.
+    </p>
+    <div class="field">
+     <label for="option">
+      Tùy chọn (1 bộ)
+     </label>
+     <select id="option">
+      <option value="0">
+       Không thêm · 0 ₫
+      </option>
+      <option value="200000">
+       Gói mẫu · 200.000 ₫
+      </option>
+     </select>
+    </div>
+    <dl class="price">
+     <dt>
+      Sản phẩm mẫu
+     </dt>
+     <dd>
+      500.000 ₫
+     </dd>
+     <dt>
+      Tùy chọn
+     </dt>
+     <dd id="option-price">
+      0 ₫
+     </dd>
+     <dt>
+      Phí / thuế mẫu đã gồm
+     </dt>
+     <dd>
+      0 ₫
+     </dd>
+     <dt>
+      <strong>
+       Tổng dự kiến
+      </strong>
+     </dt>
+     <dd>
+      <output aria-live="polite" for="option" id="total">
+       500.000 ₫
+      </output>
+     </dd>
+    </dl>
+    <button class="primary" id="quote" type="button">
+     Kiểm tra giá (demo)
+    </button>
+    <p id="quote-status" role="status">
+    </p>
+   </section>
+  </main>
+  <dialog aria-describedby="modal-desc" aria-labelledby="modal-title" id="modal">
+   <h2 id="modal-title">
+    Chi tiết
+   </h2>
+   <p id="modal-desc">
+   </p>
+   <div class="field" id="modal-fields">
+    <label for="modal-note">
+     Ghi chú mẫu
+    </label>
+    <input autocomplete="off" id="modal-note"/>
+    <label for="modal-choice">
+     Trạng thái
+    </label>
+    <select id="modal-choice">
+     <option>
+      Đang xem
+     </option>
+     <option>
+      Cần xem lại
+     </option>
+    </select>
+    <a href="#modal-title">
+     Quay về tiêu đề
+    </a>
+   </div>
+   <div class="actions">
+    <button autofocus="" class="secondary" id="modal-cancel" type="button">
+     Đóng
+    </button>
+    <button class="primary" hidden="" id="modal-confirm" type="button">
+     Xác nhận
+    </button>
+   </div>
+  </dialog>
+  <footer>
+   Rulebook 4.0.0-alpha.2 · Workspace minh họa, không có giao dịch thật.
+  </footer>
+  <script src="app.js">
+  </script>
+ </body>
+</html>

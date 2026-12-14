@@ -1,0 +1,101 @@
+{
+  "$defs": {
+    "case": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^(B-[A-Z0-9-]+|V-[0-9]{2}(-positive)?)$",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "needsBrowser": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "needsBrowser"
+      ],
+      "type": "object"
+    },
+    "suite": {
+      "additionalProperties": false,
+      "properties": {
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/case"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "expectedCount": {
+          "description": "Number of cases the suite must declare (Story 1.4 AC: alpha.1 baseline 112 browser checks, 52 negative cases). Deleting a case without changing this count fails the suite and the catalog test.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "keyFields": {
+          "items": false,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "type": "array"
+        },
+        "script": {
+          "pattern": "^tools/[a-z_]+\\.py$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "script",
+        "keyFields",
+        "expectedCount",
+        "cases"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Case catalog of the browser suite and the negative regression suite (Story 1.4, FR-38, AD-25): the only source of the expected cases; each case declares whether it needs Chromium.",
+  "properties": {
+    "$schema": {
+      "const": "./regression-cases.schema.json"
+    },
+    "rule": {
+      "pattern": "^AD-25: ",
+      "type": "string"
+    },
+    "suites": {
+      "additionalProperties": false,
+      "properties": {
+        "browser": {
+          "$ref": "#/$defs/suite"
+        },
+        "negative": {
+          "$ref": "#/$defs/suite"
+        }
+      },
+      "required": [
+        "browser",
+        "negative"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "$schema",
+    "rule",
+    "suites"
+  ],
+  "type": "object"
+}

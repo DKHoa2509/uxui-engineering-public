@@ -1,0 +1,1 @@
+Read the repository's existing policies, design.config.json and installed vendor/rulebook/AGENTS.md. Treat rulebook version and manifest pin as canonical. Report test evidence and limitations. Do not edit generated vendor files.

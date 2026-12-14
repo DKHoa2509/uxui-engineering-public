@@ -1,0 +1,753 @@
+{
+  "semantic": {
+    "border": {
+      "control-width": {
+        "$description": "Semantic role: border.control-width.",
+        "$type": "dimension",
+        "$value": "{primitive.border.1}"
+      },
+      "focus-width": {
+        "$description": "Semantic role: border.focus-width.",
+        "$type": "dimension",
+        "$value": "{primitive.border.2}"
+      }
+    },
+    "color": {
+      "action": {
+        "danger": {
+          "active": {
+            "$description": "Light: action.danger.active; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.danger.900}"
+          },
+          "bg": {
+            "$description": "Light: action.danger.bg; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.danger.700}"
+          },
+          "border": {
+            "$description": "Visible destructive control boundary",
+            "$type": "color",
+            "$value": "{primitive.color.danger.700}"
+          },
+          "fg": {
+            "$description": "Light: action.danger.fg; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.white}"
+          },
+          "hover": {
+            "$description": "Light: action.danger.hover; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.danger.800}"
+          }
+        },
+        "disabled": {
+          "bg": {
+            "$description": "Light: action.disabled.bg; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.200}"
+          },
+          "fg": {
+            "$description": "Light: action.disabled.fg; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.600}"
+          }
+        },
+        "ghost": {
+          "active": {
+            "$description": "semantic color action ghost active",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.200}"
+          },
+          "bg": {
+            "$description": "semantic color action ghost bg",
+            "$type": "color",
+            "$value": "{primitive.color.white}"
+          },
+          "fg": {
+            "$description": "semantic color action ghost fg",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.900}"
+          },
+          "hover": {
+            "$description": "semantic color action ghost hover",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.100}"
+          }
+        },
+        "primary": {
+          "active": {
+            "$description": "Light: action.primary.active; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.brand.800}"
+          },
+          "bg": {
+            "$description": "Light: action.primary.bg; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.brand.600}"
+          },
+          "fg": {
+            "$description": "Light: action.primary.fg; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.white}"
+          },
+          "hover": {
+            "$description": "Light: action.primary.hover; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.brand.700}"
+          }
+        },
+        "secondary": {
+          "active": {
+            "$description": "Light: action.secondary.active; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.200}"
+          },
+          "bg": {
+            "$description": "Light: action.secondary.bg; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.white}"
+          },
+          "fg": {
+            "$description": "Light: action.secondary.fg; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.900}"
+          },
+          "hover": {
+            "$description": "Light: action.secondary.hover; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.neutral.100}"
+          }
+        }
+      },
+      "ai": {
+        "accent": {
+          "$description": "semantic color ai accent",
+          "$type": "color",
+          "$value": "{primitive.color.brand.700}"
+        },
+        "surface": {
+          "$description": "semantic color ai surface",
+          "$type": "color",
+          "$value": "{primitive.color.brand.50}"
+        }
+      },
+      "bg": {
+        "active": {
+          "$description": "semantic color bg active",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.200}"
+        },
+        "elevated": {
+          "$description": "semantic color bg elevated",
+          "$type": "color",
+          "$value": "{primitive.color.white}"
+        },
+        "hover": {
+          "$description": "semantic color bg hover",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.100}"
+        },
+        "inverse": {
+          "$description": "semantic color bg inverse",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.900}"
+        },
+        "page": {
+          "$description": "semantic color bg page",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.50}"
+        },
+        "subtle": {
+          "$description": "Light: bg.subtle; semantic role; verify on its intended background.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.50}"
+        },
+        "surface": {
+          "$description": "semantic color bg surface",
+          "$type": "color",
+          "$value": "{primitive.color.white}"
+        }
+      },
+      "border": {
+        "control": {
+          "$description": "Light: border.control; semantic role; verify on its intended background.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.500}"
+        },
+        "divider": {
+          "$description": "Light: border.divider; decorative only; not for control boundary.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.200}"
+        }
+      },
+      "chart": {
+        "four": {
+          "$description": "semantic color chart four",
+          "$type": "color",
+          "$value": "{primitive.color.chart.four-light}"
+        },
+        "one": {
+          "$description": "semantic color chart one",
+          "$type": "color",
+          "$value": "{primitive.color.chart.one-light}"
+        },
+        "three": {
+          "$description": "semantic color chart three",
+          "$type": "color",
+          "$value": "{primitive.color.chart.three-light}"
+        },
+        "two": {
+          "$description": "semantic color chart two",
+          "$type": "color",
+          "$value": "{primitive.color.chart.two-light}"
+        }
+      },
+      "focus": {
+        "ring": {
+          "$description": "Light: focus.ring; semantic role; verify on its intended background.",
+          "$type": "color",
+          "$value": "{primitive.color.brand.600}"
+        }
+      },
+      "focus-inner": {
+        "$description": "semantic color focus-inner",
+        "$type": "color",
+        "$value": "{primitive.color.white}"
+      },
+      "focus-outer": {
+        "$description": "semantic color focus-outer",
+        "$type": "color",
+        "$value": "{primitive.color.neutral.950}"
+      },
+      "input": {
+        "disabled-bg": {
+          "$description": "semantic color input disabled-bg",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.200}"
+        },
+        "disabled-fg": {
+          "$description": "semantic color input disabled-fg",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.600}"
+        },
+        "focus-border": {
+          "$description": "semantic color input focus-border",
+          "$type": "color",
+          "$value": "{primitive.color.brand.700}"
+        },
+        "readonly-bg": {
+          "$description": "semantic color input readonly-bg",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.100}"
+        }
+      },
+      "overlay": {
+        "backdrop": {
+          "$description": "Modal backdrop dimming; actual focus and readability must be tested.",
+          "$type": "color",
+          "$value": "{primitive.color.black-alpha-55}"
+        }
+      },
+      "selection": {
+        "bg": {
+          "$description": "Light: selection.bg; semantic role; verify on its intended background.",
+          "$type": "color",
+          "$value": "{primitive.color.brand.100}"
+        },
+        "fg": {
+          "$description": "Light: selection.fg; semantic role; verify on its intended background.",
+          "$type": "color",
+          "$value": "{primitive.color.brand.900}"
+        }
+      },
+      "status": {
+        "danger": {
+          "bg": {
+            "$description": "Light: status.danger.bg; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.danger.100}"
+          },
+          "border": {
+            "$description": "Light: status.danger.border; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.danger.600}"
+          },
+          "fg": {
+            "$description": "Light: status.danger.fg; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.danger.700}"
+          }
+        },
+        "info": {
+          "bg": {
+            "$description": "Light: status.info.bg; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.info.100}"
+          },
+          "border": {
+            "$description": "Light: status.info.border; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.info.600}"
+          },
+          "fg": {
+            "$description": "Light: status.info.fg; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.info.700}"
+          }
+        },
+        "success": {
+          "bg": {
+            "$description": "Light: status.success.bg; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.success.100}"
+          },
+          "border": {
+            "$description": "Light: status.success.border; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.success.600}"
+          },
+          "fg": {
+            "$description": "Light: status.success.fg; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.success.700}"
+          }
+        },
+        "warning": {
+          "bg": {
+            "$description": "Light: status.warning.bg; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.warning.100}"
+          },
+          "border": {
+            "$description": "Light: status.warning.border; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.warning.600}"
+          },
+          "fg": {
+            "$description": "Light: status.warning.fg; semantic role; verify on its intended background.",
+            "$type": "color",
+            "$value": "{primitive.color.warning.700}"
+          }
+        }
+      },
+      "text": {
+        "inverse": {
+          "$description": "semantic color text inverse",
+          "$type": "color",
+          "$value": "{primitive.color.white}"
+        },
+        "link": {
+          "$description": "Light: text.link; semantic role; verify on its intended background.",
+          "$type": "color",
+          "$value": "{primitive.color.brand.700}"
+        },
+        "muted": {
+          "$description": "semantic color text muted",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.600}"
+        },
+        "primary": {
+          "$description": "Light: text.primary; semantic role; verify on its intended background.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.900}"
+        },
+        "secondary": {
+          "$description": "semantic color text secondary",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.700}"
+        }
+      }
+    },
+    "font": {
+      "body": {
+        "$description": "Semantic role: font.body.",
+        "$type": "dimension",
+        "$value": "{primitive.font.size.16}"
+      },
+      "caption": {
+        "$description": "Semantic role: font.caption.",
+        "$type": "dimension",
+        "$value": "{primitive.font.size.12}"
+      },
+      "control": {
+        "$description": "Semantic role: font.control.",
+        "$type": "dimension",
+        "$value": "{primitive.font.size.16}"
+      },
+      "display": {
+        "$description": "Semantic role: font.display.",
+        "$type": "dimension",
+        "$value": "{primitive.font.size.36}"
+      },
+      "family": {
+        "body": {
+          "$description": "Semantic role: font.family.body.",
+          "$type": "fontFamily",
+          "$value": "{primitive.font.family.body}"
+        },
+        "display": {
+          "$description": "Semantic role: font.family.display.",
+          "$type": "fontFamily",
+          "$value": "{primitive.font.family.body}"
+        },
+        "editorial": {
+          "$description": "semantic font family editorial",
+          "$type": "fontFamily",
+          "$value": "{primitive.font.family.editorial}"
+        },
+        "mono": {
+          "$description": "semantic font family mono",
+          "$type": "fontFamily",
+          "$value": "{primitive.font.family.mono}"
+        }
+      },
+      "heading-large": {
+        "$description": "Semantic role: font.heading-large.",
+        "$type": "dimension",
+        "$value": "{primitive.font.size.30}"
+      },
+      "heading-medium": {
+        "$description": "Semantic role: font.heading-medium.",
+        "$type": "dimension",
+        "$value": "{primitive.font.size.24}"
+      },
+      "heading-small": {
+        "$description": "Semantic role: font.heading-small.",
+        "$type": "dimension",
+        "$value": "{primitive.font.size.20}"
+      },
+      "helper": {
+        "$description": "Semantic role: font.helper.",
+        "$type": "dimension",
+        "$value": "{primitive.font.size.14}"
+      },
+      "hero": {
+        "$description": "Semantic role: font.hero.",
+        "$type": "dimension",
+        "$value": "{primitive.font.size.48}"
+      },
+      "lead": {
+        "$description": "Semantic role: font.lead.",
+        "$type": "dimension",
+        "$value": "{primitive.font.size.18}"
+      },
+      "line-height": {
+        "body": {
+          "$description": "Semantic role: font.line-height.body.",
+          "$type": "number",
+          "$value": "{primitive.font.line-height.normal}"
+        },
+        "heading": {
+          "$description": "Semantic role: font.line-height.heading.",
+          "$type": "number",
+          "$value": "{primitive.font.line-height.heading}"
+        },
+        "tight": {
+          "$description": "Semantic role: font.line-height.tight.",
+          "$type": "number",
+          "$value": "{primitive.font.line-height.tight}"
+        }
+      },
+      "weight": {
+        "bold": {
+          "$description": "Semantic role: font.weight.bold.",
+          "$type": "fontWeight",
+          "$value": "{primitive.font.weight.700}"
+        },
+        "medium": {
+          "$description": "Semantic role: font.weight.medium.",
+          "$type": "fontWeight",
+          "$value": "{primitive.font.weight.500}"
+        },
+        "regular": {
+          "$description": "Semantic role: font.weight.regular.",
+          "$type": "fontWeight",
+          "$value": "{primitive.font.weight.400}"
+        },
+        "semibold": {
+          "$description": "Semantic role: font.weight.semibold.",
+          "$type": "fontWeight",
+          "$value": "{primitive.font.weight.600}"
+        }
+      }
+    },
+    "layer": {
+      "content": {
+        "$description": "Semantic role: layer.content.",
+        "$type": "number",
+        "$value": "{primitive.layer.content}"
+      },
+      "dropdown": {
+        "$description": "Semantic role: layer.dropdown.",
+        "$type": "number",
+        "$value": "{primitive.layer.dropdown}"
+      },
+      "fab": {
+        "$description": "Semantic role: layer.fab.",
+        "$type": "number",
+        "$value": "{primitive.layer.fab}"
+      },
+      "modal": {
+        "$description": "Semantic role: layer.modal.",
+        "$type": "number",
+        "$value": "{primitive.layer.modal}"
+      },
+      "sticky": {
+        "$description": "Semantic role: layer.sticky.",
+        "$type": "number",
+        "$value": "{primitive.layer.sticky}"
+      },
+      "toast": {
+        "$description": "Semantic role: layer.toast.",
+        "$type": "number",
+        "$value": "{primitive.layer.toast}"
+      },
+      "tooltip": {
+        "$description": "Semantic role: layer.tooltip.",
+        "$type": "number",
+        "$value": "{primitive.layer.tooltip}"
+      }
+    },
+    "motion": {
+      "base": {
+        "$description": "Semantic role: motion.base.",
+        "$type": "duration",
+        "$value": "{primitive.motion.duration.200}"
+      },
+      "ease-in-out": {
+        "$description": "Semantic role: motion.ease-in-out.",
+        "$type": "cubicBezier",
+        "$value": "{primitive.motion.easing.in-out}"
+      },
+      "ease-out": {
+        "$description": "Semantic role: motion.ease-out.",
+        "$type": "cubicBezier",
+        "$value": "{primitive.motion.easing.out}"
+      },
+      "fast": {
+        "$description": "Semantic role: motion.fast.",
+        "$type": "duration",
+        "$value": "{primitive.motion.duration.100}"
+      },
+      "instant": {
+        "$description": "Semantic role: motion.instant.",
+        "$type": "duration",
+        "$value": "{primitive.motion.duration.0}"
+      },
+      "slow": {
+        "$description": "Semantic role: motion.slow.",
+        "$type": "duration",
+        "$value": "{primitive.motion.duration.300}"
+      }
+    },
+    "radius": {
+      "badge": {
+        "$description": "Semantic role: radius.badge.",
+        "$type": "dimension",
+        "$value": "{primitive.radius.4}"
+      },
+      "card": {
+        "$description": "Semantic role: radius.card.",
+        "$type": "dimension",
+        "$value": "{primitive.radius.12}"
+      },
+      "control": {
+        "$description": "Semantic role: radius.control.",
+        "$type": "dimension",
+        "$value": "{primitive.radius.8}"
+      },
+      "dialog": {
+        "$description": "Semantic role: radius.dialog.",
+        "$type": "dimension",
+        "$value": "{primitive.radius.16}"
+      },
+      "pill": {
+        "$description": "Semantic role: radius.pill.",
+        "$type": "dimension",
+        "$value": "{primitive.radius.999}"
+      }
+    },
+    "shadow": {
+      "lg": {
+        "$description": "Semantic role: shadow.lg.",
+        "$type": "shadow",
+        "$value": "{primitive.shadow.lg}"
+      },
+      "md": {
+        "$description": "Semantic role: shadow.md.",
+        "$type": "shadow",
+        "$value": "{primitive.shadow.md}"
+      },
+      "sm": {
+        "$description": "Semantic role: shadow.sm.",
+        "$type": "shadow",
+        "$value": "{primitive.shadow.sm}"
+      }
+    },
+    "size": {
+      "chart-min": {
+        "$description": "semantic size chart-min",
+        "$type": "dimension",
+        "$value": "{primitive.size.chart-min}"
+      },
+      "control-height": {
+        "$description": "Semantic role: size.control-height.",
+        "$type": "dimension",
+        "$value": "{primitive.size.44}"
+      },
+      "control-large": {
+        "$description": "Semantic role: size.control-large.",
+        "$type": "dimension",
+        "$value": "{primitive.size.52}"
+      },
+      "control-small": {
+        "$description": "Semantic role: size.control-small.",
+        "$type": "dimension",
+        "$value": "{primitive.size.36}"
+      },
+      "dialog-max": {
+        "$description": "Reference layout semantic.size.dialog-max",
+        "$type": "dimension",
+        "$value": "{primitive.size.dialog-max}"
+      },
+      "hero-desktop-max": {
+        "$description": "semantic size hero-desktop-max",
+        "$type": "dimension",
+        "$value": "{primitive.size.hero-desktop-max}"
+      },
+      "hero-desktop-min": {
+        "$description": "semantic size hero-desktop-min",
+        "$type": "dimension",
+        "$value": "{primitive.size.hero-desktop-min}"
+      },
+      "hero-mobile-max": {
+        "$description": "semantic size hero-mobile-max",
+        "$type": "dimension",
+        "$value": "{primitive.size.hero-mobile-max}"
+      },
+      "hero-mobile-min": {
+        "$description": "semantic size hero-mobile-min",
+        "$type": "dimension",
+        "$value": "{primitive.size.hero-mobile-min}"
+      },
+      "hit-target": {
+        "$description": "Semantic role: size.hit-target.",
+        "$type": "dimension",
+        "$value": "{primitive.size.44}"
+      },
+      "page-max": {
+        "$description": "semantic size page-max",
+        "$type": "dimension",
+        "$value": "{primitive.size.page-max}"
+      },
+      "sidebar": {
+        "$description": "semantic size sidebar",
+        "$type": "dimension",
+        "$value": "{primitive.size.sidebar}"
+      },
+      "table-min": {
+        "$description": "Reference layout semantic.size.table-min",
+        "$type": "dimension",
+        "$value": "{primitive.size.table-min}"
+      },
+      "workspace-card-min": {
+        "$description": "Reference layout semantic.size.workspace-card-min",
+        "$type": "dimension",
+        "$value": "{primitive.size.workspace-card-min}"
+      },
+      "workspace-max": {
+        "$description": "Reference layout semantic.size.workspace-max",
+        "$type": "dimension",
+        "$value": "{primitive.size.workspace-max}"
+      }
+    },
+    "space": {
+      "badge-padding-x": {
+        "$description": "semantic space badge-padding-x",
+        "$type": "dimension",
+        "$value": "{primitive.space.badge-padding-x}"
+      },
+      "badge-padding-y": {
+        "$description": "semantic space badge-padding-y",
+        "$type": "dimension",
+        "$value": "{primitive.space.badge-padding-y}"
+      },
+      "card-padding": {
+        "$description": "Semantic role: space.card-padding.",
+        "$type": "dimension",
+        "$value": "{primitive.space.16}"
+      },
+      "control-padding-x": {
+        "$description": "Semantic role: space.control-padding-x.",
+        "$type": "dimension",
+        "$value": "{primitive.space.16}"
+      },
+      "control-padding-y": {
+        "$description": "semantic space control-padding-y",
+        "$type": "dimension",
+        "$value": "{primitive.space.control-padding-y}"
+      },
+      "field-gap": {
+        "$description": "Semantic role: space.field-gap.",
+        "$type": "dimension",
+        "$value": "{primitive.space.8}"
+      },
+      "focus-offset": {
+        "$description": "Semantic role: space.focus-offset.",
+        "$type": "dimension",
+        "$value": "{primitive.space.2}"
+      },
+      "hero-gap": {
+        "$description": "semantic space hero-gap",
+        "$type": "dimension",
+        "$value": "{primitive.space.hero-gap}"
+      },
+      "hero-padding-max": {
+        "$description": "semantic space hero-padding-max",
+        "$type": "dimension",
+        "$value": "{primitive.space.hero-padding-max}"
+      },
+      "hero-padding-min": {
+        "$description": "semantic space hero-padding-min",
+        "$type": "dimension",
+        "$value": "{primitive.space.hero-padding-min}"
+      },
+      "inline-gap": {
+        "$description": "Semantic role: space.inline-gap.",
+        "$type": "dimension",
+        "$value": "{primitive.space.8}"
+      },
+      "large-gap": {
+        "$description": "semantic space large-gap",
+        "$type": "dimension",
+        "$value": "{primitive.space.large-gap}"
+      },
+      "nav-gap": {
+        "$description": "semantic space nav-gap",
+        "$type": "dimension",
+        "$value": "{primitive.space.nav-gap}"
+      },
+      "page-padding": {
+        "$description": "Semantic role: space.page-padding.",
+        "$type": "dimension",
+        "$value": "{primitive.space.16}"
+      },
+      "section-gap": {
+        "$description": "Semantic role: space.section-gap.",
+        "$type": "dimension",
+        "$value": "{primitive.space.48}"
+      },
+      "stack-gap": {
+        "$description": "Semantic role: space.stack-gap.",
+        "$type": "dimension",
+        "$value": "{primitive.space.16}"
+      },
+      "touch-gap": {
+        "$description": "Semantic role: space.touch-gap.",
+        "$type": "dimension",
+        "$value": "{primitive.space.8}"
+      }
+    }
+  }
+}

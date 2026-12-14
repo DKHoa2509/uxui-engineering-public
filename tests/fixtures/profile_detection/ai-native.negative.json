@@ -1,0 +1,33 @@
+{
+  "absentProfiles": [
+    "ai-native"
+  ],
+  "expectedProfiles": [],
+  "manifests": {
+    ".": {
+      "name": "root",
+      "private": true,
+      "workspaces": [
+        "apps/*"
+      ]
+    },
+    "apps/app": {
+      "dependencies": {
+        "openapi-fetch": "1.0.0",
+        "react": "^19.0.0"
+      },
+      "name": "app"
+    }
+  },
+  "note": "'openapi-fetch' is not 'openai'; an icon named Chat is not a chat route",
+  "paths": [
+    "apps/app/src/main.tsx",
+    "apps/app/src/components/ChatBubbleIcon.tsx"
+  ],
+  "sourceRoots": [
+    "apps/app/src"
+  ],
+  "workspacePatterns": [
+    "apps/*"
+  ]
+}

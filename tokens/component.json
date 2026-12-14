@@ -1,0 +1,384 @@
+{
+  "component": {
+    "badge": {
+      "danger": {
+        "bg": {
+          "$description": "Component alias: badge.danger.bg.",
+          "$type": "color",
+          "$value": "{semantic.color.status.danger.bg}"
+        },
+        "border": {
+          "$description": "Component alias: badge.danger.border.",
+          "$type": "color",
+          "$value": "{semantic.color.status.danger.border}"
+        },
+        "fg": {
+          "$description": "Component alias: badge.danger.fg.",
+          "$type": "color",
+          "$value": "{semantic.color.status.danger.fg}"
+        }
+      },
+      "info": {
+        "bg": {
+          "$description": "Component alias: badge.info.bg.",
+          "$type": "color",
+          "$value": "{semantic.color.status.info.bg}"
+        },
+        "border": {
+          "$description": "Component alias: badge.info.border.",
+          "$type": "color",
+          "$value": "{semantic.color.status.info.border}"
+        },
+        "fg": {
+          "$description": "Component alias: badge.info.fg.",
+          "$type": "color",
+          "$value": "{semantic.color.status.info.fg}"
+        }
+      },
+      "success": {
+        "bg": {
+          "$description": "Component alias: badge.success.bg.",
+          "$type": "color",
+          "$value": "{semantic.color.status.success.bg}"
+        },
+        "border": {
+          "$description": "Component alias: badge.success.border.",
+          "$type": "color",
+          "$value": "{semantic.color.status.success.border}"
+        },
+        "fg": {
+          "$description": "Component alias: badge.success.fg.",
+          "$type": "color",
+          "$value": "{semantic.color.status.success.fg}"
+        }
+      },
+      "warning": {
+        "bg": {
+          "$description": "Component alias: badge.warning.bg.",
+          "$type": "color",
+          "$value": "{semantic.color.status.warning.bg}"
+        },
+        "border": {
+          "$description": "Component alias: badge.warning.border.",
+          "$type": "color",
+          "$value": "{semantic.color.status.warning.border}"
+        },
+        "fg": {
+          "$description": "Component alias: badge.warning.fg.",
+          "$type": "color",
+          "$value": "{semantic.color.status.warning.fg}"
+        }
+      }
+    },
+    "button": {
+      "danger": {
+        "active": {
+          "$description": "Component alias: button.danger.active.",
+          "$type": "color",
+          "$value": "{semantic.color.action.danger.active}"
+        },
+        "bg": {
+          "$description": "Component alias: button.danger.bg.",
+          "$type": "color",
+          "$value": "{semantic.color.action.danger.bg}"
+        },
+        "border": {
+          "$description": "Visible destructive control boundary",
+          "$type": "color",
+          "$value": "{semantic.color.action.danger.border}"
+        },
+        "fg": {
+          "$description": "Component alias: button.danger.fg.",
+          "$type": "color",
+          "$value": "{semantic.color.action.danger.fg}"
+        },
+        "hover": {
+          "$description": "Component alias: button.danger.hover.",
+          "$type": "color",
+          "$value": "{semantic.color.action.danger.hover}"
+        }
+      },
+      "disabled": {
+        "bg": {
+          "$description": "Component alias: button.disabled.bg.",
+          "$type": "color",
+          "$value": "{semantic.color.action.disabled.bg}"
+        },
+        "fg": {
+          "$description": "Component alias: button.disabled.fg.",
+          "$type": "color",
+          "$value": "{semantic.color.action.disabled.fg}"
+        }
+      },
+      "font-size": {
+        "$description": "Component alias: button.font-size.",
+        "$type": "dimension",
+        "$value": "{semantic.font.control}"
+      },
+      "font-weight": {
+        "$description": "Component alias: button.font-weight.",
+        "$type": "fontWeight",
+        "$value": "{semantic.font.weight.semibold}"
+      },
+      "ghost-active": {
+        "$description": "component button ghost-active",
+        "$type": "color",
+        "$value": "{semantic.color.action.ghost.active}"
+      },
+      "ghost-bg": {
+        "$description": "component button ghost-bg",
+        "$type": "color",
+        "$value": "{semantic.color.action.ghost.bg}"
+      },
+      "ghost-fg": {
+        "$description": "component button ghost-fg",
+        "$type": "color",
+        "$value": "{semantic.color.action.ghost.fg}"
+      },
+      "ghost-hover": {
+        "$description": "component button ghost-hover",
+        "$type": "color",
+        "$value": "{semantic.color.action.ghost.hover}"
+      },
+      "height": {
+        "$description": "Component alias: button.height.",
+        "$type": "dimension",
+        "$value": "{semantic.size.control-height}"
+      },
+      "padding-x": {
+        "$description": "Component alias: button.padding-x.",
+        "$type": "dimension",
+        "$value": "{semantic.space.control-padding-x}"
+      },
+      "primary": {
+        "active": {
+          "$description": "Component alias: button.primary.active.",
+          "$type": "color",
+          "$value": "{semantic.color.action.primary.active}"
+        },
+        "bg": {
+          "$description": "Component alias: button.primary.bg.",
+          "$type": "color",
+          "$value": "{semantic.color.action.primary.bg}"
+        },
+        "fg": {
+          "$description": "Component alias: button.primary.fg.",
+          "$type": "color",
+          "$value": "{semantic.color.action.primary.fg}"
+        },
+        "hover": {
+          "$description": "Component alias: button.primary.hover.",
+          "$type": "color",
+          "$value": "{semantic.color.action.primary.hover}"
+        }
+      },
+      "radius": {
+        "$description": "Component alias: button.radius.",
+        "$type": "dimension",
+        "$value": "{semantic.radius.control}"
+      },
+      "secondary": {
+        "active": {
+          "$description": "Component alias: button.secondary.active.",
+          "$type": "color",
+          "$value": "{semantic.color.action.secondary.active}"
+        },
+        "bg": {
+          "$description": "Component alias: button.secondary.bg.",
+          "$type": "color",
+          "$value": "{semantic.color.action.secondary.bg}"
+        },
+        "border": {
+          "$description": "Component alias: button.secondary.border.",
+          "$type": "color",
+          "$value": "{semantic.color.border.control}"
+        },
+        "fg": {
+          "$description": "Component alias: button.secondary.fg.",
+          "$type": "color",
+          "$value": "{semantic.color.action.secondary.fg}"
+        },
+        "hover": {
+          "$description": "Component alias: button.secondary.hover.",
+          "$type": "color",
+          "$value": "{semantic.color.action.secondary.hover}"
+        }
+      }
+    },
+    "card": {
+      "bg": {
+        "$description": "Component alias: card.bg.",
+        "$type": "color",
+        "$value": "{semantic.color.bg.surface}"
+      },
+      "border": {
+        "$description": "Component alias: card.border.",
+        "$type": "color",
+        "$value": "{semantic.color.border.divider}"
+      },
+      "padding": {
+        "$description": "Component alias: card.padding.",
+        "$type": "dimension",
+        "$value": "{semantic.space.card-padding}"
+      },
+      "radius": {
+        "$description": "Component alias: card.radius.",
+        "$type": "dimension",
+        "$value": "{semantic.radius.card}"
+      },
+      "shadow": {
+        "$description": "Component alias: card.shadow.",
+        "$type": "shadow",
+        "$value": "{semantic.shadow.sm}"
+      }
+    },
+    "dialog": {
+      "bg": {
+        "$description": "Component alias: dialog.bg.",
+        "$type": "color",
+        "$value": "{semantic.color.bg.surface}"
+      },
+      "radius": {
+        "$description": "Component alias: dialog.radius.",
+        "$type": "dimension",
+        "$value": "{semantic.radius.dialog}"
+      },
+      "shadow": {
+        "$description": "Component alias: dialog.shadow.",
+        "$type": "shadow",
+        "$value": "{semantic.shadow.lg}"
+      }
+    },
+    "focus": {
+      "inner": {
+        "$description": "component focus inner",
+        "$type": "color",
+        "$value": "{semantic.color.focus-inner}"
+      },
+      "offset": {
+        "$description": "Component alias: focus.offset.",
+        "$type": "dimension",
+        "$value": "{semantic.space.focus-offset}"
+      },
+      "outer": {
+        "$description": "component focus outer",
+        "$type": "color",
+        "$value": "{semantic.color.focus-outer}"
+      },
+      "ring": {
+        "$description": "Component alias: focus.ring.",
+        "$type": "color",
+        "$value": "{semantic.color.focus.ring}"
+      },
+      "width": {
+        "$description": "Component alias: focus.width.",
+        "$type": "dimension",
+        "$value": "{semantic.border.focus-width}"
+      }
+    },
+    "input": {
+      "bg": {
+        "$description": "Component alias: input.bg.",
+        "$type": "color",
+        "$value": "{semantic.color.bg.surface}"
+      },
+      "border": {
+        "$description": "Component alias: input.border.",
+        "$type": "color",
+        "$value": "{semantic.color.border.control}"
+      },
+      "disabled-bg": {
+        "$description": "component input disabled-bg",
+        "$type": "color",
+        "$value": "{semantic.color.input.disabled-bg}"
+      },
+      "disabled-fg": {
+        "$description": "component input disabled-fg",
+        "$type": "color",
+        "$value": "{semantic.color.input.disabled-fg}"
+      },
+      "error": {
+        "$description": "Component alias: input.error.",
+        "$type": "color",
+        "$value": "{semantic.color.status.danger.fg}"
+      },
+      "error-border": {
+        "$description": "Component alias: input.error-border.",
+        "$type": "color",
+        "$value": "{semantic.color.status.danger.border}"
+      },
+      "fg": {
+        "$description": "Component alias: input.fg.",
+        "$type": "color",
+        "$value": "{semantic.color.text.primary}"
+      },
+      "focus-border": {
+        "$description": "component input focus-border",
+        "$type": "color",
+        "$value": "{semantic.color.input.focus-border}"
+      },
+      "font-size": {
+        "$description": "Component alias: input.font-size.",
+        "$type": "dimension",
+        "$value": "{semantic.font.control}"
+      },
+      "height": {
+        "$description": "Component alias: input.height.",
+        "$type": "dimension",
+        "$value": "{semantic.size.control-height}"
+      },
+      "helper": {
+        "$description": "Component alias: input.helper.",
+        "$type": "color",
+        "$value": "{semantic.color.text.secondary}"
+      },
+      "padding-x": {
+        "$description": "Component alias: input.padding-x.",
+        "$type": "dimension",
+        "$value": "{semantic.space.control-padding-x}"
+      },
+      "placeholder": {
+        "$description": "Component alias: input.placeholder.",
+        "$type": "color",
+        "$value": "{semantic.color.text.muted}"
+      },
+      "radius": {
+        "$description": "Component alias: input.radius.",
+        "$type": "dimension",
+        "$value": "{semantic.radius.control}"
+      },
+      "readonly-bg": {
+        "$description": "component input readonly-bg",
+        "$type": "color",
+        "$value": "{semantic.color.input.readonly-bg}"
+      }
+    },
+    "table": {
+      "divider": {
+        "$description": "Component alias: table.divider.",
+        "$type": "color",
+        "$value": "{semantic.color.border.divider}"
+      },
+      "header-bg": {
+        "$description": "Component alias: table.header-bg.",
+        "$type": "color",
+        "$value": "{semantic.color.bg.subtle}"
+      },
+      "row-height": {
+        "$description": "Component alias: table.row-height.",
+        "$type": "dimension",
+        "$value": "{semantic.size.control-height}"
+      },
+      "selected-bg": {
+        "$description": "Component alias: table.selected-bg.",
+        "$type": "color",
+        "$value": "{semantic.color.selection.bg}"
+      },
+      "selected-fg": {
+        "$description": "Component alias: table.selected-fg.",
+        "$type": "color",
+        "$value": "{semantic.color.selection.fg}"
+      }
+    }
+  }
+}

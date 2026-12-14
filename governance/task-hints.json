@@ -1,0 +1,692 @@
+{
+  "groups": [
+    {
+      "id": "accessibility",
+      "keywords": {
+        "en": [
+          "accessibility",
+          "a11y",
+          "wcag",
+          "screen reader",
+          "keyboard navigation"
+        ],
+        "vi": [
+          "trợ năng",
+          "khả năng tiếp cận",
+          "trình đọc màn hình",
+          "điều hướng bàn phím"
+        ]
+      },
+      "targets": [
+        "A11Y-",
+        "FND-003",
+        "FRM-001",
+        "CMP-003",
+        "CMP-004",
+        "CMP-005"
+      ]
+    },
+    {
+      "id": "tokens",
+      "keywords": {
+        "en": [
+          "tokens",
+          "token",
+          "design tokens"
+        ],
+        "vi": [
+          "biến thiết kế"
+        ]
+      },
+      "targets": [
+        "FND-001",
+        "FND-002",
+        "FND-003",
+        "FND-004",
+        "FND-005",
+        "FND-007",
+        "GOV-002"
+      ]
+    },
+    {
+      "id": "theme",
+      "keywords": {
+        "en": [
+          "theme",
+          "theming",
+          "dark mode",
+          "light mode"
+        ],
+        "vi": [
+          "chế độ tối",
+          "chế độ sáng",
+          "giao diện tối"
+        ]
+      },
+      "targets": [
+        "FND-001",
+        "FND-002",
+        "FND-007",
+        "A11Y-001",
+        "BRD-"
+      ]
+    },
+    {
+      "id": "component",
+      "keywords": {
+        "en": [
+          "component",
+          "components",
+          "button",
+          "buttons"
+        ],
+        "vi": [
+          "thành phần",
+          "nút",
+          "nút bấm"
+        ]
+      },
+      "targets": [
+        "CMP-",
+        "A11Y-002",
+        "A11Y-005",
+        "FND-001",
+        "FND-003"
+      ]
+    },
+    {
+      "id": "form",
+      "keywords": {
+        "en": [
+          "form",
+          "forms",
+          "input field",
+          "form validation"
+        ],
+        "vi": [
+          "biểu mẫu",
+          "ô nhập",
+          "trường nhập",
+          "nhập liệu"
+        ]
+      },
+      "targets": [
+        "FRM-",
+        "A11Y-007",
+        "CMP-004",
+        "SEC-002"
+      ]
+    },
+    {
+      "id": "table",
+      "keywords": {
+        "en": [
+          "table",
+          "tables",
+          "data table",
+          "data grid",
+          "datagrid"
+        ],
+        "vi": [
+          "bảng dữ liệu",
+          "lưới dữ liệu"
+        ]
+      },
+      "targets": [
+        "TBL-",
+        "ENT-",
+        "RSP-001",
+        "A11Y-002"
+      ]
+    },
+    {
+      "id": "enterprise",
+      "keywords": {
+        "en": [
+          "enterprise",
+          "erp",
+          "crm",
+          "back office"
+        ],
+        "vi": [
+          "doanh nghiệp",
+          "quản trị doanh nghiệp"
+        ]
+      },
+      "targets": [
+        "ENT-",
+        "TBL-",
+        "DSH-",
+        "RTL-",
+        "OPS-",
+        "SEC-"
+      ]
+    },
+    {
+      "id": "banner",
+      "keywords": {
+        "en": [
+          "banner",
+          "hero"
+        ],
+        "vi": [
+          "biểu ngữ",
+          "ảnh bìa"
+        ]
+      },
+      "targets": [
+        "LND-",
+        "MED-",
+        "RSP-",
+        "PERF-003",
+        "A11Y-001"
+      ]
+    },
+    {
+      "id": "responsive",
+      "keywords": {
+        "en": [
+          "responsive",
+          "breakpoint",
+          "breakpoints"
+        ],
+        "vi": [
+          "giao diện đáp ứng",
+          "màn hình nhỏ"
+        ]
+      },
+      "targets": [
+        "RSP-",
+        "A11Y-004",
+        "CMP-007"
+      ]
+    },
+    {
+      "id": "ai",
+      "keywords": {
+        "en": [
+          "ai",
+          "llm",
+          "chatbot"
+        ],
+        "vi": [
+          "trí tuệ nhân tạo",
+          "trợ lý ảo"
+        ]
+      },
+      "targets": [
+        "AIU-",
+        "AIP-",
+        "SEC-001",
+        "SEC-003"
+      ]
+    },
+    {
+      "id": "commerce",
+      "keywords": {
+        "en": [
+          "commerce",
+          "ecommerce",
+          "checkout",
+          "shopping cart"
+        ],
+        "vi": [
+          "thương mại điện tử",
+          "giỏ hàng"
+        ]
+      },
+      "targets": [
+        "CBK-",
+        "ECM-",
+        "BKG-",
+        "SEC-002"
+      ]
+    },
+    {
+      "id": "booking",
+      "keywords": {
+        "en": [
+          "booking",
+          "reservation",
+          "appointment"
+        ],
+        "vi": [
+          "đặt chỗ",
+          "đặt lịch",
+          "đặt phòng"
+        ]
+      },
+      "targets": [
+        "CBK-",
+        "BKG-",
+        "FRM-",
+        "SEC-002"
+      ]
+    },
+    {
+      "id": "auth",
+      "keywords": {
+        "en": [
+          "auth",
+          "authentication",
+          "login",
+          "log in",
+          "sign in",
+          "sign up",
+          "password"
+        ],
+        "vi": [
+          "đăng nhập",
+          "đăng ký",
+          "mật khẩu",
+          "xác thực"
+        ]
+      },
+      "targets": [
+        "AUT-",
+        "SEC-001",
+        "SEC-004",
+        "A11Y-008"
+      ]
+    },
+    {
+      "id": "upload",
+      "keywords": {
+        "en": [
+          "upload",
+          "file upload"
+        ],
+        "vi": [
+          "tải lên",
+          "tải tệp"
+        ]
+      },
+      "targets": [
+        "UPL-",
+        "SEC-002",
+        "FDB-"
+      ]
+    },
+    {
+      "id": "notifications",
+      "keywords": {
+        "en": [
+          "notifications",
+          "notification",
+          "toast"
+        ],
+        "vi": [
+          "thông báo"
+        ]
+      },
+      "targets": [
+        "NTF-",
+        "CMP-005",
+        "A11Y-007"
+      ]
+    },
+    {
+      "id": "print",
+      "keywords": {
+        "en": [
+          "print",
+          "printing"
+        ],
+        "vi": [
+          "in ấn",
+          "bản in"
+        ]
+      },
+      "targets": [
+        "PRT-",
+        "CNT-001",
+        "REC-003"
+      ]
+    },
+    {
+      "id": "security",
+      "keywords": {
+        "en": [
+          "security",
+          "privacy"
+        ],
+        "vi": [
+          "bảo mật",
+          "quyền riêng tư"
+        ]
+      },
+      "targets": [
+        "SEC-",
+        "AUT-",
+        "OPS-002",
+        "AIU-003"
+      ]
+    },
+    {
+      "id": "performance",
+      "keywords": {
+        "en": [
+          "performance",
+          "web vitals",
+          "core web vitals"
+        ],
+        "vi": [
+          "hiệu năng",
+          "tốc độ tải"
+        ]
+      },
+      "targets": [
+        "PERF-",
+        "RSP-004",
+        "MED-"
+      ]
+    },
+    {
+      "id": "build",
+      "keywords": {
+        "en": [
+          "build",
+          "implement"
+        ],
+        "vi": [
+          "xây dựng",
+          "dựng giao diện"
+        ]
+      },
+      "targets": [
+        "FND-",
+        "CMP-",
+        "INT-",
+        "FDB-",
+        "A11Y-002",
+        "A11Y-005"
+      ]
+    },
+    {
+      "id": "design",
+      "keywords": {
+        "en": [
+          "design",
+          "wireframe"
+        ],
+        "vi": [
+          "thiết kế"
+        ]
+      },
+      "targets": [
+        "UXR-",
+        "NAV-",
+        "INT-",
+        "CNT-",
+        "FDB-001",
+        "FND-002",
+        "FND-004"
+      ]
+    },
+    {
+      "id": "fix",
+      "keywords": {
+        "en": [
+          "fix",
+          "bugfix"
+        ],
+        "vi": [
+          "sửa lỗi"
+        ]
+      },
+      "targets": [
+        "AGR-002",
+        "EXC-001",
+        "EXC-003",
+        "GOV-002",
+        "FND-001",
+        "CMP-001"
+      ]
+    },
+    {
+      "id": "review",
+      "keywords": {
+        "en": [
+          "review",
+          "audit"
+        ],
+        "vi": [
+          "rà soát",
+          "đánh giá"
+        ]
+      },
+      "targets": [
+        "GOV-004",
+        "A11Y-010",
+        "AGR-002",
+        "EXC-"
+      ]
+    },
+    {
+      "id": "verify",
+      "keywords": {
+        "en": [
+          "verify",
+          "verification"
+        ],
+        "vi": [
+          "kiểm chứng",
+          "xác minh"
+        ]
+      },
+      "targets": [
+        "AGR-002",
+        "A11Y-010",
+        "EXC-003",
+        "GOV-004"
+      ]
+    },
+    {
+      "id": "setup",
+      "keywords": {
+        "en": [
+          "setup",
+          "context",
+          "help"
+        ],
+        "vi": [
+          "cài đặt",
+          "ngữ cảnh",
+          "trợ giúp"
+        ]
+      },
+      "targets": [
+        "AGR-001",
+        "GOV-001",
+        "GOV-003"
+      ]
+    },
+    {
+      "id": "migrate",
+      "keywords": {
+        "en": [
+          "migrate",
+          "migration",
+          "upgrade"
+        ],
+        "vi": [
+          "di chuyển phiên bản",
+          "nâng cấp"
+        ]
+      },
+      "targets": [
+        "GOV-001",
+        "GOV-002",
+        "GOV-003"
+      ]
+    },
+    {
+      "id": "landing",
+      "keywords": {
+        "en": [
+          "landing page",
+          "landing"
+        ],
+        "vi": [
+          "trang đích",
+          "trang giới thiệu"
+        ]
+      },
+      "targets": [
+        "LND-",
+        "MED-",
+        "PERF-",
+        "CNT-"
+      ]
+    },
+    {
+      "id": "dashboard",
+      "keywords": {
+        "en": [
+          "dashboard",
+          "kpi",
+          "chart",
+          "charts"
+        ],
+        "vi": [
+          "bảng điều khiển",
+          "biểu đồ",
+          "chỉ số"
+        ]
+      },
+      "targets": [
+        "DSH-",
+        "CNT-001",
+        "REC-003"
+      ]
+    },
+    {
+      "id": "navigation",
+      "keywords": {
+        "en": [
+          "navigation bar",
+          "navbar",
+          "menu",
+          "sidebar",
+          "breadcrumb",
+          "search",
+          "filter",
+          "filters"
+        ],
+        "vi": [
+          "thanh điều hướng",
+          "thanh bên",
+          "tìm kiếm",
+          "bộ lọc"
+        ]
+      },
+      "targets": [
+        "NAV-",
+        "A11Y-002"
+      ]
+    },
+    {
+      "id": "data-exchange",
+      "keywords": {
+        "en": [
+          "import",
+          "export",
+          "csv"
+        ],
+        "vi": [
+          "nhập dữ liệu",
+          "xuất dữ liệu",
+          "tệp csv"
+        ]
+      },
+      "targets": [
+        "OPS-",
+        "TBL-004",
+        "SEC-001"
+      ]
+    },
+    {
+      "id": "pos",
+      "keywords": {
+        "en": [
+          "pos",
+          "point of sale",
+          "cashier",
+          "barcode"
+        ],
+        "vi": [
+          "bán hàng tại quầy",
+          "thu ngân",
+          "mã vạch"
+        ]
+      },
+      "targets": [
+        "POS-",
+        "NAT-",
+        "CBK-001",
+        "A11Y-003",
+        "REC-001"
+      ]
+    },
+    {
+      "id": "overlay",
+      "keywords": {
+        "en": [
+          "dialog",
+          "modal",
+          "drawer",
+          "tooltip"
+        ],
+        "vi": [
+          "hộp thoại",
+          "cửa sổ bật lên"
+        ]
+      },
+      "targets": [
+        "A11Y-006",
+        "CMP-005",
+        "FND-006"
+      ]
+    },
+    {
+      "id": "states",
+      "keywords": {
+        "en": [
+          "empty state",
+          "loading state",
+          "error state"
+        ],
+        "vi": [
+          "trạng thái rỗng",
+          "trạng thái lỗi"
+        ]
+      },
+      "targets": [
+        "FDB-",
+        "INT-001"
+      ]
+    },
+    {
+      "id": "offline",
+      "keywords": {
+        "en": [
+          "offline",
+          "sync"
+        ],
+        "vi": [
+          "ngoại tuyến",
+          "mất mạng",
+          "đồng bộ"
+        ]
+      },
+      "targets": [
+        "REC-001",
+        "RTL-001",
+        "RTL-002",
+        "FDB-001",
+        "SEC-005"
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uxui-engineering.local/schemas/lock.schema.json",
+  "title": "UXUI Project Lock (.uxui/lock.json), schemaVersion 2",
+  "description": "Owned by uxui_cli.frameworkdata (AD-20, AD-22). runtimeDigest is the Pin: SHA-256 of the canonical Artifact manifest (version and path -> hash only). manifestSha256 is the SHA-256 of the Runtime's MANIFEST.json bytes, kept so alpha.1 readers still check the Runtime; it is not the Pin.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "runtimeVersion",
+    "runtimeApiVersion",
+    "originRepo",
+    "releaseTag",
+    "commitSha",
+    "channel",
+    "assetName",
+    "assetSha256",
+    "manifestSha256",
+    "runtimeDigest",
+    "configSchemaVersion",
+    "adapters"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "runtimeVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$" },
+    "runtimeApiVersion": { "type": "integer", "minimum": 1 },
+    "originRepo": { "type": "string", "minLength": 1 },
+    "releaseTag": { "type": "string", "minLength": 1 },
+    "commitSha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{7,40}$", "description": "Story 2.10a: the commit the Artifact manifest names; null when it names none (never read from git)." },
+    "channel": { "enum": ["stable", "preview", "dev"] },
+    "assetName": { "type": "string", "minLength": 1 },
+    "assetSha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$", "description": "Story 2.10a: SHA-256 of the Release artifact; null for a Runtime from the CLI install's payload." },
+    "manifestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "runtimeDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "configSchemaVersion": { "enum": [1, 2] },
+    "runtimeTrust": { "const": "untrusted-allowed", "description": "Story 2.10b (AD-4): present only when --allow-untrusted-runtime installed a Runtime the Trust catalog does not list; verify stays BLOCKED until the Runtime is replaced." },
+    "tokensExports": {
+      "type": "array",
+      "description": "Story 6.8 (FR-23, AD-6, AD-8): the files `uxui tokens export` wrote, one per format: format and project-relative output path. A Lock without it (older Lock) records no export.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["format", "path"],
+        "properties": {
+          "format": { "enum": ["tailwind-v3", "tailwind-v4", "ts"] },
+          "path": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*//)(?!.*/$)(?!(?:.*/)?\\.\\.?(?:/|$))[^\\u0000]+$" }
+        }
+      }
+    },
+    "adapters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["version", "mode"],
+        "properties": {
+          "version": { "type": "string", "minLength": 1 },
+          "mode": { "enum": ["project", "native"] }
+        }
+      }
+    }
+  }
+}

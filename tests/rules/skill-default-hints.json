@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "skills": {
+    "uxui-accessibility": ["A11Y"],
+    "uxui-ai": ["AIP", "AIU"],
+    "uxui-audit": ["A11Y", "AGR", "EXC"],
+    "uxui-banner": ["LND", "MED"],
+    "uxui-build": ["A11Y", "CMP", "FND"],
+    "uxui-component": ["CMP"],
+    "uxui-context": ["AGR", "GOV"],
+    "uxui-design": ["CNT", "INT", "NAV"],
+    "uxui-enterprise": ["ENT", "TBL"],
+    "uxui-fix": ["AGR", "EXC"],
+    "uxui-help": ["AGR", "GOV"],
+    "uxui-migrate": ["GOV"],
+    "uxui-responsive": ["RSP"],
+    "uxui-review": ["A11Y", "AGR", "EXC"],
+    "uxui-setup": ["AGR", "GOV"],
+    "uxui-theme": ["BRD", "FND"],
+    "uxui-tokens": ["FND"],
+    "uxui-verify": ["A11Y", "AGR"]
+  }
+}

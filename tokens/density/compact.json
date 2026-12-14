@@ -1,0 +1,55 @@
+{
+  "semantic": {
+    "size": {
+      "control-height": {
+        "$type": "dimension",
+        "$value": "{primitive.size.36}",
+        "$description": "Compact density override: size.control-height."
+      },
+      "control-small": {
+        "$type": "dimension",
+        "$value": "{primitive.size.32}",
+        "$description": "Compact density override: size.control-small."
+      },
+      "control-large": {
+        "$type": "dimension",
+        "$value": "{primitive.size.44}",
+        "$description": "Compact density override: size.control-large."
+      },
+      "hit-target": {
+        "$type": "dimension",
+        "$value": "{primitive.size.32}",
+        "$description": "Compact density override: size.hit-target."
+      }
+    },
+    "font": {
+      "body": {
+        "$type": "dimension",
+        "$value": "{primitive.font.size.14}",
+        "$description": "Compact density override: font.body."
+      },
+      "control": {
+        "$type": "dimension",
+        "$value": "{primitive.font.size.14}",
+        "$description": "Compact density override: font.control."
+      }
+    },
+    "space": {
+      "control-padding-x": {
+        "$type": "dimension",
+        "$value": "{primitive.space.12}",
+        "$description": "Compact density override: space.control-padding-x."
+      },
+      "card-padding": {
+        "$type": "dimension",
+        "$value": "{primitive.space.12}",
+        "$description": "Compact density override: space.card-padding."
+      },
+      "stack-gap": {
+        "$type": "dimension",
+        "$value": "{primitive.space.12}",
+        "$description": "Compact density override: space.stack-gap."
+      }
+    }
+  }
+}

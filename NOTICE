@@ -1,0 +1,12 @@
+UXUI Engineering Framework
+Copyright 2026 UXUI Framework Maintainer
+
+Third-party material (not under the Apache License 2.0)
+
+Portions of testing/wcag-criteria.json and testing/accessibility-checklist.md (WCAG 2.2 success criterion
+numbers, titles and conformance levels) are copied from Web Content Accessibility Guidelines (WCAG) 2.2,
+W3C Recommendation 12 December 2024, https://www.w3.org/TR/2024/REC-WCAG22-20241212/
+Status of that document: W3C Recommendation.
+Copyright © 2020-2024 World Wide Web Consortium. W3C® liability, trademark and document use rules apply.
+These portions are used under the W3C Document License, https://www.w3.org/copyright/document-license-2023/
+and not under the Apache License 2.0.

@@ -1,0 +1,16 @@
+# Story 1.9a (FR-20; audit TP-10): keep the SHA-pinned actions of .github/workflows/ current.
+# Dependabot rewrites both the commit SHA and the trailing tag comment. templates/ci/uxui-verify.yml is not
+# scanned (it is not a workflow of this repo); tests/test_ci_workflows.py fails until its pins equal the
+# workflows' pins, so a bump is copied there in the same pull request.
+# Weekly and grouped into one pull request: each Dependabot PR spends Actions minutes (GitHub Free).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns:
+          - "*"

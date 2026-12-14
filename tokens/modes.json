@@ -1,0 +1,15 @@
+{
+  "brand": {
+    "default": null,
+    "emerald": "brands/emerald.json"
+  },
+  "density": {
+    "comfortable": null,
+    "compact": "density/compact.json",
+    "touch": "density/touch.json"
+  },
+  "theme": {
+    "dark": "themes/dark.json",
+    "light": null
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "absentProfiles": [
+    "ecommerce"
+  ],
+  "expectedProfiles": [],
+  "manifests": {
+    ".": {
+      "name": "root",
+      "private": true,
+      "workspaces": [
+        "apps/*"
+      ]
+    },
+    "apps/app": {
+      "dependencies": {
+        "react": "^19.0.0",
+        "stripe": "1.0.0"
+      },
+      "name": "app"
+    }
+  },
+  "note": "server Stripe SDK and a cart component outside a route",
+  "paths": [
+    "apps/app/src/main.tsx",
+    "apps/app/src/components/cart/CartIcon.tsx"
+  ],
+  "sourceRoots": [
+    "apps/app/src"
+  ],
+  "workspacePatterns": [
+    "apps/*"
+  ]
+}

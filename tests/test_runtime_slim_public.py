@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from tests.test_runtime_slim_alpha1 import (EXPECTED_BUNDLE_KEYS, REFERENCE_CONSUMERS, ROOT, RUNTIME_TRUST_KEY,
-                                            TRUST_AFTER_INIT, TRUST_WITHOUT_LOCK, VENDOR_RUNTIME, _init, _tokens_result)
+                                            VENDOR_RUNTIME, _expected_trust, _init, _tokens_result)
 
 
 @pytest.mark.parametrize("installed", [False, True], ids=["shipped", "after-init"])
@@ -25,5 +25,5 @@ def test_uxui_tokens_of_this_checkout_without_the_bundle_file(tmp_path: Path, co
         assert (project / VENDOR_RUNTIME).is_dir()
         assert not (project / VENDOR_RUNTIME / "tokens/tokens.bundle.json").exists()
     story = _tokens_result(project, None)
-    assert story.pop(RUNTIME_TRUST_KEY) == (TRUST_AFTER_INIT if installed else TRUST_WITHOUT_LOCK)
+    assert story.pop(RUNTIME_TRUST_KEY) == _expected_trust(project, installed)
     assert story["bundleKeys"] == EXPECTED_BUNDLE_KEYS

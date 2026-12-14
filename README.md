@@ -1,8 +1,8 @@
-# UXUI Engineering Framework v4 (`4.0.0-alpha.2`)
+# UXUI Engineering Framework v4 (`4.0.0-alpha.3`)
 
 Agent-native, deterministic UX/UI engineering framework upgraded directly from Universal UX/UI Rulebook `v3.0.0-rc.1`. Install once, initialize any repository without overwriting existing files, discover 18 portable skills across coding agents, verify deterministically without an AI model, and optionally connect via a strictly **read-only local MCP server** (per-repo or global).
 
-> **Status:** Private Alpha. CLI and package version `4.0.0-alpha.2` (R1, prepared, not published); the R2 changes are unreleased (see [CHANGELOG.md](CHANGELOG.md), `[Unreleased]`). Proposed location: `<owner>/uxui-engineering` · CI: `.github/workflows/verify.yml` (`ubuntu-latest` on pull requests; `ubuntu-latest`, `macos-latest`, `windows-latest` × Python `3.11` & `3.13` on `main`). Not publicly published.
+> **Status:** Public source, alpha pilot candidate. CLI and package version `4.0.0-alpha.3` (R2, see [CHANGELOG.md](CHANGELOG.md), `[Unreleased]`). This checkout is not a published package or production release. CI: `.github/workflows/verify.yml` (`ubuntu-latest` on pull requests; `ubuntu-latest`, `macos-latest`, `windows-latest` × Python `3.11` & `3.13` on `main`).
 
 ---
 
@@ -11,8 +11,8 @@ Agent-native, deterministic UX/UI engineering framework upgraded directly from U
 Requires **Python 3.11+** (Linux, macOS, or Windows).
 
 ```bash
-git clone https://github.com/<owner>/uxui-engineering.git
-cd uxui-engineering
+git clone https://github.com/DKHoa2509/uxui-engineering-public.git
+cd uxui-engineering-public
 
 # Option A: using uv (recommended, fastest)
 uv venv --python 3.13 .venv
@@ -140,15 +140,15 @@ uxui verify --scope staged
 # (exit 3, NOT_A_FRAMEWORK_CHECKOUT).
 # The release wheel is built from the git export of HEAD, never from the checkout (needs build==1.2.2,
 # setuptools==80.9.0); `--wheel` checks every wheel file against the commit and adds it to SHA256SUMS.txt.
-WHEEL="$(python tools/build_release_wheel.py --version 4.0.0-alpha.2 --out dist/wheel-4.0.0-alpha.2)"
-$UXUI release build --version 4.0.0-alpha.2 --wheel "$WHEEL" --out dist/v4.0.0-alpha.2 --json
+WHEEL="$(python tools/build_release_wheel.py --version 4.0.0-alpha.3 --out dist/wheel-4.0.0-alpha.3)"
+$UXUI release build --version 4.0.0-alpha.3 --wheel "$WHEEL" --out dist/v4.0.0-alpha.3 --json
 
 # Dry-run & apply verified upgrade (preserves local brands, exceptions & customer files)
-$UXUI update --project /path/to/your-repo --to 4.0.0-alpha.2 \
-  --artifact dist/v4.0.0-alpha.2/uxui-engineering-4.0.0-alpha.2-consumer.zip \
+$UXUI update --project /path/to/your-repo --to 4.0.0-alpha.3 \
+  --artifact dist/v4.0.0-alpha.3/uxui-engineering-4.0.0-alpha.3-consumer.zip \
   --sha256 <SHA256> --dry-run --json
-$UXUI update --project /path/to/your-repo --to 4.0.0-alpha.2 \
-  --artifact dist/v4.0.0-alpha.2/uxui-engineering-4.0.0-alpha.2-consumer.zip \
+$UXUI update --project /path/to/your-repo --to 4.0.0-alpha.3 \
+  --artifact dist/v4.0.0-alpha.3/uxui-engineering-4.0.0-alpha.3-consumer.zip \
   --sha256 <SHA256> --apply --json
 
 # Roll back to a retained prior release (refuses to overwrite newer customer config edits)

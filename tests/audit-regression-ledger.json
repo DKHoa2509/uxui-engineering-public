@@ -1391,6 +1391,7 @@
       "severity": "low",
       "status": "open",
       "tests": [
+        "tests/test_line_endings.py::test_tp17_batches_keep_every_path_within_the_windows_command_limit",
         "tests/test_line_endings.py::test_tp17_gitattributes_forces_lf_and_marks_binaries",
         "tests/test_line_endings.py::test_tp17_checked_out_text_files_match_git_blob_hashes"
       ],

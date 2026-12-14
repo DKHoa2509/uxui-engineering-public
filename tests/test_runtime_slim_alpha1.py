@@ -20,7 +20,7 @@ from typing import Any
 
 import pytest
 
-from tests.conftest import _make_sample_web_repo
+from tests.conftest import TRUST_CATALOG_REL, _make_sample_web_repo
 from tests.generated.workspace import is_git_checkout
 from tests.ledger.cli import run_cli
 from tests.ledger.constants import BASELINE_COMMIT
@@ -34,8 +34,8 @@ VENDOR_RUNTIME = "vendor/rulebook"
 # Fields of the `uxui_tokens` result that name where or how trusted the data was, not what it is.
 RUNTIME_ROOT_KEY, RUNTIME_TRUST_KEY = "runtimeRoot", "runtimeTrust"
 EXPECTED_BUNDLE_KEYS = ["axes", "format", "modes", "version"]
-# Trust level per fixture state on this checkout (Story 4.4): no Lock reads the CLI's own payload.
-TRUST_WITHOUT_LOCK, TRUST_AFTER_INIT = "cli-bundled", "local-dev"
+# AD-4: the exact reviewed R2 payload is catalog-trusted, not any build with the same version.
+R2_PIN = ("4.0.0-alpha.3", "fca6a4e056b3c72be64830d0f545fda2b1857c561536876ce7124a6bb47d2fd2")
 INITIALIZE = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
               "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}}
 TOKENS_CALL = {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "uxui_tokens", "arguments": {}}}
@@ -47,6 +47,28 @@ needs_git = pytest.mark.skipif(not is_git_checkout(), reason="needs a git checko
 @pytest.fixture(scope="module")
 def alpha1_code(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return code_root_at(BASELINE_COMMIT, tmp_path_factory.mktemp("code-alpha1"))
+
+
+def _expected_trust(project: Path, installed: bool) -> str:
+    """Check the fixture independently of the CLI's trust function, catalog loader and MCP response."""
+    lock = project / ".uxui/lock.json"
+    if not installed:
+        assert not lock.exists()
+        return "cli-bundled"
+    # Only the exact payload supplied by this CLI may be local-dev. A modified install is neither.
+    payload = json.loads((ROOT / "uxui_cli/_data/artifact-manifest.json").read_bytes())
+    files = {rel: hashlib.sha256((project / VENDOR_RUNTIME / rel).read_bytes()).hexdigest() for rel in payload["files"]}
+    assert files == payload["files"]
+    doc = {"version": payload["version"], "files": files}
+    digest = hashlib.sha256((json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()).hexdigest()
+    pin = json.loads(lock.read_bytes())
+    assert (pin["runtimeVersion"], pin["runtimeDigest"]) == (payload["version"], digest)
+    rows = json.loads((ROOT / TRUST_CATALOG_REL).read_bytes())["runtimes"]
+    listed = [(row["version"], row["runtimeDigest"]) for row in rows]
+    if payload["version"] == R2_PIN[0]:
+        assert [entry for entry in listed if entry[0] == R2_PIN[0]] == [R2_PIN]
+        return "catalog" if digest == R2_PIN[1] else "local-dev"
+    return "catalog" if (payload["version"], digest) in listed else "local-dev"
 
 
 def _tokens_result(project: Path, code_root: Path | None) -> dict[str, Any]:
@@ -87,7 +109,7 @@ def test_uxui_tokens_equals_alpha1_without_the_bundle_file(
     story = results["story"]
     if installed:
         assert not (tmp_path / "story" / consumer / VENDOR_RUNTIME / "tokens/tokens.bundle.json").exists()
-    assert story.pop(RUNTIME_TRUST_KEY) == (TRUST_AFTER_INIT if installed else TRUST_WITHOUT_LOCK)
+    assert story.pop(RUNTIME_TRUST_KEY) == _expected_trust(tmp_path / "story" / consumer, installed)
     assert RUNTIME_TRUST_KEY not in results["alpha1"]
     assert story["bundleKeys"] == EXPECTED_BUNDLE_KEYS
     rest = {side: {k: v for k, v in r.items() if k != RUNTIME_ROOT_KEY} for side, r in results.items()}

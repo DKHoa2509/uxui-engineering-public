@@ -3,7 +3,7 @@ name: uxui-audit
 description: "Audit an existing screen, feature or repository for UX/UI issues with evidence-backed findings and a prioritized remediation plan. Use when the user asks for a UX/UI audit of existing UI. Do not use to modify application code, review a single diff or audit backend code."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.2"
+  version: "4.0.0-alpha.3"
   release: "alpha"
   mode: "read-only"
   defaultTaskHint: "audit"

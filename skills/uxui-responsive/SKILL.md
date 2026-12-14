@@ -3,7 +3,7 @@ name: uxui-responsive
 description: "Design, implement or verify responsive layouts: 320px–1440px reflow, 200% text resize, safe areas and local horizontal scroll regions without page-level overflow. Use when the task is about responsive layout or reflow. Do not use for backend work or non-layout visual changes."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.2"
+  version: "4.0.0-alpha.3"
   release: "beta"
   mode: "write"
   defaultTaskHint: "responsive"

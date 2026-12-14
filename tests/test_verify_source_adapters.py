@@ -168,7 +168,8 @@ def test_story_6_2_standalone_svg_is_an_asset_counted_in_svg_asset_count(
     assert list((repo / "vendor" / "rulebook").rglob("*.svg")), "fixture: the Runtime ships SVG images"
     _write(repo, "src/icon.svg", SVG_RED)
     code, env = _verify_trusting(capsys, catalog, repo, "--release")
-    assert (code, env["status"], env["certifiesFullRepo"], env["svgAssetCount"]) == (0, "PASS", True, 1), env
+    assert (code, env["status"]) == (0, "PASS"), env
+    assert (env["certifiesFullRepo"], env["svgAssetCount"]) == (True, 1), env
     assert "src/icon.svg" not in env["checkedFiles"] and "src/icon.svg" not in _unsupported(env)
     # Counted on the whole project, whatever the scope keys say, in every scope; the suffix is case-insensitive.
     _write(repo, "assets/Logo.SVG", SVG_RED)
@@ -184,11 +185,14 @@ def _release_repo_with_runtime_svg(enterprise: Path, tmp_path: Path) -> tuple[Pa
     adds one to keep the case "the Runtime's own images are not project files" covered."""
     staged = Path(shutil.copytree(enterprise, tmp_path / "staged"))
     vendor = staged / "vendor" / "rulebook"
-    _write(staged, "vendor/rulebook/images/fixture.svg", SVG_RED)
+    # The manifest pins bytes. Default Windows text writes would turn the hashed LF into CRLF.
+    svg = SVG_RED.encode("utf-8")
+    (vendor / "images").mkdir(exist_ok=True)
+    (vendor / "images/fixture.svg").write_bytes(svg)
     manifest = json.loads((vendor / "MANIFEST.json").read_text(encoding="utf-8"))
-    files = {**manifest["files"], "images/fixture.svg": hashlib.sha256(SVG_RED.encode("utf-8")).hexdigest()}
+    files = {**manifest["files"], "images/fixture.svg": hashlib.sha256(svg).hexdigest()}
     manifest["files"] = dict(sorted(files.items()))
-    (vendor / "MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (vendor / "MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     repo = release_repo(staged, tmp_path / "r")
     digest = installed_runtime_digest(repo / "vendor" / "rulebook")
     return repo, bundled_trust_catalog().extended({digest: str(manifest["version"])})

@@ -12,9 +12,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import random
 import subprocess
 import sys
+from dataclasses import replace
 from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -25,16 +27,46 @@ from uxui_cli.config import Placer, app_scopes, generated_roots, glob_matches, p
 from uxui_cli.frameworkdata import VENDOR_RUNTIME_REL, in_project_runtime_dir
 from uxui_cli.kernel import UxuiError
 from uxui_cli.verify import (BASELINE_INVALID, BASELINE_MAX_BYTES, BASELINE_VERDICT_PREFIX, BLOB_MAX_BYTES,
-                             BLOB_PREFIX, HASH_LEN, RACY_WINDOW_NS, BaselineEntry, baseline_of_bytes, baseline_text,
-                             cached_blob, graph_key, issue_fingerprint, keep_blob, open_cache, open_graph_memo,
-                             open_specifiers, seal, unseal)
+                             BLOB_PREFIX, CACHE_WARNING_PREFIX, HASH_LEN, RACY_WINDOW_NS, BaselineEntry,
+                             baseline_of_bytes, baseline_text, cached_blob, graph_key, issue_fingerprint, keep_blob,
+                             open_cache, open_graph_memo, open_specifiers, seal, unseal)
 
+NO_OWNER_WARNING = CACHE_WARNING_PREFIX + "file ownership cannot be checked on this platform"
 NOW_NS = 10**18
 OLD_SIG = (1, 2, 3, NOW_NS - 10 * RACY_WINDOW_NS, NOW_NS - 10 * RACY_WINDOW_NS)
 RACY_SIG = (1, 2, 3, NOW_NS - 10 * RACY_WINDOW_NS, NOW_NS - RACY_WINDOW_NS // 2)
 KEY = "tsx:sha256-" + "0" * 64
 FUZZ_ROUNDS = 20_000
 SCHEMA_CHECK_MODULE = "uxui_cli.verify.baseline.load"  # where `load_baseline` finds `schema_errors` (patched by name)
+
+
+def _entry_cache(tmp_path: Path) -> Any:
+    """Exercise real entry persistence independently of the platform's directory trust policy."""
+    cache = open_cache()
+    if getattr(os, "getuid", None) is not None:
+        assert cache.on and cache.warning is None  # never mask a failed POSIX permission check
+        return cache
+    assert cache.path is None and cache.warning == NO_OWNER_WARNING
+    # Windows: only these low-level tests supply their own fresh, synthetic data store.
+    # Do not patch the factory used by verify, workers, or the benchmark subprocesses.
+    store = tmp_path / "entries"
+    store.mkdir(mode=0o700)
+    return replace(cache, path=store, warning=None)
+
+
+def test_unverifiable_owner_disables_cache_without_file_io(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def unexpected_io(*args: Any, **kwargs: Any) -> None:
+        pytest.fail("an unverified cache must not create, read or write entries")
+
+    with monkeypatch.context() as patch:
+        patch.delattr(os, "getuid", raising=False)  # exercise the Windows policy on every runner
+        patch.setattr(Path, "mkdir", unexpected_io)
+        patch.setattr(os, "open", unexpected_io)
+        cache = open_cache(tmp_path)
+        assert not cache.on and cache.path is None and cache.warning == NO_OWNER_WARNING
+        cache.put(KEY, {"untrusted": True})
+        assert cache.get(KEY) is None
+    assert not list(tmp_path.iterdir())
 
 
 def _reference_match(parts: tuple[str, ...], pats: tuple[str, ...]) -> bool:
@@ -60,7 +92,7 @@ def test_sealed_document_round_trips_and_any_damage_is_a_miss() -> None:
 
 
 def test_specifier_bundle_is_keyed_checked_and_racy_signatures_are_not_kept(tmp_path: Path) -> None:
-    cache = open_cache()
+    cache = _entry_cache(tmp_path)
     store = open_specifiers(cache, tmp_path, "disk")
     store.record(KEY, ("./a",), "src/A.tsx", OLD_SIG, NOW_NS)
     store.record(KEY, ("./a",), "src/B.tsx", RACY_SIG, NOW_NS)
@@ -80,7 +112,7 @@ def test_specifier_bundle_is_keyed_checked_and_racy_signatures_are_not_kept(tmp_
 
 
 def test_graph_memo_answers_only_its_own_key(tmp_path: Path) -> None:
-    cache = open_cache()
+    cache = _entry_cache(tmp_path)
     memo = open_graph_memo(cache, tmp_path, "disk")
     key = graph_key([["src/A.tsx"], [], [["src/A.tsx", ["./b"]]]])
     memo.put(key, {"src/A.tsx": ("src/b.ts",)})
@@ -96,7 +128,7 @@ def test_graph_memo_answers_only_its_own_key(tmp_path: Path) -> None:
 
 
 def test_blob_entry_is_used_only_when_its_git_id_matches(tmp_path: Path) -> None:
-    cache = open_cache()
+    cache = _entry_cache(tmp_path)
     data = b"export const a = 1;\n"
     oid = subprocess.run(["git", "hash-object", "--stdin"], input=data, capture_output=True, check=True,
                          cwd=tmp_path).stdout.decode("ascii").strip()
@@ -115,7 +147,7 @@ def test_blob_cache_keeps_an_index_blob_as_large_as_the_largest_baseline(tmp_pat
     """Story 7.6: the target repo's Baseline (~43 MB) is read from the index in a staged run; it must be kept, or a
     repeat staged run reads it from git again and never reaches `warm`."""
     assert BLOB_MAX_BYTES == BASELINE_MAX_BYTES
-    cache = open_cache()
+    cache = _entry_cache(tmp_path)
     data = b"x" * (17 * 1024 * 1024)  # over the 16 MiB cap of a JSON cache entry
     oid = subprocess.run(["git", "hash-object", "--stdin"], input=data, capture_output=True, check=True,
                          cwd=tmp_path).stdout.decode("ascii").strip()
@@ -129,8 +161,9 @@ def _baseline_bytes(snippet: str) -> bytes:
     return baseline_text([entry]).encode("utf-8")
 
 
-def test_baseline_verdict_skips_checks_only_for_the_same_valid_bytes(monkeypatch: pytest.MonkeyPatch) -> None:
-    cache = open_cache()
+def test_baseline_verdict_skips_checks_only_for_the_same_valid_bytes(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    cache = _entry_cache(tmp_path)
     calls: list[int] = []
     real = sys.modules[SCHEMA_CHECK_MODULE].schema_errors
 

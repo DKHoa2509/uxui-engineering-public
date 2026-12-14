@@ -54,11 +54,17 @@ def test_ac_tr21_benchmark_runs_on_a_tiny_project(tmp_path: Path) -> None:
     assert [n for n, _c, runs in names[2:] if runs == SMOKE_RUNS] == ["changed-100", "changed-20", "staged-20", "status"]
     # Story 7.6a: `changed`/`staged` with 20 files once on an empty cache too; every verify run prints `cache.state`.
     assert names[5:7] == [("changed-20", "cold", 1), ("staged-20", "cold", 1)]
+    # Setup labels describe the attempted cache reuse; the Envelope reports what was actually safe to use.
     states = {(m["name"], m["cache"]): m["cacheStates"] for m in result["measures"]}
-    assert states[("full", "cold")] == ["cold"] and states[("full", "warm")] == ["warm"]
-    assert states[("changed-20", "cold")] == ["cold"] and states[("staged-20", "cold")] == ["cold"]
-    for name in ("changed-100", "changed-20", "staged-20"):  # the edited files are misses, the rest reused
-        assert set(states[(name, "warm")]) == {"partial"}, states
+    if getattr(os, "getuid", None) is None:  # AD-21: no owner check (Windows), no cache, even on repeat runs.
+        for name, setup, runs in names[:-1]:
+            assert states[(name, setup)] == ["off"] * runs, states
+    else:
+        assert states[("full", "cold")] == ["cold"] and states[("full", "warm")] == ["warm"]
+        assert states[("changed-20", "cold")] == ["cold"] and states[("staged-20", "cold")] == ["cold"]
+        for name in ("changed-100", "changed-20", "staged-20"):  # the edited files are misses, the rest reused
+            assert states[(name, "warm")] == ["partial"] * SMOKE_RUNS, states
+    assert states[("status", "n/a")] == []
     assert {"cores", "python", "os", "runner"} <= set(result["machine"])
     verify_statuses = {s.split("/")[0] for m in result["measures"][:-1] for s in m["statuses"]}
     assert verify_statuses == {"FAIL"}, result  # a run that checked (raw literals planted), never BLOCKED/ERROR

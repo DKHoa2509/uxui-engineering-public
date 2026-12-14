@@ -60,13 +60,14 @@ def _sources(files: frozenset[str]) -> list[str]:
                   and not in_project_runtime_dir(p))
 
 
-def project_reader(root: Path, files: Iterable[str], view: IndexView | None) -> ReadText:
+def project_reader(root: Path, files: Iterable[str], view: IndexView | None,
+                   disk_name: Callable[[str], str] = str) -> ReadText:
     """Text of the graph's input files: from the work tree, or (`--scope staged`, AD-13) from the index, read with
     one `git` call. Not UTF-8 bytes are replaced: only import specifiers are looked for."""
     if view is None:
         def read_disk(rel: str) -> str | None:
             try:
-                return (root / rel).read_bytes().decode("utf-8", "replace")
+                return (root / disk_name(rel)).read_bytes().decode("utf-8", "replace")
             except OSError:
                 return None  # listed but gone from the work tree: no content, no import
         return read_disk
@@ -117,7 +118,8 @@ def build_import_graph(paths: Iterable[str], read: ReadText) -> GraphBuild:
 
 
 def project_import_graph(root: Path, paths: Iterable[str], view: IndexView | None,
-                         readable: Callable[[str], bool], cache: CacheDir, workers: int) -> GraphBuild:
+                         readable: Callable[[str], bool], cache: CacheDir, workers: int,
+                         disk_name: Callable[[str], str] = str) -> GraphBuild:
     """The graph of a verify run: built only when some file inside the globs could be read (`readable`); each file's
     specifiers come from the specifier store of `cache` when its content is known (module text); unknown files are
     parsed in up to `workers` processes (`import_parse`)."""
@@ -125,12 +127,13 @@ def project_import_graph(root: Path, paths: Iterable[str], view: IndexView | Non
     if not needs_graph(listed, readable):
         return GraphBuild()
     if not parser_loads():
-        return build_import_graph(listed, project_reader(root, listed, view))  # not known: `complete` False
+        return build_import_graph(listed, project_reader(root, listed, view, disk_name))  # not known: `complete` False
     files = frozenset(listed)
     sources = _sources(files)
     store = open_specifiers(cache, root, DISK_SOURCE if view is None else INDEX_SOURCE)
     if view is None:
-        read, specs = project_reader(root, listed, None), disk_specs(root, sources, store, workers)
+        read = project_reader(root, listed, None, disk_name)
+        specs = disk_specs(root, sources, store, workers, disk_name)
     else:
         read, specs = index_specs(view, files, sources, store, workers)
     store.save()

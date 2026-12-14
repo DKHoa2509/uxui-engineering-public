@@ -11,13 +11,14 @@ repositories git lists as a directory (counted by `config.select_ui_files` as th
 from __future__ import annotations
 
 import os
+import stat
 from dataclasses import dataclass
 from pathlib import Path
 
 from ..config import NO_GIT_SKIPPED_DIRS
 from ..frameworkdata import lock_file
 from ..kernel import UnavailableError, git_marker_root, git_project_files
-from .scope import nfc
+from .scope import nfc, register_path
 
 NO_GIT = "NO_GIT"
 
@@ -38,19 +39,51 @@ class ProjectListing:
 
     paths: list[str]
     nested_repos: list[str]
+    names: dict[str, str]
+
+    def disk_name(self, rel: str) -> str:
+        """The literal spelling listed on disk, not a guessed normalization of a report path."""
+        return self.names.get(rel, rel)
+
+
+def _regular_or_missing(path: Path) -> bool | None:
+    """Only a proven missing entry can lose a name collision to a regular work-tree file."""
+    try:
+        return True if stat.S_ISREG(path.lstat().st_mode) else None
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return None  # inaccessible: ambiguous, as are symlinks and non-regular files
 
 
 def project_listing(root: Path, timeout: float, *, staged: bool = False) -> ProjectListing:
     """Every file of the project at `root` (see the module text) and the nested repositories git cannot list."""
+    names: dict[str, str] = {}
     if git_marker_root(root) is None:
-        return ProjectListing(sorted({nfc(rel) for rel in _walk(root)}), [])
-    names = git_project_files(root, timeout, cached_only=staged)
-    if names is None:
+        for rel in _walk(root):
+            register_path(names, rel)
+        return ProjectListing(sorted(names), [], names)
+    listed = git_project_files(root, timeout, cached_only=staged)
+    if listed is None:
         raise UnavailableError(f"git could not list the files of {root}", reason_code=NO_GIT)
-    repos = {nfc(n.rstrip("/")) for n in names
-             if n.endswith("/") or ((root / n).is_dir() and not (root / n).is_symlink())}
-    files = {nfc(n) for n in names if not n.endswith("/")} - repos
-    return ProjectListing(sorted(files), sorted(repos))
+    repos: set[str] = set()
+    for rel in listed:
+        if rel.endswith("/") or ((root / rel).is_dir() and not (root / rel).is_symlink()):
+            repos.add(register_path(names, rel.rstrip("/")))
+            continue
+        # Git lists the deleted index name AND an untracked replacement for an unstaged rename.
+        # Only disambiguate the work tree, never the index, a nested repo or two live entries.
+        key = nfc(rel)
+        old = names.get(key)
+        if not staged and old is not None and old != rel and key not in repos:
+            state = (_regular_or_missing(root / old), _regular_or_missing(root / rel))
+            if state == (False, True):
+                names[key] = rel
+                continue
+            if state == (True, False):
+                continue
+        register_path(names, rel)
+    return ProjectListing(sorted(names.keys() - repos), sorted(repos), names)
 
 
 def project_paths(root: Path, timeout: float, *, staged: bool = False) -> list[str]:

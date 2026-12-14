@@ -14,7 +14,7 @@ from pathlib import Path, PurePosixPath
 
 from ..kernel import InvalidError, UnavailableError, git_index, git_read_blobs, git_work_tree_root, source_inside
 from .cache import CacheDir, CacheTally, cached_blob, keep_blob, open_cache
-from .scope import nfc
+from .scope import nfc, register_path
 
 # Index modes read as file content (regular, executable), as `scope` reads Scope files.
 _REGULAR_MODES = frozenset({"100644", "100755"})
@@ -101,10 +101,11 @@ def index_view(project_root: Path, timeout: float) -> IndexView:
     top = top.resolve()
     prefix = root.relative_to(top).as_posix()
     entries: dict[str, str] = {}
+    names: dict[str, str] = {}
     for path, (mode, oid) in index.items():
         if mode not in _REGULAR_MODES:
             continue
         rel = path if prefix == "." else (path[len(prefix) + 1:] if path.startswith(prefix + "/") else None)
         if rel is not None:
-            entries[nfc(rel)] = oid
+            entries[register_path(names, rel)] = oid
     return IndexView(root, top, entries, timeout)

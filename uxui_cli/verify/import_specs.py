@@ -55,20 +55,22 @@ def run_start_ns() -> int:
     return time.time_ns()
 
 
-def disk_specs(root: Path, sources: Iterable[str], store: SpecifierStore, workers: int) -> Specs:
+def disk_specs(root: Path, sources: Iterable[str], store: SpecifierStore, workers: int,
+               disk_name: Callable[[str], str] = str) -> Specs:
     """Specifiers of the work tree files `sources` (see the module text)."""
     started_ns = run_start_ns()
     out: Specs = {}
     todo: list[tuple[str, str, StatSig | None, bytes]] = []
     for rel in sources:
-        sig = _stat(root / rel)
+        path = root / disk_name(rel)
+        sig = _stat(path)
         known = None if sig is None else store.known(rel, sig)
         if known is not None:
             out[rel] = known
             store.tally.count(True)
             continue
         try:
-            data = (root / rel).read_bytes()
+            data = path.read_bytes()
         except OSError:
             out[rel] = None  # listed but gone from the work tree: no content, no import
             continue

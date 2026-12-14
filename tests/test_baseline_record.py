@@ -76,8 +76,11 @@ def test_story_7_4_ac1_one_fingerprint_for_crlf_and_vietnamese_paths(enterprise:
     windows = unicodedata.normalize("NFD", name).replace("/", "\\")
     assert entry.fingerprint == entry.computed() == issue_fingerprint(
         entry.rule_id, entry.check_id, windows, entry.snippet, entry.occurrence)
-    env, _ = verify(lf)
-    assert [i["fingerprint"] for i in env["issues"] if i.get("file")] == [entry.fingerprint]
+    for repo in (lf, crlf):
+        env, code = verify(repo)
+        assert code == 1
+        assert [(i["file"], i["fingerprint"]) for i in env["issues"] if i.get("file")] == [
+            (entry.file, entry.fingerprint)]
 
 
 def test_story_7_4_ac1_baseline_has_no_second_fingerprint_function() -> None:

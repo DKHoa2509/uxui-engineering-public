@@ -1,8 +1,7 @@
 """Story 5.8 (FR-24; AD-1, AD-5, AD-9, AD-17, AD-19; audit E2E-03): `doctor` reports a Source adapter that reads no
 File UI of its App scope (`ADAPTER_UNUSABLE`) and a configured Host whose CLI is not on PATH (`HOST_NOT_AVAILABLE`).
 
-PATH is a fixture directory holding only the Host CLIs a test wants present (executable stubs, never run: `doctor`
-only probes them), so the results never depend on the machine.
+PATH is a fixture directory holding only the Host CLIs a test wants present (local version stubs), so the results never depend on the machine.
 """
 from __future__ import annotations
 
@@ -14,6 +13,7 @@ from typing import Any
 
 import pytest
 
+from tests.doctor_hosts import doctor_path, write_stub
 from uxui_cli import mcp
 from uxui_cli.config import build_default_config
 from uxui_cli.hosts import HOST_COMMANDS
@@ -23,7 +23,6 @@ from uxui_cli.main import main
 TSX_FILES = ("src/app/page.tsx", "src/app/layout.tsx", "src/components/Button.tsx")
 CSS_HTML = "css-html"
 CONFIG_CODES = {"ADAPTER_UNUSABLE", "HOST_NOT_AVAILABLE"}
-STUB_CLI = "#!/bin/sh\nexit 0\n"
 
 
 def _repo(tmp_path: Path, *, files: tuple[str, ...] = TSX_FILES, hosts: list[str] | None = None,
@@ -46,10 +45,9 @@ def _path_with(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *commands: str) 
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir(exist_ok=True)
     for cmd in commands:
-        stub = bin_dir / cmd
-        stub.write_text(STUB_CLI, encoding="utf-8")
-        stub.chmod(0o755)
-    monkeypatch.setenv("PATH", str(bin_dir))
+        write_stub(bin_dir, cmd)
+    for key, value in doctor_path(bin_dir).items():
+        monkeypatch.setenv(key, value)
 
 
 def _doctor(capsys: pytest.CaptureFixture[str], repo: Path, *argv: str) -> tuple[int, dict[str, Any]]:

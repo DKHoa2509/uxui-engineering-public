@@ -79,6 +79,19 @@ def nfc(path: str) -> str:
     return unicodedata.normalize("NFC", path)
 
 
+def register_path(names: dict[str, str], disk: str) -> str:
+    """Keep the exact spelling for I/O and a single NFC identity for reports and caches.
+
+    Git may list the same entry more than once. Two *distinct* spellings cannot share a report key:
+    silently picking either would let the other file go unchecked.
+    """
+    key = nfc(disk)
+    previous = names.setdefault(key, disk)
+    if previous != disk:
+        raise InvalidError(f"Project paths collide after NFC normalization: {ascii(previous)} and {ascii(disk)}")
+    return key
+
+
 def project_root_field(project_root: Path, timeout: float) -> str | None:
     """Envelope `projectRoot`: the project root relative to the git root (`.` when equal), None without git.
 
@@ -156,15 +169,15 @@ def resolve_scope(project_root: Path, scope: str, *, base: str | None = None, ti
     prefix = root.relative_to(top).as_posix()
     head = git_commit(top, HEAD_REF, timeout)
     base_commit, base_ref = _base(top, head, scope, base, timeout)
-    files: dict[str, ScopeFile] = {}
+    names: dict[str, str] = {}
     for name in _changed_names(top, scope, base_commit, timeout):
         rel = name if prefix == "." else (name[len(prefix) + 1:] if name.startswith(prefix + "/") else None)
         if rel is None or not (PurePosixPath(rel).suffix.lower() in UI_SUFFIXES or is_swept(rel)):  # Story 6.9b
             continue
         if scope == CHANGED_SCOPE and not (os.path.lexists(root / rel) and not (root / rel).is_dir()):
             continue
-        files.setdefault(nfc(rel), ScopeFile(nfc(rel), rel))
-    selection = tuple(files[p] for p in sorted(files))
+        register_path(names, rel)
+    selection = tuple(ScopeFile(p, names[p]) for p in sorted(names))
     if scope == CHANGED_SCOPE:
         return ScopeSelection(scope, base_commit, base_ref, selection)
     return _with_index_content(top, prefix, scope, base_commit, base_ref, selection, timeout)

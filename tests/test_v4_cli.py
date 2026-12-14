@@ -5,6 +5,7 @@ import json
 import subprocess
 from pathlib import Path
 
+from tests.doctor_hosts import doctor_path, write_stub
 from tests.ledger.cli import run_cli
 from tests.conftest import _make_sample_web_repo
 from uxui_cli.kernel import VERSION
@@ -32,13 +33,26 @@ def test_real_cli_subprocess_all_subcommands_and_mcp_css_finding(tmp_path: Path,
     # 3. status, doctor, context, rules, skills list, check-update, verify
     assert json.loads(cli("status", "--project", str(repo), "--json").stdout)["pinMatch"] is True
     # Story 8.6: doctor is healthy only when a uxui CLI outside the project resolves (here through UXUI_BIN).
-    fake_cli = tmp_path / "install" / "uxui"
-    fake_cli.parent.mkdir()
-    fake_cli.write_text("#!/bin/sh\n", encoding="utf-8")
-    fake_cli.chmod(0o755)
-    r_doc = run_cli("doctor", "--project", str(repo), "--json", timeout=60, env={"UXUI_BIN": str(fake_cli)},
-                    trust_zips=(two_releases["r1"]["consumerZip"],))
+    install = tmp_path / "install"
+    fake_cli = write_stub(install, "uxui")
+
+    def doctor() -> subprocess.CompletedProcess[str]:
+        return run_cli("doctor", "--project", str(repo), "--json", timeout=60,
+                       env={**doctor_path(install), "UXUI_BIN": str(fake_cli)},
+                       trust_zips=(two_releases["r1"]["consumerZip"],))
+
+    # Exercise both sides of host discovery without relying on the developer's or CI runner's PATH.
+    missing = doctor()
+    report = json.loads(missing.stdout)
+    assert (missing.returncode, report["status"]) == (1, "ISSUES_FOUND"), report
+    assert {f["host"] for f in report["findings"] if f["code"] == "HOST_NOT_AVAILABLE"} == {"claude", "codex"}
+    for host in ("claude", "codex"):
+        write_stub(install, host)
+    r_doc = doctor()
     assert r_doc.returncode == 0, r_doc.stdout
+    healthy = json.loads(r_doc.stdout)
+    assert healthy["status"] == "HEALTHY"
+    assert all(healthy["hosts"][host]["version"] == "fixture-host 1.0" for host in ("claude", "codex"))
     assert json.loads(cli("context", "--project", str(repo), "--task", "accessibility", "--json").stdout)["pinStatus"] == "PINNED_OK"
     assert json.loads(cli("rules", "--project", str(repo), "--profile", "saas-erp-crm", "--level", "MUST", "--json").stdout)["matchedCount"] > 0
     assert json.loads(cli("skills", "list", "--project", str(repo), "--json").stdout)["count"] == 18

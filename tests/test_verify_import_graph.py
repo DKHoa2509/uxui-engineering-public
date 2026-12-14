@@ -43,6 +43,10 @@ def _issue_files(env: dict) -> set[str]:
 
 
 FIXTURES = {
+    # Both the importer and its target use decomposed spellings; the report uses NFC.
+    "decomposed-import": ({"src/The\u0309.stories.tsx": RAW_PAGE,
+                           "src/Ho\u0300.tsx": "import { Page } from './The\u0309.stories';\nexport const App = Page;\n"},
+                          "src/Thẻ.stories.tsx"),
     "renamed-to-stories": ({"src/Page.stories.tsx": RAW_PAGE,
                             "src/App.tsx": "import { Page } from './Page.stories';\nexport const App = Page;\n"},
                            "src/Page.stories.tsx"),

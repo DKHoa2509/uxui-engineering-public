@@ -135,14 +135,15 @@ def scan_consumer(root: Path | str, config_path: str = PROJECT_CONFIG_FILE, rele
     paths = listing.paths
     # Stories 6.2/6.3: the static import graph decides which Framework test/story files are File UI.
     graph = project_import_graph(root, paths, view, lambda rel: Path(rel).suffix.lower() in SCANNED_EXT, open_cache(),
-                                 verify_workers(cfg))
+                                 verify_workers(cfg), disk_name=listing.disk_name)
     run = select_run_files(root, cfg, paths, trusted_lock=has_trusted_lock(root), app_scope=app_scope,
-                           nested_repos=listing.nested_repos, imports=graph.graph, graph_complete=graph.complete)
+                           nested_repos=listing.nested_repos, imports=graph.graph, graph_complete=graph.complete,
+                           disk_name=listing.disk_name)
     candidates = sweep_candidates(paths, run)  # Story 6.9b (AD-10): whatever the scope keys say
     if cfg["platform"] == "no-ui":
         # Review H-3 (PRD §3): `no-ui` is valid only for a project without File UI (Story 5.4: counted by `config`).
         # Story 6.9b (AD-9): a `.js`/`.mjs`/`.cjs` file holding JSX is UI code too.
-        found = run.ui_files or [rel for rel in candidates.owner if holds_jsx(root, rel)][:1]
+        found = run.ui_files or [rel for rel in candidates.owner if holds_jsx(root, listing.disk_name(rel))][:1]
         if found:
             raise InvalidError(NO_UI_WITH_FILE_UI_MESSAGE + found[0], reason_code=CONFIG_INVALID,
                                fields={UI_FILES_FOUND: found})
@@ -208,7 +209,7 @@ def _scan_selected(root: Path, fw: Path, cfg: dict[str, Any], rules: tuple[Regis
     staged = narrow.texts if narrow is not None else None
     sweep = plan_sweep(SweepInputs(root, {r: o for r, o in targets.items() if narrow is None or r in narrow.swept},
                                    staged, swept[1], disabled_scopes(declared[DISABLED_CHECKS]),
-                                   run.selected_scopes), runnable)
+                                   run.selected_scopes, disk_name=run.disk_name), runnable)
     files_not_run.extend(refused_entry(rel) for rel in sorted(sweep.refused))  # Story 6.9b: never read as clean
     # Story 6.10a (AD-24): every file is analysed once, in `verify.workers` processes; results come back in file order.
     items = work_items(selected, sweep, staged)

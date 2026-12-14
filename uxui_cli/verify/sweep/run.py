@@ -14,7 +14,7 @@ other swept file is a file of its own (`SweepRun.rest`): its Issues, its `partia
 """
 from __future__ import annotations
 
-from collections.abc import Collection, Iterator, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -44,6 +44,7 @@ class SweepInputs:
     token_file: TokenFile | None
     disabled_in: Collection[str] = ()
     selected_scopes: Sequence[str] = ()
+    disk_name: Callable[[str], str] = str
 
 
 @dataclass
@@ -145,7 +146,7 @@ def _reported(raw: Sequence[Mapping[str, Any]]) -> set[tuple[int, int]]:
 def _read(inputs: SweepInputs, rel: str) -> SafeRead:
     """The file's bytes through the one safe reader (staged: the index blob, capped the same way)."""
     if inputs.staged is None:
-        return read_project_file(inputs.root, rel, SWEEP_MAX_FILE_BYTES)
+        return read_project_file(inputs.root, inputs.disk_name(rel), SWEEP_MAX_FILE_BYTES)
     data = inputs.staged.get(rel)
     if data is not None and len(data) > SWEEP_MAX_FILE_BYTES:
         return SafeRead(refused=too_large_reason(SWEEP_MAX_FILE_BYTES))

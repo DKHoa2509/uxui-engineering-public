@@ -92,7 +92,8 @@ def test_init_without_vendor_seeds_no_generated_root_whatever_the_profile(
 def test_init_without_vendor_then_verify_has_no_missing_path(
         tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     repo = _repo(tmp_path / "repo", vendor=False)
-    installed = Path(shutil.copytree(repo, tmp_path / "installed"))
+    # Build the same fixture twice: a live .git tree can lose transient maintenance locks during copytree.
+    installed = _repo(tmp_path / "installed", vendor=False)
     _init(capsys, installed, "--apply")
     cfg = json.loads((installed / CONFIG).read_text(encoding="utf-8"))
     assert cfg["generatedRoots"] == []

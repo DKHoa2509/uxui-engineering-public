@@ -19,6 +19,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from .scope import nfc
+
 # Suffixes tried after a suffix-less specifier, in TypeScript's order.
 RESOLVE_SUFFIXES = (".tsx", ".ts", ".jsx", ".js", ".mjs", ".cjs", ".mts", ".cts")
 # A JS suffix written in an import may name the TypeScript file (`moduleResolution: node16/bundler`).
@@ -44,7 +46,7 @@ def _project_path(folder: str, rel: str) -> str | None:
     joined = posixpath.normpath(posixpath.join(folder, rel))
     if joined == ".." or joined.startswith("../") or joined.startswith("/"):
         return None
-    return joined
+    return nfc(joined)  # the project file list uses NFC keys, including for decomposed imports
 
 
 def strip_jsonc(text: str) -> str:

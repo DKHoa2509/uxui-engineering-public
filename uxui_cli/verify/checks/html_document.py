@@ -19,7 +19,7 @@ from ...kernel import UxuiError, require, source_inside
 from ..adapters import HTML_ADAPTER
 from ..facts import ELEMENT, Diagnostic, ElementFact, Fact
 from ..fingerprint import CHECK_ID_FIELD, SNIPPET_FIELD
-from ..index_view import MISSING_PATH_MESSAGE, IndexView
+from ..index_view import MISSING_PATH, MISSING_PATH_MESSAGE, IndexView
 from .declaration import CheckContext, CheckDecl
 
 # Attributes whose value lists IDs that must exist in the same document.
@@ -99,10 +99,13 @@ def _link_issue(root: Path, file: Path, link: str, ids: set[str | None], view: I
         require(target.is_relative_to(root), "HTML path escapes root")
         source_inside(root, target.relative_to(root), exists=view is None)
     except (UxuiError, OSError) as e:
-        return str(e)
-    if view is not None and not view.exists(target.relative_to(root)):
-        return MISSING_PATH_MESSAGE.format(path=target.relative_to(root))
-    return None
+        if not isinstance(e, UxuiError) or e.reason_code != MISSING_PATH:
+            return str(e)
+    else:
+        if view is None or view.exists(target.relative_to(root)):
+            return None
+    # Keep native paths for boundary and existence checks; emit the same project path in both scopes.
+    return MISSING_PATH_MESSAGE.format(path=target.relative_to(root).as_posix())
 
 
 # Story 6.3: an HTML document Check (IDs, links, inline CSS of a page): not run on the `element` facts of JSX.

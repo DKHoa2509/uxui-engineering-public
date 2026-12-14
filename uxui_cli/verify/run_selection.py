@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 from ..config import (EXCLUDE_GLOB, GENERATED_ROOT, JSX_SOURCE_ADAPTER, SOURCE_ADAPTER_SUFFIXES, UI_FILE_SUFFIXES,
                       AppScope, ImportGraph, Placement, Placer, app_scopes, generated_roots, imported_framework_files,
@@ -59,6 +59,7 @@ class RunSelection:
     # `placement` of this run's App scopes, remembered per path, and `checking_scope` per path (both pure here).
     placer: Placer | None = None
     _checking: dict[str, str | None] = field(default_factory=dict)
+    disk_name: Callable[[str], str] = str
 
     def place(self, rel: str) -> Placement:
         if self.placer is None:
@@ -128,12 +129,12 @@ def _refuse_symlinks(root: Path, scopes: Sequence[AppScope]) -> None:
 
 def select_run_files(root: Path, cfg: Mapping[str, Any], paths: Sequence[str], *, trusted_lock: bool,
                      app_scope: str | None, nested_repos: Sequence[str] = (), imports: ImportGraph | None = None,
-                     graph_complete: bool = True) -> RunSelection:
+                     graph_complete: bool = True, disk_name: Callable[[str], str] = str) -> RunSelection:
     """Selection of one run on the project `paths` (`project_files.project_paths`); see the module text."""
     scopes = app_scopes(cfg)
     chosen = tuple(s for s in scopes if s.in_scope and (app_scope is None or s.name == app_scope))
     run = RunSelection(scopes, tuple(s.name for s in chosen), tuple(s.name for s in scopes if not s.in_scope),
-                       generated=generated_roots(cfg), trusted_lock=trusted_lock,
+                       generated=generated_roots(cfg), trusted_lock=trusted_lock, disk_name=disk_name,
                        reached=imported_framework_files(imports or {}), graph_complete=graph_complete)
     run.placer = Placer(scopes, run.generated, trusted_lock=trusted_lock)
     ui = select_ui_files(paths, cfg, trusted_lock=trusted_lock, nested_repos=nested_repos, imports=imports,
@@ -153,7 +154,7 @@ def select_run_files(root: Path, cfg: Mapping[str, Any], paths: Sequence[str], *
         if PurePosixPath(rel).suffix.lower() not in SCANNED_EXT:
             continue
         name = run.checking_scope(rel)
-        if name in picked and (root / rel).is_file():  # listed but deleted from the work tree: nothing to read
+        if name in picked and (root / disk_name(rel)).is_file():  # skip files deleted from the work tree
             picked[name].append(rel)
     for scope in chosen:
         for rel in sorted(picked[scope.name], key=lambda p: _order(scope, p)):
@@ -161,7 +162,7 @@ def select_run_files(root: Path, cfg: Mapping[str, Any], paths: Sequence[str], *
             if run.suspect(rel):
                 run.not_run.append(rel)  # import graph not known: kept unchecked, never read as "not imported"
             elif _adapter_reads(scope, suffix) is not None:
-                run.selected.append((root / rel, rel))
+                run.selected.append((root / disk_name(rel), rel))
             elif suffix in UI_FILE_SUFFIXES:
                 run.unsupported.append(rel)
             else:

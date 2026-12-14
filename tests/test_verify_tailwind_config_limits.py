@@ -155,15 +155,20 @@ def test_config_reached_through_a_symlinked_folder_is_refused(enterprise: Path, 
 def test_read_through_a_symlinked_folder_is_refused(tmp_path: Path) -> None:
     root = (tmp_path / "repo").resolve()
     (root / "real").mkdir(parents=True)
-    (root / "real" / "tailwind.config.js").write_text(OUTSIDE_CONFIG, encoding="utf-8")
+    # The reader decodes raw bytes without universal-newline conversion.
+    config = root / "real" / "tailwind.config.js"
+    config.write_bytes(OUTSIDE_CONFIG.encode("utf-8"))
     (root / "tw").symlink_to(root / "real", target_is_directory=True)
     (tmp_path / "out").mkdir()
-    (tmp_path / "out" / "tailwind.config.js").write_text(OUTSIDE_CONFIG, encoding="utf-8")
+    (tmp_path / "out" / "tailwind.config.js").write_bytes(OUTSIDE_CONFIG.encode("utf-8"))
     (root / "ext").symlink_to(tmp_path / "out", target_is_directory=True)
     refused: dict[str, str] = {}
     assert read_candidate(root, None, "tw/tailwind.config.js", refused) is None
     assert read_candidate(root, None, "ext/tailwind.config.js", refused) is None
     assert read_candidate(root, None, "real/tailwind.config.js", refused) == OUTSIDE_CONFIG
+    crlf = OUTSIDE_CONFIG.replace("\n", "\r\n")
+    config.write_bytes(crlf.encode("utf-8"))
+    assert read_candidate(root, None, "real/tailwind.config.js", refused) == crlf
     assert refused == {"tw/tailwind.config.js": SYMLINK_REASON, "ext/tailwind.config.js": OUTSIDE_REASON}
 
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 import os.path
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import PurePath
 
 # Base a user-level path is relative to: the home directory, or Claude Code's config directory.
 HOME_BASE = "home"
@@ -88,7 +89,8 @@ def claude_plugin_files(home: str, env: Mapping[str, str]) -> ClaudePluginFiles:
 def user_skill_dirs(hosts: Iterable[str], home: str, env: Mapping[str, str]) -> list[tuple[str, str]]:
     """(Host, absolute directory) for every user-level Skill directory the selected Hosts read."""
     bases = {HOME_BASE: home, CLAUDE_CONFIG_BASE: claude_config_dir(home, env)}
-    return [(d.host, os.path.join(bases[d.base], d.rel))
+    # Table entries use '/' on every OS; user-level findings expose native paths.
+    return [(d.host, os.path.join(bases[d.base], *d.rel.split("/")))
             for host in sorted(set(hosts)) for d in HOST_USER_SKILL_DIRS.get(host, ())]
 
 
@@ -117,7 +119,8 @@ def claude_plugin_skill_dirs(installed: object, settings: object,
     out: set[tuple[str, str]] = set()
     for pid, rec in _records(installed):
         path, scope = rec.get("installPath"), rec.get("scope")
-        if enabled.get(pid) is not True or not isinstance(path, str) or not os.path.isabs(path):
+        # Unlike os.path.isabs before Python 3.13, reject Windows paths rooted only on the current drive.
+        if enabled.get(pid) is not True or not isinstance(path, str) or not PurePath(path).is_absolute():
             continue
         project = rec.get("projectPath")
         if scope in GLOBAL_PLUGIN_SCOPES or (scope in PROJECT_PLUGIN_SCOPES and isinstance(project, str)

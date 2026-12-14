@@ -15,8 +15,10 @@ import pytest
 from uxui_cli import hosts, mcp
 from uxui_cli.cli import COMMAND_HANDLERS
 
-HOME = os.path.join(os.sep, "home", "u")
-PROJECT = os.path.join(os.sep, "work", "app")
+# Synthetic absolute paths: a leading separator alone has no drive on Windows.
+ROOT = Path.cwd().anchor
+HOME = os.path.join(ROOT, "home", "u")
+PROJECT = os.path.join(ROOT, "work", "app")
 INSTALL = os.path.join(HOME, ".claude", "plugins", "cache", "m", "p", "1")
 
 
@@ -38,8 +40,8 @@ def test_story_8_11_ac1_host_table_lists_user_skill_folders_and_plugin_sources_w
 
 def test_story_8_11_ac1_user_dirs_follow_home_and_claude_config_dir() -> None:
     got = hosts.user_skill_dirs(["claude", "codex"], HOME, {})
-    assert got == [("claude", os.path.join(HOME, ".claude", "skills")), ("codex", os.path.join(HOME, ".agents/skills"))]
-    alt = os.path.join(os.sep, "cfg")
+    assert got == [("claude", os.path.join(HOME, ".claude", "skills")), ("codex", os.path.join(HOME, ".agents", "skills"))]
+    alt = os.path.join(ROOT, "cfg")
     assert hosts.user_skill_dirs(["claude"], HOME, {"CLAUDE_CONFIG_DIR": alt}) == [("claude", os.path.join(alt, "skills"))]
     files = hosts.claude_plugin_files(HOME, {})
     assert files.installed_plugins == os.path.join(HOME, ".claude", "plugins", "installed_plugins.json")
@@ -53,10 +55,12 @@ def test_story_8_11_ac1_user_dirs_follow_home_and_claude_config_dir() -> None:
     ({"scope": "user", "installPath": INSTALL}, {"a@m": False}, False),
     ({"scope": "user", "installPath": INSTALL}, {}, False),
     ({"scope": "project", "installPath": INSTALL, "projectPath": PROJECT}, {"a@m": True}, True),
-    ({"scope": "project", "installPath": INSTALL, "projectPath": os.path.join(os.sep, "other")}, {"a@m": True}, False),
+    ({"scope": "project", "installPath": INSTALL, "projectPath": os.path.join(ROOT, "other")}, {"a@m": True}, False),
     ({"scope": "project", "installPath": INSTALL}, {"a@m": True}, False),
     ({"scope": "user", "installPath": "relative/path"}, {"a@m": True}, False),
     ({"scope": "user"}, {"a@m": True}, False),
+    ({"scope": "user", "installPath": r"\missing-drive"}, {"a@m": True}, False),
+    ({"scope": "user", "installPath": r"C:drive-relative"}, {"a@m": True}, False),
 ])
 def test_story_8_11_ac1_plugin_skill_dirs_come_from_enabled_install_records(
     record: dict[str, Any], flags: dict[str, object], expected: bool
@@ -72,7 +76,7 @@ def test_story_8_11_ac1_malformed_plugin_records_are_skipped(bad: object) -> Non
 
 
 def test_story_8_11_ac1_duplicate_check_pairs_project_and_user_folders_per_installed_host() -> None:
-    user = os.path.join(HOME, ".agents/skills")
+    user = os.path.join(HOME, ".agents", "skills")
     got = hosts.user_duplicate_skill_sources(
         ["codex", "gemini"], {".agents/skills": ["uxui-verify", "uxui-build"]},
         [("codex", user, ["uxui-verify"]), ("gemini", user, ["uxui-verify"]), ("antigravity", user, ["uxui-verify"]),

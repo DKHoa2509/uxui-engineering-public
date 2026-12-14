@@ -84,7 +84,7 @@ def test_story_6_8_ac2_apply_records_managed_files_and_lock_rebuilt_from_pinned_
         entry = manifest["files"][rel]
         assert entry["source"] == "tokens-export" and entry["owner"] == "framework"
         assert entry["sha256"] == hashlib.sha256(data).hexdigest()
-        assert _rebuilt(project, fmt, str(Path(rel).parent)) == {rel: data.decode("utf-8")}
+        assert _rebuilt(project, fmt, Path(rel).parent.as_posix()) == {rel: data.decode("utf-8")}
     assert "src/styles" in manifest["directories"]
     again = _env(_export(project, "--apply"))
     assert {f["action"] for f in again["files"]} == {"unchanged"} and again["transaction"] is None

@@ -62,6 +62,11 @@ python tools/demo_public_evidence.py > /tmp/uxui-public-inventory.json
 python tools/demo_public_evidence.py --run > /tmp/uxui-public-demo.json
 ```
 
+Scratch files must live outside any Git checkout, with the exact public CLI
+source and consumer test temp paths isolated from one another. If the default
+system temp location itself sits under a checkout, pass
+`--scratch-parent /path/to/existing/non-git-directory` to both commands.
+
 The demo runs the exact 21 linked fixture IDs and 83 CLI node IDs. Missing,
 skipped, unexpected or failed evidence cannot produce a complete public
 observation. This is local Linux evidence only, not a hosted run or

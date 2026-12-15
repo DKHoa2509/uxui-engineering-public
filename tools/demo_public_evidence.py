@@ -8,9 +8,11 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from tempfile import TemporaryDirectory, gettempdir
+from tempfile import TemporaryDirectory
 
-from public_evidence import PUBLIC_BASE, PUBLIC_TREE, ROOT, inventories, project_results, selected_nodes
+from public_evidence import (
+    PUBLIC_BASE, PUBLIC_TREE, ROOT, checked_scratch_parent, inventories, project_results, selected_nodes,
+)
 
 TIMEOUT_SECONDS = 1200
 
@@ -32,15 +34,7 @@ def _get_git_source(source: Path, env: dict[str, str]) -> None:
 
 
 def run(run_fixtures: bool, scratch_parent: Path | None = None) -> dict:
-    parent = (scratch_parent or Path(gettempdir())).resolve()
-    if not parent.is_dir():
-        raise ValueError("--scratch-parent must be an existing directory")
-    parent_git = subprocess.run(
-        ["git", "-C", str(parent), "rev-parse", "--is-inside-work-tree"],
-        capture_output=True, text=True, timeout=10, check=False,
-    )
-    if parent_git.returncode == 0 and parent_git.stdout.strip() == "true":
-        raise ValueError("Choose a --scratch-parent outside any Git checkout")
+    parent = checked_scratch_parent(scratch_parent)
     with TemporaryDirectory(prefix="uxui-public-proof-", dir=parent) as tmp:
         root = Path(tmp)
         source, home, test_tmp = root / "public", root / "home", root / "test-tmp"

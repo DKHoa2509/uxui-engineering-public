@@ -4,7 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from tools.public_evidence import LEGACY, inventories, project_results, selected_nodes, validate_map
+from tools.public_evidence import (
+    LEGACY, checked_scratch_parent, inventories, project_results, selected_nodes, validate_map,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -71,3 +73,17 @@ def test_unselected_missing_skipped_and_failed_results_not_counted_as_complete()
     for changed in ({**green, planned[0]: "skipped"}, {**green, planned[0]: "failed-assertion"},
                     {n: "passed" for n in planned[1:]}):
         assert project_results(rows, nodes, original, changed, 0)["localPublicFixtureStatus"] == "INCOMPLETE"
+
+
+@pytest.mark.parametrize("directory", [False, True])
+def test_scratch_parent_rejects_even_an_invalid_ancestor_git_marker(tmp_path: Path, directory: bool) -> None:
+    base = tmp_path / "synthetic-git-root"
+    work = base / "test-scratch"
+    work.mkdir(parents=True)
+    marker = base / ".git"
+    if directory:
+        marker.mkdir()
+    else:
+        marker.write_text("not a real worktree reference", encoding="utf-8")
+    with pytest.raises(ValueError, match=r"outside every \.git marker"):
+        checked_scratch_parent(work)

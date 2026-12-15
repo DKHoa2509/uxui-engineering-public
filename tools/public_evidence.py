@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 from collections import defaultdict
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from tempfile import gettempdir
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_BASE = "cbb4ce1ea68f175e192d730f434ad77d321ae824"
@@ -32,6 +34,17 @@ class Entry:
     public_class: str
     public_node: str
     limit: str
+
+
+def checked_scratch_parent(scratch_parent: Path | None) -> Path:
+    parent = (scratch_parent or Path(gettempdir())).resolve()
+    if not parent.is_dir():
+        raise ValueError("--scratch-parent must be an existing directory")
+    # MCP and verify regard even a damaged .git marker as a repository boundary.
+    # A failed rev-parse therefore does not make that parent safe for these fixtures.
+    if any(os.path.lexists(p / ".git") for p in (parent, *parent.parents)):
+        raise ValueError("Choose a short --scratch-parent outside every .git marker, even an invalid one")
+    return parent
 
 
 def load_map(path: Path = MAP) -> list[Entry]:

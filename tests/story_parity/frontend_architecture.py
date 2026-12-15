@@ -1,0 +1,127 @@
+"""Exact alpha.4 frontend-architecture delta, for the Story 4.1 / 7.1b history gates.
+
+Old and new code read the *same* installed Runtime after init: keep those comparisons untouched.
+Before init only, each side has its own bundled data. Verify the additions before projecting the new
+side to the old shape. Never discard a prefix, reorder existing data or use a missing history fallback.
+The public tests also compare the projection with hashes of the reviewed alpha.3 public checkout.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from .mcp_session import CALLS, URIS
+from .versions import code_version, mask_versions
+
+ROOT = Path(__file__).resolve().parents[2]
+ARC_IDS = tuple(f"ARC-{n:03d}" for n in range(1, 6))
+OLD_COUNT = 127
+ARC_FILE = "core/frontend-architecture.md"
+OLD_TRIGGER = "- **Activate when:** Request to audit existing UI quality, accessibility, tokens, or UX consistency."
+OLD_DESCRIPTION = (
+    "Audit an existing screen, feature or repository for UX/UI issues with evidence-backed findings and a "
+    "prioritized remediation plan. Use when the user asks for a UX/UI audit of existing UI. Do not use to "
+    "modify application code, review a single diff or audit backend code."
+)
+RULEBOOK_ROW = ("| [Frontend architecture](core/frontend-architecture.md) | Cấu trúc, chiều import, "
+                "ranh giới module và nguồn UI dùng chung |\n")
+
+
+def check_levels(historical: dict[str, str], rows: list[dict[str, Any]]) -> None:
+    """Retain every pre-7.1b ID and level, plus exactly five new advisory Rules."""
+    assert not set(ARC_IDS).intersection(historical)
+    assert len(rows) == len(historical) + len(ARC_IDS)
+    assert {r["id"]: r["level"] for r in rows if r["id"] not in ARC_IDS} == historical
+    assert [(r["id"], r["level"]) for r in rows if r["id"] in ARC_IDS] == [(i, "SHOULD") for i in ARC_IDS]
+
+
+def previous_metadata(data: dict[str, Any]) -> dict[str, Any]:
+    """Keep the old FND-001 text mapping aligned; no other metadata entry may disappear."""
+    assert len(data) == OLD_COUNT + len(ARC_IDS)
+    result = data.copy()
+    for rule_id in ARC_IDS:
+        row = result.pop(rule_id)
+        assert row["method"] == "manual" and row["wcag"] == []
+    return result
+
+
+def previous_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Only the five complete canonical additions in their published order."""
+    canonical = json.loads((ROOT / "rule-index.json").read_text(encoding="utf-8"))["rules"]
+    additions = [r for r in canonical if r["id"] in ARC_IDS]
+    assert tuple(r["id"] for r in additions) == ARC_IDS
+    for r in additions:
+        assert (r["level"], r["file"], r["method"]) == ("SHOULD", ARC_FILE, "manual")
+        assert (r["profiles"], r["platforms"], r["wcag"]) == (["all"], ["web"], [])
+    assert [r for r in rows if r["id"] in ARC_IDS] == additions
+    return [r for r in rows if r["id"] not in ARC_IDS]
+
+
+def previous_total(env: dict[str, Any]) -> dict[str, Any]:
+    """The existing single-ID and task-filtered queries retain totalRules even after hint masking."""
+    assert env["totalRules"] == OLD_COUNT + len(ARC_IDS)
+    return {**env, "totalRules": OLD_COUNT}
+
+
+def previous_context(env: dict[str, Any]) -> dict[str, Any]:
+    """Full, unfiltered context on each Reference consumer. IDs, counts and ordering still matter."""
+    rows = env["rules"]
+    summary = env["applicableRulesSummary"]
+    assert summary["total"] == OLD_COUNT + len(ARC_IDS)
+    assert summary["matched"] == len(rows)
+    assert summary["shouldIds"] == [r["id"] for r in rows if r["level"] == "SHOULD"]
+    old = previous_rows(rows)
+    summary = {**summary, "total": OLD_COUNT, "matched": len(old),
+               "shouldIds": [i for i in summary["shouldIds"] if i not in ARC_IDS]}
+    return {**env, "rules": old, "applicableRulesSummary": summary}
+
+
+def previous_book(text: str) -> str:
+    assert text.count(RULEBOOK_ROW) == 1
+    return text.replace(RULEBOOK_ROW, "")
+
+
+def previous_audit(text: str) -> str:
+    """Restore only the explicitly expanded activation, description and steps of uxui-audit."""
+    source = (ROOT / "skills/uxui-audit/SKILL.md").read_text(encoding="utf-8")
+    assert text == mask_versions(source, (code_version(ROOT),))
+    lines = text.split("\n")
+    assert "frontend architecture" in lines[2] and lines[2].startswith("description: ")
+    lines[2] = f'description: "{OLD_DESCRIPTION}"'
+    trigger, = [s for s in lines if s.startswith("- **Activate when:** ")]
+    assert "frontend architecture" in trigger
+    lines[lines.index(trigger)] = OLD_TRIGGER
+    start, = [i for i, line in enumerate(lines) if line.startswith("4. For web UI in scope,")]
+    assert "ARC-001 through ARC-005" in lines[start] and ARC_FILE in lines[start]
+    assert lines[start + 1].startswith("5. Map actual route")
+    assert lines[start + 2].startswith("6. Label each observation")
+    assert lines[start + 3].startswith("7. Deliver a prioritized")
+    lines[start:start + 4] = ["4." + lines[start + 3][2:]]
+    return "\n".join(lines)
+
+
+def project_mcp_delta(messages: dict[Any, Any]) -> None:
+    """Project only the uninitialized, version-normalized *post* replay, before other text views."""
+    def call(name: str) -> dict[str, Any]:
+        msg = messages[10 + [n for n, _ in CALLS].index(name)]
+        return msg["result"]["content"][0]["text"]
+
+    def resource(uri: str) -> dict[str, Any]:
+        item = messages[30 + URIS.index(uri)]["result"]["contents"][0]
+        assert item["uri"] == uri
+        return item
+
+    query = call("uxui_rules")
+    query["parsedText"] = previous_total(query["parsedText"])
+    idx = resource("uxui://rule-index")["text"]["parsedText"]
+    idx["rules"] = previous_rows(idx["rules"])
+    book = resource("uxui://rulebook")
+    book["text"] = previous_book(book["text"])
+    skill = call("uxui_skill_read")["parsedText"]
+    assert skill["skillName"] == "uxui-audit"
+    new = skill["content"]
+    skill["content"] = previous_audit(new)
+    prompt = messages[40]["result"]["messages"][0]["content"]
+    assert prompt["text"].count(new) == 1
+    prompt["text"] = prompt["text"].replace(new, skill["content"])

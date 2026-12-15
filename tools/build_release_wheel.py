@@ -15,10 +15,13 @@ Exit status: 0 = wheel built, 1 = build failed, 2 = refused (dirty tree, not a c
 from __future__ import annotations
 
 import argparse
+import copy
 import os
+import stat
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 from common import ROOT, VERSION
@@ -28,6 +31,36 @@ from uxui_cli.release import WHEEL_SOURCE_DATE_EPOCH, check_release_version, exp
 EXIT_OK, EXIT_FAILED, EXIT_REFUSED = 0, 1, 2
 # One `python -m build` run (sdist skipped); the slowest runners take about a minute.
 BUILD_TIMEOUT_SEC = 600
+
+
+# "Made by Unix" in the ZIP central directory; mode bits are POSIX, not DOS flags.
+ZIP_UNIX = 3
+MODE_REGULAR, MODE_EXECUTABLE = 0o100644, 0o100755
+
+
+def _normalize_wheel_modes(wheel: Path) -> None:
+    """Remove host umask from the new build without changing member bytes (including RECORD).
+
+    Setuptools inherits modes from the exported files. Do not relax the process umask or change
+    permissions on the user's files. This pure-Python wheel only contains regular file entries.
+    """
+    with tempfile.TemporaryDirectory(dir=wheel.parent) as tmp:
+        normalized = Path(tmp) / wheel.name
+        with zipfile.ZipFile(wheel) as source, zipfile.ZipFile(normalized, "w") as dest:
+            dest.comment = source.comment
+            seen: set[str] = set()
+            for entry in source.infolist():
+                mode = entry.external_attr >> 16
+                if entry.is_dir() or stat.S_IFMT(mode) not in (0, stat.S_IFREG):
+                    raise RuntimeError(f"Unexpected non-regular wheel member: {entry.filename}")
+                if entry.filename in seen:
+                    raise RuntimeError(f"Duplicate wheel member: {entry.filename}")
+                seen.add(entry.filename)
+                info = copy.copy(entry)
+                info.create_system = ZIP_UNIX
+                info.external_attr = (MODE_EXECUTABLE if mode & 0o111 else MODE_REGULAR) << 16
+                dest.writestr(info, source.read(entry))
+        normalized.replace(wheel)
 
 
 def build_wheel(out: Path, version: str, root: Path = ROOT) -> Path:
@@ -50,7 +83,9 @@ def build_wheel(out: Path, version: str, root: Path = ROOT) -> Path:
     wheels = sorted(p.name for p in out.glob("*.whl"))
     if wheels != [wheel_file_name(version)]:
         raise RuntimeError(f"expected exactly {wheel_file_name(version)} in {out}, found {wheels}")
-    return out / wheels[0]
+    wheel = out / wheels[0]
+    _normalize_wheel_modes(wheel)
+    return wheel
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -63,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
     except (UxuiError, FileExistsError) as e:
         print("ERROR:", e, file=sys.stderr)
         return EXIT_REFUSED
-    except (RuntimeError, OSError, subprocess.TimeoutExpired) as e:
+    except (RuntimeError, OSError, subprocess.TimeoutExpired, zipfile.BadZipFile) as e:
         print("ERROR:", e, file=sys.stderr)
         return EXIT_FAILED
     return EXIT_OK

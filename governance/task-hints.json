@@ -447,8 +447,7 @@
       "id": "review",
       "keywords": {
         "en": [
-          "review",
-          "audit"
+          "review"
         ],
         "vi": [
           "rà soát",
@@ -460,6 +459,51 @@
         "A11Y-010",
         "AGR-002",
         "EXC-"
+      ]
+    },
+    {
+      "id": "audit",
+      "keywords": {
+        "en": [
+          "audit"
+        ],
+        "vi": [
+          "kiểm toán giao diện"
+        ]
+      },
+      "targets": [
+        "GOV-004",
+        "A11Y-010",
+        "AGR-002",
+        "EXC-",
+        "ARC-"
+      ]
+    },
+    {
+      "id": "frontend-architecture",
+      "keywords": {
+        "en": [
+          "frontend architecture",
+          "UI architecture",
+          "module boundaries",
+          "folder structure",
+          "import direction",
+          "dependency direction",
+          "shared UI",
+          "deep imports"
+        ],
+        "vi": [
+          "kiến trúc giao diện",
+          "kiến trúc frontend",
+          "cây thư mục",
+          "cấu trúc thư mục",
+          "chiều import",
+          "chiều phụ thuộc",
+          "giao diện dùng chung"
+        ]
+      },
+      "targets": [
+        "ARC-"
       ]
     },
     {

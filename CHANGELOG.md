@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.0.0-alpha.4 — Frontend architecture (candidate)
+
+- Added ARC-001 to ARC-005: web-only, manual SHOULD guidance on ownership, dependency
+  direction, public entry points and cycles, component reuse, and design-token propagation.
+- `uxui-audit` now requests a scoped evidence map and staged options. English and Vietnamese
+  task hints select the new rules. The verifier, release gates and consumer configuration are unchanged.
+- No automatic migration, mandatory folder tree or import-graph conformance claim. Existing
+  consumer pins continue to select their own rule data until an explicit update.
+
 ## [Unreleased] — R2
 
 ### License: Apache-2.0

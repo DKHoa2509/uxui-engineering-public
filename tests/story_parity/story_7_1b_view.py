@@ -16,6 +16,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from .frontend_architecture import previous_metadata
+
 ROOT = Path(__file__).resolve().parents[2]
 BEFORE_STORY_7_1B = "49ad917"
 GIT_TIMEOUT_SEC = 60
@@ -48,7 +50,10 @@ def _json_pairs(rel: str) -> list[tuple[str, str]]:
             return [s for v in value for s in strings(v)]
         return [value] if isinstance(value, str) else []
     old = strings(json.loads(_before(rel)))
-    new = strings(json.loads((ROOT / rel).read_text(encoding="utf-8")))
+    current = json.loads((ROOT / rel).read_text(encoding="utf-8"))
+    if rel == "governance/rule-metadata.json":
+        current = previous_metadata(current)  # alpha.4 adds five Rules, not a change to any Story 7.1b pair
+    new = strings(current)
     return [(n, o) for o, n in zip(old, new) if o != n] if len(old) == len(new) else []
 
 

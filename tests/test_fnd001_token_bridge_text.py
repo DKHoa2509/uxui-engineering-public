@@ -23,6 +23,7 @@ from typing import Any
 import pytest
 
 from tests.conftest import _make_sample_web_repo
+from tests.story_parity.frontend_architecture import check_levels
 from uxui_cli import mcp
 from uxui_cli.cli import main
 from uxui_cli.hosts import HOST_SKILL_DIRS, TOKEN_BRIDGE_SENTENCE, managed_instruction_body
@@ -67,7 +68,8 @@ def test_story_7_1b_every_rule_keeps_its_level() -> None:
     before = subprocess.run(["git", "show", f"{LEVELS_BEFORE}:rule-index.json"], cwd=ROOT, check=True,
                             capture_output=True, timeout=GIT_TIMEOUT_SEC).stdout
     levels = {r["id"]: r["level"] for r in json.loads(before)["rules"]}
-    assert {r["id"]: r["level"] for r in json.loads(_read("rule-index.json"))["rules"]} == levels
+    # Alpha.4 only adds ARC-001..005; preserve the entire historical map, including its exact ID set.
+    check_levels(levels, json.loads(_read("rule-index.json"))["rules"])
 
 
 def test_story_7_1b_agents_md_sections_4_and_6() -> None:

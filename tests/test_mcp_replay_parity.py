@@ -60,6 +60,7 @@ from tests.ledger.cli import run_cli
 from tests.story_parity import (code_root_at, code_version, doctor_view, mask_session_tasks, mask_versions,
                                 precedence_view, skill_text_view, stack_view)
 from tests.story_parity.consumer_css import before_story_6_9_css
+from tests.story_parity.frontend_architecture import project_mcp_delta
 from tests.story_parity.story_7_1b_view import story_7_1b_view
 from tests.story_parity.verify_keys import (VERDICT_KEYS, ADDED_VERIFY_KEYS, STAGED_SCOPE, STORY_3_5_BASE_ARG,
                                             PROJECT_ROOT_KEY, STORY_3_6_REDACT_ARG, STORY_3_6_KEYS, STORY_3_3_KEYS,
@@ -220,6 +221,8 @@ def test_story_4_1b_replayed_session_matches_pre_story_server(
         pre_env["support"][JSX_SUPPORT_KEY] = post_env["support"][JSX_SUPPORT_KEY]
     # The pre side's own VERSION; after `init` it also reads the Runtime this checkout installed.
     before, after = mask_versions(before, (code_version(pre_code), VERSION)), mask_versions(after, (VERSION,))
+    if not initialized:  # each side reads its own bundled Rules and Skills; keep after-init byte comparisons
+        project_mcp_delta(after)
     before, after = skill_text_view(before), skill_text_view(after)  # Stories 8.2, 8.3, 8.10
     before, after = story_7_1b_view(before), story_7_1b_view(after)  # Story 7.1b: FND-001 and agent texts
     for msg_id in sorted(expected_ids):

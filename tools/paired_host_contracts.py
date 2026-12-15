@@ -2,11 +2,20 @@
 import json
 from pathlib import Path
 
-HOSTS = "claude,codex,gemini,antigravity"
 INSTRUCTIONS = ("AGENTS.md", "CLAUDE.md", "GEMINI.md")
 MARKER_START = '<!-- uxui:managed:start id="uxui-core" -->'
 COLLISION = ".claude/skills/uxui-audit/SKILL.md"
-AUDIT_SKILL = "skills/uxui-audit/SKILL.md"
+AUDIT_FILE = "uxui-audit/SKILL.md"
+AUDIT_SKILL = f"skills/{AUDIT_FILE}"
+DISCOVER = """
+import json
+from uxui_cli import frameworkdata, hosts
+print(json.dumps(dict(
+    agents=list(hosts.HOST_DISPLAY_NAMES),
+    adapterSkillDirs=list(hosts.ADAPTER_HOST_SKILL_DIRS.values()),
+    runtime=str(frameworkdata.bundled_runtime_dir()),
+)))
+"""
 DRIVER = """
 import json, sys
 from pathlib import Path
@@ -20,6 +29,20 @@ print(json.dumps([cfg,config.validate_design_config(cfg),config.validate_design_
                   config.config_hosts(cfg),hosts.HOST_INSTRUCTION_FILES,hosts.HOST_SKILL_READ_DIRS,out,
                   hosts.managed_instruction_body('4.0.0-alpha.3',selected,['landing-content'])]))
 """
+
+
+def host_inputs(sides):
+    """Read each anchored Framework facade, not the private layout or a duplicate registry."""
+    old, new = sides
+    prior, current = [json.loads(side.python("-c", DISCOVER)) for side in sides]
+    agents = prior["agents"]
+    adapter_dirs = prior["adapterSkillDirs"]
+    assert agents == current["agents"] and len(agents) == len(set(agents)) == 4
+    assert adapter_dirs == current["adapterSkillDirs"] and len(adapter_dirs) == len(set(adapter_dirs)) == 3
+    for side, view in zip(sides, (prior, current)):
+        runtime = Path(view["runtime"]).resolve()
+        assert runtime.is_dir() and runtime.is_relative_to(side.source.resolve()), (side.version, runtime)
+    return ",".join(agents), adapter_dirs, Path(prior["runtime"])
 
 
 def _projection(s, files):
@@ -44,25 +67,25 @@ def seed_consumer(directory: Path) -> Path:
     return project
 
 
-def host_contracts(sides, files, old_zip, old_sha):
+def host_contracts(sides, files, old_zip, old_sha, host_config):
     old, new = sides
-    runtime = old.source / "uxui_cli/_data/runtime"
-    output = [json.loads(s.python("-c", DRIVER, runtime, HOSTS)) for s in sides]
+    agents, adapter_skill_dirs, runtime = host_config
+    output = [json.loads(s.python("-c", DRIVER, runtime, agents)) for s in sides]
     assert output[0] == output[1]
     _, valid, invalid, selected, instructions, read_dirs, per_host, body = output[0]
-    assert valid == [] and invalid and selected == HOSTS.split(",") and set(instructions) == set(read_dirs) == set(per_host)
+    assert valid == [] and invalid and selected == agents.split(",") and set(instructions) == set(read_dirs) == set(per_host)
     assert all(len([p for p in per_host[h] if p.endswith("/SKILL.md")]) == 18 for h in per_host) and "Managed Block" in body
     pre, post = [_projection(s, files) for s in sides]
     assert pre.keys() == post.keys()
     changed = [p for p in pre if pre[p] != post[p]]
-    assert set(changed) == {AUDIT_SKILL, *(f"adapters/{h}/{AUDIT_SKILL}" for h in ("claude", "codex", "gemini"))}
+    assert set(changed) == {AUDIT_SKILL, *(f"{directory}/{AUDIT_FILE}" for directory in adapter_skill_dirs)}
     assert all(post[p] == post[AUDIT_SKILL] for p in changed)
     assert b'ARC-001 through ARC-005' in post[AUDIT_SKILL] and b'mode: "read-only"' in post[AUDIT_SKILL]
     installed = []
     for s in sides:
         project = seed_consumer(s.work / "all-hosts")
         before = files(project)
-        args = ("init", "--project", project, "--agents", HOSTS, "--artifact", old_zip, "--sha256", old_sha)
+        args = ("init", "--project", project, "--agents", agents, "--artifact", old_zip, "--sha256", old_sha)
         planned = s.cli(*args, "--dry-run")
         assert planned["applied"] is False and files(project) == before
         assert s.cli(*args, "--apply")["applied"] is True
@@ -87,7 +110,7 @@ def host_contracts(sides, files, old_zip, old_sha):
             bad.write_bytes(text.encode())
             snapshot = files(case)
             for mode in ("--dry-run", "--apply"):
-                env = s.cli("init", "--project", case, "--agents", HOSTS, "--artifact", old_zip,
+                env = s.cli("init", "--project", case, "--agents", agents, "--artifact", old_zip,
                             "--sha256", old_sha, mode, code=4)
                 assert env["reasonCode"] == reason and env["paths"] == [rel] and files(case) == snapshot
         edited = project / COLLISION

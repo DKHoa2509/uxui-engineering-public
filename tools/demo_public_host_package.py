@@ -14,7 +14,7 @@ from importlib.metadata import version as distribution_version
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from paired_host_contracts import host_contracts
+from paired_host_contracts import host_contracts, host_inputs
 from paired_package_contracts import package_contracts
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -111,8 +111,9 @@ def main():
         raise SystemExit("uv is required for offline, isolated wheel installation")
     with TemporaryDirectory(prefix="uxui-public-paired-host-package-") as tmp:
         sides = tuple(prepare(Path(tmp), *anchor) for anchor in ANCHORS)
-        packages, old_zip, old_sha = package_contracts(sides, uv, files, digest)
-        hosts = host_contracts(sides, files, old_zip, old_sha)
+        host_config = host_inputs(sides)
+        packages, old_zip, old_sha = package_contracts(sides, uv, files, digest, host_config[0])
+        hosts = host_contracts(sides, files, old_zip, old_sha, host_config)
         assert all(not side.git("status", "--porcelain") for side in sides)
         print(json.dumps({
             "kind": "PUBLIC_PAIRED_BEHAVIOR_NOT_LEGACY_PROOF",

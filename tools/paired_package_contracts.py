@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from paired_host_contracts import HOSTS, seed_consumer
+from paired_host_contracts import seed_consumer
 
 BUILD_SHARED = """
 import sys
@@ -58,7 +58,7 @@ def _bundle(s, output, run, files, digest):
     }, "commitSha": "<verified commit>"}, sums
 
 
-def package_contracts(sides, uv, files, digest):
+def package_contracts(sides, uv, files, digest, agents):
     old, new = sides
     results, package_views, statuses, shapes, fixtures = {}, [], [], [], []
     for s in sides:
@@ -102,7 +102,7 @@ def package_contracts(sides, uv, files, digest):
     dry, catalogs = [], []
     for s, project in zip(sides, fixtures):
         before = files(project)
-        plan = s.cli("init", "--project", project, "--agents", HOSTS, "--artifact", old_zip, "--sha256", old_sha, "--dry-run")
+        plan = s.cli("init", "--project", project, "--agents", agents, "--artifact", old_zip, "--sha256", old_sha, "--dry-run")
         assert plan["applied"] is False and files(project) == before
         dry.append(s.normalize(plan, project=project, stamp=False))
         catalog = s.normalize(s.cli("skills", "list", "--project", project), project=project)

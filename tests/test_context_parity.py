@@ -41,6 +41,7 @@ import pytest
 from tests.generated.workspace import is_git_checkout
 from tests.frameworkdata.trust import own_payload_trust
 from tests.ledger.cli import run_cli
+from tests.story_parity.frontend_architecture import previous_context, previous_total
 from tests.story_parity.story_7_1b_view import story_7_1b_view
 from tests.story_parity import (CODE_TOKEN, code_root_at, code_version, doctor_exit, doctor_view, mask_context_env,
                                 mask_versions, precedence_view, stack_view)
@@ -186,6 +187,11 @@ def test_story_4_1a_status_doctor_context_envelopes_match_pre_story_code(
         task = argv[argv.index("--task") + 1] if "--task" in argv else None  # Story 9.1: selection masked
         before = (before[0], mask_context_env(before[1], task, post=False))
         after = (after[0], mask_context_env(after[1], task, post=True))
+        # Each side ships its own Rules before init. After init they read the same installed data.
+        if not initialized and argv[0] == "context" and not task:
+            after = (after[0], previous_context(after[1]))
+        if not initialized and argv[0] == "rules":
+            after = (after[0], previous_total(after[1]))
         before, after = mask_versions(before, pre_versions), mask_versions(after, (VERSION,))
         before, after = story_7_1b_view(before), story_7_1b_view(after)  # Story 7.1b: the `FND-001` text
         assert "unparsedStdout" not in before[1], (argv, before)

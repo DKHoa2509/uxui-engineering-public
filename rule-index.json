@@ -431,6 +431,96 @@
       "wcag": []
     },
     {
+      "evidence": "Scoped route-to-source map with owners, use sites, file:line and uncovered areas.",
+      "file": "core/frontend-architecture.md",
+      "id": "ARC-001",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "A representative change can be traced to its owner and affected callers; missing layers are justified, not inferred from names.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Lập cây **thực tế** theo app: route/entry → layout/template → feature hoặc section → component → style/token. Gắn từng lớp với trách nhiệm, nơi khai báo, nơi dùng, chủ sở hữu nếu biết và phần còn thiếu. Route có thể ghép UI, nạp dữ liệu và nối môi trường theo framework. Đặt helper, state, test và style riêng gần tính năng; tách khi có hợp đồng độc lập hoặc lý do thay đổi khác nhau. Một trang nhỏ không cần đủ tầng. Tệp dài chỉ là tín hiệu để kiểm tra trách nhiệm, không tự thành lỗi.",
+      "title": "Bản đồ sở hữu",
+      "verify": "Chọn một thay đổi cụ thể. Dẫn `file:line` từ điểm vào tới nơi sửa, liệt kê các nơi chịu ảnh hưởng và phần chưa lần được; so cây hiện tại với phương án tối thiểu hoặc giải thích vì sao giữ nguyên.",
+      "wcag": []
+    },
+    {
+      "evidence": "Importer and resolved target, source lines, edge kind, runtime boundary and affected consumers.",
+      "file": "core/frontend-architecture.md",
+      "id": "ARC-002",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Inspected reusable UI is independent of app-specific wiring or its scoped coupling is documented and justified.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Mũi tên là **bên import → bên được import**, không phải chiều dữ liệu. Điểm ghép app có thể nối feature với adapter; feature dùng UI nền và hợp đồng dữ liệu. UI dùng chung nên nhận dữ liệu, slot hoặc callback thay vì biết router, store, quyền, API hay biến môi trường **của một app**. Tách adapter khi cần, không cấm API nền tảng mà component cần. Phân biệt dùng chung trong một miền với dùng chung toàn sản phẩm. Kiểm tra ranh giới client/server trước khi kết luận có dữ liệu đi qua.",
+      "title": "Chiều phụ thuộc",
+      "verify": "Lần một cạnh đúng và mọi cạnh nghi đảo chiều trong mẫu tới đích cuối; ghi nguồn → đích, runtime/kiểu, lý do, tác động và cách đảo bằng props/adapter nếu hợp lý. Không kết luận rò dữ liệu từ tên thư mục.",
+      "wcag": []
+    },
+    {
+      "evidence": "Public API declaration and resolved edge trace, including alias, barrel, loading mode and any closed cycle.",
+      "file": "core/frontend-architecture.md",
+      "id": "ARC-003",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Observed consumers use declared boundaries; cycles are assessed by effect and unresolved edges stay unverified.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Tại ranh giới module/package, ưu tiên entry point được công bố. Đối chiếu `exports`, điều kiện môi trường, tài liệu API hoặc quy ước nội bộ; đường dẫn dài không nhất thiết là deep import sai. Đọc alias của compiler **và** bundler, workspace và các re-export qua barrel. Tách `import type` bị xóa khi biên dịch, import runtime tĩnh, side effect, nạp động và test. Kiểm tra vòng bằng chuỗi cạnh khép kín, không đánh đồng vòng kiểu với lỗi khởi tạo.",
+      "title": "API công khai và vòng phụ thuộc",
+      "verify": "Ghi specifier, cấu hình phân giải, từng bước re-export và đích thực. Ví dụ `@org/ui/button` hợp lệ nếu được export; `@org/ui/src/x` chỉ là nghi vấn khi chưa biết hợp đồng. Với vòng A → B → A, ghi dòng của cả hai cạnh và tác động thực tế; alias chưa giải hoặc `import(expr)` chưa biết đích là khoảng trống, không phải PASS.",
+      "wcag": []
+    },
+    {
+      "evidence": "Side-by-side consumers, interaction contracts, shared responsibilities, deliberate differences and regression cases.",
+      "file": "core/frontend-architecture.md",
+      "id": "ARC-004",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "Reuse follows compatible behavior; local ownership and extraction decisions account for actual variation and cost.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "So sánh ít nhất hai nơi dùng nếu có: cấu trúc, nội dung, tương tác, focus, bàn phím, trạng thái, quyền và nền tảng. Chia sẻ primitive nếu vai trò tương tác giống nhau; layout/template giữ khung, slot và nhịp dàn trang lặp lại, feature giữ nghiệp vụ và dữ liệu. Hai nút “Tiếp tục” giống nhau có thể dùng cùng Button nhưng không nên buộc thanh toán và đăng ký chung một workflow. Một chuỗi cờ theo tên app thường báo hiệu nên tách wrapper, không phải thêm biến thể.",
+      "title": "Dùng chung theo hành vi",
+      "verify": "Ghi cặp nơi dùng, phần chung/khác và hợp đồng đề xuất; chỉ ra thay đổi nào lan tới đâu, kiểm tra cả nơi cần giữ khác. Nếu chỉ có một nơi dùng, cân nhắc giữ tại chỗ thay vì tạo abstraction dự phòng.",
+      "wcag": []
+    },
+    {
+      "evidence": "Source-to-consumer token trace with overrides, theme and state coverage, expected changes and unaffected controls.",
+      "file": "core/frontend-architecture.md",
+      "id": "ARC-005",
+      "level": "SHOULD",
+      "method": "manual",
+      "passWhen": "A semantic change has a known source and expected reach; intentional overrides and unrendered states are explicit.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Lần giá trị hiển thị ngược qua CSS cascade, theme, biến thể component và semantic token tới nguồn được duyệt ([FND-001](foundations.md)). Phân biệt override có chủ ý, literal lặp, bản sinh tự động và nguồn thật; không sửa file sinh để chữa triệu chứng. Việc dùng một giá trị màu hôm nay không đủ để gộp hai vai trò có thể đổi độc lập, ví dụ thương hiệu và cảnh báo.",
+      "title": "Truy nguồn giao diện",
+      "verify": "Với một thay đổi giả định của màu hành động, chỉ ra token và các consumer dự kiến đổi/không đổi, override làm đứt chuỗi, theme và trạng thái cần so. Tách dự đoán từ mã khỏi bằng chứng trình duyệt; không sửa token trong audit.",
+      "wcag": []
+    },
+    {
       "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
       "file": "patterns/auth-account.md",
       "id": "AUT-001",
@@ -2401,5 +2491,5 @@
       "wcag": []
     }
   ],
-  "version": "4.0.0-alpha.3"
+  "version": "4.0.0-alpha.4"
 }

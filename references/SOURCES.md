@@ -13,6 +13,20 @@
 
 “Reviewed” means consulted official source for the specified claims, not tested all products or every linked page. Accessibility checklist is a worksheet; normative text prevails.
 
+## Frontend architecture references (reviewed 2026-12-15)
+
+- [Next.js project structure](https://nextjs.org/docs/app/getting-started/project-structure) and
+  [Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components):
+  App Router colocation, module and composition boundaries, not a mandatory folder scheme.
+- [Node.js package entry points](https://nodejs.org/api/packages.html#package-entry-points) and
+  [TypeScript modules](https://www.typescriptlang.org/docs/handbook/modules/reference.html):
+  declared subpaths, conditions, erased type imports and compiler versus runtime resolution.
+- [Nx module boundaries](https://nx.dev/docs/features/enforce-module-boundaries) and
+  [ESLint no-restricted-imports](https://eslint.org/docs/latest/rules/no-restricted-imports):
+  configurable project constraints and static import restrictions. No tool installation is required.
+- [ARC guidance](../core/frontend-architecture.md) is an engineering synthesis. The examples,
+  layer names and SHOULD recommendations are not external requirements or compliance certifications.
+
 ## Origin material and other reference systems
 
 - Original v1.2 (evidence package) and its 10 illustrations: user-provided source. Original audit of website and Facebook community notes are historical claims, not independently verified in v2.0. No Facebook post permalink was supplied; no membership/statistics or quotations are used as authority in active rules. The 11 generated `images/` illustrations and their generator are withheld from this distribution pending provenance review.

@@ -1,9 +1,9 @@
 ---
 name: uxui-audit
-description: "Audit an existing screen, feature or repository for UX/UI issues with evidence-backed findings and a prioritized remediation plan. Use when the user asks for a UX/UI audit of existing UI. Do not use to modify application code, review a single diff or audit backend code."
+description: "Audit existing UX/UI and frontend architecture with evidence and prioritized recommendations. Use when asked to assess screens, shared UI, folders, import direction, templates or token ownership. Do not use to edit code, review a single diff or audit backend code."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.3"
+  version: "4.0.0-alpha.4"
   release: "alpha"
   mode: "read-only"
   defaultTaskHint: "audit"
@@ -16,7 +16,7 @@ metadata:
 # `uxui-audit`
 
 ## Activation
-- **Activate when:** Request to audit existing UI quality, accessibility, tokens, or UX consistency.
+- **Activate when:** Request to audit UI quality, accessibility, consistency or frontend architecture (folders, shared UI, templates, imports, tokens).
 - **Do NOT activate when:** Requests to edit code directly or audit backend-only infrastructure.
 
 ## Inputs & Context Loading
@@ -28,7 +28,10 @@ metadata:
 1. Run `uxui context --json`, `uxui doctor --json`, and `uxui verify --scope full --json`.
 2. Inspect representative UI files against applicable Core, Profile, and Pattern MUST/SHOULD rules.
 3. Separate deterministic tool findings from manual inspection findings; explicitly list `NOT_RUN` gates (screen reader, real devices, backend auth).
-4. Deliver a prioritized P0/P1/P2 audit report with exact rule IDs and actionable remediation options.
+4. For web UI in scope, consult ARC-001 through ARC-005 in `vendor/rulebook/core/frontend-architecture.md` if present. On an older pin, report missing guidance as `NOT_RUN`; never silently switch versions. No web UI: N/A with reason.
+5. Map actual route → layout/template → feature → component → style/token owners and import edges with file:line. Record samples, exclusions, aliases, public entry points, type-only vs runtime cycles, reusable behavior and change impact. Mark unresolved targets `NOT_RUN`.
+6. Label each observation manual or computed (tool and scope); verify does not grade ARC. Distinguish framework facts, SHOULD advice and documented project policy. Explain risk, tradeoffs, staged moves, non-goals and retests without prescribing a tree or editing files.
+7. Deliver a prioritized P0/P1/P2 audit report with exact rule IDs and actionable remediation options.
 
 ## Write Scope & Approval Policy
 - Read-only. Zero edits to application code or project config.

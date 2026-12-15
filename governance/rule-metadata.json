@@ -303,6 +303,66 @@
     ],
     "wcag": []
   },
+  "ARC-001": {
+    "evidence": "Scoped route-to-source map with owners, use sites, file:line and uncovered areas.",
+    "method": "manual",
+    "passWhen": "A representative change can be traced to its owner and affected callers; missing layers are justified, not inferred from names.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "ARC-002": {
+    "evidence": "Importer and resolved target, source lines, edge kind, runtime boundary and affected consumers.",
+    "method": "manual",
+    "passWhen": "Inspected reusable UI is independent of app-specific wiring or its scoped coupling is documented and justified.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "ARC-003": {
+    "evidence": "Public API declaration and resolved edge trace, including alias, barrel, loading mode and any closed cycle.",
+    "method": "manual",
+    "passWhen": "Observed consumers use declared boundaries; cycles are assessed by effect and unresolved edges stay unverified.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "ARC-004": {
+    "evidence": "Side-by-side consumers, interaction contracts, shared responsibilities, deliberate differences and regression cases.",
+    "method": "manual",
+    "passWhen": "Reuse follows compatible behavior; local ownership and extraction decisions account for actual variation and cost.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "ARC-005": {
+    "evidence": "Source-to-consumer token trace with overrides, theme and state coverage, expected changes and unaffected controls.",
+    "method": "manual",
+    "passWhen": "A semantic change has a known source and expected reach; intentional overrides and unrendered states are explicit.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
   "AUT-001": {
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "mixed",

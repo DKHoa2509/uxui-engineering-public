@@ -97,7 +97,10 @@ def test_mv08_page_size_is_declared_on_the_request_type(repo: Path) -> None:
     schema = next(t for t in mcp.TOOLS_SPEC if t["name"] == "uxui_rules")["inputSchema"]["properties"]
     assert "pageSize" not in schema and schema["cursor"] == {"type": "string"}
     pages = _pages(lambda c: run_rules(RulesRequest(project=repo, page_size=10, cursor=c)))
-    assert [len(p["rules"]) for p in pages] == [10] * 12 + [7]
+    baseline = Path(__file__).resolve().parents[1] / "governance/rule-baseline.json"
+    required = json.loads(baseline.read_text(encoding="utf-8"))["requiredIds"]
+    assert [len(p["rules"]) for p in pages] == [10] * 13 + [2]  # 127 retained plus five advisory ARC rules
+    assert [r["id"] for p in pages for r in p["rules"]] == required
 
 
 def test_mv08_long_tool_text_is_never_cut(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:

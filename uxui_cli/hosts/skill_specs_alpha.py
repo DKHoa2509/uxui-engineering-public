@@ -92,12 +92,15 @@ ALPHA_SKILL_SPECS: list[dict] = [
     },
     {
         "name": "uxui-audit",
-        "triggers": "Request to audit existing UI quality, accessibility, tokens, or UX consistency.",
+        "triggers": "Request to audit UI quality, accessibility, consistency or frontend architecture (folders, shared UI, templates, imports, tokens).",
         "non_triggers": "Requests to edit code directly or audit backend-only infrastructure.",
         "steps": [
             "Run `uxui context --json`, `uxui doctor --json`, and `uxui verify --scope full --json`.",
             "Inspect representative UI files against applicable Core, Profile, and Pattern MUST/SHOULD rules.",
             "Separate deterministic tool findings from manual inspection findings; explicitly list `NOT_RUN` gates (screen reader, real devices, backend auth).",
+            "For web UI in scope, consult ARC-001 through ARC-005 in `vendor/rulebook/core/frontend-architecture.md` if present. On an older pin, report missing guidance as `NOT_RUN`; never silently switch versions. No web UI: N/A with reason.",
+            "Map actual route → layout/template → feature → component → style/token owners and import edges with file:line. Record samples, exclusions, aliases, public entry points, type-only vs runtime cycles, reusable behavior and change impact. Mark unresolved targets `NOT_RUN`.",
+            "Label each observation manual or computed (tool and scope); verify does not grade ARC. Distinguish framework facts, SHOULD advice and documented project policy. Explain risk, tradeoffs, staged moves, non-goals and retests without prescribing a tree or editing files.",
             "Deliver a prioritized P0/P1/P2 audit report with exact rule IDs and actionable remediation options.",
         ],
         "write_scope": "Read-only. Zero edits to application code or project config.",

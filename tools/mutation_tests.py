@@ -117,7 +117,11 @@ def run(fixtures,dist,out):
             elif kind=='profile':m['FND-001']['profiles']=['unknown'];put(r/'governance/rule-metadata.json',m);msg='Invalid profiles'
             elif kind=='verify':m['FND-001']['passWhen']='';put(r/'governance/rule-metadata.json',m);msg='Missing verification metadata'
             else:
-                write(p,s.replace('**Verify:**','\n```css\n.x { color: var(--ds-semantic-color-text-primary); }\n```\n\n**Verify:**',1));return expect(len(index(r)['rules'])==127,'multiline rule indexed')
+                write(p,s.replace('**Verify:**','\n```css\n.x { color: var(--ds-semantic-color-text-primary); }\n```\n\n**Verify:**',1))
+                actual = {rule['id']: rule for rule in index(r)['rules']}
+                return expect(sorted(actual) == sorted(b['requiredIds']) and
+                              '.x { color: var(--ds-semantic-color-text-primary); }' in actual['FND-001']['requirement'],
+                              'multiline rule indexed with its fenced CSS and every required ID')
             return rejected(lambda:index(r),msg)
     for k in ('duplicate','delete','profile','verify','multiline'):case('V-12',k,lambda k=k:rule_mutation(k))
     def index_drift():

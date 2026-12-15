@@ -1,4 +1,4 @@
-# Universal UX/UI Rulebook v4.0.0-alpha.3
+# Universal UX/UI Rulebook v4.0.0-alpha.4
 
 **Phiên bản:** 07/12/2026 · Tiếng Việt · Human & AI Ready · Bộ chuẩn tham chiếu áp dụng theo repo.
 
@@ -21,6 +21,7 @@
 | [Foundations](core/foundations.md) | Màu, typography, spacing, theme, motion |
 | [Accessibility](core/accessibility.md) | WCAG 2.2 AA web và nền tảng native |
 | [Components](core/components.md) | API, state, behavior, component contract |
+| [Frontend architecture](core/frontend-architecture.md) | Cấu trúc, chiều import, ranh giới module và nguồn UI dùng chung |
 | [Interaction](core/interaction.md) | Loading, error, pending, recovery |
 | [Responsive](core/responsive.md) | Reflow, device, density, banner/hero sizing |
 | [Content](core/content.md) | Sự thật, ngôn ngữ, localization |

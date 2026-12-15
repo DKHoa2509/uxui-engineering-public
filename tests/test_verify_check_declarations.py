@@ -1,7 +1,7 @@
 """Story 6.1 (FR-21, FR-22; AD-10, AD-5): Checks consume facts and declare themselves in their own module.
 
 - AC 2: each Check declares, in its module, a kebab-case ID, its Rule IDs and the fact kinds it uses; this replaces
-  the Story 3.6 table; `rulesNotStaticallyChecked` on both Reference consumers is unchanged; Checks run by it.
+  the Story 3.6 table; the manual count retains its baseline plus explicit catalog changes; Checks run by it.
 - AC 3: a Check whose Rule ID the opened Runtime lacks is `NOT_RUN` / `RULE_NOT_IN_RUNTIME`, the others still run;
   the run is never `PASS` (`PARTIAL`, exit 0, exit 3 with `--release`).
 - AC 4: the Issues (`ruleId`, `file`, `line`, `column`, `message`, plus `checkId`, `snippet`, `fingerprint`) of verify
@@ -22,6 +22,7 @@ from typing import Any
 import pytest
 
 from tests.regression import build_fixtures
+from tests.story_parity.frontend_architecture import ARC_IDS
 from tests.verify_facts.golden import SAMPLE_FILES, SAMPLES
 from uxui_cli.frameworkdata import build_init_lock, installed_runtime_digest, lock_file, manifest_sha256, write_lock
 from uxui_cli.main import main
@@ -132,7 +133,11 @@ def test_story_6_1_rules_not_statically_checked_unchanged_on_reference_consumers
     _code, env = _verify(capsys, Path(shutil.copytree(fixtures / consumer, tmp_path / consumer)))
     before = BEFORE[f"{consumer}/as-is"]
     # Story 7.3b: `A11Y-001` gets its first per-file Checks.
-    assert env["rulesNotStaticallyChecked"] == before["rulesNotStaticallyChecked"] - len(STORY_7_3B_RULES)
+    # Alpha.4 adds five manual architecture reviews, never five new static checks.
+    static_ids = {rid for check in VERIFY_CHECKS if check.tier == "static" for rid in check.rule_ids}
+    assert len(ARC_IDS) == 5 and static_ids.isdisjoint(ARC_IDS)
+    old_manual = before["rulesNotStaticallyChecked"] - len(STORY_7_3B_RULES)
+    assert env["rulesNotStaticallyChecked"] == old_manual + len(ARC_IDS) == 129
     assert env["checksRun"] == [*before["checksRun"], *STORY_6_5_CHECKS, SWEEP_CHECK, *STORY_7_3B_CHECKS]
     assert env["status"] == before["status"] == "PASS"
 

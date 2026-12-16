@@ -6,6 +6,7 @@ the Check could not compute. Fixture: `tests/a6_two_apps.py`.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -65,12 +66,21 @@ def test_a6_t1_clean_repo_has_no_entry(enterprise: Path, tmp_path: Path) -> None
     assert env["contrastDiagnostics"] == {"total": 0, "truncated": False, "byCause": [], "items": []}
 
 
-def test_a6_t1_cold_warm_changed_and_staged_agree(enterprise: Path, tmp_path: Path) -> None:  # noqa: F811
+@pytest.mark.parametrize("no_owner", [False, True] if hasattr(os, "getuid") else [True])
+def test_a6_t1_cold_warm_changed_and_staged_agree(enterprise: Path, tmp_path: Path,  # noqa: F811
+                                                 monkeypatch: pytest.MonkeyPatch, no_owner: bool) -> None:
     repo = two_app_repo(enterprise, tmp_path / "r")
     (repo / css_path(ALPHA)).write_text(UNRESOLVED_CSS, encoding="utf-8")
+    # Windows cannot verify cache ownership. Exercise that policy on POSIX runners too.
+    if no_owner:
+        monkeypatch.delattr(os, "getuid", raising=False)
     cold, _ = _verify(repo)
     warm, _ = _verify(repo)
-    assert cold["cache"]["state"] != warm["cache"]["state"]
+    if no_owner:
+        assert cold["cache"] == warm["cache"] == {"state": "off", "hits": 0, "misses": 0}
+    else:
+        assert (cold["cache"]["state"], warm["cache"]["state"]) == ("cold", "warm")
+    assert cold["contrastDiagnostics"]["total"] == 1
     assert cold["contrastDiagnostics"] == warm["contrastDiagnostics"]
     changed, _ = run_verify(repo, scope="changed")
     assert changed["contrastDiagnostics"] == cold["contrastDiagnostics"]

@@ -16,6 +16,7 @@ from typing import Any
 from ..adapters import SourceAdapter
 from ..checks import CheckContext, CheckDecl
 from ..consistency_signals import FileSignals
+from ..contrast_diagnostics import Unevaluated
 from ..css_literals import LengthKey
 from ..facts import SourceFacts
 from ..index_view import IndexView
@@ -93,7 +94,7 @@ class FileWork:
     swept: SweptSummary | None = None
     gathered: SourceFacts | None = None  # only the fact kinds of Checks that gather several files
     bridged_uses: int = 0  # Story 7.1a: `var()` uses of bridged tokens in the file
-    contrast_skips: dict[str, int] = field(default_factory=dict)  # Story 7.3b: Check ID -> places not evaluated
+    contrast_skips: list[Unevaluated] = field(default_factory=list)  # Story 7.3b: places not evaluated, with cause
     cache_hit: bool | None = None  # Story 7.6a: facts from the verify cache (True), parsed again (False), not looked up
     # Story 7.6a: file Reason code -> what emitted it here (Source adapter name, `raw-literal-sweep` lexer)
     code_sources: dict[str, list[str]] = field(default_factory=dict)

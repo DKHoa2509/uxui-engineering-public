@@ -39,7 +39,8 @@ STORY_6_10A_KEYS = ("tsFilesPrefiltered",)  # Story 6.10a (AD-24): `.ts` files t
 STORY_6_2_SVG_KEYS = ("svgAssetCount",)  # Story 6.2 follow-up (PRD §3): standalone `.svg` assets, after 6.10a
 # Story 7.6a (NFR-1, FR-57, FR-22): cache state, per-theme contrast pairs, file code sources, after `svgAssetCount`.
 STORY_7_6A_KEYS = ("cache", "contrastPairsByTheme", "fileReasonCodeSources",
-                   "consistencySignals", "unusedExceptions", "missingTicketExceptions")
+                   "consistencySignals", "unusedExceptions", "missingTicketExceptions",
+                   "contrastDiagnostics")  # last: A6-T1
 JS_SYNTAX_NOT_CHECKED = "JS_SYNTAX_NOT_CHECKED"  # no longer cited
 STORY_6_3_SUPPORT_KEY = "jsx-tsx"  # added to `support`
 JSX_SUPPORT_KEY = "jsx-tsx-vue-css-in-js"  # alpha.1 key, value now names what is supported

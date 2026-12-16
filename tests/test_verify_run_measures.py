@@ -89,7 +89,7 @@ def test_story_7_6a_run_stopped_before_its_files_has_no_cache_state(tmp_path: Pa
     env, _ = run_verify(tmp_path)
     assert env["reasonCode"] == "MISSING_CONFIG" and verify_envelope_errors(env) == []
     assert (env["cache"], env["contrastPairsByTheme"], env["fileReasonCodeSources"]) == (None, [], {})
-    assert list(env)[-len(NEW_FIELDS) - 5:-5] == list(NEW_FIELDS)  # after `svgAssetCount`, before signals + config fields
+    assert list(env)[-len(NEW_FIELDS) - 6:-6] == list(NEW_FIELDS)  # after `svgAssetCount`, before signals + config fields
 
 
 # --- AC 2 -----------------------------------------------------------------------------------------------------

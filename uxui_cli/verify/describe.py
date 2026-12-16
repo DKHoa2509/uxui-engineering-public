@@ -11,6 +11,7 @@ Story 7.6a: `measurement_fields` — how the run measured itself, after `svgAsse
 `cache` (`{state: off|cold|partial|warm, hits, misses}`, `cache.tally`; null when the run stopped before its files
 were analysed), `contrastPairsByTheme` (`[{appScope, theme, contrastPairsEvaluated, contrastPairsNotEvaluated}]`,
 summed: the run's two pair counts) and `fileReasonCodeSources` (`{code: {files, bySource}}`, `file_code_sources`).
+A6-T1 adds `contrastDiagnostics` (`contrast_diagnostics`) last of them.
 None of them changes `status`, `reasonCode(s)` or `conformanceGaps`.
 """
 from __future__ import annotations
@@ -26,9 +27,11 @@ from .disabled_checks import CHECKS_RAN, checks_disabled_field
 from .token_bridge_run import TOKEN_BRIDGE_IN_USE, bridged_token_usage_count
 from .cache import CACHE_FIELD
 from .code_sources import FILE_CODE_SOURCES
+from .contrast_diagnostics import CONTRAST_DIAGNOSTICS_FIELD
 from .consistency_signals import CONSISTENCY_SIGNALS_FIELD, empty_consistency_signals
 from .exceptions import MISSING_TICKET_EXCEPTIONS, UNUSED_EXCEPTIONS
-from .token_contrast import PAIRS_BY_THEME, checks_run_field, contrast_fields, not_applicable_field
+from .token_contrast import (PAIRS_BY_THEME, checks_run_field, contrast_diagnostics_field, contrast_fields,
+                             not_applicable_field)
 from .use_contrast import class_contrast_field
 
 RULES_NOT_STATICALLY_CHECKED_FIELD = "rulesNotStaticallyChecked"
@@ -76,4 +79,5 @@ def measurement_fields(raw: Mapping[str, Any] | None = None) -> dict[str, Any]:
             FILE_CODE_SOURCES: dict(report.get(FILE_CODE_SOURCES) or {}),
             CONSISTENCY_SIGNALS_FIELD: dict(report.get(CONSISTENCY_SIGNALS_FIELD) or empty_consistency_signals()),
             UNUSED_EXCEPTIONS: list(report.get(UNUSED_EXCEPTIONS) or []),
-            MISSING_TICKET_EXCEPTIONS: list(report.get(MISSING_TICKET_EXCEPTIONS) or [])}
+            MISSING_TICKET_EXCEPTIONS: list(report.get(MISSING_TICKET_EXCEPTIONS) or []),
+            CONTRAST_DIAGNOSTICS_FIELD: contrast_diagnostics_field(report)}  # A6-T1: where, why, which App scope

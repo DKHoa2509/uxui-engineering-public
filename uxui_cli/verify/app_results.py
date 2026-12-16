@@ -63,8 +63,10 @@ def app_scope_results(raw: dict[str, Any], run: RunOutcome) -> dict[str, dict[st
     for name, owned in (raw.get(APP_SCOPE_FILES) or {}).items():
         mine = set(owned)
         own_issues = [i for i in issues if i.get("file") in mine]
-        # Story 6.1: a Check not run is not run for every App scope; Story 6.4: one not run on a file, for its own.
-        own = aggregate_run(files=[f for f in files if f.path in mine], checks=check_outcomes(raw, mine),
+        # Story 6.1: a Check not run is not run for every App scope; Story 6.4: one not run on a file, for its own;
+        # A6-T1: contrast not evaluated counts where it happened.
+        own = aggregate_run(files=[f for f in files if f.path in mine],
+                            checks=check_outcomes(raw, mine, app_scope=name),  # A6-T1
                             issue_count=len(own_issues),
                             gaps=gaps, selected_app_scopes=[name])
         inherited = own.status is Status.PASS and run.status is not Status.PASS

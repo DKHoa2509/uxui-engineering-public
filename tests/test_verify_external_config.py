@@ -21,6 +21,9 @@ __all__ = ["enterprise"]  # module fixture shared with the PASS guarantee tests
 RUNTIME_DIR = "vendor/rulebook/"
 GIT_TIMEOUT_SEC = 60
 GIT_IDENTITY = ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid")
+# `git commit` starts a detached `git maintenance run --auto`; Git 2.54 then packs even this small repo while the test
+# hashes `.git`. Off for the fixture's own git commands only: git run by `verify` keeps the default, so a write shows.
+GIT_NO_BACKGROUND_WRITES = ("-c", "maintenance.auto=false", "-c", "gc.auto=0")
 # Directories of the fixture's governance files (`*Ref` paths): an external config reads them next to itself.
 GOVERNANCE_DIRS = ("governance", "testing")
 
@@ -33,7 +36,8 @@ def _copy_governance(repo: Path, dest: Path) -> None:
 
 
 def _git(repo: Path, *args: str) -> None:
-    subprocess.run(["git", *GIT_IDENTITY, *args], cwd=repo, check=True, capture_output=True, timeout=GIT_TIMEOUT_SEC)
+    subprocess.run(["git", *GIT_IDENTITY, *GIT_NO_BACKGROUND_WRITES, *args], cwd=repo, check=True, capture_output=True,
+                   timeout=GIT_TIMEOUT_SEC)
 
 
 def _tree_hashes(repo: Path) -> dict[str, str]:

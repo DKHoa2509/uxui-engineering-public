@@ -59,6 +59,8 @@ class ScopeContrast:
     failures: tuple[PairFailure, ...]
     # Story 7.6a: (theme, evaluated, not evaluated) in theme order; summed, the two counts above.
     by_theme: tuple[tuple[str, int, int], ...] = ()
+    # A6-T1: (theme, token) of `unresolved`, in the same order.
+    unresolved_by_theme: tuple[tuple[str, ResolvedToken], ...] = ()
 
 
 def contrast_pairs(data: Sequence[Mapping[str, Any]]) -> tuple[ContrastPair, ...]:
@@ -168,4 +170,4 @@ def evaluate_scope(tokens: ScopeTokens, mapping: Mapping[str, Sequence[str]], pa
         by_theme.append((theme_name, evaluated - before[0], not_evaluated - before[1]))
     return ScopeContrast(tokens.app_scope, tuple(tokens.themes), evaluated, not_evaluated,
                          missing_roles(mapping, pairs), tuple(unresolved[k] for k in sorted(unresolved)),
-                         tuple(failures), tuple(by_theme))
+                         tuple(failures), tuple(by_theme), tuple((k[0], unresolved[k]) for k in sorted(unresolved)))

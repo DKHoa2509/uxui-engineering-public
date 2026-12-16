@@ -24,7 +24,7 @@ from .click_non_interactive import CLICK_CHECK_ID
 from .css_design_values import CSS_CHECK_ID, DESIGN_RULE_ID, LITERAL_FIELD, css_issues, token_walk
 from .declaration import STATIC_TIER, CheckContext, CheckDecl
 from .declaration_contrast import DECLARATION_CONTRAST_CHECK_ID
-from .contrast_use import MAX_COLOR_VALUE_LENGTH, rule_places  # Story 7.3b follow-up: bounded matching
+from .contrast_use import rule_places
 from .html_document import HTML_CHECK_ID, HTML_RULE_ID
 from .img_alt import IMG_ALT_CHECK_ID
 from .raw_literal_sweep import (MATCH_RULE_FIELD, SWEEP_CHECK_ID, SweepFact, approved_tokens,  # Story 6.9b

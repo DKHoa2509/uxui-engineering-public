@@ -34,3 +34,9 @@ def classify(rel: str, current_sha256: str | None, manifest: Mapping[str, Any], 
     if current_sha256 == meta["sha256"] or (data is not None and same_text(data, meta["sha256"])):
         return MANAGED
     return MODIFIED_MANAGED
+
+
+def recorded_hash(rel: str, manifest: Mapping[str, Any]) -> str | None:
+    """Hash the manifest recorded for `rel` (A6-R1: it names the render a file came from; it proves no ownership)."""
+    meta = manifest.get("files", {}).get(rel)
+    return meta.get("sha256") if isinstance(meta, Mapping) else None

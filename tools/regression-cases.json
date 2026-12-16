@@ -563,9 +563,234 @@
           "id": "B-NETWORK",
           "name": "marketing",
           "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "default keyboard",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "default/light chrome only",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "default/light/1280 reflow",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "default/light/375 reflow",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "default/light/320 reflow",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "default/light reduced transparency",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "default/dark chrome only",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "default/dark/1280 reflow",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "default/dark/375 reflow",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "default/dark/320 reflow",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "default/dark reduced transparency",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "default forced colors",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "default text 200% diacritics 320px",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "default network",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "clarity keyboard",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "clarity/light chrome only",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "clarity/light/1280 reflow",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "clarity/light/375 reflow",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "clarity/light/320 reflow",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "clarity/light reduced transparency",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "clarity/dark chrome only",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "clarity/dark/1280 reflow",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "clarity/dark/375 reflow",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "clarity/dark/320 reflow",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "clarity/dark reduced transparency",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "clarity forced colors",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "clarity text 200% diacritics 320px",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "clarity network",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "same DOM, preset changes the look",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "negative stronger selector",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "negative late CSS",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "negative no blur support",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "negative prefix-only output",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-GLASS",
+          "name": "negative glass leak without opt-in",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MIX",
+          "name": "default",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MIX",
+          "name": "first 30%",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MIX",
+          "name": "second 30%",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MIX",
+          "name": "percentage first",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MIX",
+          "name": "sum 40%",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MIX",
+          "name": "sum 100%",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MIX",
+          "name": "sum 160%",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MIX",
+          "name": "alpha",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MIX",
+          "name": "transparent",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MIX",
+          "name": "invalid var(--a) 0%, var(--b) 0%",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-MIX",
+          "name": "invalid var(--a) 101%, var(--b)",
+          "needsBrowser": true
         }
       ],
-      "expectedCount": 112,
+      "expectedCount": 157,
       "keyFields": [
         "checkId",
         "scope"

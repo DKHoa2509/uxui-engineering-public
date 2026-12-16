@@ -22,7 +22,8 @@ NEGATIVE_FAMILIES = [f"V-{i:02}" for i in range(1, 21)]
 # Story 1.4 AC: «mốc alpha.1: 112 check trình duyệt, 52 case trong 20 nhóm». Raising a count is a
 # story decision recorded in the catalog; lowering it needs the epic plan to change first.
 # Story 6.6 raises the negative count to 54 (V-04 unclosed bracket, media query width off the breakpoint tokens).
-AC_CASE_COUNTS = {"browser": 112, "negative": 54}
+# A6-V3 and A6-T2 raise the browser count to 157 (34 glass and preset cases, 11 `color-mix` cases).
+AC_CASE_COUNTS = {"browser": 157, "negative": 54}
 
 
 @pytest.fixture()

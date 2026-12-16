@@ -5,6 +5,8 @@ from urllib.parse import urlsplit,unquote
 import mimetypes, os, re, sys, argparse
 from contextlib import contextmanager
 from common import *
+from browser_glass import PRESET_CSS, glass_checks
+from browser_mix import mix_checks
 from regression_catalog import reconcile
 from uxui_cli.kernel import exit_code
 from uxui_cli.tokens import resolved_bundle
@@ -24,7 +26,7 @@ def open_fixture(browser,root,width=1280,height=900,mutations=None):
     csp=soup.new_tag('meta',attrs={'http-equiv':'Content-Security-Policy','content':"default-src 'none'; style-src data:; script-src data:; img-src data:; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"});soup.head.insert(0,csp)
     def resource(rel):
         require(not urlsplit(rel).scheme and not urlsplit(rel).netloc,'Nonlocal resource '+rel)
-        f=(root/'src'/unquote(urlsplit(rel).path)).resolve();require(f.is_relative_to(root),'Resource escapes fixture');path=f.relative_to(root).as_posix();require(path.startswith('src/') or path in ('vendor/rulebook/tokens/tokens.css','vendor/rulebook/tokens/runtime.css'),'Resource not allowed');inside(root,path)
+        f=(root/'src'/unquote(urlsplit(rel).path)).resolve();require(f.is_relative_to(root),'Resource escapes fixture');path=f.relative_to(root).as_posix();require(path.startswith('src/') or path in ('vendor/rulebook/tokens/tokens.css','vendor/rulebook/tokens/runtime.css',PRESET_CSS),'Resource not allowed');inside(root,path)
         require(f.is_file() and f.suffix in ALLOWED_EXT,'Unsupported resource');content=mutations.get(path,f.read_bytes());ctype=mimetypes.guess_type(f.name)[0] or 'application/octet-stream'
         if f.suffix=='.js':ctype='text/javascript'
         if f.suffix in ('.html','.css','.js'):ctype+=';charset=utf-8'
@@ -88,7 +90,7 @@ def run_browser(fixtures,out):
         if b is not None:
             env['browser']=b.version
             # A crash mid-run is recorded; reconcile() turns every case it left unexecuted into FAIL.
-            try:checks(b,fixtures,bundle,shots,check)
+            try:checks(b,fixtures,bundle,shots,check);glass_checks(b,fixtures['enterprise']/'vendor/rulebook/tokens',shots,check,open_fixture);mix_checks(b,check)
             except Exception as e:error=type(e).__name__+': '+str(e);print('ERROR',error,flush=True)
     r=reconcile('browser',rows,why)
     result={'status':r['status'],'version':VERSION,'environment':env,'checks':r['cases'],'declared':r['declared'],'ran':r['ran'],'summary':r['summary'],'error':error,'limitations':['Headless Chromium only; parsed HTML with base64 resource attributes, exact CSS/JS/image bytes (not navigation/HTTP delivery). Root font-size resize approximation, not browser zoom/AT. No backend/field performance. Visual review separate.']};put(out/'browser-results.json',result);print('Browser:',result['summary'],f"ran {r['ran']}/{r['declared']} declared",flush=True);return result

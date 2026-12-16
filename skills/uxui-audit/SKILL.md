@@ -3,7 +3,7 @@ name: uxui-audit
 description: "Audit existing UX/UI and frontend architecture with evidence and prioritized recommendations. Use when asked to assess screens, shared UI, folders, import direction, templates or token ownership. Do not use to edit code, review a single diff or audit backend code."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.5"
+  version: "4.0.0-alpha.6"
   release: "alpha"
   mode: "read-only"
   defaultTaskHint: "audit"
@@ -32,7 +32,8 @@ metadata:
 5. Visual Cross-Route Audit (when an App scope has >= 2 routes): compare side-by-side screenshots (`1280x800` and `375x812`, Light/Dark if supported) across 5 axes — header/footer shell, `PageHero` rhythm, `Card` and `Surface` language, typography/`max-width` density, and global control placement (e.g. theme toggle) — plus cross-app brand coherence in multi-app repos. If browser rendering is unavailable, state `Visual Cross-Route Consistency: NOT_RUN` at the top of the report.
 6. Map actual route → layout/template → feature → component → style/token owners and import edges with file:line. Record samples, exclusions, aliases, public entry points, type-only vs runtime cycles, reusable behavior and change impact. Mark unresolved targets `NOT_RUN`.
 7. Label each observation manual or computed (tool and scope); verify does not grade ARC. Distinguish framework facts, SHOULD advice and documented project policy. Explain risk, tradeoffs, staged moves, non-goals and retests without prescribing a tree or editing files.
-8. Deliver a prioritized P0/P1/P2 audit report with exact rule IDs and actionable remediation options.
+8. Landing or marketing page: fill the six-item self-check of `vendor/rulebook/profiles/landing-content.md` inside Findings from screenshots (`1280x800`, `375x812`); items that need an image are `NOT_RUN` without one. Advice only, except a CTA without a real destination (`LND-001`).
+9. Deliver a prioritized P0/P1/P2 audit report with exact rule IDs and actionable remediation options.
 
 ## Write Scope & Approval Policy
 - Read-only. Zero edits to application code or project config.

@@ -1,4 +1,4 @@
-# Universal UX/UI Rulebook v4.0.0-alpha.5
+# Universal UX/UI Rulebook v4.0.0-alpha.6
 
 **Phiên bản:** 07/12/2026 · Tiếng Việt · Human & AI Ready · Bộ chuẩn tham chiếu áp dụng theo repo.
 

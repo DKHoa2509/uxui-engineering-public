@@ -808,6 +808,123 @@
         "type": "string"
       },
       "type": "array"
+    },
+    "contrastDiagnostics": {
+      "description": "A6-T1 (FR-57, FR-53): what the contrast Checks did not evaluate, with its App scope and cause. `total` and `byCause` count every entry; `items` holds the first 200 by App scope, Check, file and position (`truncated` when there are more). Per-use entries (class-contrast, declaration-contrast; as many as classContrastNotEvaluated) name a place; token-contrast entries name a role or token in `subject`. Never the CSS text; changes no status, Reason code or gap.",
+      "additionalProperties": false,
+      "properties": {
+        "total": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "byCause": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "appScope": {
+                "type": "string"
+              },
+              "cause": {
+                "type": "string"
+              },
+              "checkId": {
+                "type": "string"
+              },
+              "count": {
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "appScope",
+              "checkId",
+              "cause",
+              "count"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "items": {
+          "maxItems": 200,
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "appScope": {
+                "type": "string"
+              },
+              "checkId": {
+                "type": "string"
+              },
+              "reasonCode": {
+                "enum": [
+                  "TOKEN_UNRESOLVED",
+                  "TOKEN_ROLE_UNMAPPED",
+                  "TOKEN_THEME_UNDECLARED"
+                ]
+              },
+              "cause": {
+                "type": "string"
+              },
+              "file": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "line": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "column": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "themes": {
+                "description": "Themes without a value; empty when the cause does not depend on the theme.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "subject": {
+                "description": "Role or token name of a token-contrast entry.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "appScope",
+              "checkId",
+              "reasonCode",
+              "cause",
+              "file",
+              "line",
+              "column",
+              "themes",
+              "subject"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "total",
+        "truncated",
+        "byCause",
+        "items"
+      ],
+      "type": "object"
     }
   },
   "required": [

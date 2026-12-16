@@ -108,12 +108,11 @@ def analyze(job: ScanJob, item: WorkItem) -> FileWork:
                                           item.rel in job.definitions)  # Story 7.1a
     out.signals = extract_file_signals(item.rel, facts)
     ctx = job.context(item.path, item.rel, owner)
-    skips = ctx.contrast.skips.counts if ctx.contrast is not None else {}
-    before = dict(skips)
+    skips = ctx.contrast.skips.places if ctx.contrast is not None else []
+    skipped = len(skips)
     out.issues = merge_issues(out.swept, run_checks(facts, FACT_KINDS_BY_SUFFIX[suffix], local, ctx))
-    out.contrast_skips = {k: n - before.get(k, 0) for k, n in skips.items() if n != before.get(k, 0)}
-    skips.clear()
-    skips.update(before)  # Story 7.3b: handed back through `FileWork`, also when run in the main process
+    out.contrast_skips = skips[skipped:]
+    del skips[skipped:]  # Story 7.3b: handed back through `FileWork`, also when run in the main process
     kinds = frozenset().union(*(c.gathers for c in enabled))
     if kinds:
         out.gathered = SourceFacts(item.rel, facts.of_kinds(kinds), facts.diagnostics)

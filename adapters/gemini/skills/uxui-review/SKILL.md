@@ -3,7 +3,7 @@ name: uxui-review
 description: "Review a UI pull request or diff against pinned UX/UI rules, reporting severity (P0/P1/P2), rule IDs, file paths and deterministic check results. Use when the user asks to review UI changes. Do not use to modify code or to review backend-only diffs; strictly read-only."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.5"
+  version: "4.0.0-alpha.6"
   release: "alpha"
   mode: "read-only"
   defaultTaskHint: "review"
@@ -28,7 +28,8 @@ metadata:
 1. Resolve context (`uxui context --json`) and inspect the target diff.
 2. Run `uxui verify --scope changed --json` to gather deterministic lint/HTML/token findings and `consistencySignals`.
 3. Evaluate semantic UX/a11y/security risks (state machine gaps, focus traps, server authority, contrast, responsive overflow). When a PR adds a route or edits page-level CSS, compare shell, hero and surface consistency against at least one existing reference route in the same App scope (or report `Visual Cross-Route Consistency: NOT_RUN`).
-4. Report findings sorted by P0/P1/P2 with exact rule IDs, file/line references, and explicit `NOT_RUN` list for manual/AT checks.
+4. Landing or marketing page: fill the six-item self-check of `vendor/rulebook/profiles/landing-content.md` inside Findings (`Đạt`, `Cần sửa` or `NOT_RUN` each). A CTA without a real destination is `LND-001`; the other items are advice and never change the verify status.
+5. Report findings sorted by P0/P1/P2 with exact rule IDs, file/line references, and explicit `NOT_RUN` list for manual/AT checks.
 
 ## Write Scope & Approval Policy
 - Read-only. Zero filesystem writes.

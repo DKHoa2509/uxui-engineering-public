@@ -1,5 +1,5 @@
 {
-  "adapterVersion": "4.0.0-alpha.5",
+  "adapterVersion": "4.0.0-alpha.6",
   "host": "codex",
   "runtimeApiRange": ">=1.0.0 <2.0.0"
 }

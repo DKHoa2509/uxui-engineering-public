@@ -37,5 +37,6 @@ h3 { font-size: var(--ds-semantic-font-heading-small); line-height: var(--ds-sem
 footer { padding-block: var(--ds-semantic-space-nav-gap); color: var(--ds-semantic-color-text-muted); font-size: var(--ds-semantic-font-helper); }
 @media (width < 48rem) {
   .hero, .grid { grid-template-columns: minmax(0, 1fr); }
-  h1 { font-size: var(--ds-semantic-font-display); }
+  /* Leave space for stacked Vietnamese marks when users enlarge mobile text. */
+  h1 { font-size: var(--ds-semantic-font-display); line-height: var(--ds-semantic-font-line-height-body); }
 }

@@ -46,8 +46,11 @@ DESIGN_LENGTH = re.compile(
     r"|max-width|min-width|inset(?:-block|-inline)?|top|bottom|left|right)$"
     r"|^(padding|margin|border-radius|border-(?:top|bottom|left|right|block|inline))[-\w]*$"
 )
-# Other properties checked for raw lengths (alpha.1 list).
-EXTRA_LENGTH_PROPERTIES = ("font", "grid-template-columns", "grid-template-rows", "flex-basis", "translate", "transform", "text-indent")
+# Other properties checked for raw lengths (alpha.1 list + backdrop-filter blur).
+EXTRA_LENGTH_PROPERTIES = (
+    "font", "grid-template-columns", "grid-template-rows", "flex-basis", "translate", "transform", "text-indent",
+    "backdrop-filter", "-webkit-backdrop-filter",
+)
 COLOR_FN = {"rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color", "color-mix", "device-cmyk"}
 SYSTEM = {
     "buttontext", "buttonface", "canvas", "canvastext", "highlight", "highlighttext", "linktext", "graytext",

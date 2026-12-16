@@ -2,6 +2,7 @@
 /* Tailwind CSS v4 theme of the UXUI semantic tokens. Import it after `@import "tailwindcss";` and the Framework
  * CSS (vendor/rulebook/tokens/tokens.css). `inline` keeps the --ds-semantic-* variables live in every mode scope. */
 @theme inline {
+  --backdrop-blur-glass: var(--ds-semantic-blur-glass);
   --border-width-control-width: var(--ds-semantic-border-control-width);
   --border-width-focus-width: var(--ds-semantic-border-focus-width);
   --color-action-danger-active: var(--ds-semantic-color-action-danger-active);
@@ -60,6 +61,8 @@
   --color-status-warning-bg: var(--ds-semantic-color-status-warning-bg);
   --color-status-warning-border: var(--ds-semantic-color-status-warning-border);
   --color-status-warning-fg: var(--ds-semantic-color-status-warning-fg);
+  --color-surface-glass: var(--ds-semantic-color-surface-glass);
+  --color-surface-glass-border: var(--ds-semantic-color-surface-glass-border);
   --color-text-inverse: var(--ds-semantic-color-text-inverse);
   --color-text-link: var(--ds-semantic-color-text-link);
   --color-text-muted: var(--ds-semantic-color-text-muted);

@@ -312,6 +312,18 @@
           }
         }
       },
+      "surface": {
+        "glass": {
+          "$description": "Dark theme override: opt-in translucent chrome surface; pair with [data-ds-glass] opaque fallback.",
+          "$type": "color",
+          "$value": "{primitive.color.slate-alpha-72}"
+        },
+        "glass-border": {
+          "$description": "Dark theme override: subtle luminous rim for translucent chrome surfaces.",
+          "$type": "color",
+          "$value": "{primitive.color.white-alpha-18}"
+        }
+      },
       "text": {
         "inverse": {
           "$description": "semantic color text inverse",

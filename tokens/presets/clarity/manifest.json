@@ -1,0 +1,9 @@
+{
+  "name": "clarity",
+  "description": "Clean-room high-clarity visual preset inspired by platform-native restraint: crisp neutral hierarchy, concentric radii, smooth deceleration motion, elevated rim+shadow depth and opt-in translucent chrome.",
+  "provenance": "Original clean-room UXUI Engineering tokens (MIT). Contains no third-party guideline text or proprietary assets.",
+  "files": [
+    "primitive.json",
+    "semantic.json"
+  ]
+}

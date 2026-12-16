@@ -31,6 +31,7 @@ TAILWIND_ROLES: dict[tuple[str, str], TailwindRole] = {
     ("space", "dimension"): TailwindRole("spacing", "spacing"),
     ("size", "dimension"): TailwindRole("spacing", "spacing"),
     ("radius", "dimension"): TailwindRole("borderRadius", "radius"),
+    ("blur", "dimension"): TailwindRole("backdropBlur", "backdrop-blur"),
     ("border", "dimension"): TailwindRole("borderWidth", "border-width"),
     ("font", "dimension"): TailwindRole("fontSize", "text"),
     ("font", "fontFamily"): TailwindRole("fontFamily", "font", "family"),

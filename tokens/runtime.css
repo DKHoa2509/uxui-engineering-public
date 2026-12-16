@@ -3,6 +3,9 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0ms !important; transition-duration: 0ms !important; scroll-behavior: auto !important; }
 }
+@media (prefers-reduced-transparency: reduce) {
+  [data-ds-glass] { background-color: var(--ds-semantic-color-bg-elevated); backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
 :focus-visible {
   outline: var(--ds-component-focus-width) solid var(--ds-semantic-color-focus-outer);
   outline-offset: var(--ds-component-focus-offset);
@@ -10,5 +13,6 @@
 }
 @media (forced-colors: active) {
   button, input, select, textarea, [data-ds-control] { border-style: solid; border-width: var(--ds-semantic-border-control-width); border-color: ButtonText; }
+  [data-ds-glass] { background-color: Canvas; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-style: solid; border-width: var(--ds-semantic-border-control-width); border-color: CanvasText; }
   :focus-visible { outline-color: Highlight; box-shadow: none; }
 }

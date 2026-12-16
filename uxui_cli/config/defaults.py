@@ -240,6 +240,7 @@ CONFIG_KEY_DEFAULTS: dict[str, Any] = {
     "profiles": [], "sourceRoots": ["src"], "generatedRoots": list(SEEDED_GENERATED_ROOTS), "excludeGlobs": [], "adapters": ["css-html"],
     "modes": {"brands": ["default"], "densities": ["comfortable", "compact"], "themes": ["light", "dark"]},
     "modes.themes": ["light", "dark"], "modes.densities": ["comfortable", "compact"], "modes.brands": ["default"],
+    "modes.preset": "default",
     "accessibility": {"target": "WCAG-2.2-AA", "scope": ["primary-web-surfaces"]},
     "accessibility.target": "WCAG-2.2-AA", "accessibility.scope": ["primary-web-surfaces"],
     **{legacy: DEFAULT_SEEDED_NAMES[key] for legacy, key in LEGACY_PATH_KEYS.items()},

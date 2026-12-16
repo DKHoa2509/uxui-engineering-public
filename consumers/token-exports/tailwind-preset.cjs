@@ -4,6 +4,9 @@
 module.exports = {
   theme: {
     extend: {
+      backdropBlur: {
+        "glass": "var(--ds-semantic-blur-glass)",
+      },
       borderRadius: {
         "badge": "var(--ds-semantic-radius-badge)",
         "card": "var(--ds-semantic-radius-card)",
@@ -77,6 +80,8 @@ module.exports = {
         "status-warning-bg": "var(--ds-semantic-color-status-warning-bg)",
         "status-warning-border": "var(--ds-semantic-color-status-warning-border)",
         "status-warning-fg": "var(--ds-semantic-color-status-warning-fg)",
+        "surface-glass": "var(--ds-semantic-color-surface-glass)",
+        "surface-glass-border": "var(--ds-semantic-color-surface-glass-border)",
         "text-inverse": "var(--ds-semantic-color-text-inverse)",
         "text-link": "var(--ds-semantic-color-text-link)",
         "text-muted": "var(--ds-semantic-color-text-muted)",

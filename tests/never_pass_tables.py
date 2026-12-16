@@ -125,6 +125,7 @@ CONFIG_VALUES: dict[str, tuple[Mutate, ...]] = {
     "modes.themes": (_set("modes.themes", ["light"]),),
     "modes.densities": (_set("modes.densities", ["compact"]),),
     "modes.brands": (_set("modes.brands", ["default", "other"]),),
+    "modes.preset": (_set("modes.preset", "clarity"),),
     "adapters": (_adapters("adapters"),),
     "accessibility": (_set("accessibility", {"target": "WCAG-2.2-AA", "scope": ["admin-surfaces"]}),),
     "accessibility.target": (_set("accessibility.target", "not-applicable"),),

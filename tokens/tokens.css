@@ -71,6 +71,8 @@
   --ds-component-table-row-height: var(--ds-semantic-size-control-height);
   --ds-component-table-selected-bg: var(--ds-semantic-color-selection-bg);
   --ds-component-table-selected-fg: var(--ds-semantic-color-selection-fg);
+  --ds-primitive-blur-glass: 16px;
+  --ds-primitive-blur-glass-lg: 24px;
   --ds-primitive-border-1: 1px;
   --ds-primitive-border-2: 2px;
   --ds-primitive-breakpoint-1024: 1024px;
@@ -79,6 +81,7 @@
   --ds-primitive-breakpoint-640: 640px;
   --ds-primitive-breakpoint-768: 768px;
   --ds-primitive-color-black: #000000;
+  --ds-primitive-color-black-alpha-10: rgba(0, 0, 0, 0.1);
   --ds-primitive-color-black-alpha-55: rgba(0, 0, 0, 0.55);
   --ds-primitive-color-brand-100: #dbeafe;
   --ds-primitive-color-brand-200: #bfdbfe;
@@ -128,6 +131,7 @@
   --ds-primitive-color-neutral-800: #1f2937;
   --ds-primitive-color-neutral-900: #111827;
   --ds-primitive-color-neutral-950: #030712;
+  --ds-primitive-color-slate-alpha-72: rgba(24, 29, 38, 0.72);
   --ds-primitive-color-success-100: #dcfce7;
   --ds-primitive-color-success-200: #bbf7d0;
   --ds-primitive-color-success-400: #4ade80;
@@ -141,6 +145,8 @@
   --ds-primitive-color-warning-700: #92400e;
   --ds-primitive-color-warning-900: #78350f;
   --ds-primitive-color-white: #ffffff;
+  --ds-primitive-color-white-alpha-18: rgba(255, 255, 255, 0.18);
+  --ds-primitive-color-white-alpha-72: rgba(255, 255, 255, 0.72);
   --ds-primitive-font-family-body: system-ui, -apple-system, "Segoe UI", "Arial", sans-serif;
   --ds-primitive-font-family-editorial: "Georgia", "Times New Roman", serif;
   --ds-primitive-font-family-mono: "ui-monospace", "SFMono-Regular", "Consolas", monospace;
@@ -174,8 +180,11 @@
   --ds-primitive-motion-duration-300: 300ms;
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0, 0, 0.2, 1);
+  --ds-primitive-radius-10: 10px;
   --ds-primitive-radius-12: 12px;
+  --ds-primitive-radius-14: 14px;
   --ds-primitive-radius-16: 16px;
+  --ds-primitive-radius-22: 22px;
   --ds-primitive-radius-4: 4px;
   --ds-primitive-radius-8: 8px;
   --ds-primitive-radius-999: 999px;
@@ -223,6 +232,7 @@
   --ds-primitive-space-hero-padding-min: 24px;
   --ds-primitive-space-large-gap: 32px;
   --ds-primitive-space-nav-gap: 24px;
+  --ds-semantic-blur-glass: var(--ds-primitive-blur-glass);
   --ds-semantic-border-control-width: var(--ds-primitive-border-1);
   --ds-semantic-border-focus-width: var(--ds-primitive-border-2);
   --ds-semantic-color-action-danger-active: var(--ds-primitive-color-danger-900);
@@ -281,6 +291,8 @@
   --ds-semantic-color-status-warning-bg: var(--ds-primitive-color-warning-100);
   --ds-semantic-color-status-warning-border: var(--ds-primitive-color-warning-600);
   --ds-semantic-color-status-warning-fg: var(--ds-primitive-color-warning-700);
+  --ds-semantic-color-surface-glass: var(--ds-primitive-color-white-alpha-72);
+  --ds-semantic-color-surface-glass-border: var(--ds-primitive-color-black-alpha-10);
   --ds-semantic-color-text-inverse: var(--ds-primitive-color-white);
   --ds-semantic-color-text-link: var(--ds-primitive-color-brand-700);
   --ds-semantic-color-text-muted: var(--ds-primitive-color-neutral-600);
@@ -432,6 +444,8 @@
   --ds-component-table-row-height: var(--ds-semantic-size-control-height);
   --ds-component-table-selected-bg: var(--ds-semantic-color-selection-bg);
   --ds-component-table-selected-fg: var(--ds-semantic-color-selection-fg);
+  --ds-primitive-blur-glass: 16px;
+  --ds-primitive-blur-glass-lg: 24px;
   --ds-primitive-border-1: 1px;
   --ds-primitive-border-2: 2px;
   --ds-primitive-breakpoint-1024: 1024px;
@@ -440,6 +454,7 @@
   --ds-primitive-breakpoint-640: 640px;
   --ds-primitive-breakpoint-768: 768px;
   --ds-primitive-color-black: #000000;
+  --ds-primitive-color-black-alpha-10: rgba(0, 0, 0, 0.1);
   --ds-primitive-color-black-alpha-55: rgba(0, 0, 0, 0.55);
   --ds-primitive-color-brand-100: #dbeafe;
   --ds-primitive-color-brand-200: #bfdbfe;
@@ -489,6 +504,7 @@
   --ds-primitive-color-neutral-800: #1f2937;
   --ds-primitive-color-neutral-900: #111827;
   --ds-primitive-color-neutral-950: #030712;
+  --ds-primitive-color-slate-alpha-72: rgba(24, 29, 38, 0.72);
   --ds-primitive-color-success-100: #dcfce7;
   --ds-primitive-color-success-200: #bbf7d0;
   --ds-primitive-color-success-400: #4ade80;
@@ -502,6 +518,8 @@
   --ds-primitive-color-warning-700: #92400e;
   --ds-primitive-color-warning-900: #78350f;
   --ds-primitive-color-white: #ffffff;
+  --ds-primitive-color-white-alpha-18: rgba(255, 255, 255, 0.18);
+  --ds-primitive-color-white-alpha-72: rgba(255, 255, 255, 0.72);
   --ds-primitive-font-family-body: system-ui, -apple-system, "Segoe UI", "Arial", sans-serif;
   --ds-primitive-font-family-editorial: "Georgia", "Times New Roman", serif;
   --ds-primitive-font-family-mono: "ui-monospace", "SFMono-Regular", "Consolas", monospace;
@@ -535,8 +553,11 @@
   --ds-primitive-motion-duration-300: 300ms;
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0, 0, 0.2, 1);
+  --ds-primitive-radius-10: 10px;
   --ds-primitive-radius-12: 12px;
+  --ds-primitive-radius-14: 14px;
   --ds-primitive-radius-16: 16px;
+  --ds-primitive-radius-22: 22px;
   --ds-primitive-radius-4: 4px;
   --ds-primitive-radius-8: 8px;
   --ds-primitive-radius-999: 999px;
@@ -584,6 +605,7 @@
   --ds-primitive-space-hero-padding-min: 24px;
   --ds-primitive-space-large-gap: 32px;
   --ds-primitive-space-nav-gap: 24px;
+  --ds-semantic-blur-glass: var(--ds-primitive-blur-glass);
   --ds-semantic-border-control-width: var(--ds-primitive-border-1);
   --ds-semantic-border-focus-width: var(--ds-primitive-border-2);
   --ds-semantic-color-action-danger-active: var(--ds-primitive-color-danger-dark-active);
@@ -642,6 +664,8 @@
   --ds-semantic-color-status-warning-bg: var(--ds-primitive-color-warning-900);
   --ds-semantic-color-status-warning-border: var(--ds-primitive-color-warning-400);
   --ds-semantic-color-status-warning-fg: var(--ds-primitive-color-warning-100);
+  --ds-semantic-color-surface-glass: var(--ds-primitive-color-slate-alpha-72);
+  --ds-semantic-color-surface-glass-border: var(--ds-primitive-color-white-alpha-18);
   --ds-semantic-color-text-inverse: var(--ds-primitive-color-neutral-950);
   --ds-semantic-color-text-link: var(--ds-primitive-color-brand-300);
   --ds-semantic-color-text-muted: var(--ds-primitive-color-neutral-300);
@@ -793,6 +817,8 @@
   --ds-component-table-row-height: var(--ds-semantic-size-control-height);
   --ds-component-table-selected-bg: var(--ds-semantic-color-selection-bg);
   --ds-component-table-selected-fg: var(--ds-semantic-color-selection-fg);
+  --ds-primitive-blur-glass: 16px;
+  --ds-primitive-blur-glass-lg: 24px;
   --ds-primitive-border-1: 1px;
   --ds-primitive-border-2: 2px;
   --ds-primitive-breakpoint-1024: 1024px;
@@ -801,6 +827,7 @@
   --ds-primitive-breakpoint-640: 640px;
   --ds-primitive-breakpoint-768: 768px;
   --ds-primitive-color-black: #000000;
+  --ds-primitive-color-black-alpha-10: rgba(0, 0, 0, 0.1);
   --ds-primitive-color-black-alpha-55: rgba(0, 0, 0, 0.55);
   --ds-primitive-color-brand-100: #dbeafe;
   --ds-primitive-color-brand-200: #bfdbfe;
@@ -850,6 +877,7 @@
   --ds-primitive-color-neutral-800: #1f2937;
   --ds-primitive-color-neutral-900: #111827;
   --ds-primitive-color-neutral-950: #030712;
+  --ds-primitive-color-slate-alpha-72: rgba(24, 29, 38, 0.72);
   --ds-primitive-color-success-100: #dcfce7;
   --ds-primitive-color-success-200: #bbf7d0;
   --ds-primitive-color-success-400: #4ade80;
@@ -863,6 +891,8 @@
   --ds-primitive-color-warning-700: #92400e;
   --ds-primitive-color-warning-900: #78350f;
   --ds-primitive-color-white: #ffffff;
+  --ds-primitive-color-white-alpha-18: rgba(255, 255, 255, 0.18);
+  --ds-primitive-color-white-alpha-72: rgba(255, 255, 255, 0.72);
   --ds-primitive-font-family-body: system-ui, -apple-system, "Segoe UI", "Arial", sans-serif;
   --ds-primitive-font-family-editorial: "Georgia", "Times New Roman", serif;
   --ds-primitive-font-family-mono: "ui-monospace", "SFMono-Regular", "Consolas", monospace;
@@ -896,8 +926,11 @@
   --ds-primitive-motion-duration-300: 300ms;
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0, 0, 0.2, 1);
+  --ds-primitive-radius-10: 10px;
   --ds-primitive-radius-12: 12px;
+  --ds-primitive-radius-14: 14px;
   --ds-primitive-radius-16: 16px;
+  --ds-primitive-radius-22: 22px;
   --ds-primitive-radius-4: 4px;
   --ds-primitive-radius-8: 8px;
   --ds-primitive-radius-999: 999px;
@@ -945,6 +978,7 @@
   --ds-primitive-space-hero-padding-min: 24px;
   --ds-primitive-space-large-gap: 32px;
   --ds-primitive-space-nav-gap: 24px;
+  --ds-semantic-blur-glass: var(--ds-primitive-blur-glass);
   --ds-semantic-border-control-width: var(--ds-primitive-border-1);
   --ds-semantic-border-focus-width: var(--ds-primitive-border-2);
   --ds-semantic-color-action-danger-active: var(--ds-primitive-color-danger-dark-active);
@@ -1003,6 +1037,8 @@
   --ds-semantic-color-status-warning-bg: var(--ds-primitive-color-warning-900);
   --ds-semantic-color-status-warning-border: var(--ds-primitive-color-warning-400);
   --ds-semantic-color-status-warning-fg: var(--ds-primitive-color-warning-100);
+  --ds-semantic-color-surface-glass: var(--ds-primitive-color-slate-alpha-72);
+  --ds-semantic-color-surface-glass-border: var(--ds-primitive-color-white-alpha-18);
   --ds-semantic-color-text-inverse: var(--ds-primitive-color-neutral-950);
   --ds-semantic-color-text-link: var(--ds-primitive-color-brand-300);
   --ds-semantic-color-text-muted: var(--ds-primitive-color-neutral-300);
@@ -1154,6 +1190,8 @@
   --ds-component-table-row-height: var(--ds-semantic-size-control-height);
   --ds-component-table-selected-bg: var(--ds-semantic-color-selection-bg);
   --ds-component-table-selected-fg: var(--ds-semantic-color-selection-fg);
+  --ds-primitive-blur-glass: 16px;
+  --ds-primitive-blur-glass-lg: 24px;
   --ds-primitive-border-1: 1px;
   --ds-primitive-border-2: 2px;
   --ds-primitive-breakpoint-1024: 1024px;
@@ -1162,6 +1200,7 @@
   --ds-primitive-breakpoint-640: 640px;
   --ds-primitive-breakpoint-768: 768px;
   --ds-primitive-color-black: #000000;
+  --ds-primitive-color-black-alpha-10: rgba(0, 0, 0, 0.1);
   --ds-primitive-color-black-alpha-55: rgba(0, 0, 0, 0.55);
   --ds-primitive-color-brand-100: #dbeafe;
   --ds-primitive-color-brand-200: #bfdbfe;
@@ -1211,6 +1250,7 @@
   --ds-primitive-color-neutral-800: #1f2937;
   --ds-primitive-color-neutral-900: #111827;
   --ds-primitive-color-neutral-950: #030712;
+  --ds-primitive-color-slate-alpha-72: rgba(24, 29, 38, 0.72);
   --ds-primitive-color-success-100: #dcfce7;
   --ds-primitive-color-success-200: #bbf7d0;
   --ds-primitive-color-success-400: #4ade80;
@@ -1224,6 +1264,8 @@
   --ds-primitive-color-warning-700: #92400e;
   --ds-primitive-color-warning-900: #78350f;
   --ds-primitive-color-white: #ffffff;
+  --ds-primitive-color-white-alpha-18: rgba(255, 255, 255, 0.18);
+  --ds-primitive-color-white-alpha-72: rgba(255, 255, 255, 0.72);
   --ds-primitive-font-family-body: system-ui, -apple-system, "Segoe UI", "Arial", sans-serif;
   --ds-primitive-font-family-editorial: "Georgia", "Times New Roman", serif;
   --ds-primitive-font-family-mono: "ui-monospace", "SFMono-Regular", "Consolas", monospace;
@@ -1257,8 +1299,11 @@
   --ds-primitive-motion-duration-300: 300ms;
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0, 0, 0.2, 1);
+  --ds-primitive-radius-10: 10px;
   --ds-primitive-radius-12: 12px;
+  --ds-primitive-radius-14: 14px;
   --ds-primitive-radius-16: 16px;
+  --ds-primitive-radius-22: 22px;
   --ds-primitive-radius-4: 4px;
   --ds-primitive-radius-8: 8px;
   --ds-primitive-radius-999: 999px;
@@ -1306,6 +1351,7 @@
   --ds-primitive-space-hero-padding-min: 24px;
   --ds-primitive-space-large-gap: 32px;
   --ds-primitive-space-nav-gap: 24px;
+  --ds-semantic-blur-glass: var(--ds-primitive-blur-glass);
   --ds-semantic-border-control-width: var(--ds-primitive-border-1);
   --ds-semantic-border-focus-width: var(--ds-primitive-border-2);
   --ds-semantic-color-action-danger-active: var(--ds-primitive-color-danger-dark-active);
@@ -1364,6 +1410,8 @@
   --ds-semantic-color-status-warning-bg: var(--ds-primitive-color-warning-900);
   --ds-semantic-color-status-warning-border: var(--ds-primitive-color-warning-400);
   --ds-semantic-color-status-warning-fg: var(--ds-primitive-color-warning-100);
+  --ds-semantic-color-surface-glass: var(--ds-primitive-color-slate-alpha-72);
+  --ds-semantic-color-surface-glass-border: var(--ds-primitive-color-white-alpha-18);
   --ds-semantic-color-text-inverse: var(--ds-primitive-color-neutral-950);
   --ds-semantic-color-text-link: var(--ds-primitive-color-brand-300);
   --ds-semantic-color-text-muted: var(--ds-primitive-color-neutral-300);
@@ -1515,6 +1563,8 @@
   --ds-component-table-row-height: var(--ds-semantic-size-control-height);
   --ds-component-table-selected-bg: var(--ds-semantic-color-selection-bg);
   --ds-component-table-selected-fg: var(--ds-semantic-color-selection-fg);
+  --ds-primitive-blur-glass: 16px;
+  --ds-primitive-blur-glass-lg: 24px;
   --ds-primitive-border-1: 1px;
   --ds-primitive-border-2: 2px;
   --ds-primitive-breakpoint-1024: 1024px;
@@ -1523,6 +1573,7 @@
   --ds-primitive-breakpoint-640: 640px;
   --ds-primitive-breakpoint-768: 768px;
   --ds-primitive-color-black: #000000;
+  --ds-primitive-color-black-alpha-10: rgba(0, 0, 0, 0.1);
   --ds-primitive-color-black-alpha-55: rgba(0, 0, 0, 0.55);
   --ds-primitive-color-brand-100: #dbeafe;
   --ds-primitive-color-brand-200: #bfdbfe;
@@ -1572,6 +1623,7 @@
   --ds-primitive-color-neutral-800: #1f2937;
   --ds-primitive-color-neutral-900: #111827;
   --ds-primitive-color-neutral-950: #030712;
+  --ds-primitive-color-slate-alpha-72: rgba(24, 29, 38, 0.72);
   --ds-primitive-color-success-100: #dcfce7;
   --ds-primitive-color-success-200: #bbf7d0;
   --ds-primitive-color-success-400: #4ade80;
@@ -1585,6 +1637,8 @@
   --ds-primitive-color-warning-700: #92400e;
   --ds-primitive-color-warning-900: #78350f;
   --ds-primitive-color-white: #ffffff;
+  --ds-primitive-color-white-alpha-18: rgba(255, 255, 255, 0.18);
+  --ds-primitive-color-white-alpha-72: rgba(255, 255, 255, 0.72);
   --ds-primitive-font-family-body: system-ui, -apple-system, "Segoe UI", "Arial", sans-serif;
   --ds-primitive-font-family-editorial: "Georgia", "Times New Roman", serif;
   --ds-primitive-font-family-mono: "ui-monospace", "SFMono-Regular", "Consolas", monospace;
@@ -1618,8 +1672,11 @@
   --ds-primitive-motion-duration-300: 300ms;
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0, 0, 0.2, 1);
+  --ds-primitive-radius-10: 10px;
   --ds-primitive-radius-12: 12px;
+  --ds-primitive-radius-14: 14px;
   --ds-primitive-radius-16: 16px;
+  --ds-primitive-radius-22: 22px;
   --ds-primitive-radius-4: 4px;
   --ds-primitive-radius-8: 8px;
   --ds-primitive-radius-999: 999px;
@@ -1667,6 +1724,7 @@
   --ds-primitive-space-hero-padding-min: 24px;
   --ds-primitive-space-large-gap: 32px;
   --ds-primitive-space-nav-gap: 24px;
+  --ds-semantic-blur-glass: var(--ds-primitive-blur-glass);
   --ds-semantic-border-control-width: var(--ds-primitive-border-1);
   --ds-semantic-border-focus-width: var(--ds-primitive-border-2);
   --ds-semantic-color-action-danger-active: var(--ds-primitive-color-danger-900);
@@ -1725,6 +1783,8 @@
   --ds-semantic-color-status-warning-bg: var(--ds-primitive-color-warning-100);
   --ds-semantic-color-status-warning-border: var(--ds-primitive-color-warning-600);
   --ds-semantic-color-status-warning-fg: var(--ds-primitive-color-warning-700);
+  --ds-semantic-color-surface-glass: var(--ds-primitive-color-white-alpha-72);
+  --ds-semantic-color-surface-glass-border: var(--ds-primitive-color-black-alpha-10);
   --ds-semantic-color-text-inverse: var(--ds-primitive-color-white);
   --ds-semantic-color-text-link: var(--ds-primitive-color-brand-700);
   --ds-semantic-color-text-muted: var(--ds-primitive-color-neutral-600);
@@ -1876,6 +1936,8 @@
   --ds-component-table-row-height: var(--ds-semantic-size-control-height);
   --ds-component-table-selected-bg: var(--ds-semantic-color-selection-bg);
   --ds-component-table-selected-fg: var(--ds-semantic-color-selection-fg);
+  --ds-primitive-blur-glass: 16px;
+  --ds-primitive-blur-glass-lg: 24px;
   --ds-primitive-border-1: 1px;
   --ds-primitive-border-2: 2px;
   --ds-primitive-breakpoint-1024: 1024px;
@@ -1884,6 +1946,7 @@
   --ds-primitive-breakpoint-640: 640px;
   --ds-primitive-breakpoint-768: 768px;
   --ds-primitive-color-black: #000000;
+  --ds-primitive-color-black-alpha-10: rgba(0, 0, 0, 0.1);
   --ds-primitive-color-black-alpha-55: rgba(0, 0, 0, 0.55);
   --ds-primitive-color-brand-100: #dbeafe;
   --ds-primitive-color-brand-200: #bfdbfe;
@@ -1933,6 +1996,7 @@
   --ds-primitive-color-neutral-800: #1f2937;
   --ds-primitive-color-neutral-900: #111827;
   --ds-primitive-color-neutral-950: #030712;
+  --ds-primitive-color-slate-alpha-72: rgba(24, 29, 38, 0.72);
   --ds-primitive-color-success-100: #dcfce7;
   --ds-primitive-color-success-200: #bbf7d0;
   --ds-primitive-color-success-400: #4ade80;
@@ -1946,6 +2010,8 @@
   --ds-primitive-color-warning-700: #92400e;
   --ds-primitive-color-warning-900: #78350f;
   --ds-primitive-color-white: #ffffff;
+  --ds-primitive-color-white-alpha-18: rgba(255, 255, 255, 0.18);
+  --ds-primitive-color-white-alpha-72: rgba(255, 255, 255, 0.72);
   --ds-primitive-font-family-body: system-ui, -apple-system, "Segoe UI", "Arial", sans-serif;
   --ds-primitive-font-family-editorial: "Georgia", "Times New Roman", serif;
   --ds-primitive-font-family-mono: "ui-monospace", "SFMono-Regular", "Consolas", monospace;
@@ -1979,8 +2045,11 @@
   --ds-primitive-motion-duration-300: 300ms;
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0, 0, 0.2, 1);
+  --ds-primitive-radius-10: 10px;
   --ds-primitive-radius-12: 12px;
+  --ds-primitive-radius-14: 14px;
   --ds-primitive-radius-16: 16px;
+  --ds-primitive-radius-22: 22px;
   --ds-primitive-radius-4: 4px;
   --ds-primitive-radius-8: 8px;
   --ds-primitive-radius-999: 999px;
@@ -2028,6 +2097,7 @@
   --ds-primitive-space-hero-padding-min: 24px;
   --ds-primitive-space-large-gap: 32px;
   --ds-primitive-space-nav-gap: 24px;
+  --ds-semantic-blur-glass: var(--ds-primitive-blur-glass);
   --ds-semantic-border-control-width: var(--ds-primitive-border-1);
   --ds-semantic-border-focus-width: var(--ds-primitive-border-2);
   --ds-semantic-color-action-danger-active: var(--ds-primitive-color-danger-900);
@@ -2086,6 +2156,8 @@
   --ds-semantic-color-status-warning-bg: var(--ds-primitive-color-warning-100);
   --ds-semantic-color-status-warning-border: var(--ds-primitive-color-warning-600);
   --ds-semantic-color-status-warning-fg: var(--ds-primitive-color-warning-700);
+  --ds-semantic-color-surface-glass: var(--ds-primitive-color-white-alpha-72);
+  --ds-semantic-color-surface-glass-border: var(--ds-primitive-color-black-alpha-10);
   --ds-semantic-color-text-inverse: var(--ds-primitive-color-white);
   --ds-semantic-color-text-link: var(--ds-primitive-color-brand-700);
   --ds-semantic-color-text-muted: var(--ds-primitive-color-neutral-600);
@@ -2237,6 +2309,8 @@
   --ds-component-table-row-height: var(--ds-semantic-size-control-height);
   --ds-component-table-selected-bg: var(--ds-semantic-color-selection-bg);
   --ds-component-table-selected-fg: var(--ds-semantic-color-selection-fg);
+  --ds-primitive-blur-glass: 16px;
+  --ds-primitive-blur-glass-lg: 24px;
   --ds-primitive-border-1: 1px;
   --ds-primitive-border-2: 2px;
   --ds-primitive-breakpoint-1024: 1024px;
@@ -2245,6 +2319,7 @@
   --ds-primitive-breakpoint-640: 640px;
   --ds-primitive-breakpoint-768: 768px;
   --ds-primitive-color-black: #000000;
+  --ds-primitive-color-black-alpha-10: rgba(0, 0, 0, 0.1);
   --ds-primitive-color-black-alpha-55: rgba(0, 0, 0, 0.55);
   --ds-primitive-color-brand-100: #dbeafe;
   --ds-primitive-color-brand-200: #bfdbfe;
@@ -2294,6 +2369,7 @@
   --ds-primitive-color-neutral-800: #1f2937;
   --ds-primitive-color-neutral-900: #111827;
   --ds-primitive-color-neutral-950: #030712;
+  --ds-primitive-color-slate-alpha-72: rgba(24, 29, 38, 0.72);
   --ds-primitive-color-success-100: #dcfce7;
   --ds-primitive-color-success-200: #bbf7d0;
   --ds-primitive-color-success-400: #4ade80;
@@ -2307,6 +2383,8 @@
   --ds-primitive-color-warning-700: #92400e;
   --ds-primitive-color-warning-900: #78350f;
   --ds-primitive-color-white: #ffffff;
+  --ds-primitive-color-white-alpha-18: rgba(255, 255, 255, 0.18);
+  --ds-primitive-color-white-alpha-72: rgba(255, 255, 255, 0.72);
   --ds-primitive-font-family-body: system-ui, -apple-system, "Segoe UI", "Arial", sans-serif;
   --ds-primitive-font-family-editorial: "Georgia", "Times New Roman", serif;
   --ds-primitive-font-family-mono: "ui-monospace", "SFMono-Regular", "Consolas", monospace;
@@ -2340,8 +2418,11 @@
   --ds-primitive-motion-duration-300: 300ms;
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0, 0, 0.2, 1);
+  --ds-primitive-radius-10: 10px;
   --ds-primitive-radius-12: 12px;
+  --ds-primitive-radius-14: 14px;
   --ds-primitive-radius-16: 16px;
+  --ds-primitive-radius-22: 22px;
   --ds-primitive-radius-4: 4px;
   --ds-primitive-radius-8: 8px;
   --ds-primitive-radius-999: 999px;
@@ -2389,6 +2470,7 @@
   --ds-primitive-space-hero-padding-min: 24px;
   --ds-primitive-space-large-gap: 32px;
   --ds-primitive-space-nav-gap: 24px;
+  --ds-semantic-blur-glass: var(--ds-primitive-blur-glass);
   --ds-semantic-border-control-width: var(--ds-primitive-border-1);
   --ds-semantic-border-focus-width: var(--ds-primitive-border-2);
   --ds-semantic-color-action-danger-active: var(--ds-primitive-color-danger-900);
@@ -2447,6 +2529,8 @@
   --ds-semantic-color-status-warning-bg: var(--ds-primitive-color-warning-100);
   --ds-semantic-color-status-warning-border: var(--ds-primitive-color-warning-600);
   --ds-semantic-color-status-warning-fg: var(--ds-primitive-color-warning-700);
+  --ds-semantic-color-surface-glass: var(--ds-primitive-color-white-alpha-72);
+  --ds-semantic-color-surface-glass-border: var(--ds-primitive-color-black-alpha-10);
   --ds-semantic-color-text-inverse: var(--ds-primitive-color-white);
   --ds-semantic-color-text-link: var(--ds-primitive-color-brand-700);
   --ds-semantic-color-text-muted: var(--ds-primitive-color-neutral-600);
@@ -2598,6 +2682,8 @@
   --ds-component-table-row-height: var(--ds-semantic-size-control-height);
   --ds-component-table-selected-bg: var(--ds-semantic-color-selection-bg);
   --ds-component-table-selected-fg: var(--ds-semantic-color-selection-fg);
+  --ds-primitive-blur-glass: 16px;
+  --ds-primitive-blur-glass-lg: 24px;
   --ds-primitive-border-1: 1px;
   --ds-primitive-border-2: 2px;
   --ds-primitive-breakpoint-1024: 1024px;
@@ -2606,6 +2692,7 @@
   --ds-primitive-breakpoint-640: 640px;
   --ds-primitive-breakpoint-768: 768px;
   --ds-primitive-color-black: #000000;
+  --ds-primitive-color-black-alpha-10: rgba(0, 0, 0, 0.1);
   --ds-primitive-color-black-alpha-55: rgba(0, 0, 0, 0.55);
   --ds-primitive-color-brand-100: #d1fae5;
   --ds-primitive-color-brand-200: #a7f3d0;
@@ -2655,6 +2742,7 @@
   --ds-primitive-color-neutral-800: #1f2937;
   --ds-primitive-color-neutral-900: #111827;
   --ds-primitive-color-neutral-950: #030712;
+  --ds-primitive-color-slate-alpha-72: rgba(24, 29, 38, 0.72);
   --ds-primitive-color-success-100: #dcfce7;
   --ds-primitive-color-success-200: #bbf7d0;
   --ds-primitive-color-success-400: #4ade80;
@@ -2668,6 +2756,8 @@
   --ds-primitive-color-warning-700: #92400e;
   --ds-primitive-color-warning-900: #78350f;
   --ds-primitive-color-white: #ffffff;
+  --ds-primitive-color-white-alpha-18: rgba(255, 255, 255, 0.18);
+  --ds-primitive-color-white-alpha-72: rgba(255, 255, 255, 0.72);
   --ds-primitive-font-family-body: system-ui, -apple-system, "Segoe UI", "Arial", sans-serif;
   --ds-primitive-font-family-editorial: "Georgia", "Times New Roman", serif;
   --ds-primitive-font-family-mono: "ui-monospace", "SFMono-Regular", "Consolas", monospace;
@@ -2701,8 +2791,11 @@
   --ds-primitive-motion-duration-300: 300ms;
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0, 0, 0.2, 1);
+  --ds-primitive-radius-10: 10px;
   --ds-primitive-radius-12: 12px;
+  --ds-primitive-radius-14: 14px;
   --ds-primitive-radius-16: 16px;
+  --ds-primitive-radius-22: 22px;
   --ds-primitive-radius-4: 4px;
   --ds-primitive-radius-8: 8px;
   --ds-primitive-radius-999: 999px;
@@ -2750,6 +2843,7 @@
   --ds-primitive-space-hero-padding-min: 24px;
   --ds-primitive-space-large-gap: 32px;
   --ds-primitive-space-nav-gap: 24px;
+  --ds-semantic-blur-glass: var(--ds-primitive-blur-glass);
   --ds-semantic-border-control-width: var(--ds-primitive-border-1);
   --ds-semantic-border-focus-width: var(--ds-primitive-border-2);
   --ds-semantic-color-action-danger-active: var(--ds-primitive-color-danger-dark-active);
@@ -2808,6 +2902,8 @@
   --ds-semantic-color-status-warning-bg: var(--ds-primitive-color-warning-900);
   --ds-semantic-color-status-warning-border: var(--ds-primitive-color-warning-400);
   --ds-semantic-color-status-warning-fg: var(--ds-primitive-color-warning-100);
+  --ds-semantic-color-surface-glass: var(--ds-primitive-color-slate-alpha-72);
+  --ds-semantic-color-surface-glass-border: var(--ds-primitive-color-white-alpha-18);
   --ds-semantic-color-text-inverse: var(--ds-primitive-color-neutral-950);
   --ds-semantic-color-text-link: var(--ds-primitive-color-brand-300);
   --ds-semantic-color-text-muted: var(--ds-primitive-color-neutral-300);
@@ -2959,6 +3055,8 @@
   --ds-component-table-row-height: var(--ds-semantic-size-control-height);
   --ds-component-table-selected-bg: var(--ds-semantic-color-selection-bg);
   --ds-component-table-selected-fg: var(--ds-semantic-color-selection-fg);
+  --ds-primitive-blur-glass: 16px;
+  --ds-primitive-blur-glass-lg: 24px;
   --ds-primitive-border-1: 1px;
   --ds-primitive-border-2: 2px;
   --ds-primitive-breakpoint-1024: 1024px;
@@ -2967,6 +3065,7 @@
   --ds-primitive-breakpoint-640: 640px;
   --ds-primitive-breakpoint-768: 768px;
   --ds-primitive-color-black: #000000;
+  --ds-primitive-color-black-alpha-10: rgba(0, 0, 0, 0.1);
   --ds-primitive-color-black-alpha-55: rgba(0, 0, 0, 0.55);
   --ds-primitive-color-brand-100: #d1fae5;
   --ds-primitive-color-brand-200: #a7f3d0;
@@ -3016,6 +3115,7 @@
   --ds-primitive-color-neutral-800: #1f2937;
   --ds-primitive-color-neutral-900: #111827;
   --ds-primitive-color-neutral-950: #030712;
+  --ds-primitive-color-slate-alpha-72: rgba(24, 29, 38, 0.72);
   --ds-primitive-color-success-100: #dcfce7;
   --ds-primitive-color-success-200: #bbf7d0;
   --ds-primitive-color-success-400: #4ade80;
@@ -3029,6 +3129,8 @@
   --ds-primitive-color-warning-700: #92400e;
   --ds-primitive-color-warning-900: #78350f;
   --ds-primitive-color-white: #ffffff;
+  --ds-primitive-color-white-alpha-18: rgba(255, 255, 255, 0.18);
+  --ds-primitive-color-white-alpha-72: rgba(255, 255, 255, 0.72);
   --ds-primitive-font-family-body: system-ui, -apple-system, "Segoe UI", "Arial", sans-serif;
   --ds-primitive-font-family-editorial: "Georgia", "Times New Roman", serif;
   --ds-primitive-font-family-mono: "ui-monospace", "SFMono-Regular", "Consolas", monospace;
@@ -3062,8 +3164,11 @@
   --ds-primitive-motion-duration-300: 300ms;
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0, 0, 0.2, 1);
+  --ds-primitive-radius-10: 10px;
   --ds-primitive-radius-12: 12px;
+  --ds-primitive-radius-14: 14px;
   --ds-primitive-radius-16: 16px;
+  --ds-primitive-radius-22: 22px;
   --ds-primitive-radius-4: 4px;
   --ds-primitive-radius-8: 8px;
   --ds-primitive-radius-999: 999px;
@@ -3111,6 +3216,7 @@
   --ds-primitive-space-hero-padding-min: 24px;
   --ds-primitive-space-large-gap: 32px;
   --ds-primitive-space-nav-gap: 24px;
+  --ds-semantic-blur-glass: var(--ds-primitive-blur-glass);
   --ds-semantic-border-control-width: var(--ds-primitive-border-1);
   --ds-semantic-border-focus-width: var(--ds-primitive-border-2);
   --ds-semantic-color-action-danger-active: var(--ds-primitive-color-danger-dark-active);
@@ -3169,6 +3275,8 @@
   --ds-semantic-color-status-warning-bg: var(--ds-primitive-color-warning-900);
   --ds-semantic-color-status-warning-border: var(--ds-primitive-color-warning-400);
   --ds-semantic-color-status-warning-fg: var(--ds-primitive-color-warning-100);
+  --ds-semantic-color-surface-glass: var(--ds-primitive-color-slate-alpha-72);
+  --ds-semantic-color-surface-glass-border: var(--ds-primitive-color-white-alpha-18);
   --ds-semantic-color-text-inverse: var(--ds-primitive-color-neutral-950);
   --ds-semantic-color-text-link: var(--ds-primitive-color-brand-300);
   --ds-semantic-color-text-muted: var(--ds-primitive-color-neutral-300);
@@ -3320,6 +3428,8 @@
   --ds-component-table-row-height: var(--ds-semantic-size-control-height);
   --ds-component-table-selected-bg: var(--ds-semantic-color-selection-bg);
   --ds-component-table-selected-fg: var(--ds-semantic-color-selection-fg);
+  --ds-primitive-blur-glass: 16px;
+  --ds-primitive-blur-glass-lg: 24px;
   --ds-primitive-border-1: 1px;
   --ds-primitive-border-2: 2px;
   --ds-primitive-breakpoint-1024: 1024px;
@@ -3328,6 +3438,7 @@
   --ds-primitive-breakpoint-640: 640px;
   --ds-primitive-breakpoint-768: 768px;
   --ds-primitive-color-black: #000000;
+  --ds-primitive-color-black-alpha-10: rgba(0, 0, 0, 0.1);
   --ds-primitive-color-black-alpha-55: rgba(0, 0, 0, 0.55);
   --ds-primitive-color-brand-100: #d1fae5;
   --ds-primitive-color-brand-200: #a7f3d0;
@@ -3377,6 +3488,7 @@
   --ds-primitive-color-neutral-800: #1f2937;
   --ds-primitive-color-neutral-900: #111827;
   --ds-primitive-color-neutral-950: #030712;
+  --ds-primitive-color-slate-alpha-72: rgba(24, 29, 38, 0.72);
   --ds-primitive-color-success-100: #dcfce7;
   --ds-primitive-color-success-200: #bbf7d0;
   --ds-primitive-color-success-400: #4ade80;
@@ -3390,6 +3502,8 @@
   --ds-primitive-color-warning-700: #92400e;
   --ds-primitive-color-warning-900: #78350f;
   --ds-primitive-color-white: #ffffff;
+  --ds-primitive-color-white-alpha-18: rgba(255, 255, 255, 0.18);
+  --ds-primitive-color-white-alpha-72: rgba(255, 255, 255, 0.72);
   --ds-primitive-font-family-body: system-ui, -apple-system, "Segoe UI", "Arial", sans-serif;
   --ds-primitive-font-family-editorial: "Georgia", "Times New Roman", serif;
   --ds-primitive-font-family-mono: "ui-monospace", "SFMono-Regular", "Consolas", monospace;
@@ -3423,8 +3537,11 @@
   --ds-primitive-motion-duration-300: 300ms;
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0, 0, 0.2, 1);
+  --ds-primitive-radius-10: 10px;
   --ds-primitive-radius-12: 12px;
+  --ds-primitive-radius-14: 14px;
   --ds-primitive-radius-16: 16px;
+  --ds-primitive-radius-22: 22px;
   --ds-primitive-radius-4: 4px;
   --ds-primitive-radius-8: 8px;
   --ds-primitive-radius-999: 999px;
@@ -3472,6 +3589,7 @@
   --ds-primitive-space-hero-padding-min: 24px;
   --ds-primitive-space-large-gap: 32px;
   --ds-primitive-space-nav-gap: 24px;
+  --ds-semantic-blur-glass: var(--ds-primitive-blur-glass);
   --ds-semantic-border-control-width: var(--ds-primitive-border-1);
   --ds-semantic-border-focus-width: var(--ds-primitive-border-2);
   --ds-semantic-color-action-danger-active: var(--ds-primitive-color-danger-dark-active);
@@ -3530,6 +3648,8 @@
   --ds-semantic-color-status-warning-bg: var(--ds-primitive-color-warning-900);
   --ds-semantic-color-status-warning-border: var(--ds-primitive-color-warning-400);
   --ds-semantic-color-status-warning-fg: var(--ds-primitive-color-warning-100);
+  --ds-semantic-color-surface-glass: var(--ds-primitive-color-slate-alpha-72);
+  --ds-semantic-color-surface-glass-border: var(--ds-primitive-color-white-alpha-18);
   --ds-semantic-color-text-inverse: var(--ds-primitive-color-neutral-950);
   --ds-semantic-color-text-link: var(--ds-primitive-color-brand-300);
   --ds-semantic-color-text-muted: var(--ds-primitive-color-neutral-300);
@@ -3681,6 +3801,8 @@
   --ds-component-table-row-height: var(--ds-semantic-size-control-height);
   --ds-component-table-selected-bg: var(--ds-semantic-color-selection-bg);
   --ds-component-table-selected-fg: var(--ds-semantic-color-selection-fg);
+  --ds-primitive-blur-glass: 16px;
+  --ds-primitive-blur-glass-lg: 24px;
   --ds-primitive-border-1: 1px;
   --ds-primitive-border-2: 2px;
   --ds-primitive-breakpoint-1024: 1024px;
@@ -3689,6 +3811,7 @@
   --ds-primitive-breakpoint-640: 640px;
   --ds-primitive-breakpoint-768: 768px;
   --ds-primitive-color-black: #000000;
+  --ds-primitive-color-black-alpha-10: rgba(0, 0, 0, 0.1);
   --ds-primitive-color-black-alpha-55: rgba(0, 0, 0, 0.55);
   --ds-primitive-color-brand-100: #d1fae5;
   --ds-primitive-color-brand-200: #a7f3d0;
@@ -3738,6 +3861,7 @@
   --ds-primitive-color-neutral-800: #1f2937;
   --ds-primitive-color-neutral-900: #111827;
   --ds-primitive-color-neutral-950: #030712;
+  --ds-primitive-color-slate-alpha-72: rgba(24, 29, 38, 0.72);
   --ds-primitive-color-success-100: #dcfce7;
   --ds-primitive-color-success-200: #bbf7d0;
   --ds-primitive-color-success-400: #4ade80;
@@ -3751,6 +3875,8 @@
   --ds-primitive-color-warning-700: #92400e;
   --ds-primitive-color-warning-900: #78350f;
   --ds-primitive-color-white: #ffffff;
+  --ds-primitive-color-white-alpha-18: rgba(255, 255, 255, 0.18);
+  --ds-primitive-color-white-alpha-72: rgba(255, 255, 255, 0.72);
   --ds-primitive-font-family-body: system-ui, -apple-system, "Segoe UI", "Arial", sans-serif;
   --ds-primitive-font-family-editorial: "Georgia", "Times New Roman", serif;
   --ds-primitive-font-family-mono: "ui-monospace", "SFMono-Regular", "Consolas", monospace;
@@ -3784,8 +3910,11 @@
   --ds-primitive-motion-duration-300: 300ms;
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0, 0, 0.2, 1);
+  --ds-primitive-radius-10: 10px;
   --ds-primitive-radius-12: 12px;
+  --ds-primitive-radius-14: 14px;
   --ds-primitive-radius-16: 16px;
+  --ds-primitive-radius-22: 22px;
   --ds-primitive-radius-4: 4px;
   --ds-primitive-radius-8: 8px;
   --ds-primitive-radius-999: 999px;
@@ -3833,6 +3962,7 @@
   --ds-primitive-space-hero-padding-min: 24px;
   --ds-primitive-space-large-gap: 32px;
   --ds-primitive-space-nav-gap: 24px;
+  --ds-semantic-blur-glass: var(--ds-primitive-blur-glass);
   --ds-semantic-border-control-width: var(--ds-primitive-border-1);
   --ds-semantic-border-focus-width: var(--ds-primitive-border-2);
   --ds-semantic-color-action-danger-active: var(--ds-primitive-color-danger-900);
@@ -3891,6 +4021,8 @@
   --ds-semantic-color-status-warning-bg: var(--ds-primitive-color-warning-100);
   --ds-semantic-color-status-warning-border: var(--ds-primitive-color-warning-600);
   --ds-semantic-color-status-warning-fg: var(--ds-primitive-color-warning-700);
+  --ds-semantic-color-surface-glass: var(--ds-primitive-color-white-alpha-72);
+  --ds-semantic-color-surface-glass-border: var(--ds-primitive-color-black-alpha-10);
   --ds-semantic-color-text-inverse: var(--ds-primitive-color-white);
   --ds-semantic-color-text-link: var(--ds-primitive-color-brand-700);
   --ds-semantic-color-text-muted: var(--ds-primitive-color-neutral-600);
@@ -4042,6 +4174,8 @@
   --ds-component-table-row-height: var(--ds-semantic-size-control-height);
   --ds-component-table-selected-bg: var(--ds-semantic-color-selection-bg);
   --ds-component-table-selected-fg: var(--ds-semantic-color-selection-fg);
+  --ds-primitive-blur-glass: 16px;
+  --ds-primitive-blur-glass-lg: 24px;
   --ds-primitive-border-1: 1px;
   --ds-primitive-border-2: 2px;
   --ds-primitive-breakpoint-1024: 1024px;
@@ -4050,6 +4184,7 @@
   --ds-primitive-breakpoint-640: 640px;
   --ds-primitive-breakpoint-768: 768px;
   --ds-primitive-color-black: #000000;
+  --ds-primitive-color-black-alpha-10: rgba(0, 0, 0, 0.1);
   --ds-primitive-color-black-alpha-55: rgba(0, 0, 0, 0.55);
   --ds-primitive-color-brand-100: #d1fae5;
   --ds-primitive-color-brand-200: #a7f3d0;
@@ -4099,6 +4234,7 @@
   --ds-primitive-color-neutral-800: #1f2937;
   --ds-primitive-color-neutral-900: #111827;
   --ds-primitive-color-neutral-950: #030712;
+  --ds-primitive-color-slate-alpha-72: rgba(24, 29, 38, 0.72);
   --ds-primitive-color-success-100: #dcfce7;
   --ds-primitive-color-success-200: #bbf7d0;
   --ds-primitive-color-success-400: #4ade80;
@@ -4112,6 +4248,8 @@
   --ds-primitive-color-warning-700: #92400e;
   --ds-primitive-color-warning-900: #78350f;
   --ds-primitive-color-white: #ffffff;
+  --ds-primitive-color-white-alpha-18: rgba(255, 255, 255, 0.18);
+  --ds-primitive-color-white-alpha-72: rgba(255, 255, 255, 0.72);
   --ds-primitive-font-family-body: system-ui, -apple-system, "Segoe UI", "Arial", sans-serif;
   --ds-primitive-font-family-editorial: "Georgia", "Times New Roman", serif;
   --ds-primitive-font-family-mono: "ui-monospace", "SFMono-Regular", "Consolas", monospace;
@@ -4145,8 +4283,11 @@
   --ds-primitive-motion-duration-300: 300ms;
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0, 0, 0.2, 1);
+  --ds-primitive-radius-10: 10px;
   --ds-primitive-radius-12: 12px;
+  --ds-primitive-radius-14: 14px;
   --ds-primitive-radius-16: 16px;
+  --ds-primitive-radius-22: 22px;
   --ds-primitive-radius-4: 4px;
   --ds-primitive-radius-8: 8px;
   --ds-primitive-radius-999: 999px;
@@ -4194,6 +4335,7 @@
   --ds-primitive-space-hero-padding-min: 24px;
   --ds-primitive-space-large-gap: 32px;
   --ds-primitive-space-nav-gap: 24px;
+  --ds-semantic-blur-glass: var(--ds-primitive-blur-glass);
   --ds-semantic-border-control-width: var(--ds-primitive-border-1);
   --ds-semantic-border-focus-width: var(--ds-primitive-border-2);
   --ds-semantic-color-action-danger-active: var(--ds-primitive-color-danger-900);
@@ -4252,6 +4394,8 @@
   --ds-semantic-color-status-warning-bg: var(--ds-primitive-color-warning-100);
   --ds-semantic-color-status-warning-border: var(--ds-primitive-color-warning-600);
   --ds-semantic-color-status-warning-fg: var(--ds-primitive-color-warning-700);
+  --ds-semantic-color-surface-glass: var(--ds-primitive-color-white-alpha-72);
+  --ds-semantic-color-surface-glass-border: var(--ds-primitive-color-black-alpha-10);
   --ds-semantic-color-text-inverse: var(--ds-primitive-color-white);
   --ds-semantic-color-text-link: var(--ds-primitive-color-brand-700);
   --ds-semantic-color-text-muted: var(--ds-primitive-color-neutral-600);
@@ -4403,6 +4547,8 @@
   --ds-component-table-row-height: var(--ds-semantic-size-control-height);
   --ds-component-table-selected-bg: var(--ds-semantic-color-selection-bg);
   --ds-component-table-selected-fg: var(--ds-semantic-color-selection-fg);
+  --ds-primitive-blur-glass: 16px;
+  --ds-primitive-blur-glass-lg: 24px;
   --ds-primitive-border-1: 1px;
   --ds-primitive-border-2: 2px;
   --ds-primitive-breakpoint-1024: 1024px;
@@ -4411,6 +4557,7 @@
   --ds-primitive-breakpoint-640: 640px;
   --ds-primitive-breakpoint-768: 768px;
   --ds-primitive-color-black: #000000;
+  --ds-primitive-color-black-alpha-10: rgba(0, 0, 0, 0.1);
   --ds-primitive-color-black-alpha-55: rgba(0, 0, 0, 0.55);
   --ds-primitive-color-brand-100: #d1fae5;
   --ds-primitive-color-brand-200: #a7f3d0;
@@ -4460,6 +4607,7 @@
   --ds-primitive-color-neutral-800: #1f2937;
   --ds-primitive-color-neutral-900: #111827;
   --ds-primitive-color-neutral-950: #030712;
+  --ds-primitive-color-slate-alpha-72: rgba(24, 29, 38, 0.72);
   --ds-primitive-color-success-100: #dcfce7;
   --ds-primitive-color-success-200: #bbf7d0;
   --ds-primitive-color-success-400: #4ade80;
@@ -4473,6 +4621,8 @@
   --ds-primitive-color-warning-700: #92400e;
   --ds-primitive-color-warning-900: #78350f;
   --ds-primitive-color-white: #ffffff;
+  --ds-primitive-color-white-alpha-18: rgba(255, 255, 255, 0.18);
+  --ds-primitive-color-white-alpha-72: rgba(255, 255, 255, 0.72);
   --ds-primitive-font-family-body: system-ui, -apple-system, "Segoe UI", "Arial", sans-serif;
   --ds-primitive-font-family-editorial: "Georgia", "Times New Roman", serif;
   --ds-primitive-font-family-mono: "ui-monospace", "SFMono-Regular", "Consolas", monospace;
@@ -4506,8 +4656,11 @@
   --ds-primitive-motion-duration-300: 300ms;
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0, 0, 0.2, 1);
+  --ds-primitive-radius-10: 10px;
   --ds-primitive-radius-12: 12px;
+  --ds-primitive-radius-14: 14px;
   --ds-primitive-radius-16: 16px;
+  --ds-primitive-radius-22: 22px;
   --ds-primitive-radius-4: 4px;
   --ds-primitive-radius-8: 8px;
   --ds-primitive-radius-999: 999px;
@@ -4555,6 +4708,7 @@
   --ds-primitive-space-hero-padding-min: 24px;
   --ds-primitive-space-large-gap: 32px;
   --ds-primitive-space-nav-gap: 24px;
+  --ds-semantic-blur-glass: var(--ds-primitive-blur-glass);
   --ds-semantic-border-control-width: var(--ds-primitive-border-1);
   --ds-semantic-border-focus-width: var(--ds-primitive-border-2);
   --ds-semantic-color-action-danger-active: var(--ds-primitive-color-danger-900);
@@ -4613,6 +4767,8 @@
   --ds-semantic-color-status-warning-bg: var(--ds-primitive-color-warning-100);
   --ds-semantic-color-status-warning-border: var(--ds-primitive-color-warning-600);
   --ds-semantic-color-status-warning-fg: var(--ds-primitive-color-warning-700);
+  --ds-semantic-color-surface-glass: var(--ds-primitive-color-white-alpha-72);
+  --ds-semantic-color-surface-glass-border: var(--ds-primitive-color-black-alpha-10);
   --ds-semantic-color-text-inverse: var(--ds-primitive-color-white);
   --ds-semantic-color-text-link: var(--ds-primitive-color-brand-700);
   --ds-semantic-color-text-muted: var(--ds-primitive-color-neutral-600);

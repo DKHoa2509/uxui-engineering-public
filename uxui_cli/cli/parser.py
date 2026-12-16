@@ -177,6 +177,8 @@ def build_parser() -> argparse.ArgumentParser:
                           help="Format to export (default: every format the Lock records)")
     p_tok_ex.add_argument("--out", type=Path, default=None,
                           help="Output directory inside the project (default: the recorded one, else src)")
+    p_tok_ex.add_argument("--preset", default=None,
+                          help="Visual preset name (default: modes.preset from design.config.json, else default)")
     p_tok_ex.add_argument("--dry-run", action="store_true")
     p_tok_ex.add_argument("--apply", action="store_true")
     p_tok_ex.add_argument("--json", action="store_true")

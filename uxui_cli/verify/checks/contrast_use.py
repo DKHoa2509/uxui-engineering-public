@@ -23,13 +23,26 @@ from ..fingerprint import CHECK_ID_FIELD, SNIPPET_FIELD
 from ..use_contrast import ScopePalette
 
 CONTRAST_RULE_ID = "A11Y-001"
-FOREGROUND, BACKGROUND = "color", "background-color"
+FOREGROUND, BACKGROUND, BACKGROUND_SHORTHAND = "color", "background-color", "background"
 OPAQUE = 1.0
 PERCENT = 100.0
 RATIO_DIGITS = 2  # as `token-contrast` (WCAG tools show two)
 # `var(--x)` alone or as the only channel argument of a color function, with an optional alpha (`/ 0.5`, `/ 50%`).
 _TOKEN_COLOR = re.compile(r"^\s*(?:[a-z-]+\(\s*)?var\(\s*(--[A-Za-z0-9_-]+)\s*\)\s*"
                           r"(?:/\s*(\d+(?:\.\d+)?|\.\d+)(%?)\s*)?\)?\s*$", re.IGNORECASE)
+# `color-mix(in srgb, var(--x) [<pct>%], transparent [<pct>%])` (either argument order): exact alpha over backdrop.
+_COLOR_MIX_PREFIX = re.compile(r"^\s*color-mix\s*\(", re.IGNORECASE)
+_COLOR_MIX_SRGB_TRANSPARENT = re.compile(
+    r"^\s*color-mix\(\s*in\s+srgb\s*,\s*(?:"
+    r"var\(\s*(--[A-Za-z0-9_-]+)\s*\)(?:\s+(\d+(?:\.\d+)?|\.\d+)%)?\s*,\s*transparent(?:\s+(\d+(?:\.\d+)?|\.\d+)%)?"
+    r"|"
+    r"transparent(?:\s+(\d+(?:\.\d+)?|\.\d+)%)?\s*,\s*var\(\s*(--[A-Za-z0-9_-]+)\s*\)(?:\s+(\d+(?:\.\d+)?|\.\d+)%)?"
+    r")\s*\)\s*$",
+    re.IGNORECASE,
+)
+_TRANSPARENT_BG = re.compile(r"^\s*(?:transparent|none)\s*$", re.IGNORECASE)
+_COMPLEX_BG = re.compile(r"(?:gradient|url|image-set)\s*\(", re.IGNORECASE)
+_VAR_REF = re.compile(r"var\(\s*--[A-Za-z0-9_-]+", re.IGNORECASE)
 # Longest color value matched (`hsl(var(--a-long-token-name) / 0.5)` is ~40 characters): a longer one is not matched
 # (the pattern's whitespace runs make a long value slow) and its place is not evaluated, so never passed.
 MAX_COLOR_VALUE_LENGTH = 256
@@ -80,12 +93,57 @@ def _class_use(fact: ClassTokenFact, prop: str) -> Use | None:
     return Use(fact, m.group(1), fact.alpha if fact.alpha is not None else OPAQUE, fact.raw) if m else None
 
 
-def _declaration_use(fact: DeclarationFact) -> Use | None:
-    m = _match(fact.value)
+def _parse_color_mix(value: str) -> tuple[str, float] | None:
+    """Resolve `color-mix(in srgb, var(--x) [p%], transparent [q%])` to `(token, alpha)` per CSS Color 5."""
+    m = _COLOR_MIX_SRGB_TRANSPARENT.match(value)
     if not m:
         return None
-    alpha = float(m.group(2)) / (PERCENT if m.group(3) else OPAQUE) if m.group(2) else OPAQUE
-    return Use(fact, m.group(1), min(alpha, OPAQUE), f"{fact.property}: {fact.value}")
+    if m.group(1) is not None:
+        token, p_str, q_str = m.group(1), m.group(2), m.group(3)
+    else:
+        token, p_str, q_str = m.group(5), m.group(6), m.group(4)
+    p = float(p_str) if p_str is not None else None
+    q = float(q_str) if q_str is not None else None
+    if p is None and q is None:
+        alpha = 0.5
+    elif p is not None and q is None:
+        alpha = p / PERCENT
+    elif p is None and q is not None:
+        alpha = (PERCENT - q) / PERCENT
+    else:
+        total = p + q
+        if total <= 0:
+            return None
+        alpha = (p / total) * min(total / PERCENT, OPAQUE)
+    return token, max(0.0, min(alpha, OPAQUE))
+
+
+def _declaration_state(fact: DeclarationFact) -> tuple[Use | None, bool, bool]:
+    """`(use, is_raw, is_unresolved)` for a CSS `color`, `background-color`, or `background` declaration."""
+    val = fact.value
+    if len(val) > MAX_COLOR_VALUE_LENGTH:
+        return None, False, True
+    if fact.property == BACKGROUND_SHORTHAND and _TRANSPARENT_BG.match(val):
+        return None, False, False
+    m = _match(val)
+    if m:
+        alpha = float(m.group(2)) / (PERCENT if m.group(3) else OPAQUE) if m.group(2) else OPAQUE
+        return Use(fact, m.group(1), min(alpha, OPAQUE), f"{fact.property}: {val}"), False, False
+    if _COLOR_MIX_PREFIX.match(val):
+        mixed = _parse_color_mix(val)
+        if mixed is not None:
+            token, alpha = mixed
+            return Use(fact, token, alpha, f"{fact.property}: {val}"), False, False
+        if _VAR_REF.search(val):
+            return None, False, True
+        return None, True, False
+    if fact.property == BACKGROUND_SHORTHAND and (_COMPLEX_BG.search(val) or _VAR_REF.search(val)):
+        return None, False, True
+    return None, True, False
+
+
+def _last_state(states: list[tuple[Use | None, bool, bool]]) -> tuple[Use | None, bool, bool]:
+    return states[-1] if states else (None, False, False)
 
 
 def _last(uses: list[Use | None]) -> tuple[Use | None, bool]:
@@ -114,17 +172,21 @@ def class_places(facts: Sequence[Fact]) -> list[Place]:
 
 
 def rule_places(facts: Sequence[Fact]) -> list[Place]:
-    """The CSS rules of one file with a `color` or `background-color` declaration, in source order."""
+    """The CSS rules of one file with a `color`, `background-color`, or `background` declaration, in source order."""
     rules: dict[tuple[str, ...], list[DeclarationFact]] = {}
     for f in facts:
-        if isinstance(f, DeclarationFact) and f.kind == DECLARATION and f.property in (FOREGROUND, BACKGROUND):
+        if (isinstance(f, DeclarationFact) and f.kind == DECLARATION
+                and f.property in (FOREGROUND, BACKGROUND, BACKGROUND_SHORTHAND)):
             rules.setdefault(f.context, []).append(f)
     out = []
     for decls in rules.values():
-        fg, fg_raw = _last([_declaration_use(f) for f in decls if f.property == FOREGROUND])
-        bg, bg_raw = _last([_declaration_use(f) for f in decls if f.property == BACKGROUND])
+        fg, fg_raw, fg_unknown = _last_state([_declaration_state(f) for f in decls if f.property == FOREGROUND])
+        bg, bg_raw, bg_unknown = _last_state(
+            [_declaration_state(f) for f in decls if f.property in (BACKGROUND, BACKGROUND_SHORTHAND)]
+        )
         long = _long([f.value for f in decls])
-        out.append(Place(fg, bg, (fg_raw or bg_raw) and not long, too_long=long))
+        out.append(Place(fg, bg, (fg_raw or bg_raw) and not long and not fg_unknown and not bg_unknown,
+                         unknown_fg=fg_unknown and not long, unknown_bg=bg_unknown and not long, too_long=long))
     return out
 
 

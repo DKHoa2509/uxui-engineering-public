@@ -1,5 +1,23 @@
 {
   "primitive": {
+    "blur": {
+      "glass": {
+        "$description": "Backdrop blur radius 16px for opt-in translucent navigation or chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "glass-lg": {
+        "$description": "Backdrop blur radius 24px for elevated translucent chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      }
+    },
     "border": {
       "1": {
         "$description": "Border or focus width 1px.",
@@ -70,6 +88,19 @@
             0.0,
             0.0,
             0.0
+          ]
+        }
+      },
+      "black-alpha-10": {
+        "$description": "Subtle crisp hairline border primitive for light translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -832,10 +863,49 @@
           }
         }
       },
+      "slate-alpha-72": {
+        "$description": "Translucent dark glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
       "white": {
         "$description": "Raw palette white.",
         "$type": "color",
         "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "white-alpha-18": {
+        "$description": "Subtle luminous rim border primitive for dark translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "white-alpha-72": {
+        "$description": "Translucent light glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
           "colorSpace": "srgb",
           "components": [
             1.0,
@@ -1093,6 +1163,14 @@
       }
     },
     "radius": {
+      "10": {
+        "$description": "Radius 10px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 10
+        }
+      },
       "12": {
         "$description": "Radius 12px.",
         "$type": "dimension",
@@ -1101,12 +1179,28 @@
           "value": 12
         }
       },
+      "14": {
+        "$description": "Radius 14px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        }
+      },
       "16": {
         "$description": "Radius 16px.",
         "$type": "dimension",
         "$value": {
           "unit": "px",
           "value": 16
+        }
+      },
+      "22": {
+        "$description": "Radius 22px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 22
         }
       },
       "4": {

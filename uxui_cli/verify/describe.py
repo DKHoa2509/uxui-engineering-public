@@ -26,6 +26,8 @@ from .disabled_checks import CHECKS_RAN, checks_disabled_field
 from .token_bridge_run import TOKEN_BRIDGE_IN_USE, bridged_token_usage_count
 from .cache import CACHE_FIELD
 from .code_sources import FILE_CODE_SOURCES
+from .consistency_signals import CONSISTENCY_SIGNALS_FIELD, empty_consistency_signals
+from .exceptions import MISSING_TICKET_EXCEPTIONS, UNUSED_EXCEPTIONS
 from .token_contrast import PAIRS_BY_THEME, checks_run_field, contrast_fields, not_applicable_field
 from .use_contrast import class_contrast_field
 
@@ -68,7 +70,10 @@ def description_fields(checked_files: list[str] | None, rules_unchecked: int | N
 
 
 def measurement_fields(raw: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """Story 7.6a fields, in Envelope order, of the scan report `raw` (None or no scan: null, empty, empty)."""
+    """Story 7.6a + observational consistency/exception fields, in Envelope order."""
     report = raw or {}
     return {CACHE_FIELD: report.get(CACHE_FIELD), PAIRS_BY_THEME: list(report.get(PAIRS_BY_THEME) or []),
-            FILE_CODE_SOURCES: dict(report.get(FILE_CODE_SOURCES) or {})}
+            FILE_CODE_SOURCES: dict(report.get(FILE_CODE_SOURCES) or {}),
+            CONSISTENCY_SIGNALS_FIELD: dict(report.get(CONSISTENCY_SIGNALS_FIELD) or empty_consistency_signals()),
+            UNUSED_EXCEPTIONS: list(report.get(UNUSED_EXCEPTIONS) or []),
+            MISSING_TICKET_EXCEPTIONS: list(report.get(MISSING_TICKET_EXCEPTIONS) or [])}

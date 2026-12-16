@@ -8,6 +8,7 @@ reads the text it is given: no code of the Consumer repo is ever run (AD-2).
 from __future__ import annotations
 
 import functools
+import re
 import threading
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -135,3 +136,31 @@ def walk(root: Any, *, into_errors: bool = False) -> Iterator[Any]:
         if node.type == "ERROR" and not into_errors:
             continue
         stack.extend(reversed(node.children))
+
+
+_TS_ANY_SUFFIXES = (".ts", ".tsx", ".mts", ".cts")
+_EXPORT_TYPE_STAR_STMT = re.compile(
+    r"^export\s+type\s+\*(?:\s+as\s+[A-Za-z_$][\w$]*)?\s+from\s+(?:'[^'\n]*'|\"[^\"\n]*\")\s*;?$"
+)
+
+
+def is_ts_export_type_star_error(node: Any, src: SourceText, file: str) -> bool:
+    """True when `node` is the exact TS 5.0 `export type * [as Ns] from '...'` error in tree-sitter-typescript 0.23."""
+    if node.type != "ERROR" or not file.lower().endswith(_TS_ANY_SUFFIXES):
+        return False
+    parent = getattr(node, "parent", None)
+    if parent is None or parent.type != "export_statement" or parent.child_by_field_name("source") is None:
+        return False
+    return src.text(node).strip() == "type" and bool(_EXPORT_TYPE_STAR_STMT.fullmatch(src.text(parent).strip()))
+
+
+def has_real_syntax_error(root: Any, src: SourceText, file: str) -> bool:
+    """True when `root` has any syntax error other than the harmless TS 5.0 `export type *` grammar gap."""
+    if not root.has_error:
+        return False
+    for node in walk(root):
+        if node.is_missing:
+            return True
+        if node.type == "ERROR" and not is_ts_export_type_star_error(node, src, file):
+            return True
+    return False

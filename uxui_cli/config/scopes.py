@@ -7,7 +7,7 @@ default of `defaults.CONFIG_KEY_DEFAULTS`. Built in memory only: `design.config.
 from __future__ import annotations
 
 import functools
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 from typing import Any, Mapping, Sequence
 
@@ -29,6 +29,7 @@ class AppScope:
     in_scope: bool
     exclude_globs: tuple[str, ...]
     index: int | None  # position in `scopes`; None for the implicit App scope of a config without `scopes`
+    modes: Mapping[str, Any] = field(default_factory=dict)  # effective modes (root merged with `scopes[i].modes`)
 
 
 @functools.lru_cache(maxsize=PATH_MEMO_SIZE)
@@ -49,6 +50,15 @@ def declared_scopes(cfg: Mapping[str, Any]) -> list[Mapping[str, Any]]:
     return [s for s in value if isinstance(s, Mapping)]
 
 
+def _effective_modes(decl: Mapping[str, Any], cfg: Mapping[str, Any]) -> dict[str, Any]:
+    root = cfg.get("modes")
+    base = dict(root) if isinstance(root, Mapping) else dict(CONFIG_KEY_DEFAULTS["modes"])
+    override = decl.get("modes")
+    if isinstance(override, Mapping):
+        base.update(override)
+    return base
+
+
 def app_scopes(cfg: Mapping[str, Any]) -> tuple[AppScope, ...]:
     """App scopes of a schema-valid config: `scopes`, or one implicit scope from `sourceRoots`, `profiles`, `adapters`."""
     declared = declared_scopes(cfg)
@@ -56,12 +66,12 @@ def app_scopes(cfg: Mapping[str, Any]) -> tuple[AppScope, ...]:
         roots = cfg.get("sourceRoots", CONFIG_KEY_DEFAULTS["sourceRoots"])
         return (AppScope(IMPLICIT_APP_SCOPE_NAME, tuple(normalize_root(r) for r in roots),
                          _inherited({}, cfg, "profiles"), _inherited({}, cfg, "adapters"), True,
-                         _inherited({}, cfg, "excludeGlobs"), None),)
+                         _inherited({}, cfg, "excludeGlobs"), None, _effective_modes({}, cfg)),)
     return tuple(
         AppScope(str(decl["name"]), tuple(normalize_root(r) for r in decl["sourceRoots"]),
                  _inherited(decl, cfg, "profiles"), _inherited(decl, cfg, "adapters"),
                  bool(decl.get("inScope", CONFIG_KEY_DEFAULTS["scopes[].inScope"])),
-                 _inherited(decl, cfg, "excludeGlobs"), i)
+                 _inherited(decl, cfg, "excludeGlobs"), i, _effective_modes(decl, cfg))
         for i, decl in enumerate(declared))
 
 

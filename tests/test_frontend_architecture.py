@@ -14,7 +14,7 @@ from uxui_cli.frameworkdata import RULE_INDEX_FILE, open_bundled_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = "core/frontend-architecture.md"
-ARC = {f"ARC-{n:03d}" for n in range(1, 6)}
+ARC = {f"ARC-{n:03d}" for n in range(1, 7)}
 
 
 def test_arc_manual_advice_adds_no_floor_rule_or_release_gate() -> None:

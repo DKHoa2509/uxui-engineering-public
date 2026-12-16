@@ -281,7 +281,7 @@ def _scan_selected(root: Path, fw: Path, cfg: dict[str, Any], rules: tuple[Regis
         "unsupportedFiles": [{"file": rel, "status": FILE_STATUS_UNSUPPORTED, "reasonCode": UNSUPPORTED_SOURCE_FILE}
                              for rel in unsupported],
         **exception_report(register, accepted, sorted({*run.ui_files, *(r for _, r in run.selected), *swept[0].owner}),
-                           run.checking_scope),  # Story 6.9: every File UI, by the App scope reading it
+                           run.checking_scope, full_scope=narrow is None),  # Story 6.9 + G-04e
         CHECKS_NOT_RUN: [{"checkId": c.check_id, "reasonCode": c.reason_code} for c in not_run],
         "support": dict(SUPPORT),
         "warnings": [],
@@ -295,5 +295,6 @@ def _scan_selected(root: Path, fw: Path, cfg: dict[str, Any], rules: tuple[Regis
         **bridge.report(run.selected_scopes),  # Story 7.1a
         **contrast_report,  # Story 7.3a
         **scoped,
-        **run_measures(job.cache_dir is not None, cache, view, works, partial, files_not_run, unsupported),  # 7.6a
+        **run_measures(job.cache_dir is not None, cache, view, works, partial, files_not_run, unsupported,
+                       owner=run.owner, cfg=cfg),  # 7.6a + G-01/G-05
     }

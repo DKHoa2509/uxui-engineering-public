@@ -121,7 +121,7 @@ def test_story_6_3_raw_values_in_tsx_style_give_fnd_001(enterprise: Path, tmp_pa
 # --- AC 3 -----------------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("text", [
-    "export type * from './x';\nexport const A = () => <div className=\"flex\" />;\n",
+    "export const broken = @@@;\nexport const A = () => <div className=\"flex\" />;\n",
     "export const A = () => <div className=\"flex\" />;\nconst broken = { color: '#123456' ) ;\n",
 ], ids=["unsupported-syntax", "raw-color-in-error-region"])
 def test_story_6_3_recovered_parse_error_makes_the_run_partial(enterprise: Path, tmp_path: Path, text: str) -> None:

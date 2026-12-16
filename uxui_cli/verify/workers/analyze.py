@@ -20,6 +20,7 @@ from ..adapters import (ADAPTER_BY_SUFFIX, FACT_KINDS_BY_SUFFIX, AdapterDependen
 from ..cache import CacheDir, CacheEntryInvalid, decode_facts, encode_facts
 from ..checks import run_checks
 from ..class_results import unresolved_entry
+from ..consistency_signals import extract_file_signals
 from ..disabled_checks import file_checks
 from ..facts import SourceFacts
 from ..file_kinds import JSX_EXT, TS_EXT
@@ -105,6 +106,7 @@ def analyze(job: ScanJob, item: WorkItem) -> FileWork:
     out.unresolved = unresolved_entry(item.rel, facts, enabled, ADAPTER_BY_SUFFIX.get(suffix))
     out.bridged_uses = count_bridged_uses(facts.facts, job.bridged.get(owner or "", frozenset()),
                                           item.rel in job.definitions)  # Story 7.1a
+    out.signals = extract_file_signals(item.rel, facts)
     ctx = job.context(item.path, item.rel, owner)
     skips = ctx.contrast.skips.counts if ctx.contrast is not None else {}
     before = dict(skips)

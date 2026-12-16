@@ -26,9 +26,10 @@ metadata:
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
 1. Resolve context (`uxui context --task build --json`) and inspect existing components and tokens before writing code.
-2. For non-trivial changes, present a concise plan referencing applicable MUST rule IDs and wait for authorization when scope is broad or risky.
-3. Implement scoped edits using semantic/component tokens (`--ds-semantic-*` / `--ds-component-*`) or tokens declared in an approved Token bridge, never raw design literals, `--ds-primitive-*` or repo primitives, and never editing generated `vendor/rulebook/` files. Bridged and approved tokens raise no Issue, but a repo that uses a Token bridge gets `NO_NEW_ISSUES` (`TOKEN_BRIDGE_ACTIVE`), never `PASS`.
-4. Run `uxui verify --scope changed --json` (and project tests) and report real exit status, checked files, and any `NOT_RUN` manual gates.
+2. Shared Layout Primitives First: before creating page-local CSS for heroes, cards, or shells, check whether shared layout or UI primitives can be reused or extended; document any intentional route-specific variant in the Task Ledger (`ARC-006`).
+3. For non-trivial changes, present a concise plan referencing applicable MUST rule IDs and wait for authorization when scope is broad or risky.
+4. Implement scoped edits using semantic/component tokens (`--ds-semantic-*` / `--ds-component-*`) or tokens declared in an approved Token bridge, never raw design literals, `--ds-primitive-*` or repo primitives, and never editing generated `vendor/rulebook/` files. Bridged and approved tokens raise no Issue, but a repo that uses a Token bridge gets `NO_NEW_ISSUES` (`TOKEN_BRIDGE_ACTIVE`), never `PASS`.
+5. Run `uxui verify --scope changed --json` (and project tests) and report real exit status, checked files, and any `NOT_RUN` manual gates.
 
 ## Write Scope & Approval Policy
 - Authorized application source roots only; never mutate `vendor/rulebook/`, `.uxui/lock.json`, or unrelated files.

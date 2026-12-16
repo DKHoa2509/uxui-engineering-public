@@ -51,7 +51,7 @@ def test_projection_rejects_deleted_added_duplicated_or_strengthened_rules() -> 
     rows = _rows()
     historical = {r["id"]: r["level"] for r in previous_rows(rows)}
     first = next(i for i, r in enumerate(rows) if r["id"] == ARC_IDS[0])
-    for bad in (rows[1:], rows + [dict(rows[first], id="ARC-006")], rows + [rows[0]],
+    for bad in (rows[1:], rows + [dict(rows[first], id="ARC-007")], rows + [rows[0]],
                 [dict(rows[0], level="OTHER"), *rows[1:]]):
         with pytest.raises(AssertionError):
             check_levels(historical, bad)

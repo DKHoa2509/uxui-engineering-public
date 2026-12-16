@@ -97,12 +97,12 @@
       "snippet": "` color: ${(p) => p.c}; background: #fff; &:hover { padding: 4px; } `"
     },
     {
-      "column": 8,
+      "column": 21,
       "file": "sample.tsx",
       "kind": "recovered-parse-error",
       "line": 26,
       "message": "Syntax the grammar could not parse; the rest of the file was read (partly checked)",
-      "snippet": "type"
+      "snippet": "= @@@"
     }
   ],
   "facts": [

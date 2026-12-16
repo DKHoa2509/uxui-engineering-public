@@ -9,20 +9,38 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
+from ..config import app_scopes
 from .cache import CACHE_FIELD, CacheTally, cache_field
 from .code_sources import FILE_CODE_SOURCES, file_code_sources
+from .consistency_signals import CONSISTENCY_SIGNALS_FIELD, aggregate_consistency_signals
 from .index_view import IndexView
 from .workers import FileWork
 
 
+def _scope_themes(cfg: Mapping[str, Any] | None) -> dict[str, tuple[str, ...]]:
+    if not isinstance(cfg, Mapping):
+        return {}
+    root_modes = cfg.get("modes") if isinstance(cfg.get("modes"), Mapping) else {}
+    root_themes = tuple(root_modes.get("themes") or ())
+    out: dict[str, tuple[str, ...]] = {}
+    for scope in app_scopes(cfg):
+        modes = getattr(scope, "modes", None)
+        themes = tuple(modes.get("themes") or root_themes) if isinstance(modes, Mapping) else root_themes
+        out[scope.name] = themes
+    return out
+
+
 def run_measures(cache_on: bool, tally: CacheTally, view: IndexView | None, works: Mapping[str, FileWork],
                  partial: Sequence[Mapping[str, Any]], not_run: Sequence[Mapping[str, Any]],
-                 unsupported: Iterable[str]) -> dict[str, Any]:
+                 unsupported: Iterable[str], *, owner: Mapping[str, str] | None = None,
+                 cfg: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """`tally`: the cache items the run looked up before its files were analysed (import graph, Baseline)."""
     run = CacheTally()
     run.add(tally)
     run.count_all(w.cache_hit for w in works.values())
     if view is not None:
         run.add(view.cache_tally)
+    sigs = [w.signals for w in works.values() if w.signals is not None]
     return {CACHE_FIELD: cache_field(cache_on, run),
-            FILE_CODE_SOURCES: file_code_sources(partial, not_run, unsupported, works)}
+            FILE_CODE_SOURCES: file_code_sources(partial, not_run, unsupported, works),
+            CONSISTENCY_SIGNALS_FIELD: aggregate_consistency_signals(sigs, owner or {}, _scope_themes(cfg))}

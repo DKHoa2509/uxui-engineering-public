@@ -28,10 +28,11 @@ metadata:
 1. Run `uxui context --json`, `uxui doctor --json`, and `uxui verify --scope full --json`.
 2. Inspect representative UI files against applicable Core, Profile, and Pattern MUST/SHOULD rules.
 3. Separate deterministic tool findings from manual inspection findings; explicitly list `NOT_RUN` gates (screen reader, real devices, backend auth).
-4. For web UI in scope, consult ARC-001 through ARC-005 in `vendor/rulebook/core/frontend-architecture.md` if present. On an older pin, report missing guidance as `NOT_RUN`; never silently switch versions. No web UI: N/A with reason.
-5. Map actual route → layout/template → feature → component → style/token owners and import edges with file:line. Record samples, exclusions, aliases, public entry points, type-only vs runtime cycles, reusable behavior and change impact. Mark unresolved targets `NOT_RUN`.
-6. Label each observation manual or computed (tool and scope); verify does not grade ARC. Distinguish framework facts, SHOULD advice and documented project policy. Explain risk, tradeoffs, staged moves, non-goals and retests without prescribing a tree or editing files.
-7. Deliver a prioritized P0/P1/P2 audit report with exact rule IDs and actionable remediation options.
+4. For web UI in scope, consult ARC-001 through ARC-006 (including ARC-005 token tracing and ARC-006 shell/surface/cross-app parity) in `vendor/rulebook/core/frontend-architecture.md` if present. On an older pin, report missing guidance as `NOT_RUN`; never silently switch versions. No web UI: N/A with reason.
+5. Visual Cross-Route Audit (when an App scope has >= 2 routes): compare side-by-side screenshots (`1280x800` and `375x812`, Light/Dark if supported) across 5 axes — header/footer shell, `PageHero` rhythm, `Card` and `Surface` language, typography/`max-width` density, and global control placement (e.g. theme toggle) — plus cross-app brand coherence in multi-app repos. If browser rendering is unavailable, state `Visual Cross-Route Consistency: NOT_RUN` at the top of the report.
+6. Map actual route → layout/template → feature → component → style/token owners and import edges with file:line. Record samples, exclusions, aliases, public entry points, type-only vs runtime cycles, reusable behavior and change impact. Mark unresolved targets `NOT_RUN`.
+7. Label each observation manual or computed (tool and scope); verify does not grade ARC. Distinguish framework facts, SHOULD advice and documented project policy. Explain risk, tradeoffs, staged moves, non-goals and retests without prescribing a tree or editing files.
+8. Deliver a prioritized P0/P1/P2 audit report with exact rule IDs and actionable remediation options.
 
 ## Write Scope & Approval Policy
 - Read-only. Zero edits to application code or project config.

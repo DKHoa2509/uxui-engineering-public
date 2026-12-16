@@ -37,7 +37,8 @@ from ..facts import (CLASS_TOKEN, CUSTOM_PROPERTY, DECLARATION, ELEMENT, FIRST_E
 from ..snippet import snippet_text
 from .jsx_class import ClassReader
 from .jsx_css import PLACEHOLDER, css_property, declaration, declaration_list_facts, number_value, template_facts
-from .jsx_parse import Position, SourceText, grammar_for, parse_tree, walk
+from .jsx_parse import (Position, SourceText, grammar_for, has_real_syntax_error, is_ts_export_type_star_error,
+                        parse_tree, walk)
 
 # Fact kinds this adapter emits.
 JSX_FACT_KINDS = frozenset({DECLARATION, CUSTOM_PROPERTY, CLASS_TOKEN, ELEMENT})
@@ -94,7 +95,7 @@ class _Reader(ClassReader):
             return name, None
         text = self.src.inner(value)[0] if value.type == "string" else self.src.text(value)
         if name in READ_CLASS_PROPS:
-            if not self.merge_value(_expression(value)) and self.class_chars_tokens(_expression(value), element_id):
+            if not self.merge_value(_expression(value)) and self.class_prop_tokens(_expression(value), element_id):
                 self.unanalyzed(value)
         elif name in CLASS_PROP_NAMES or name.endswith(CLASS_PROP_SUFFIX):
             self.unanalyzed(value)
@@ -224,7 +225,7 @@ def jsx_facts(text: str, file: str,
     tree = parse_tree(src.bytes, grammar_for(file))
     reader = _Reader(src, file, class_merge_functions)
     for node in walk(tree.root_node):
-        if node.type == "ERROR" or node.is_missing:
+        if node.is_missing or (node.type == "ERROR" and not is_ts_export_type_star_error(node, src, file)):
             reader.note(RECOVERED_PARSE_ERROR, node, RECOVERED_MESSAGE)
         elif node.type in _TAGS:
             reader.element(node)
@@ -232,7 +233,8 @@ def jsx_facts(text: str, file: str,
             reader.call(node)
             if reader.merge_name(node) is not None and not reader.nested_in_merge(node):
                 reader.merge_call(node, reader.element_of(node))
-    if tree.root_node.has_error and not any(d.kind == RECOVERED_PARSE_ERROR for d in reader.diagnostics):
+    if has_real_syntax_error(tree.root_node, src, file) and not any(
+            d.kind == RECOVERED_PARSE_ERROR for d in reader.diagnostics):
         reader.note(RECOVERED_PARSE_ERROR, tree.root_node, RECOVERED_MESSAGE)
     facts = sorted(reader.facts, key=lambda f: (f.line, f.column))
     diagnostics = sorted(reader.diagnostics, key=lambda d: (d.line, d.column))

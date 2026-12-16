@@ -757,6 +757,57 @@
         "type": "object"
       },
       "type": "object"
+    },
+    "consistencySignals": {
+      "description": "Informational cross-route visual/shell consistency signals (ARC-006, G-01/G-05); never changes status, exitCode or conformanceGaps.",
+      "additionalProperties": false,
+      "properties": {
+        "shellHideRules": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "multipleShellHeaders": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "repeatedPagePatterns": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "darkColorSchemeOverrides": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "shellHideRules",
+        "multipleShellHeaders",
+        "repeatedPagePatterns",
+        "darkColorSchemeOverrides"
+      ],
+      "type": "object"
+    },
+    "unusedExceptions": {
+      "description": "Live exception IDs whose matched count is 0 on a full-scope run (G-04e informational signal).",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "missingTicketExceptions": {
+      "description": "Live legacy exception IDs without a `ticket` tracking reference (EXC-002 / G-04e informational signal).",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     }
   },
   "required": [

@@ -133,11 +133,11 @@ def test_story_6_1_rules_not_statically_checked_unchanged_on_reference_consumers
     _code, env = _verify(capsys, Path(shutil.copytree(fixtures / consumer, tmp_path / consumer)))
     before = BEFORE[f"{consumer}/as-is"]
     # Story 7.3b: `A11Y-001` gets its first per-file Checks.
-    # Alpha.4 adds five manual architecture reviews, never five new static checks.
+    # Alpha.4+ adds six manual architecture reviews, never six new static checks.
     static_ids = {rid for check in VERIFY_CHECKS if check.tier == "static" for rid in check.rule_ids}
-    assert len(ARC_IDS) == 5 and static_ids.isdisjoint(ARC_IDS)
+    assert len(ARC_IDS) == 6 and static_ids.isdisjoint(ARC_IDS)
     old_manual = before["rulesNotStaticallyChecked"] - len(STORY_7_3B_RULES)
-    assert env["rulesNotStaticallyChecked"] == old_manual + len(ARC_IDS) == 129
+    assert env["rulesNotStaticallyChecked"] == old_manual + len(ARC_IDS) == 130
     assert env["checksRun"] == [*before["checksRun"], *STORY_6_5_CHECKS, SWEEP_CHECK, *STORY_7_3B_CHECKS]
     assert env["status"] == before["status"] == "PASS"
 

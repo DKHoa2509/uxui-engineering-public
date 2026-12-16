@@ -33,7 +33,7 @@ PACKAGES = (ROOT / "uxui_cli/tokens", ROOT / "uxui_cli/rules")
 # Domain package CLAUDE.md and code file limits (Consistency Conventions).
 CLAUDE_MD_MAX_LINES = 150
 CODE_FILE_MAX_LINES = 300
-GENERATED_TOKEN_FILES = ("tokens.json", "tokens.css", "runtime.css", "tokens.bundle.json")
+GENERATED_TOKEN_FILES = ("tokens.json", "tokens.css", "runtime.css", "tokens.bundle.json", "presets/clarity/preset.css")
 
 
 @pytest.fixture()

@@ -26,7 +26,7 @@ from uxui_cli.kernel import (
     require,
 )
 from uxui_cli.rules import index
-from uxui_cli.tokens import build_outputs, combinations, contrast, get_base, overlays
+from uxui_cli.tokens import build_outputs, combinations, contrast, get_base, overlays, verify_presets
 
 from .distribution import check_manifest, ships_in, tree_kind
 from .docs_check import check_docs
@@ -63,6 +63,7 @@ def verify_package(
     _, base = get_base(td)
     ov = overlays(td, base)
     checked = contrast(td, base, ov)
+    verify_presets(td)
     kind = tree_kind(root)
     for name, expected in build_outputs(td, version=version).items():
         if ships_in(f"tokens/{name}", kind):

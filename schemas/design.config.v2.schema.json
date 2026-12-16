@@ -151,6 +151,12 @@
           "uniqueItems": true,
           "x-uxui-kind": "operational",
           "x-uxui-why": "Declared brands; checked against the token mode catalog, hides no Issue."
+        },
+        "preset": {
+          "type": "string",
+          "minLength": 1,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Optional Framework-verified visual preset (e.g. clarity); checked against the Runtime preset catalog, hides no Issue."
         }
       },
       "x-uxui-kind": "operational",

@@ -14,7 +14,8 @@ from typing import Mapping
 from ..frameworkdata import OpenedRuntime
 from .css import css_val
 from .model import css_name
-from .sources import AXIS_DEFAULTS, combinations, get_base, overlays
+from .presets import DEFAULT_PRESET, preset_base_and_overlays
+from .sources import AXIS_DEFAULTS, combinations
 
 SEMANTIC_PREFIX = "semantic."
 # Token directory inside a Runtime tree.
@@ -43,18 +44,18 @@ def default_mode_key() -> str:
     return "/".join(default for _, default in AXIS_DEFAULTS)
 
 
-def token_set_from_dir(token_dir: Path) -> TokenSet:
-    """Semantic token set of the token source in `token_dir` (base layers, mode catalog, overlays)."""
+def token_set_from_dir(token_dir: Path, *, preset: str | None = None) -> TokenSet:
+    """Semantic token set of the token source in `token_dir` (optional build-time visual preset)."""
     td = Path(token_dir)
-    _, base = get_base(td)
+    base, ov = preset_base_and_overlays(td, preset if preset and preset != DEFAULT_PRESET else None)
     types = {k[len(SEMANTIC_PREFIX):]: v["$type"] for k, v in base.items() if k.startswith(SEMANTIC_PREFIX)}
     modes: dict[str, dict[str, str]] = {}
-    for key, flat, res in combinations(base, overlays(td, base)):
+    for key, flat, res in combinations(base, ov):
         modes[key] = {path: css_val(flat[SEMANTIC_PREFIX + path]["$type"], res[SEMANTIC_PREFIX + path]) for path in types}
     return TokenSet(types=dict(sorted(types.items())), modes=dict(sorted(modes.items())), default_mode=default_mode_key())
 
 
-def token_set_from_runtime(runtime: OpenedRuntime) -> TokenSet:
+def token_set_from_runtime(runtime: OpenedRuntime, *, preset: str | None = None) -> TokenSet:
     """Semantic token set of the verified bytes of `runtime` (read from a private snapshot, AD-21)."""
     with runtime.materialized() as root:
-        return token_set_from_dir(root / RUNTIME_TOKEN_DIR)
+        return token_set_from_dir(root / RUNTIME_TOKEN_DIR, preset=preset)

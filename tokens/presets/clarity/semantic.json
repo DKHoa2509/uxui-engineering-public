@@ -1,0 +1,33 @@
+{
+  "semantic": {
+    "blur": {
+      "glass": {
+        "$description": "Clarity elevated backdrop blur for opt-in translucent chrome surfaces.",
+        "$type": "dimension",
+        "$value": "{primitive.blur.glass-lg}"
+      }
+    },
+    "radius": {
+      "badge": {
+        "$description": "Clarity concentric badge radius.",
+        "$type": "dimension",
+        "$value": "{primitive.radius.8}"
+      },
+      "card": {
+        "$description": "Clarity concentric card radius.",
+        "$type": "dimension",
+        "$value": "{primitive.radius.14}"
+      },
+      "control": {
+        "$description": "Clarity concentric control radius.",
+        "$type": "dimension",
+        "$value": "{primitive.radius.10}"
+      },
+      "dialog": {
+        "$description": "Clarity concentric sheet/dialog radius.",
+        "$type": "dimension",
+        "$value": "{primitive.radius.22}"
+      }
+    }
+  }
+}

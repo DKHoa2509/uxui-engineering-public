@@ -57,7 +57,15 @@ class ScopePalette:
         return sorted(self.framework)
 
     def _framework(self, theme: str) -> Mapping[str, tuple[str, Rgba]]:
-        return self.framework.get(theme) or self.framework.get(min(self.framework), {}) if self.framework else {}
+        if not self.framework:
+            return {}
+        if theme in self.framework:
+            return self.framework[theme]
+        for suffix in (f"default/{theme}", f"/{theme}"):
+            for key, colors in self.framework.items():
+                if key == suffix or key.endswith(suffix):
+                    return colors
+        return self.framework.get(min(self.framework), {})
 
     def is_token(self, name: str) -> bool:
         return name in self.mapping or any(name in t for t in self.framework.values())
@@ -101,7 +109,14 @@ class UseContrast:
 
     @cached_property
     def _framework(self) -> dict[str, dict[str, tuple[str, Rgba]]]:
-        return framework_colors(self.token_dir)
+        modes = self.cfg.get("modes") if isinstance(self.cfg, Mapping) else None
+        brands = modes.get("brands") if isinstance(modes, Mapping) else None
+        preset = modes.get("preset") if isinstance(modes, Mapping) else None
+        return framework_colors(
+            self.token_dir,
+            brands=brands if isinstance(brands, list) else None,
+            preset=preset if isinstance(preset, str) else None,
+        )
 
     @cached_property
     def _pairs(self) -> tuple[ContrastPair, ...]:

@@ -111,6 +111,10 @@
           "type": "array",
           "uniqueItems": true
         },
+        "preset": {
+          "minLength": 1,
+          "type": "string"
+        },
         "themes": {
           "items": {
             "minLength": 1,

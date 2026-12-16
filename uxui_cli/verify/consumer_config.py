@@ -21,7 +21,7 @@ from ..config import PROJECT_CONFIG_FILE, SOURCE_ADAPTER_SUFFIXES, app_scopes, c
 from ..config import config_path as seeded_path  # `config_path` is the config file parameter here
 from ..frameworkdata import lock_file
 from ..kernel import InvalidError, load_source_json, parse_source_json, require, source_inside
-from ..tokens import catalog
+from ..tokens import catalog, preset_catalog
 from .config_source import ConfigSource, resolve_config_source, seeded_file
 from .index_view import IndexView
 
@@ -162,6 +162,9 @@ def _check_platform(cfg: dict[str, Any], fw: Path) -> None:
     _config(set(cfg["profiles"]) <= {p.stem for p in (fw / "profiles").glob("*.md")}, "Unknown profile")
     for axis, key in MODE_AXES:
         _config(set(cfg["modes"][key]) <= set(catalog(fw / "tokens")[axis]) and cfg["modes"][key], "Unknown/empty " + axis)
+    preset = cfg["modes"].get("preset")
+    if preset is not None:
+        _config(preset in preset_catalog(fw / "tokens"), "Unknown preset " + str(preset))
     _check_adapters(cfg)
 
 

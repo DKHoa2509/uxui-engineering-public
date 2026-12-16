@@ -25,6 +25,9 @@ RUNTIME_CSS = _MARKER_LINE + (
     "@media (prefers-reduced-motion: reduce) {\n"
     "  *, *::before, *::after { animation-duration: 0ms !important; transition-duration: 0ms !important; scroll-behavior: auto !important; }\n"
     "}\n"
+    "@media (prefers-reduced-transparency: reduce) {\n"
+    "  [data-ds-glass] { background-color: var(--ds-semantic-color-bg-elevated); backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }\n"
+    "}\n"
     ":focus-visible {\n"
     "  outline: var(--ds-component-focus-width) solid var(--ds-semantic-color-focus-outer);\n"
     "  outline-offset: var(--ds-component-focus-offset);\n"
@@ -32,6 +35,7 @@ RUNTIME_CSS = _MARKER_LINE + (
     "}\n"
     "@media (forced-colors: active) {\n"
     "  button, input, select, textarea, [data-ds-control] { border-style: solid; border-width: var(--ds-semantic-border-control-width); border-color: ButtonText; }\n"
+    "  [data-ds-glass] { background-color: Canvas; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-style: solid; border-width: var(--ds-semantic-border-control-width); border-color: CanvasText; }\n"
     "  :focus-visible { outline-color: Highlight; box-shadow: none; }\n"
     "}\n"
 )
@@ -106,9 +110,12 @@ def build_outputs(token_dir: Path, *, version: str) -> dict[str, str]:
     bundle = {"version": version, "modes": _modes(combos), "axes": catalog(td), "format": BUNDLE_FORMAT}
     # DTCG output carries its marker in root `$extensions`; the bundle has no schema, so no marker.
     stamped = {"$extensions": {DTCG_MARKER_KEY: dtcg_marker(GENERATOR)}, **doc}
+    from .presets import build_all_preset_outputs
+
     return {
         "tokens.json": dump_json(stamped),
         "tokens.css": css,
         "runtime.css": RUNTIME_CSS,
         BUNDLE_FILE: dump_json(bundle),
+        **build_all_preset_outputs(td),
     }

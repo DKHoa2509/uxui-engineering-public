@@ -21,6 +21,7 @@ from ..frameworkdata import (
 )
 from ..kernel import InvalidError, comment_marker_line, sha256_bytes
 from .export_set import RUNTIME_TOKEN_DIR, TokenSet, token_set_from_dir, token_set_from_runtime
+from .presets import preset_names
 from .tailwind import render_tailwind_v3, render_tailwind_v4
 from .ts_module import render_ts
 
@@ -49,18 +50,22 @@ def export_files(tokens: TokenSet, fmt: str, out_dir: str, *, generator: str = E
     return {rel: _RENDERERS[fmt](tokens, marker)}
 
 
-def runtime_export_render(runtime_dir: Path) -> Callable[[str, str], dict[str, str]]:
+def runtime_export_render(runtime_dir: Path, *, preset: str | None = None) -> Callable[[str, str], dict[str, str]]:
     """`export_files` bound to the token set of the Runtime tree `runtime_dir` (format, output directory -> files)."""
-    token_set = token_set_from_dir(Path(runtime_dir) / RUNTIME_TOKEN_DIR)
+    token_set = token_set_from_dir(Path(runtime_dir) / RUNTIME_TOKEN_DIR, preset=preset)
     return lambda fmt, out_dir: export_files(token_set, fmt, out_dir)
 
 
 def runtime_export_hashes(runtime_dir: Path) -> frozenset[str]:
-    """SHA-256 of every format's export rendered from the Runtime tree `runtime_dir` (the bytes do not depend on
-    the output directory: the marker line names only the generator)."""
-    render = runtime_export_render(runtime_dir)
-    return frozenset(sha256_bytes(text.encode("utf-8")) for fmt in TOKEN_EXPORT_FORMATS
-                     for text in render(fmt, ".").values())
+    """SHA-256 of every format's export rendered from the Runtime tree `runtime_dir` across all verified presets."""
+    td = Path(runtime_dir) / RUNTIME_TOKEN_DIR
+    hashes: set[str] = set()
+    for preset in preset_names(td):
+        render = runtime_export_render(runtime_dir, preset=preset)
+        for fmt in TOKEN_EXPORT_FORMATS:
+            for text in render(fmt, ".").values():
+                hashes.add(sha256_bytes(text.encode("utf-8")))
+    return frozenset(hashes)
 
 
 def sample_exports(token_dir: Path, out_dir: str, generator: str) -> dict[str, str]:
@@ -87,6 +92,15 @@ def is_framework_token_file(rel: str, data: bytes, runtime: OpenedRuntime, token
     for fmt, path in lock_tokens_exports(runtime.lock).items():
         if path == rel:
             out_dir = str(PurePosixPath(rel).parent)
-            built = export_files(tokens or token_set_from_runtime(runtime), fmt, out_dir)
-            return built.get(rel, "").encode("utf-8") == data
+            if tokens is not None:
+                built = export_files(tokens, fmt, out_dir)
+                if built.get(rel, "").encode("utf-8") == data:
+                    return True
+            with runtime.materialized() as root:
+                td = root / RUNTIME_TOKEN_DIR
+                for preset in preset_names(td):
+                    built = export_files(token_set_from_dir(td, preset=preset), fmt, out_dir)
+                    if built.get(rel, "").encode("utf-8") == data:
+                        return True
+            return False
     return False

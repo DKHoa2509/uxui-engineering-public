@@ -493,6 +493,10 @@
       "generator": "tools/stamp_version.py",
       "marker": "none-stamped"
     },
+    "tokens/presets/clarity/preset.css": {
+      "generator": "tools/build_tokens.py",
+      "marker": "comment-first-line"
+    },
     "tokens/runtime.css": {
       "generator": "tools/build_tokens.py",
       "marker": "comment-first-line"

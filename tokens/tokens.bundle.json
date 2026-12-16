@@ -893,6 +893,22 @@
           ]
         }
       },
+      "primitive.blur.glass": {
+        "$description": "Backdrop blur radius 16px for opt-in translucent navigation or chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "primitive.blur.glass-lg": {
+        "$description": "Backdrop blur radius 24px for elevated translucent chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      },
       "primitive.border.1": {
         "$description": "Border or focus width 1px.",
         "$type": "dimension",
@@ -958,6 +974,19 @@
             0.0,
             0.0,
             0.0
+          ]
+        }
+      },
+      "primitive.color.black-alpha-10": {
+        "$description": "Subtle crisp hairline border primitive for light translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -1561,6 +1590,19 @@
           ]
         }
       },
+      "primitive.color.slate-alpha-72": {
+        "$description": "Translucent dark glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
       "primitive.color.success.100": {
         "$description": "Raw palette success.100.",
         "$type": "color",
@@ -1709,6 +1751,32 @@
         "$description": "Raw palette white.",
         "$type": "color",
         "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-18": {
+        "$description": "Subtle luminous rim border primitive for dark translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-72": {
+        "$description": "Translucent light glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
           "colorSpace": "srgb",
           "components": [
             1.0,
@@ -1946,6 +2014,14 @@
           1
         ]
       },
+      "primitive.radius.10": {
+        "$description": "Radius 10px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 10
+        }
+      },
       "primitive.radius.12": {
         "$description": "Radius 12px.",
         "$type": "dimension",
@@ -1954,12 +2030,28 @@
           "value": 12
         }
       },
+      "primitive.radius.14": {
+        "$description": "Radius 14px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        }
+      },
       "primitive.radius.16": {
         "$description": "Radius 16px.",
         "$type": "dimension",
         "$value": {
           "unit": "px",
           "value": 16
+        }
+      },
+      "primitive.radius.22": {
+        "$description": "Radius 22px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 22
         }
       },
       "primitive.radius.4": {
@@ -2561,6 +2653,14 @@
         "$value": {
           "unit": "px",
           "value": 24
+        }
+      },
+      "semantic.blur.glass": {
+        "$description": "Semantic role: blur.glass; opt-in backdrop blur for chrome/navigation only, pair with [data-ds-glass] reduced-transparency fallback.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
         }
       },
       "semantic.border.control-width": {
@@ -3256,6 +3356,32 @@
             0.996078431,
             0.952941176,
             0.780392157
+          ]
+        }
+      },
+      "semantic.color.surface.glass": {
+        "$description": "Dark theme override: opt-in translucent chrome surface; pair with [data-ds-glass] opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
+      "semantic.color.surface.glass-border": {
+        "$description": "Dark theme override: subtle luminous rim for translucent chrome surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
           ]
         }
       },
@@ -4916,6 +5042,22 @@
           ]
         }
       },
+      "primitive.blur.glass": {
+        "$description": "Backdrop blur radius 16px for opt-in translucent navigation or chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "primitive.blur.glass-lg": {
+        "$description": "Backdrop blur radius 24px for elevated translucent chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      },
       "primitive.border.1": {
         "$description": "Border or focus width 1px.",
         "$type": "dimension",
@@ -4981,6 +5123,19 @@
             0.0,
             0.0,
             0.0
+          ]
+        }
+      },
+      "primitive.color.black-alpha-10": {
+        "$description": "Subtle crisp hairline border primitive for light translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -5584,6 +5739,19 @@
           ]
         }
       },
+      "primitive.color.slate-alpha-72": {
+        "$description": "Translucent dark glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
       "primitive.color.success.100": {
         "$description": "Raw palette success.100.",
         "$type": "color",
@@ -5732,6 +5900,32 @@
         "$description": "Raw palette white.",
         "$type": "color",
         "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-18": {
+        "$description": "Subtle luminous rim border primitive for dark translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-72": {
+        "$description": "Translucent light glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
           "colorSpace": "srgb",
           "components": [
             1.0,
@@ -5969,6 +6163,14 @@
           1
         ]
       },
+      "primitive.radius.10": {
+        "$description": "Radius 10px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 10
+        }
+      },
       "primitive.radius.12": {
         "$description": "Radius 12px.",
         "$type": "dimension",
@@ -5977,12 +6179,28 @@
           "value": 12
         }
       },
+      "primitive.radius.14": {
+        "$description": "Radius 14px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        }
+      },
       "primitive.radius.16": {
         "$description": "Radius 16px.",
         "$type": "dimension",
         "$value": {
           "unit": "px",
           "value": 16
+        }
+      },
+      "primitive.radius.22": {
+        "$description": "Radius 22px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 22
         }
       },
       "primitive.radius.4": {
@@ -6584,6 +6802,14 @@
         "$value": {
           "unit": "px",
           "value": 24
+        }
+      },
+      "semantic.blur.glass": {
+        "$description": "Semantic role: blur.glass; opt-in backdrop blur for chrome/navigation only, pair with [data-ds-glass] reduced-transparency fallback.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
         }
       },
       "semantic.border.control-width": {
@@ -7279,6 +7505,32 @@
             0.996078431,
             0.952941176,
             0.780392157
+          ]
+        }
+      },
+      "semantic.color.surface.glass": {
+        "$description": "Dark theme override: opt-in translucent chrome surface; pair with [data-ds-glass] opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
+      "semantic.color.surface.glass-border": {
+        "$description": "Dark theme override: subtle luminous rim for translucent chrome surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
           ]
         }
       },
@@ -8939,6 +9191,22 @@
           ]
         }
       },
+      "primitive.blur.glass": {
+        "$description": "Backdrop blur radius 16px for opt-in translucent navigation or chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "primitive.blur.glass-lg": {
+        "$description": "Backdrop blur radius 24px for elevated translucent chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      },
       "primitive.border.1": {
         "$description": "Border or focus width 1px.",
         "$type": "dimension",
@@ -9004,6 +9272,19 @@
             0.0,
             0.0,
             0.0
+          ]
+        }
+      },
+      "primitive.color.black-alpha-10": {
+        "$description": "Subtle crisp hairline border primitive for light translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -9607,6 +9888,19 @@
           ]
         }
       },
+      "primitive.color.slate-alpha-72": {
+        "$description": "Translucent dark glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
       "primitive.color.success.100": {
         "$description": "Raw palette success.100.",
         "$type": "color",
@@ -9755,6 +10049,32 @@
         "$description": "Raw palette white.",
         "$type": "color",
         "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-18": {
+        "$description": "Subtle luminous rim border primitive for dark translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-72": {
+        "$description": "Translucent light glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
           "colorSpace": "srgb",
           "components": [
             1.0,
@@ -9992,6 +10312,14 @@
           1
         ]
       },
+      "primitive.radius.10": {
+        "$description": "Radius 10px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 10
+        }
+      },
       "primitive.radius.12": {
         "$description": "Radius 12px.",
         "$type": "dimension",
@@ -10000,12 +10328,28 @@
           "value": 12
         }
       },
+      "primitive.radius.14": {
+        "$description": "Radius 14px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        }
+      },
       "primitive.radius.16": {
         "$description": "Radius 16px.",
         "$type": "dimension",
         "$value": {
           "unit": "px",
           "value": 16
+        }
+      },
+      "primitive.radius.22": {
+        "$description": "Radius 22px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 22
         }
       },
       "primitive.radius.4": {
@@ -10607,6 +10951,14 @@
         "$value": {
           "unit": "px",
           "value": 24
+        }
+      },
+      "semantic.blur.glass": {
+        "$description": "Semantic role: blur.glass; opt-in backdrop blur for chrome/navigation only, pair with [data-ds-glass] reduced-transparency fallback.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
         }
       },
       "semantic.border.control-width": {
@@ -11302,6 +11654,32 @@
             0.996078431,
             0.952941176,
             0.780392157
+          ]
+        }
+      },
+      "semantic.color.surface.glass": {
+        "$description": "Dark theme override: opt-in translucent chrome surface; pair with [data-ds-glass] opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
+      "semantic.color.surface.glass-border": {
+        "$description": "Dark theme override: subtle luminous rim for translucent chrome surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
           ]
         }
       },
@@ -12901,6 +13279,22 @@
           ]
         }
       },
+      "primitive.blur.glass": {
+        "$description": "Backdrop blur radius 16px for opt-in translucent navigation or chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "primitive.blur.glass-lg": {
+        "$description": "Backdrop blur radius 24px for elevated translucent chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      },
       "primitive.border.1": {
         "$description": "Border or focus width 1px.",
         "$type": "dimension",
@@ -12966,6 +13360,19 @@
             0.0,
             0.0,
             0.0
+          ]
+        }
+      },
+      "primitive.color.black-alpha-10": {
+        "$description": "Subtle crisp hairline border primitive for light translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -13569,6 +13976,19 @@
           ]
         }
       },
+      "primitive.color.slate-alpha-72": {
+        "$description": "Translucent dark glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
       "primitive.color.success.100": {
         "$description": "Raw palette success.100.",
         "$type": "color",
@@ -13717,6 +14137,32 @@
         "$description": "Raw palette white.",
         "$type": "color",
         "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-18": {
+        "$description": "Subtle luminous rim border primitive for dark translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-72": {
+        "$description": "Translucent light glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
           "colorSpace": "srgb",
           "components": [
             1.0,
@@ -13954,6 +14400,14 @@
           1
         ]
       },
+      "primitive.radius.10": {
+        "$description": "Radius 10px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 10
+        }
+      },
       "primitive.radius.12": {
         "$description": "Radius 12px.",
         "$type": "dimension",
@@ -13962,12 +14416,28 @@
           "value": 12
         }
       },
+      "primitive.radius.14": {
+        "$description": "Radius 14px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        }
+      },
       "primitive.radius.16": {
         "$description": "Radius 16px.",
         "$type": "dimension",
         "$value": {
           "unit": "px",
           "value": 16
+        }
+      },
+      "primitive.radius.22": {
+        "$description": "Radius 22px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 22
         }
       },
       "primitive.radius.4": {
@@ -14569,6 +15039,14 @@
         "$value": {
           "unit": "px",
           "value": 24
+        }
+      },
+      "semantic.blur.glass": {
+        "$description": "Semantic role: blur.glass; opt-in backdrop blur for chrome/navigation only, pair with [data-ds-glass] reduced-transparency fallback.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
         }
       },
       "semantic.border.control-width": {
@@ -15261,6 +15739,32 @@
             0.57254902,
             0.250980392,
             0.054901961
+          ]
+        }
+      },
+      "semantic.color.surface.glass": {
+        "$description": "Light: opt-in translucent chrome surface; never for dense data tables or critical forms; pair with [data-ds-glass] opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "semantic.color.surface.glass-border": {
+        "$description": "Light: crisp hairline rim for opt-in translucent chrome surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -16773,6 +17277,22 @@
           ]
         }
       },
+      "primitive.blur.glass": {
+        "$description": "Backdrop blur radius 16px for opt-in translucent navigation or chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "primitive.blur.glass-lg": {
+        "$description": "Backdrop blur radius 24px for elevated translucent chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      },
       "primitive.border.1": {
         "$description": "Border or focus width 1px.",
         "$type": "dimension",
@@ -16838,6 +17358,19 @@
             0.0,
             0.0,
             0.0
+          ]
+        }
+      },
+      "primitive.color.black-alpha-10": {
+        "$description": "Subtle crisp hairline border primitive for light translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -17441,6 +17974,19 @@
           ]
         }
       },
+      "primitive.color.slate-alpha-72": {
+        "$description": "Translucent dark glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
       "primitive.color.success.100": {
         "$description": "Raw palette success.100.",
         "$type": "color",
@@ -17589,6 +18135,32 @@
         "$description": "Raw palette white.",
         "$type": "color",
         "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-18": {
+        "$description": "Subtle luminous rim border primitive for dark translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-72": {
+        "$description": "Translucent light glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
           "colorSpace": "srgb",
           "components": [
             1.0,
@@ -17826,6 +18398,14 @@
           1
         ]
       },
+      "primitive.radius.10": {
+        "$description": "Radius 10px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 10
+        }
+      },
       "primitive.radius.12": {
         "$description": "Radius 12px.",
         "$type": "dimension",
@@ -17834,12 +18414,28 @@
           "value": 12
         }
       },
+      "primitive.radius.14": {
+        "$description": "Radius 14px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        }
+      },
       "primitive.radius.16": {
         "$description": "Radius 16px.",
         "$type": "dimension",
         "$value": {
           "unit": "px",
           "value": 16
+        }
+      },
+      "primitive.radius.22": {
+        "$description": "Radius 22px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 22
         }
       },
       "primitive.radius.4": {
@@ -18441,6 +19037,14 @@
         "$value": {
           "unit": "px",
           "value": 24
+        }
+      },
+      "semantic.blur.glass": {
+        "$description": "Semantic role: blur.glass; opt-in backdrop blur for chrome/navigation only, pair with [data-ds-glass] reduced-transparency fallback.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
         }
       },
       "semantic.border.control-width": {
@@ -19133,6 +19737,32 @@
             0.57254902,
             0.250980392,
             0.054901961
+          ]
+        }
+      },
+      "semantic.color.surface.glass": {
+        "$description": "Light: opt-in translucent chrome surface; never for dense data tables or critical forms; pair with [data-ds-glass] opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "semantic.color.surface.glass-border": {
+        "$description": "Light: crisp hairline rim for opt-in translucent chrome surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -20645,6 +21275,22 @@
           ]
         }
       },
+      "primitive.blur.glass": {
+        "$description": "Backdrop blur radius 16px for opt-in translucent navigation or chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "primitive.blur.glass-lg": {
+        "$description": "Backdrop blur radius 24px for elevated translucent chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      },
       "primitive.border.1": {
         "$description": "Border or focus width 1px.",
         "$type": "dimension",
@@ -20710,6 +21356,19 @@
             0.0,
             0.0,
             0.0
+          ]
+        }
+      },
+      "primitive.color.black-alpha-10": {
+        "$description": "Subtle crisp hairline border primitive for light translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -21313,6 +21972,19 @@
           ]
         }
       },
+      "primitive.color.slate-alpha-72": {
+        "$description": "Translucent dark glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
       "primitive.color.success.100": {
         "$description": "Raw palette success.100.",
         "$type": "color",
@@ -21461,6 +22133,32 @@
         "$description": "Raw palette white.",
         "$type": "color",
         "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-18": {
+        "$description": "Subtle luminous rim border primitive for dark translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-72": {
+        "$description": "Translucent light glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
           "colorSpace": "srgb",
           "components": [
             1.0,
@@ -21698,6 +22396,14 @@
           1
         ]
       },
+      "primitive.radius.10": {
+        "$description": "Radius 10px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 10
+        }
+      },
       "primitive.radius.12": {
         "$description": "Radius 12px.",
         "$type": "dimension",
@@ -21706,12 +22412,28 @@
           "value": 12
         }
       },
+      "primitive.radius.14": {
+        "$description": "Radius 14px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        }
+      },
       "primitive.radius.16": {
         "$description": "Radius 16px.",
         "$type": "dimension",
         "$value": {
           "unit": "px",
           "value": 16
+        }
+      },
+      "primitive.radius.22": {
+        "$description": "Radius 22px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 22
         }
       },
       "primitive.radius.4": {
@@ -22313,6 +23035,14 @@
         "$value": {
           "unit": "px",
           "value": 24
+        }
+      },
+      "semantic.blur.glass": {
+        "$description": "Semantic role: blur.glass; opt-in backdrop blur for chrome/navigation only, pair with [data-ds-glass] reduced-transparency fallback.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
         }
       },
       "semantic.border.control-width": {
@@ -23005,6 +23735,32 @@
             0.57254902,
             0.250980392,
             0.054901961
+          ]
+        }
+      },
+      "semantic.color.surface.glass": {
+        "$description": "Light: opt-in translucent chrome surface; never for dense data tables or critical forms; pair with [data-ds-glass] opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "semantic.color.surface.glass-border": {
+        "$description": "Light: crisp hairline rim for opt-in translucent chrome surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -24585,6 +25341,22 @@
           "hex": "#d1fae5"
         }
       },
+      "primitive.blur.glass": {
+        "$description": "Backdrop blur radius 16px for opt-in translucent navigation or chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "primitive.blur.glass-lg": {
+        "$description": "Backdrop blur radius 24px for elevated translucent chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      },
       "primitive.border.1": {
         "$description": "Border or focus width 1px.",
         "$type": "dimension",
@@ -24650,6 +25422,19 @@
             0.0,
             0.0,
             0.0
+          ]
+        }
+      },
+      "primitive.color.black-alpha-10": {
+        "$description": "Subtle crisp hairline border primitive for light translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -25264,6 +26049,19 @@
           ]
         }
       },
+      "primitive.color.slate-alpha-72": {
+        "$description": "Translucent dark glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
       "primitive.color.success.100": {
         "$description": "Raw palette success.100.",
         "$type": "color",
@@ -25412,6 +26210,32 @@
         "$description": "Raw palette white.",
         "$type": "color",
         "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-18": {
+        "$description": "Subtle luminous rim border primitive for dark translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-72": {
+        "$description": "Translucent light glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
           "colorSpace": "srgb",
           "components": [
             1.0,
@@ -25649,6 +26473,14 @@
           1
         ]
       },
+      "primitive.radius.10": {
+        "$description": "Radius 10px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 10
+        }
+      },
       "primitive.radius.12": {
         "$description": "Radius 12px.",
         "$type": "dimension",
@@ -25657,12 +26489,28 @@
           "value": 12
         }
       },
+      "primitive.radius.14": {
+        "$description": "Radius 14px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        }
+      },
       "primitive.radius.16": {
         "$description": "Radius 16px.",
         "$type": "dimension",
         "$value": {
           "unit": "px",
           "value": 16
+        }
+      },
+      "primitive.radius.22": {
+        "$description": "Radius 22px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 22
         }
       },
       "primitive.radius.4": {
@@ -26264,6 +27112,14 @@
         "$value": {
           "unit": "px",
           "value": 24
+        }
+      },
+      "semantic.blur.glass": {
+        "$description": "Semantic role: blur.glass; opt-in backdrop blur for chrome/navigation only, pair with [data-ds-glass] reduced-transparency fallback.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
         }
       },
       "semantic.border.control-width": {
@@ -26967,6 +27823,32 @@
             0.996078431,
             0.952941176,
             0.780392157
+          ]
+        }
+      },
+      "semantic.color.surface.glass": {
+        "$description": "Dark theme override: opt-in translucent chrome surface; pair with [data-ds-glass] opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
+      "semantic.color.surface.glass-border": {
+        "$description": "Dark theme override: subtle luminous rim for translucent chrome surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
           ]
         }
       },
@@ -28635,6 +29517,22 @@
           "hex": "#d1fae5"
         }
       },
+      "primitive.blur.glass": {
+        "$description": "Backdrop blur radius 16px for opt-in translucent navigation or chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "primitive.blur.glass-lg": {
+        "$description": "Backdrop blur radius 24px for elevated translucent chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      },
       "primitive.border.1": {
         "$description": "Border or focus width 1px.",
         "$type": "dimension",
@@ -28700,6 +29598,19 @@
             0.0,
             0.0,
             0.0
+          ]
+        }
+      },
+      "primitive.color.black-alpha-10": {
+        "$description": "Subtle crisp hairline border primitive for light translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -29314,6 +30225,19 @@
           ]
         }
       },
+      "primitive.color.slate-alpha-72": {
+        "$description": "Translucent dark glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
       "primitive.color.success.100": {
         "$description": "Raw palette success.100.",
         "$type": "color",
@@ -29462,6 +30386,32 @@
         "$description": "Raw palette white.",
         "$type": "color",
         "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-18": {
+        "$description": "Subtle luminous rim border primitive for dark translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-72": {
+        "$description": "Translucent light glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
           "colorSpace": "srgb",
           "components": [
             1.0,
@@ -29699,6 +30649,14 @@
           1
         ]
       },
+      "primitive.radius.10": {
+        "$description": "Radius 10px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 10
+        }
+      },
       "primitive.radius.12": {
         "$description": "Radius 12px.",
         "$type": "dimension",
@@ -29707,12 +30665,28 @@
           "value": 12
         }
       },
+      "primitive.radius.14": {
+        "$description": "Radius 14px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        }
+      },
       "primitive.radius.16": {
         "$description": "Radius 16px.",
         "$type": "dimension",
         "$value": {
           "unit": "px",
           "value": 16
+        }
+      },
+      "primitive.radius.22": {
+        "$description": "Radius 22px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 22
         }
       },
       "primitive.radius.4": {
@@ -30314,6 +31288,14 @@
         "$value": {
           "unit": "px",
           "value": 24
+        }
+      },
+      "semantic.blur.glass": {
+        "$description": "Semantic role: blur.glass; opt-in backdrop blur for chrome/navigation only, pair with [data-ds-glass] reduced-transparency fallback.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
         }
       },
       "semantic.border.control-width": {
@@ -31017,6 +31999,32 @@
             0.996078431,
             0.952941176,
             0.780392157
+          ]
+        }
+      },
+      "semantic.color.surface.glass": {
+        "$description": "Dark theme override: opt-in translucent chrome surface; pair with [data-ds-glass] opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
+      "semantic.color.surface.glass-border": {
+        "$description": "Dark theme override: subtle luminous rim for translucent chrome surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
           ]
         }
       },
@@ -32685,6 +33693,22 @@
           "hex": "#d1fae5"
         }
       },
+      "primitive.blur.glass": {
+        "$description": "Backdrop blur radius 16px for opt-in translucent navigation or chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "primitive.blur.glass-lg": {
+        "$description": "Backdrop blur radius 24px for elevated translucent chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      },
       "primitive.border.1": {
         "$description": "Border or focus width 1px.",
         "$type": "dimension",
@@ -32750,6 +33774,19 @@
             0.0,
             0.0,
             0.0
+          ]
+        }
+      },
+      "primitive.color.black-alpha-10": {
+        "$description": "Subtle crisp hairline border primitive for light translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -33364,6 +34401,19 @@
           ]
         }
       },
+      "primitive.color.slate-alpha-72": {
+        "$description": "Translucent dark glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
       "primitive.color.success.100": {
         "$description": "Raw palette success.100.",
         "$type": "color",
@@ -33512,6 +34562,32 @@
         "$description": "Raw palette white.",
         "$type": "color",
         "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-18": {
+        "$description": "Subtle luminous rim border primitive for dark translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-72": {
+        "$description": "Translucent light glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
           "colorSpace": "srgb",
           "components": [
             1.0,
@@ -33749,6 +34825,14 @@
           1
         ]
       },
+      "primitive.radius.10": {
+        "$description": "Radius 10px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 10
+        }
+      },
       "primitive.radius.12": {
         "$description": "Radius 12px.",
         "$type": "dimension",
@@ -33757,12 +34841,28 @@
           "value": 12
         }
       },
+      "primitive.radius.14": {
+        "$description": "Radius 14px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        }
+      },
       "primitive.radius.16": {
         "$description": "Radius 16px.",
         "$type": "dimension",
         "$value": {
           "unit": "px",
           "value": 16
+        }
+      },
+      "primitive.radius.22": {
+        "$description": "Radius 22px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 22
         }
       },
       "primitive.radius.4": {
@@ -34364,6 +35464,14 @@
         "$value": {
           "unit": "px",
           "value": 24
+        }
+      },
+      "semantic.blur.glass": {
+        "$description": "Semantic role: blur.glass; opt-in backdrop blur for chrome/navigation only, pair with [data-ds-glass] reduced-transparency fallback.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
         }
       },
       "semantic.border.control-width": {
@@ -35067,6 +36175,32 @@
             0.996078431,
             0.952941176,
             0.780392157
+          ]
+        }
+      },
+      "semantic.color.surface.glass": {
+        "$description": "Dark theme override: opt-in translucent chrome surface; pair with [data-ds-glass] opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
+      "semantic.color.surface.glass-border": {
+        "$description": "Dark theme override: subtle luminous rim for translucent chrome surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
           ]
         }
       },
@@ -36674,6 +37808,22 @@
           "hex": "#064e3b"
         }
       },
+      "primitive.blur.glass": {
+        "$description": "Backdrop blur radius 16px for opt-in translucent navigation or chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "primitive.blur.glass-lg": {
+        "$description": "Backdrop blur radius 24px for elevated translucent chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      },
       "primitive.border.1": {
         "$description": "Border or focus width 1px.",
         "$type": "dimension",
@@ -36739,6 +37889,19 @@
             0.0,
             0.0,
             0.0
+          ]
+        }
+      },
+      "primitive.color.black-alpha-10": {
+        "$description": "Subtle crisp hairline border primitive for light translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -37353,6 +38516,19 @@
           ]
         }
       },
+      "primitive.color.slate-alpha-72": {
+        "$description": "Translucent dark glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
       "primitive.color.success.100": {
         "$description": "Raw palette success.100.",
         "$type": "color",
@@ -37501,6 +38677,32 @@
         "$description": "Raw palette white.",
         "$type": "color",
         "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-18": {
+        "$description": "Subtle luminous rim border primitive for dark translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-72": {
+        "$description": "Translucent light glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
           "colorSpace": "srgb",
           "components": [
             1.0,
@@ -37738,6 +38940,14 @@
           1
         ]
       },
+      "primitive.radius.10": {
+        "$description": "Radius 10px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 10
+        }
+      },
       "primitive.radius.12": {
         "$description": "Radius 12px.",
         "$type": "dimension",
@@ -37746,12 +38956,28 @@
           "value": 12
         }
       },
+      "primitive.radius.14": {
+        "$description": "Radius 14px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        }
+      },
       "primitive.radius.16": {
         "$description": "Radius 16px.",
         "$type": "dimension",
         "$value": {
           "unit": "px",
           "value": 16
+        }
+      },
+      "primitive.radius.22": {
+        "$description": "Radius 22px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 22
         }
       },
       "primitive.radius.4": {
@@ -38353,6 +39579,14 @@
         "$value": {
           "unit": "px",
           "value": 24
+        }
+      },
+      "semantic.blur.glass": {
+        "$description": "Semantic role: blur.glass; opt-in backdrop blur for chrome/navigation only, pair with [data-ds-glass] reduced-transparency fallback.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
         }
       },
       "semantic.border.control-width": {
@@ -39054,6 +40288,32 @@
             0.57254902,
             0.250980392,
             0.054901961
+          ]
+        }
+      },
+      "semantic.color.surface.glass": {
+        "$description": "Light: opt-in translucent chrome surface; never for dense data tables or critical forms; pair with [data-ds-glass] opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "semantic.color.surface.glass-border": {
+        "$description": "Light: crisp hairline rim for opt-in translucent chrome surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -40574,6 +41834,22 @@
           "hex": "#064e3b"
         }
       },
+      "primitive.blur.glass": {
+        "$description": "Backdrop blur radius 16px for opt-in translucent navigation or chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "primitive.blur.glass-lg": {
+        "$description": "Backdrop blur radius 24px for elevated translucent chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      },
       "primitive.border.1": {
         "$description": "Border or focus width 1px.",
         "$type": "dimension",
@@ -40639,6 +41915,19 @@
             0.0,
             0.0,
             0.0
+          ]
+        }
+      },
+      "primitive.color.black-alpha-10": {
+        "$description": "Subtle crisp hairline border primitive for light translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -41253,6 +42542,19 @@
           ]
         }
       },
+      "primitive.color.slate-alpha-72": {
+        "$description": "Translucent dark glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
       "primitive.color.success.100": {
         "$description": "Raw palette success.100.",
         "$type": "color",
@@ -41401,6 +42703,32 @@
         "$description": "Raw palette white.",
         "$type": "color",
         "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-18": {
+        "$description": "Subtle luminous rim border primitive for dark translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-72": {
+        "$description": "Translucent light glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
           "colorSpace": "srgb",
           "components": [
             1.0,
@@ -41638,6 +42966,14 @@
           1
         ]
       },
+      "primitive.radius.10": {
+        "$description": "Radius 10px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 10
+        }
+      },
       "primitive.radius.12": {
         "$description": "Radius 12px.",
         "$type": "dimension",
@@ -41646,12 +42982,28 @@
           "value": 12
         }
       },
+      "primitive.radius.14": {
+        "$description": "Radius 14px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        }
+      },
       "primitive.radius.16": {
         "$description": "Radius 16px.",
         "$type": "dimension",
         "$value": {
           "unit": "px",
           "value": 16
+        }
+      },
+      "primitive.radius.22": {
+        "$description": "Radius 22px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 22
         }
       },
       "primitive.radius.4": {
@@ -42253,6 +43605,14 @@
         "$value": {
           "unit": "px",
           "value": 24
+        }
+      },
+      "semantic.blur.glass": {
+        "$description": "Semantic role: blur.glass; opt-in backdrop blur for chrome/navigation only, pair with [data-ds-glass] reduced-transparency fallback.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
         }
       },
       "semantic.border.control-width": {
@@ -42954,6 +44314,32 @@
             0.57254902,
             0.250980392,
             0.054901961
+          ]
+        }
+      },
+      "semantic.color.surface.glass": {
+        "$description": "Light: opt-in translucent chrome surface; never for dense data tables or critical forms; pair with [data-ds-glass] opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "semantic.color.surface.glass-border": {
+        "$description": "Light: crisp hairline rim for opt-in translucent chrome surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -44474,6 +45860,22 @@
           "hex": "#064e3b"
         }
       },
+      "primitive.blur.glass": {
+        "$description": "Backdrop blur radius 16px for opt-in translucent navigation or chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "primitive.blur.glass-lg": {
+        "$description": "Backdrop blur radius 24px for elevated translucent chrome surfaces.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      },
       "primitive.border.1": {
         "$description": "Border or focus width 1px.",
         "$type": "dimension",
@@ -44539,6 +45941,19 @@
             0.0,
             0.0,
             0.0
+          ]
+        }
+      },
+      "primitive.color.black-alpha-10": {
+        "$description": "Subtle crisp hairline border primitive for light translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },
@@ -45153,6 +46568,19 @@
           ]
         }
       },
+      "primitive.color.slate-alpha-72": {
+        "$description": "Translucent dark glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.11372549,
+            0.149019608
+          ]
+        }
+      },
       "primitive.color.success.100": {
         "$description": "Raw palette success.100.",
         "$type": "color",
@@ -45301,6 +46729,32 @@
         "$description": "Raw palette white.",
         "$type": "color",
         "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-18": {
+        "$description": "Subtle luminous rim border primitive for dark translucent surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.18,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "primitive.color.white-alpha-72": {
+        "$description": "Translucent light glass surface primitive; pair with opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
           "colorSpace": "srgb",
           "components": [
             1.0,
@@ -45538,6 +46992,14 @@
           1
         ]
       },
+      "primitive.radius.10": {
+        "$description": "Radius 10px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 10
+        }
+      },
       "primitive.radius.12": {
         "$description": "Radius 12px.",
         "$type": "dimension",
@@ -45546,12 +47008,28 @@
           "value": 12
         }
       },
+      "primitive.radius.14": {
+        "$description": "Radius 14px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        }
+      },
       "primitive.radius.16": {
         "$description": "Radius 16px.",
         "$type": "dimension",
         "$value": {
           "unit": "px",
           "value": 16
+        }
+      },
+      "primitive.radius.22": {
+        "$description": "Radius 22px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 22
         }
       },
       "primitive.radius.4": {
@@ -46153,6 +47631,14 @@
         "$value": {
           "unit": "px",
           "value": 24
+        }
+      },
+      "semantic.blur.glass": {
+        "$description": "Semantic role: blur.glass; opt-in backdrop blur for chrome/navigation only, pair with [data-ds-glass] reduced-transparency fallback.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
         }
       },
       "semantic.border.control-width": {
@@ -46854,6 +48340,32 @@
             0.57254902,
             0.250980392,
             0.054901961
+          ]
+        }
+      },
+      "semantic.color.surface.glass": {
+        "$description": "Light: opt-in translucent chrome surface; never for dense data tables or critical forms; pair with [data-ds-glass] opaque fallback.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.72,
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "semantic.color.surface.glass-border": {
+        "$description": "Light: crisp hairline rim for opt-in translucent chrome surfaces.",
+        "$type": "color",
+        "$value": {
+          "alpha": 0.1,
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
           ]
         }
       },

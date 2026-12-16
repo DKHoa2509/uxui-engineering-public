@@ -1,0 +1,197 @@
+{
+  "primitive": {
+    "color": {
+      "brand": {
+        "50": {
+          "$description": "Clarity brand blue step 50.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.941176471, 0.968627451, 1.0],
+            "hex": "#f0f7ff"
+          }
+        },
+        "100": {
+          "$description": "Clarity brand blue step 100.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.858823529, 0.929411765, 1.0],
+            "hex": "#dbedff"
+          }
+        },
+        "200": {
+          "$description": "Clarity brand blue step 200.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.709803922, 0.854901961, 1.0],
+            "hex": "#b5daff"
+          }
+        },
+        "300": {
+          "$description": "Clarity brand blue step 300 (dark-mode legible link/focus).",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.48627451, 0.752941176, 1.0],
+            "hex": "#7cc0ff"
+          }
+        },
+        "400": {
+          "$description": "Clarity brand blue step 400.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.301960784, 0.650980392, 1.0],
+            "hex": "#4da6ff"
+          }
+        },
+        "500": {
+          "$description": "Clarity brand blue step 500.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.039215686, 0.517647059, 1.0],
+            "hex": "#0a84ff"
+          }
+        },
+        "600": {
+          "$description": "Clarity brand blue step 600 (WCAG AA >= 4.5:1 with white foreground).",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0, 0.4, 0.8],
+            "hex": "#0066cc"
+          }
+        },
+        "700": {
+          "$description": "Clarity brand blue step 700 (hover and light-mode link).",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0, 0.321568627, 0.658823529],
+            "hex": "#0052a8"
+          }
+        },
+        "800": {
+          "$description": "Clarity brand blue step 800 (active state).",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0, 0.247058824, 0.509803922],
+            "hex": "#003f82"
+          }
+        },
+        "900": {
+          "$description": "Clarity brand blue step 900.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0, 0.17254902, 0.360784314],
+            "hex": "#002c5c"
+          }
+        },
+        "950": {
+          "$description": "Clarity brand blue step 950.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0, 0.109803922, 0.239215686],
+            "hex": "#001c3d"
+          }
+        }
+      },
+      "neutral": {
+        "50": {
+          "$description": "Clarity cool light grouped surface.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.960784314, 0.960784314, 0.968627451],
+            "hex": "#f5f5f7"
+          }
+        },
+        "100": {
+          "$description": "Clarity subtle hover surface.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.921568627, 0.921568627, 0.941176471],
+            "hex": "#ebebf0"
+          }
+        },
+        "200": {
+          "$description": "Clarity crisp hairline divider.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.823529412, 0.823529412, 0.843137255],
+            "hex": "#d2d2d7"
+          }
+        },
+        "900": {
+          "$description": "Clarity deep primary ink.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.11372549, 0.11372549, 0.121568627],
+            "hex": "#1d1d1f"
+          }
+        },
+        "950": {
+          "$description": "Clarity dark mode canvas.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.058823529, 0.062745098, 0.074509804],
+            "hex": "#0f1013"
+          }
+        }
+      }
+    },
+    "font": {
+      "family": {
+        "body": {
+          "$description": "Clarity platform-native UI font stack.",
+          "$type": "fontFamily",
+          "$value": [
+            "-apple-system",
+            "BlinkMacSystemFont",
+            "SF Pro Text",
+            "system-ui",
+            "Segoe UI",
+            "Roboto",
+            "sans-serif"
+          ]
+        },
+        "editorial": {
+          "$description": "Clarity platform-native display font stack.",
+          "$type": "fontFamily",
+          "$value": [
+            "-apple-system",
+            "BlinkMacSystemFont",
+            "SF Pro Display",
+            "system-ui",
+            "Segoe UI",
+            "sans-serif"
+          ]
+        }
+      }
+    },
+    "motion": {
+      "easing": {
+        "in-out": {
+          "$description": "Clarity smooth symmetric easing.",
+          "$type": "cubicBezier",
+          "$value": [0.42, 0, 0.58, 1]
+        },
+        "out": {
+          "$description": "Clarity crisp spring-inspired deceleration curve.",
+          "$type": "cubicBezier",
+          "$value": [0.22, 1, 0.36, 1]
+        }
+      }
+    }
+  }
+}

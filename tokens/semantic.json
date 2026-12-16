@@ -1,5 +1,12 @@
 {
   "semantic": {
+    "blur": {
+      "glass": {
+        "$description": "Semantic role: blur.glass; opt-in backdrop blur for chrome/navigation only, pair with [data-ds-glass] reduced-transparency fallback.",
+        "$type": "dimension",
+        "$value": "{primitive.blur.glass}"
+      }
+    },
     "border": {
       "control-width": {
         "$description": "Semantic role: border.control-width.",
@@ -329,6 +336,18 @@
             "$type": "color",
             "$value": "{primitive.color.warning.700}"
           }
+        }
+      },
+      "surface": {
+        "glass": {
+          "$description": "Light: opt-in translucent chrome surface; never for dense data tables or critical forms; pair with [data-ds-glass] opaque fallback.",
+          "$type": "color",
+          "$value": "{primitive.color.white-alpha-72}"
+        },
+        "glass-border": {
+          "$description": "Light: crisp hairline rim for opt-in translucent chrome surfaces.",
+          "$type": "color",
+          "$value": "{primitive.color.black-alpha-10}"
         }
       },
       "text": {

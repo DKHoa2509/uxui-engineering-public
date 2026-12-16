@@ -25,6 +25,8 @@ from ..frameworkdata import RULE_INDEX_FILE
 from ..kernel import load_json, load_source_json
 from ..tokens import ContrastPair, PairFailure, ScopeContrast, contrast_pairs, evaluate_scope
 from .checks import USE_CONTRAST_CHECK_IDS, runtime_rule_ids
+from .contrast_diagnostics import (TOKEN_ROLE_UNMAPPED, TOKEN_THEME_UNDECLARED, TOKEN_UNRESOLVED, USE_CONTRAST_PLACES,
+                                   diagnostics_report, scope_items)
 from .engine import CheckOutcome
 from .baseline import BASELINED_ISSUES
 from .fingerprint import CHECK_ID_FIELD, SNIPPET_FIELD, fingerprint_issues
@@ -33,9 +35,6 @@ from .token_bridge_run import BridgeScan
 TOKEN_CONTRAST_CHECK_ID = "token-contrast"
 CONTRAST_RULE_ID = "A11Y-001"
 CONTRAST_PAIRS_FILE = "contrast-pairs.json"
-TOKEN_ROLE_UNMAPPED = "TOKEN_ROLE_UNMAPPED"
-TOKEN_THEME_UNDECLARED = "TOKEN_THEME_UNDECLARED"
-TOKEN_UNRESOLVED = "TOKEN_UNRESOLVED"
 RULE_NOT_IN_RUNTIME = "RULE_NOT_IN_RUNTIME"
 # The Checks whose Issues `contrastIssueCount` counts (Story 7.3b: and the two per-use contrast Checks).
 CONTRAST_CHECK_IDS = frozenset({TOKEN_CONTRAST_CHECK_ID, *USE_CONTRAST_CHECK_IDS})
@@ -45,7 +44,8 @@ PAIRS_EVALUATED = "contrastPairsEvaluated"
 PAIRS_NOT_EVALUATED = "contrastPairsNotEvaluated"
 CONTRAST_ISSUE_COUNT = "contrastIssueCount"
 TOKEN_CONTRAST = "tokenContrast"
-CONTRAST_OUTCOMES = "tokenContrastNotRun"
+CONTRAST_OUTCOMES = "tokenContrastNotRun"  # (App scope, Reason code) of each App scope the Check did not fully run in
+CONTRAST_SCOPE_ITEMS = "tokenContrastDiagnostics"  # A6-T1: the entries of `contrastDiagnostics`
 CONTRAST_NOT_APPLICABLE = "tokenContrastNotApplicable"
 CONTRAST_RAN = "tokenContrastRan"
 # Story 7.6a: Envelope field, the two pair counts per (App scope, theme); summed, `contrastPairs(Not)Evaluated`.
@@ -105,12 +105,13 @@ def token_contrast_report(scan: BridgeScan, selected: Collection[str], fw: Path,
     those disabling it by config (`disabled`: the scan's `disabledChecks`, Story 5.5)."""
     in_use = sorted(s for s in selected if scan.in_use(s) and s in scan.values)
     report: dict[str, Any] = {PAIRS_EVALUATED: 0, PAIRS_NOT_EVALUATED: 0, TOKEN_CONTRAST: [], CONTRAST_OUTCOMES: [],
-                              CONTRAST_NOT_APPLICABLE: not in_use, CONTRAST_RAN: False, PAIRS_BY_THEME: []}
+                              CONTRAST_NOT_APPLICABLE: not in_use, CONTRAST_RAN: False, PAIRS_BY_THEME: [],
+                              CONTRAST_SCOPE_ITEMS: []}
     on = [s for s in in_use if TOKEN_CONTRAST_CHECK_ID not in {d["checkId"] for d in disabled.get(s, ())}]
     if not on or scan.bridge is None:
         return [], report
     if CONTRAST_RULE_ID not in runtime_rule_ids(load_json(fw / RULE_INDEX_FILE)):
-        report[CONTRAST_OUTCOMES] = [RULE_NOT_IN_RUNTIME]
+        report[CONTRAST_OUTCOMES] = [(name, RULE_NOT_IN_RUNTIME) for name in on]
         return [], report
     pairs = _pairs(fw / TOKEN_DIR)
     minimums = check_minimums(cfg, TOKEN_CONTRAST_CHECK_ID)
@@ -123,15 +124,24 @@ def token_contrast_report(scan: BridgeScan, selected: Collection[str], fw: Path,
         report[TOKEN_CONTRAST].append(_detail(result, scan))
         report[PAIRS_BY_THEME].extend({"appScope": name, "theme": theme, PAIRS_EVALUATED: ok, PAIRS_NOT_EVALUATED: no}
                                       for theme, ok, no in result.by_theme)  # Story 7.6a
-        report[CONTRAST_OUTCOMES].extend(_not_run(result, scan))
+        report[CONTRAST_OUTCOMES].extend((name, code) for code in _not_run(result, scan))
+        report[CONTRAST_SCOPE_ITEMS].extend(scope_items(TOKEN_CONTRAST_CHECK_ID, name, result.missing_roles,
+                                                        bool(scan.values[name].undeclared), result.unresolved_by_theme))
         issues.extend(_issue(name, f) for f in result.failures)
     issues.sort(key=lambda i: (i["file"], i["line"], i["column"]))
     return fingerprint_issues(issues), report
 
 
-def token_contrast_outcomes(raw: Mapping[str, Any]) -> list[CheckOutcome]:
-    """One `NOT_RUN` outcome of `token-contrast` per Reason code of the report (AD-5: the run is at most `PARTIAL`)."""
-    return [CheckOutcome(TOKEN_CONTRAST_CHECK_ID, ran=False, reason_code=code) for code in raw.get(CONTRAST_OUTCOMES, [])]
+def token_contrast_outcomes(raw: Mapping[str, Any], app_scope: str | None = None) -> list[CheckOutcome]:
+    """One `NOT_RUN` outcome of `token-contrast` per Reason code of the report (AD-5: the run is at most `PARTIAL`);
+    A6-T1: with `app_scope`, those of that App scope."""
+    return [CheckOutcome(TOKEN_CONTRAST_CHECK_ID, ran=False, reason_code=code)
+            for name, code in raw.get(CONTRAST_OUTCOMES, []) if app_scope is None or name == app_scope]
+
+
+def contrast_diagnostics_field(raw: Mapping[str, Any]) -> dict[str, Any]:
+    """Envelope `contrastDiagnostics` (A6-T1; no entry for a run that stopped before the scan)."""
+    return diagnostics_report(raw.get(USE_CONTRAST_PLACES) or [], raw.get(CONTRAST_SCOPE_ITEMS) or [])
 
 
 def not_applicable_field(raw: Mapping[str, Any]) -> list[dict[str, str]]:

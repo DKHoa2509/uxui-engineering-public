@@ -3,7 +3,7 @@ name: uxui-design
 description: "Design a new screen, flow or UX specification covering states, accessibility, tokens, content truth and failure paths before coding. Use when the user asks for a UI design or spec before implementation. Do not use to write application code unless explicitly asked, or for backend work."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.5"
+  version: "4.0.0-alpha.6"
   release: "alpha"
   mode: "read-only"
   defaultTaskHint: "design"
@@ -29,7 +29,8 @@ metadata:
 2. Shared Layout Primitives First: before specifying a new route in an app with existing routes, inventory shared primitives (`Shell`, `PageHero`, `Card` and `Surface`, `Section`, `Table`, `FormField`, `Action`); if missing on a multi-route app, define shared primitives before page-local styles (`ARC-006`).
 3. Define user task, source authority, happy path, and all failure states (empty, loading, error, forbidden, offline/stale, pending, partial).
 4. Map semantic/component tokens, responsive reflow (320px–1440px), keyboard/focus order, and WCAG 2.2 AA acceptance criteria.
-5. Present alternatives and open risks for owner approval; do not edit application source files.
+5. Landing or marketing page: follow the landing section of `vendor/rulebook/profiles/landing-content.md` — list each CTA with its real destination and evidence first, specify the opaque layout before any glass, shadow or motion, then the hero focal point and section rhythm.
+6. Present alternatives and open risks for owner approval; do not edit application source files.
 
 ## Write Scope & Approval Policy
 - Read-only (specification output only; no code mutation unless user explicitly requests implementation).

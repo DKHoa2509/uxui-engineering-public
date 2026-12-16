@@ -28,6 +28,7 @@ from ..tokens import ScopeTokens, TokenBridge, framework_roles, load_token_bridg
 from .adapters import ADAPTER_BY_SUFFIX, CSS_ADAPTER
 from .checks import USE_CONTRAST_CHECK_IDS, token_walk
 from .config_source import resolve_config_source, seeded_file
+from .contrast_diagnostics import Unevaluated
 from .engine import GapInput
 from .facts import CUSTOM_PROPERTY, ClassTokenFact, DeclarationFact, Fact
 from .index_view import IndexView
@@ -131,13 +132,12 @@ class BridgeScan:
         if app_scope is not None and self.in_use(app_scope):
             self.usages[app_scope] = self.usages.get(app_scope, 0) + n
 
-    def add_skips(self, skips: Iterable[Mapping[str, int]]) -> None:
+    def add_skips(self, skips: Iterable[Iterable[Unevaluated]]) -> None:
         """Story 7.3b: the places each worker's per-use contrast Checks could not evaluate (`ScopePalette.skip`)."""
         if self.uses is None:
             return
         for one in skips:
-            for check_id, n in one.items():
-                self.uses.skips.counts[check_id] = self.uses.skips.counts.get(check_id, 0) + n
+            self.uses.skips.places.extend(one)
 
     def report(self, selected: Collection[str]) -> dict[str, Any]:
         in_use = sorted(s for s in selected if self.in_use(s))

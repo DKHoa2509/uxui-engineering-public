@@ -9,12 +9,13 @@ spells. `semantic.color.bg.page` is the backdrop: of a place without a backgroun
 Threshold: the highest `minimum` of the Runtime contrast pairs (`tokens/contrast-pairs.json`) between the two colors'
 roles, else `CONTRAST_MINIMUM_FLOOR` (4.5, body text: a Check does not know the font size), raised by
 `checks.<checkId>.minimum`. The Checks record each place they could not evaluate (`ScopePalette.skip`); the report gives
-`classContrastNotEvaluated` and one `NOT_RUN` / `TOKEN_UNRESOLVED` outcome per Check that skipped a place.
+`classContrastNotEvaluated` and one `NOT_RUN` / `TOKEN_UNRESOLVED` outcome per Check that skipped a place. A6-T1: a place
+keeps its App scope, so the outcome of one App scope comes from its own places only.
 Reads the Framework token directory once, lazily; never a Consumer file.
 """
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
@@ -23,10 +24,11 @@ from typing import Any
 from ..config import CONTRAST_MINIMUM_FLOOR, app_scopes, check_minimums
 from ..kernel import load_source_json
 from ..tokens import BACKDROP_ROLE, ContrastPair, Rgba, ScopeTokens, contrast_pairs, framework_colors
+from .contrast_diagnostics import TOKEN_UNRESOLVED, USE_CONTRAST_PLACES, Unevaluated
 from .engine import CheckOutcome
+from .facts import Fact
 
 CONTRAST_PAIRS_FILE = "contrast-pairs.json"
-TOKEN_UNRESOLVED = "TOKEN_UNRESOLVED"
 # Report keys: the Envelope field of the places not evaluated, and the Checks that skipped at least one.
 CLASS_CONTRAST_NOT_EVALUATED = "classContrastNotEvaluated"
 USE_CONTRAST_NOT_RUN = "useContrastNotRun"
@@ -35,7 +37,7 @@ NO_MINIMUM = 0.0
 
 @dataclass
 class _Skips:
-    counts: dict[str, int] = field(default_factory=dict)  # Check ID -> places not evaluated
+    places: list[Unevaluated] = field(default_factory=list)  # the places not evaluated
 
 
 @dataclass
@@ -93,9 +95,10 @@ class ScopePalette:
         found = [p.minimum for p in self.pairs if p.foreground in fg_roles and p.background in bg_roles]
         return max(max(found, default=CONTRAST_MINIMUM_FLOOR), self.minimums.get(check_id) or NO_MINIMUM)
 
-    def skip(self, check_id: str) -> None:
-        """Record one place of `check_id` that could not be evaluated."""
-        self.skips.counts[check_id] = self.skips.counts.get(check_id, 0) + 1
+    def skip(self, check_id: str, at: Fact, cause: str, themes: Iterable[str] = ()) -> None:
+        """Record one place of `check_id` that could not be evaluated: where, why, and the themes when known."""
+        self.skips.places.append(Unevaluated(self.app_scope, check_id, at.file, at.line, at.column, cause,
+                                             tuple(sorted(themes))))
 
 
 @dataclass
@@ -153,13 +156,17 @@ class UseContrast:
                             mapping)
 
     def report(self) -> dict[str, Any]:
-        return {CLASS_CONTRAST_NOT_EVALUATED: sum(self.skips.counts.values()),
-                USE_CONTRAST_NOT_RUN: sorted(self.skips.counts)}
+        return {CLASS_CONTRAST_NOT_EVALUATED: len(self.skips.places),
+                USE_CONTRAST_NOT_RUN: sorted({p.check_id for p in self.skips.places}),
+                USE_CONTRAST_PLACES: list(self.skips.places)}
 
 
-def use_contrast_outcomes(raw: Mapping[str, Any]) -> list[CheckOutcome]:
-    """`NOT_RUN` / `TOKEN_UNRESOLVED` of each per-use contrast Check that skipped a place (AD-5: at most `PARTIAL`)."""
-    return [CheckOutcome(c, ran=False, reason_code=TOKEN_UNRESOLVED) for c in raw.get(USE_CONTRAST_NOT_RUN) or []]
+def use_contrast_outcomes(raw: Mapping[str, Any], app_scope: str | None = None) -> list[CheckOutcome]:
+    """`NOT_RUN` / `TOKEN_UNRESOLVED` of each per-use contrast Check that skipped a place (AD-5: at most `PARTIAL`);
+    A6-T1: with `app_scope`, a place of that App scope."""
+    checks = (raw.get(USE_CONTRAST_NOT_RUN) or [] if app_scope is None else
+              sorted({p.check_id for p in raw.get(USE_CONTRAST_PLACES) or [] if p.app_scope == app_scope}))
+    return [CheckOutcome(c, ran=False, reason_code=TOKEN_UNRESOLVED) for c in checks]
 
 
 def class_contrast_field(raw: Mapping[str, Any]) -> dict[str, int]:

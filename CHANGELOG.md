@@ -1,5 +1,30 @@
 # Changelog
 
+## 4.0.0-alpha.6 — Landing guidance, contrast diagnostics and reliable rollback
+
+- **Contrast belongs to its App scope (A6-T1, A6-T3):** in a repo with several App scopes, a color the contrast Checks
+  cannot compute now lowers only the App scope that holds it. Another App scope whose own files pass shows the run's
+  status with `inheritedFromRun: true`. New optional verify Envelope field `contrastDiagnostics` (`total`, `truncated`,
+  `byCause`, `items`): App scope, Check, file position, cause and themes of everything not evaluated, at most 200 items,
+  never the CSS text. CLI and MCP return the same field; status, counters, Reason codes and exit codes keep their meaning.
+- **`color-mix(in srgb, …)` of two tokens is computed (A6-T2):** no, one or two percentages, sums below or above 100%
+  and translucent tokens, compared with Chromium. Such places may now raise `A11Y-001` or stop causing `PARTIAL`. Other
+  color spaces, nesting, `calc()`, fallbacks, gradients and images stay not evaluated. A place that fails in one theme
+  and has no value in another is now an Issue instead of only being skipped.
+- **`rollback` keeps each token export's visual preset (A6-R1):** an export written with `--preset clarity` came back
+  with the default values. The preset is now read off the export's bytes; when it is unknown, or the Backup slot does not
+  have it, `rollback` refuses before writing anything. The Lock schema is unchanged.
+- **Two `update` runs at once no longer downgrade:** when one committed while the other was reading the Lock, the second
+  could replace the newer version without `--allow-downgrade`. It now stops with `STALE_PLAN` or `DOWNGRADE_REFUSED`.
+- **Opaque glass fallback for standard app styles (A6-V3):** `runtime.css` makes `[data-ds-glass]` opaque with `!important`
+  under `prefers-reduced-transparency: reduce` and `forced-colors: active`, and now also where the browser has no
+  backdrop blur. The browser suite gains a neutral landing page with and without `clarity` (157 cases).
+- **Landing guidance (A6-V1):** `profiles/landing-content.md` describes the build order (real CTA destinations, opaque
+  base, hero and section rhythm, effects last), room for stacked Vietnamese diacritics and a six-item self-check that
+  `uxui-design`, `uxui-build`, `uxui-review`, `uxui-audit` and `uxui-banner` use. The review remains manual and leaves the static verdict unchanged.
+
+- **Upgrade:** Install the matching CLI and preview the consumer update. Existing projects keep their current pin until explicitly updated. For exports with a custom preset, continue specifying it when re-exporting.
+
 ## 4.0.0-alpha.5 — Clarity visual preset, contrast hardening & roadmap G-01..G-06
 
 - **Visual preset engine & `clarity` preset (#6):** Added build-time Visual Preset compiler (`tokens/presets/clarity/`), `modes.preset` config option, `uxui tokens export --preset`, glass/blur/concentric-radius tokens, and `@media (prefers-reduced-transparency: reduce)` / `forced-colors` fallback for `[data-ds-glass]` in `tokens/runtime.css`. Published companion skill integration policy in `governance/companion-skills.md`.

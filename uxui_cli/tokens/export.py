@@ -4,8 +4,8 @@
 text). `cli` hands it to the `lifecycle` planner (AD-6); `tools/build_tokens.py` writes the Framework's sample
 outputs with it. `is_framework_token_file` decides from trusted data only whether bytes at a path are a Framework
 token file (Story 6.9b exempts those from `raw-literal-sweep`): `.uxui/managed-files.json` never proves it.
-Story 6.8 follow-up: `cli` binds `runtime_export_render` (rollback re-renders the exports from the Backup slot's
-Runtime) and `runtime_export_hashes` (recovery's only proof for an export file) to a Runtime tree `lifecycle` names.
+Story 6.8 follow-up: `cli` binds `runtime_export_variants` (rollback re-renders the exports from the Backup slot's
+Runtime, in their own preset) and `runtime_export_hashes` (recovery's only proof for an export file) to a Runtime tree `lifecycle` names.
 """
 from __future__ import annotations
 
@@ -50,22 +50,22 @@ def export_files(tokens: TokenSet, fmt: str, out_dir: str, *, generator: str = E
     return {rel: _RENDERERS[fmt](tokens, marker)}
 
 
-def runtime_export_render(runtime_dir: Path, *, preset: str | None = None) -> Callable[[str, str], dict[str, str]]:
-    """`export_files` bound to the token set of the Runtime tree `runtime_dir` (format, output directory -> files)."""
-    token_set = token_set_from_dir(Path(runtime_dir) / RUNTIME_TOKEN_DIR, preset=preset)
-    return lambda fmt, out_dir: export_files(token_set, fmt, out_dir)
+def runtime_export_variants(runtime_dir: Path) -> dict[str, dict[str, str]]:
+    """format -> visual preset -> export text of the Runtime tree `runtime_dir` (the text is the same in any output
+    directory)."""
+    td = Path(runtime_dir) / RUNTIME_TOKEN_DIR
+    out: dict[str, dict[str, str]] = {fmt: {} for fmt in TOKEN_EXPORT_FORMATS}
+    for preset in preset_names(td):
+        token_set = token_set_from_dir(td, preset=preset)
+        for fmt in TOKEN_EXPORT_FORMATS:
+            ((_, out[fmt][preset]),) = export_files(token_set, fmt, ".").items()
+    return out
 
 
 def runtime_export_hashes(runtime_dir: Path) -> frozenset[str]:
     """SHA-256 of every format's export rendered from the Runtime tree `runtime_dir` across all verified presets."""
-    td = Path(runtime_dir) / RUNTIME_TOKEN_DIR
-    hashes: set[str] = set()
-    for preset in preset_names(td):
-        render = runtime_export_render(runtime_dir, preset=preset)
-        for fmt in TOKEN_EXPORT_FORMATS:
-            for text in render(fmt, ".").values():
-                hashes.add(sha256_bytes(text.encode("utf-8")))
-    return frozenset(hashes)
+    return frozenset(sha256_bytes(text.encode("utf-8")) for by_preset in runtime_export_variants(runtime_dir).values()
+                     for text in by_preset.values())
 
 
 def sample_exports(token_dir: Path, out_dir: str, generator: str) -> dict[str, str]:

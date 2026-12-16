@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi" data-brand="default" data-theme="light" data-density="comfortable">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sổ Việc — Trang giới thiệu mẫu</title>
+  <link rel="stylesheet" href="../vendor/rulebook/tokens/tokens.css">
+  <link rel="stylesheet" href="../vendor/rulebook/tokens/presets/clarity/preset.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="../vendor/rulebook/tokens/runtime.css">
+</head>
+<body>
+  <a class="skip" href="#main">Bỏ qua điều hướng</a>
+  <header class="bar" id="bar" data-ds-glass>
+    <a class="brand" href="#main">Sổ Việc</a>
+    <nav aria-label="Điều hướng chính">
+      <a href="#tinh-nang">Tính năng</a>
+      <a href="#bat-dau">Cách bắt đầu</a>
+    </nav>
+    <label for="theme">Giao diện
+      <select id="theme"><option value="light">Sáng</option><option value="dark">Tối</option></select>
+    </label>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="copy">
+        <h1 id="hero-title">Mỗi việc một chỗ, cả đội cùng thấy</h1>
+        <p class="lead">Ghi việc, giao người phụ trách và xem hạn chót trên một danh sách chung. Trang mẫu, dữ liệu giả.</p>
+        <a class="cta" id="cta" data-ds-control href="#bat-dau">Xem ba bước bắt đầu</a>
+      </div>
+      <div class="visual">
+        <ul class="board" aria-label="Danh sách việc mẫu">
+          <li>Chốt lịch giao hàng <span>Hôm nay</span></li>
+          <li>Gọi lại khách hẹn thử <span>Ngày mai</span></li>
+          <li>Kiểm kho cuối tuần <span>Thứ bảy</span></li>
+          <li>Gửi biên bản họp <span>Thứ hai</span></li>
+        </ul>
+        <p class="chip" id="chip" data-ds-glass>3 việc đến hạn tuần này</p>
+      </div>
+    </section>
+    <section class="features" id="tinh-nang" aria-labelledby="features-title">
+      <h2 id="features-title">Ít bước hơn để biết ai đang làm gì</h2>
+      <div class="grid">
+        <article class="card large"><h3>Một danh sách, một người phụ trách</h3><p>Mỗi việc có đúng một người chịu trách nhiệm và một hạn chót, nên không ai phải hỏi lại trong nhóm chat.</p></article>
+        <article class="card"><h3>Nhắc hạn</h3><p>Việc sắp đến hạn nổi lên đầu danh sách.</p></article>
+        <article class="card"><h3>Lịch sử</h3><p>Xem ai đã đổi gì và lúc nào.</p></article>
+      </div>
+    </section>
+    <section class="steps" id="bat-dau" tabindex="-1" aria-labelledby="steps-title">
+      <h2 id="steps-title">Bắt đầu trong ba bước</h2>
+      <ol><li>Tạo danh sách cho đội.</li><li>Thêm việc và chọn người phụ trách.</li><li>Đặt hạn chót, rồi theo dõi mỗi sáng.</li></ol>
+    </section>
+  </main>
+  <footer>Trang mẫu của UXUI Engineering. Không có sản phẩm hay ưu đãi thật.</footer>
+  <script src="app.js"></script>
+</body>
+</html>

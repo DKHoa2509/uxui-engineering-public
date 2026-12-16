@@ -3,7 +3,7 @@ name: uxui-banner
 description: "Design or implement marketing heroes, promotional/category banners and responsive art direction with HTML text overlays, focal points, contrast and LCP/CLS budgets. Use when the task is a hero or banner. Do not use for app UI, data screens or backend work."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.5"
+  version: "4.0.0-alpha.6"
   release: "beta"
   mode: "write"
   defaultTaskHint: "banner"
@@ -27,7 +27,8 @@ metadata:
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
 1. Load context (`uxui context --task banner --json`) and read `vendor/rulebook/patterns/media-banner.md` (`MED-*`) and `vendor/rulebook/profiles/landing-content.md` (`LND-*`).
 2. Separate CSS display dimensions from source pixel dimensions; use `<picture>`/`srcset`/`sizes`, reserved dimensions, and HTML heading/CTA instead of text baked into images.
-3. Verify reflow, CTA bounds, contrast over real imagery, and `uxui verify --scope changed --json`; mark real-image crop/LCP as `NOT_RUN` if only synthetic assets exist.
+3. Landing hero: follow the landing section of `vendor/rulebook/profiles/landing-content.md` — one focal point and one primary CTA with a real destination; build it opaque first, then add effects; give stacked Vietnamese diacritics room in the heading.
+4. Verify reflow, CTA bounds, contrast over real imagery, and `uxui verify --scope changed --json`; mark real-image crop/LCP as `NOT_RUN` if only synthetic assets exist.
 
 ## Write Scope & Approval Policy
 - Authorized hero/banner markup, styles, and media assets.

@@ -118,6 +118,11 @@ def find_backup_for_version(project_root: Path, target_version: str) -> Path | N
     return matches[-1] if matches else None
 
 
+def slot_runtimes(project_root: Path) -> list[Path]:
+    """Runtime tree of every retained slot, oldest first (A6-R1: they tell which preset an export was rendered with)."""
+    return [d / SLOT_VENDOR_DIR for d in _slot_dirs(safe_inside(project_root, BACKUPS_DIR_REL))]
+
+
 def slot_runtime_problem(vendor_dir: Path, lock: dict[str, Any]) -> str | None:
     """Why the slot's Runtime does not match the Pin of the slot's own Lock (None: it matches; Story 2.6b, LC-03).
 

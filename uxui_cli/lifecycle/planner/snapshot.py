@@ -97,6 +97,10 @@ def take_snapshot(root: Path, *, lock: bool = False, config: bool = True, manife
     snap = Snapshot(root=root, config_state=cfg_state, config=cfg_obj, lock=lock_obj,
                     open_journal=(root / ACTIVE_TX_REL).is_file(), config_captured=config)
     snap = with_paths(snap, TX_FILE_RELS)
+    if lock:
+        # Alpha.6 R2: the plan's Lock is never older than the bytes the fingerprint compares, so a commit between the
+        # two reads makes the plan stale; with the first read alone it went unseen and an update could downgrade.
+        snap = replace(snap, lock=read_lock(lock_file(root)))
     return with_manifest(snap) if manifest else snap
 
 

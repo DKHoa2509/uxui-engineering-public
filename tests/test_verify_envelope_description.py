@@ -43,7 +43,8 @@ STORY_6_9B_FIELDS = ("sweptFileCount",)
 STORY_6_10A_FIELDS = ("tsFilesPrefiltered",)
 STORY_6_2_SVG_FIELDS = ("svgAssetCount",)  # Story 6.2 follow-up
 STORY_7_6A_FIELDS = ("cache", "contrastPairsByTheme", "fileReasonCodeSources",
-                     "consistencySignals", "unusedExceptions", "missingTicketExceptions")  # Story 7.6a + G-01/G-04e/G-05
+                     "consistencySignals", "unusedExceptions", "missingTicketExceptions",  # Story 7.6a + G-01/G-04e/G-05
+                     "contrastDiagnostics")  # A6-T1
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # Rule IDs the alpha.1 Checks of `verify` declare (the AC text): CSS `FND-001`, HTML `A11Y-005`.
 STATIC_RULE_IDS = {"FND-001", "A11Y-005", "A11Y-001"}  # Story 7.3b: A11Y-001 (class-contrast, declaration-contrast)

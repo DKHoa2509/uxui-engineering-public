@@ -64,12 +64,14 @@ def file_outcomes(raw: dict[str, Any]) -> list[FileOutcome]:
     return file_results.file_outcomes(raw, tuple(SOURCE_ADAPTERS))
 
 
-def check_outcomes(raw: dict[str, Any], files: Collection[str] | None = None) -> list[CheckOutcome]:
+def check_outcomes(raw: dict[str, Any], files: Collection[str] | None = None, *,
+                   app_scope: str | None = None) -> list[CheckOutcome]:
     """Story 6.1 (AD-10): the Checks that did not run (`RULE_NOT_IN_RUNTIME`); Story 6.4: plus each Check not run on
-    a file with unresolved Tailwind classes (`TAILWIND_CLASS_UNRESOLVED`; only the files of `files` when given)."""
+    a file with unresolved Tailwind classes (`TAILWIND_CLASS_UNRESOLVED`; only the files of `files` when given).
+    A6-T1: with `app_scope`, the contrast outcomes are that App scope's own (None: the run's, every App scope)."""
     return ([CheckOutcome(c["checkId"], ran=False, reason_code=c["reasonCode"]) for c in raw.get(CHECKS_NOT_RUN, [])]
-            + unresolved_check_outcomes(raw, files) + token_contrast_outcomes(raw)  # Story 7.3a: per App scope
-            + use_contrast_outcomes(raw))  # Story 7.3b
+            + unresolved_check_outcomes(raw, files) + token_contrast_outcomes(raw, app_scope)  # Story 7.3a
+            + use_contrast_outcomes(raw, app_scope))  # Story 7.3b
 
 
 def run_gaps(raw: dict[str, Any]) -> list[GapInput]:

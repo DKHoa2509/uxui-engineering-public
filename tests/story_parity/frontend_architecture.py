@@ -97,8 +97,9 @@ def previous_audit(text: str) -> str:
     assert lines[start + 1].startswith("5. Visual Cross-Route Audit")
     assert lines[start + 2].startswith("6. Map actual route")
     assert lines[start + 3].startswith("7. Label each observation")
-    assert lines[start + 4].startswith("8. Deliver a prioritized")
-    lines[start:start + 5] = ["4." + lines[start + 4][2:]]
+    assert lines[start + 4].startswith("8. Landing or marketing page")  # A6-V1
+    assert lines[start + 5].startswith("9. Deliver a prioritized")
+    lines[start:start + 6] = ["4." + lines[start + 5][2:]]
     return "\n".join(lines)
 
 

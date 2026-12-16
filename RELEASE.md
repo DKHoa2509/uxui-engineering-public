@@ -1,3 +1,5 @@
-# Release status — v4.0.0-alpha.5
+# Release status — v4.0.0-alpha.6
 
-**Controlled pilot candidate.** This is not a production release, enterprise certification, full DTCG/Resolver implementation or WCAG conformity claim. The source, consumer and evidence archives are separate. The independent audit, product pilots, owner/license approval, cross-platform/AT/native tests and optional npm adapters are release blockers if applicable. See the evidence archive REPORT.md for executed checks and actual RG-01..10 statuses. A PASS in static mode describes that mode only; required NOT RUN prevents promotion. No publication or repository deployment was performed.
+**Opt-in public prerelease for controlled pilots.** Review the [changelog](CHANGELOG.md) and the [upgrade instructions](README.md) before updating a consumer pin. Verify the wheel and consumer archive against the release checksums. Retain your previous backup until the upgrade has been checked.
+
+See the GitHub prerelease notes for the commit, build evidence and limitations. Static checks cover the declared expressions and scopes. Check rendered text over translucent surfaces and the destination of each call to action in the application itself. Production qualification, complete roadmap coverage and assistive technology conformance remain outside this prerelease.

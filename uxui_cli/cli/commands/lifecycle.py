@@ -7,7 +7,7 @@ from ...context import StatusRequest, detect_stack, run_status, seed_config
 from ...frameworkdata import TrustCatalog
 from ...kernel import Status, exit_code, now_utc
 from ...lifecycle import init_project, repair_project, rollback_project, uninstall_project, update_project
-from ...tokens import runtime_export_hashes, runtime_export_render, seed_token_bridge
+from ...tokens import runtime_export_hashes, runtime_export_variants, seed_token_bridge
 from ..output import emit
 
 
@@ -125,7 +125,7 @@ def update_cmd(args: argparse.Namespace, as_json: bool) -> int:
 def rollback_cmd(args: argparse.Namespace, as_json: bool) -> int:
     apply = bool(args.apply and not args.dry_run)
     res = rollback_project(args.project, to_version=args.to_version, apply=apply, trust_catalog=trust_catalog_of(args),
-                           render_exports=runtime_export_render, export_proof=runtime_export_hashes)
+                           export_variants=runtime_export_variants, export_proof=runtime_export_hashes)
     emit(res, as_json=as_json)
     return exit_code(Status.PASS)
 

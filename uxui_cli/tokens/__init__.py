@@ -30,7 +30,7 @@ from .export import (  # Story 6.8
     export_files,
     is_framework_token_file,
     runtime_export_hashes,
-    runtime_export_render,
+    runtime_export_variants,
     sample_exports,
 )
 from .tailwind import FALLBACK_ROLE, TAILWIND_ROLES, theme_entries  # Story 6.8
@@ -126,7 +126,7 @@ __all__ = [
     "export_files",
     "sample_exports",
     "runtime_export_hashes",  # Story 6.8 follow-up
-    "runtime_export_render",
+    "runtime_export_variants",
     "is_framework_token_file",
     "theme_entries",
     "DEFAULT_PRESET",

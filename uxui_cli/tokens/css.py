@@ -20,13 +20,18 @@ GENERATOR = "tools/build_tokens.py"
 TOKENS_CSS_HEADER = "/* Generated. Complete scope contract: explicit brand/theme/density on scope boundaries. */\n"
 COLOR_SCHEME_CSS = ':root, [data-theme="light"] { color-scheme: light; }\n[data-theme="dark"] { color-scheme: dark; }\n'
 _MARKER_LINE = comment_marker_line(GENERATOR, ".css") + "\n"
+# A6-V3: the opaque glass fallback is `!important`, so no app selector, however specific or late, brings translucency
+# back for a user who asked for none, or where the browser cannot blur.
 RUNTIME_CSS = _MARKER_LINE + (
     "/* Runtime foundation; import alongside tokens.css. */\n"
     "@media (prefers-reduced-motion: reduce) {\n"
     "  *, *::before, *::after { animation-duration: 0ms !important; transition-duration: 0ms !important; scroll-behavior: auto !important; }\n"
     "}\n"
     "@media (prefers-reduced-transparency: reduce) {\n"
-    "  [data-ds-glass] { background-color: var(--ds-semantic-color-bg-elevated); backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }\n"
+    "  [data-ds-glass] { background-color: var(--ds-semantic-color-bg-elevated) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }\n"
+    "}\n"
+    "@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {\n"
+    "  [data-ds-glass] { background-color: var(--ds-semantic-color-bg-elevated) !important; }\n"
     "}\n"
     ":focus-visible {\n"
     "  outline: var(--ds-component-focus-width) solid var(--ds-semantic-color-focus-outer);\n"
@@ -35,7 +40,7 @@ RUNTIME_CSS = _MARKER_LINE + (
     "}\n"
     "@media (forced-colors: active) {\n"
     "  button, input, select, textarea, [data-ds-control] { border-style: solid; border-width: var(--ds-semantic-border-control-width); border-color: ButtonText; }\n"
-    "  [data-ds-glass] { background-color: Canvas; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-style: solid; border-width: var(--ds-semantic-border-control-width); border-color: CanvasText; }\n"
+    "  [data-ds-glass] { background-color: Canvas !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-style: solid; border-width: var(--ds-semantic-border-control-width); border-color: CanvasText; }\n"
     "  :focus-visible { outline-color: Highlight; box-shadow: none; }\n"
     "}\n"
 )

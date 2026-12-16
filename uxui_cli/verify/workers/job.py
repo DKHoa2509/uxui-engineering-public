@@ -15,6 +15,7 @@ from typing import Any
 
 from ..adapters import SourceAdapter
 from ..checks import CheckContext, CheckDecl
+from ..consistency_signals import FileSignals
 from ..css_literals import LengthKey
 from ..facts import SourceFacts
 from ..index_view import IndexView
@@ -96,3 +97,4 @@ class FileWork:
     cache_hit: bool | None = None  # Story 7.6a: facts from the verify cache (True), parsed again (False), not looked up
     # Story 7.6a: file Reason code -> what emitted it here (Source adapter name, `raw-literal-sweep` lexer)
     code_sources: dict[str, list[str]] = field(default_factory=dict)
+    signals: FileSignals | None = None  # G-01/G-05 observational consistency signals

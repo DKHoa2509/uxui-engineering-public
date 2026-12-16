@@ -20,7 +20,7 @@ from functools import cached_property
 from pathlib import Path
 from typing import Any
 
-from ..config import CONTRAST_MINIMUM_FLOOR, check_minimums
+from ..config import CONTRAST_MINIMUM_FLOOR, app_scopes, check_minimums
 from ..kernel import load_source_json
 from ..tokens import BACKDROP_ROLE, ContrastPair, Rgba, ScopeTokens, contrast_pairs, framework_colors
 from .engine import CheckOutcome
@@ -126,10 +126,31 @@ class UseContrast:
     def _minimums(self) -> dict[str, dict[str, float | None]]:
         return {c: check_minimums(self.cfg, c) for c in self.check_ids}
 
+    def _scope_framework(self, app_scope: str) -> dict[str, dict[str, tuple[str, Rgba]]]:
+        scopes = {s.name: s for s in app_scopes(self.cfg)} if isinstance(self.cfg, Mapping) and self.cfg else {}
+        scope = scopes.get(app_scope)
+        if scope is None or not scope.modes:
+            return self._framework
+        brands = scope.modes.get("brands")
+        preset = scope.modes.get("preset")
+        themes = scope.modes.get("themes")
+        colors = framework_colors(
+            self.token_dir,
+            brands=brands if isinstance(brands, list) else None,
+            preset=preset if isinstance(preset, str) else None,
+        )
+        if isinstance(themes, list) and themes:
+            allowed = set(themes)
+            filtered = {k: v for k, v in colors.items() if k in allowed or k.rsplit("/", 1)[-1] in allowed}
+            if filtered:
+                return filtered
+        return colors
+
     def palette(self, app_scope: str, tokens: ScopeTokens | None, mapping: Mapping[str, Sequence[str]]
                 ) -> ScopePalette:
         minimums = {c: m.get(app_scope) for c, m in self._minimums.items()}
-        return ScopePalette(app_scope, self._framework, self._pairs, minimums, self.skips, tokens, mapping)
+        return ScopePalette(app_scope, self._scope_framework(app_scope), self._pairs, minimums, self.skips, tokens,
+                            mapping)
 
     def report(self) -> dict[str, Any]:
         return {CLASS_CONTRAST_NOT_EVALUATED: sum(self.skips.counts.values()),

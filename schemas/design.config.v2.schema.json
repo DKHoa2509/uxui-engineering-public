@@ -385,6 +385,50 @@
             "x-uxui-kind": "scope",
             "x-uxui-why": "Scope-defining: every File UI a repo glob leaves out is counted (excludedFileCount) and is the gap SCOPE_EXCLUDED; the Framework test/story globs are defaults, not values of this key."
           },
+          "modes": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "themes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true,
+                "x-uxui-kind": "operational",
+                "x-uxui-why": "Per-scope themes overriding root modes.themes; checked against the token mode catalog, hides no Issue."
+              },
+              "densities": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true,
+                "x-uxui-kind": "operational",
+                "x-uxui-why": "Per-scope densities overriding root modes.densities; checked against the token mode catalog, hides no Issue."
+              },
+              "brands": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true,
+                "x-uxui-kind": "operational",
+                "x-uxui-why": "Per-scope brands overriding root modes.brands; checked against the token mode catalog, hides no Issue."
+              },
+              "preset": {
+                "type": "string",
+                "minLength": 1,
+                "x-uxui-kind": "operational",
+                "x-uxui-why": "Per-scope visual preset overriding root modes.preset; checked against the Runtime preset catalog, hides no Issue."
+              }
+            },
+            "x-uxui-kind": "operational",
+            "x-uxui-why": "Optional per-scope token modes (inherits unspecified axes from root modes); an unknown mode is CONFIG_INVALID."
+          },
           "checks": {
             "type": "object",
             "additionalProperties": false,

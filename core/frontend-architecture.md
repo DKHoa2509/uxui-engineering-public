@@ -8,7 +8,7 @@ Bắt đầu từ luồng người dùng và lần tới nguồn, không bắt �
 | Căn cứ | Cách dùng |
 |---|---|
 | Cơ chế của nền tảng | Xác nhận đúng framework, phiên bản, router, môi trường build và cấu hình đang dùng; xem nguồn bên dưới. Không biến ví dụ của một công cụ thành chuẩn ngành. |
-| Thực hành kỹ thuật | ARC-001…005 là **SHOULD**, rà thủ công cho web UI. Đánh giá khả năng thay đổi, tái sử dụng và kiểm thử; nêu chi phí và phản ví dụ. Tên, số tầng, số dòng, số lần dùng không tự quyết định chất lượng. |
+| Thực hành kỹ thuật | ARC-001…006 là **SHOULD**, rà thủ công cho web UI. Đánh giá khả năng thay đổi, tái sử dụng và kiểm thử; nêu chi phí và phản ví dụ. Tên, số tầng, số dòng, số lần dùng không tự quyết định chất lượng. |
 | Chính sách dự án | Chỉ gọi một giới hạn kiến trúc là **MUST của dự án** khi có quy định được thông qua: dẫn nguồn, phạm vi, ngoại lệ, chủ sở hữu và hạn nếu có. Việc liệt kê `projectRules` không có nghĩa CLI đã kiểm. Áp dụng thứ tự [ưu tiên](../governance/exceptions.md); không hạ sàn bảo mật, trợ năng, pháp luật hoặc chính sách Host. |
 
 ### ARC-001 — SHOULD — Bản đồ sở hữu
@@ -40,6 +40,15 @@ So sánh ít nhất hai nơi dùng nếu có: cấu trúc, nội dung, tương t
 Lần giá trị hiển thị ngược qua CSS cascade, theme, biến thể component và semantic token tới nguồn được duyệt ([FND-001](foundations.md)). Phân biệt override có chủ ý, literal lặp, bản sinh tự động và nguồn thật; không sửa file sinh để chữa triệu chứng. Việc dùng một giá trị màu hôm nay không đủ để gộp hai vai trò có thể đổi độc lập, ví dụ thương hiệu và cảnh báo.
 
 **Verify:** Với một thay đổi giả định của màu hành động, chỉ ra token và các consumer dự kiến đổi/không đổi, override làm đứt chuỗi, theme và trạng thái cần so. Tách dự đoán từ mã khỏi bằng chứng trình duyệt; không sửa token trong audit.
+
+### ARC-006 — SHOULD — Đồng nhất Shell, Hệ mặt phẳng và Nhận diện liên App
+
+- **Shell Parity:** Mọi route trong cùng một `appScope` nên dùng chung một Shell (`<header>`/`<nav>`/`<footer>`) và giữ cùng vị trí cho các điều khiển toàn cục (chuyển theme Light/Dark, đăng nhập, tìm kiếm). Việc ẩn hoặc thay shell chung (ví dụ `:has(...) > .site-header { display: none }`) phải là ngoại lệ thiết kế được ghi rõ lý do (như `/login`), không làm ngầm trong CSS của từng feature.
+- **Template & Surface Parity:** Các trang cùng loại trong một `appScope` dùng chung thang mở đầu (`PageHero`), một hệ mặt phẳng thẻ (`Card / Surface` mặc định + tối đa 1–2 biến thể có mục đích rõ như highlight/callout) và một độ rộng khung nội dung chuẩn.
+- **Role-to-Surface Discipline:** Không dùng màu trạng thái (`status-success-bg`) hoặc màu vùng chọn (`selection-bg`) làm màu nền thẻ marketing tùy tiện giữa các trang mà không ghi rõ vai trò trong Design System của app.
+- **Cross-App Brand Coherence (Monorepo nhiều app):** Khi ≥ 2 `appScope` dùng chung `brand`, tách rõ phần được phép khác (mật độ `comfortable` so với `compact`, bố cục marketing so với workspace nhiều cột) và phần nên nhất quán (logo mark, tên sản phẩm từ gói brand dùng chung, bảng màu thương hiệu, quy ước trạng thái thành công/cảnh báo/lỗi).
+
+**Verify:** Đối chiếu ảnh chụp đặt cạnh nhau của ≥ 2 route đại diện ở cùng bộ viewport (`1280×800` và `375×812`, Light/Dark nếu hỗ trợ) trên 5 trục: Header/Footer, `PageHero`, `Card/Surface`, mật độ chữ/`max-width`, và vị trí nút/điều khiển toàn cục. Nếu không thể render trình duyệt, ghi rõ `Visual Cross-Route Consistency: NOT_RUN` ngay đầu báo cáo.
 
 ## Mẫu tham chiếu, không phải scaffold
 

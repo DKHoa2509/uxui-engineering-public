@@ -81,6 +81,61 @@ class ClassReader:
             word = []
         return dynamic
 
+    def class_prop_tokens(self, node: Any, element_id: int | None) -> bool:
+        """Static class tokens of a `className`/`class` prop (strings, templates, `+`, `?:`, `&&`, `||`, `??`,
+        and `[...].filter(Boolean).join(' ')` / `[...].join(' ')`); True when any branch/part is dynamic."""
+        if node is None:
+            return False
+        kind = node.type
+        if kind in _SKIPPED:
+            return False
+        if kind in _STRINGS or (kind == "binary_expression" and self._operator(node) == "+"):
+            return self.class_chars_tokens(node, element_id)
+        if kind == "parenthesized_expression" and node.named_child_count == 1:
+            return self.class_prop_tokens(node.named_children[0], element_id)
+        if kind == "ternary_expression":
+            c = self.class_prop_tokens(node.child_by_field_name("consequence"), element_id)
+            a = self.class_prop_tokens(node.child_by_field_name("alternative"), element_id)
+            return c or a
+        if kind == "binary_expression" and self._operator(node) in _CONDITION_OPERATORS:
+            return self.class_prop_tokens(node.child_by_field_name("right"), element_id)
+        if kind == "binary_expression" and self._operator(node) in _VALUE_OPERATORS:
+            left = self.class_prop_tokens(node.child_by_field_name("left"), element_id)
+            right = self.class_prop_tokens(node.child_by_field_name("right"), element_id)
+            return left or right
+        arr = self._array_join_source(node)
+        if arr is not None:
+            bad = False
+            for i in arr.named_children:
+                if i.type != "comment":
+                    bad = (i.type == "spread_element" or self.class_prop_tokens(i, element_id)) or bad
+            return bad
+        return True
+
+    def _array_join_source(self, node: Any) -> Any | None:
+        """Return the `array` node of `[...].join(' ')` or `[...].filter(Boolean).join(' ')`, else None."""
+        if node.type != "call_expression":
+            return None
+        fn, args = node.child_by_field_name("function"), node.child_by_field_name("arguments")
+        if fn is None or fn.type != "member_expression" or args is None:
+            return None
+        prop = fn.child_by_field_name("property")
+        join_args = [a for a in args.named_children if a.type != "comment"]
+        if prop is None or self.src.text(prop) != "join" or len(join_args) > 1 or (join_args and join_args[0].type != "string"):
+            return None
+        target = fn.child_by_field_name("object")
+        if target is None or target.type == "array":
+            return target
+        if target.type == "call_expression":
+            tfn, targs = target.child_by_field_name("function"), target.child_by_field_name("arguments")
+            if tfn is not None and tfn.type == "member_expression" and targs is not None:
+                tprop = tfn.child_by_field_name("property")
+                tlist = [a for a in targs.named_children if a.type != "comment"]
+                if tprop is not None and self.src.text(tprop) == "filter" and len(tlist) == 1 and self.src.text(tlist[0]).strip() == "Boolean":
+                    obj = tfn.child_by_field_name("object")
+                    return obj if obj is not None and obj.type == "array" else None
+        return None
+
     def _class_chars(self, node: Any, out: list[tuple[str, Position | None]]) -> bool:
         """Append the characters of a class expression (a dynamic part as one `PLACEHOLDER`); True when dynamic."""
         if node is None:

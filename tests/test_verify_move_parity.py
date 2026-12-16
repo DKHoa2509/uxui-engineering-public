@@ -57,6 +57,7 @@ ADDED_FIELDS += ("sweptFileCount",)  # Story 6.9b (AD-10): files `raw-literal-sw
 ADDED_FIELDS += ("tsFilesPrefiltered",)  # Story 6.10a (AD-24): `.ts` files the class-string pre-filter skipped
 ADDED_FIELDS += ("svgAssetCount",)  # Story 6.2 follow-up (PRD §3): standalone `.svg` assets
 ADDED_FIELDS += ("cache", "contrastPairsByTheme", "fileReasonCodeSources")  # Story 7.6a: the run measures itself
+ADDED_FIELDS += ("consistencySignals", "unusedExceptions", "missingTicketExceptions")  # G-01/G-04e/G-05 signals
 PIN_FIELD = "lockManifestSha256"
 # Story 3.5 (AD-5) changes `projectRoot` on purpose: the project root relative to the git root, null without git
 # (the staged consumers are in no git repository); alpha.1 printed the absolute path.

@@ -160,11 +160,15 @@ def _check_platform(cfg: dict[str, Any], fw: Path) -> None:
     # Story 5.1 (AD-9): `profiles` only adds Profiles for context; verify does not depend on it (default empty).
     _config(bool(cfg["sourceRoots"]) or bool(declared_scopes(cfg)), "UI config requires source roots")
     _config(set(cfg["profiles"]) <= {p.stem for p in (fw / "profiles").glob("*.md")}, "Unknown profile")
-    for axis, key in MODE_AXES:
-        _config(set(cfg["modes"][key]) <= set(catalog(fw / "tokens")[axis]) and cfg["modes"][key], "Unknown/empty " + axis)
-    preset = cfg["modes"].get("preset")
-    if preset is not None:
-        _config(preset in preset_catalog(fw / "tokens"), "Unknown preset " + str(preset))
+    token_cat = catalog(fw / "tokens")
+    presets = preset_catalog(fw / "tokens")
+    for modes in (cfg["modes"], *(s.get("modes") for s in declared_scopes(cfg) if isinstance(s.get("modes"), dict))):
+        for axis, key in MODE_AXES:
+            if key in modes:
+                _config(set(modes[key]) <= set(token_cat[axis]) and modes[key], "Unknown/empty " + axis)
+        preset = modes.get("preset")
+        if preset is not None:
+            _config(preset in presets, "Unknown preset " + str(preset))
     _check_adapters(cfg)
 
 

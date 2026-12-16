@@ -26,9 +26,10 @@ metadata:
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`)
 1. Resolve project context (`uxui context --task design --json`) and relevant pattern docs in `vendor/rulebook/patterns/`.
-2. Define user task, source authority, happy path, and all failure states (empty, loading, error, forbidden, offline/stale, pending, partial).
-3. Map semantic/component tokens, responsive reflow (320px–1440px), keyboard/focus order, and WCAG 2.2 AA acceptance criteria.
-4. Present alternatives and open risks for owner approval; do not edit application source files.
+2. Shared Layout Primitives First: before specifying a new route in an app with existing routes, inventory shared primitives (`Shell`, `PageHero`, `Card/Surface`, `Section`, `Table`, `FormField`, `Action`); if missing on a multi-route app, define shared primitives before page-local styles (`ARC-006`).
+3. Define user task, source authority, happy path, and all failure states (empty, loading, error, forbidden, offline/stale, pending, partial).
+4. Map semantic/component tokens, responsive reflow (320px–1440px), keyboard/focus order, and WCAG 2.2 AA acceptance criteria.
+5. Present alternatives and open risks for owner approval; do not edit application source files.
 
 ## Write Scope & Approval Policy
 - Read-only (specification output only; no code mutation unless user explicitly requests implementation).

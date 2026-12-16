@@ -1,0 +1,151 @@
+"""Informational cross-route visual & shell consistency signals (G-01, G-05; ARC-006).
+
+Strictly observational: never emits an Issue, never changes status, exitCode or conformanceGaps.
+Collected per file in `workers.analyze` from already-parsed `SourceFacts` and aggregated per App scope:
+- `shellHideRules`: CSS rules hiding a shell header/nav (`display: none` / `visibility: hidden` on `:has(...)`
+  or `.site-header` / `.app-header` / `.top-nav` / `> header`).
+- `multipleShellHeaders`: App scopes with >= 2 distinct files defining `<header>` elements.
+- `repeatedPagePatterns`: App scopes where >= 3 distinct CSS files define distinct page-local `*-intro`,
+  `*-hero` or `*-card` selectors.
+- `darkColorSchemeOverrides`: CSS rules pinning `:root`/`html` to `color-scheme: light` in an App scope
+  whose declared `modes.themes` includes `dark`.
+"""
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any
+
+from .facts import DECLARATION, DeclarationFact, ElementFact, SourceFacts
+
+CONSISTENCY_SIGNALS_FIELD = "consistencySignals"
+_SHELL_SELECTOR = re.compile(
+    r"(?i)(?::has\([^)]*\)\s*[>+~ ]*\s*(?:\.[a-z0-9_-]*(?:header|nav)[a-z0-9_-]*|header|nav)\b|"
+    r"(?:^|[\s,>+~])(?:\.site-header|\.app-header|\.top-nav|header\.site-header|nav\.site-nav)\b|"
+    r">\s*header\b)"
+)
+_ROOT_SELECTOR = re.compile(r"(?i)(?:^|,)\s*(?::root|html)\s*(?:,|$)")
+_PAGE_PATTERN = re.compile(r"\.([a-z][a-z0-9_-]*-(intro|hero|card))\b", re.IGNORECASE)
+_LIGHT_ONLY = re.compile(r"^\s*light(?:\s+only)?\s*$", re.IGNORECASE)
+_HIDE_DECL = {("display", "none"), ("visibility", "hidden")}
+_MIN_HEADER_FILES = 2
+_MIN_REPEATED_PATTERN_FILES = 3
+
+
+@dataclass(frozen=True)
+class FileSignals:
+    """Compact per-file observational data returned by workers."""
+
+    rel: str
+    has_header: bool = False
+    shell_hides: tuple[dict[str, Any], ...] = ()
+    page_patterns: tuple[tuple[str, str], ...] = ()  # (suffix, ".selector")
+    light_color_schemes: tuple[dict[str, Any], ...] = ()
+
+
+def empty_consistency_signals() -> dict[str, list[dict[str, Any]]]:
+    return {
+        "shellHideRules": [],
+        "multipleShellHeaders": [],
+        "repeatedPagePatterns": [],
+        "darkColorSchemeOverrides": [],
+    }
+
+
+def _selector_of(context: Sequence[str]) -> str:
+    """Return the innermost non-at-rule CSS selector from a `DeclarationFact.context` tuple."""
+    for part in reversed(context):
+        if not part.lstrip().startswith("@"):
+            return part
+    return ""
+
+
+def extract_file_signals(rel: str, facts: SourceFacts) -> FileSignals:
+    """Extract lightweight observational signals from one file's already-parsed facts."""
+    has_header = False
+    shell_hides: list[dict[str, Any]] = []
+    seen_hides: set[tuple[int, str]] = set()
+    page_patterns: set[tuple[str, str]] = set()
+    light_schemes: list[dict[str, Any]] = []
+    seen_schemes: set[tuple[int, str]] = set()
+
+    for fact in facts.facts:
+        if isinstance(fact, ElementFact):
+            if fact.tag.lower() == "header":
+                has_header = True
+        elif isinstance(fact, DeclarationFact) and fact.kind == DECLARATION:
+            selector = _selector_of(fact.context)
+            if not selector:
+                continue
+            prop, val = fact.property.lower(), fact.value.strip().lower()
+            if (prop, val) in _HIDE_DECL and _SHELL_SELECTOR.search(selector):
+                key = (fact.line, selector)
+                if key not in seen_hides:
+                    seen_hides.add(key)
+                    shell_hides.append({"file": rel, "line": fact.line, "selector": selector,
+                                        "declaration": f"{fact.property}: {fact.value}"})
+            if prop == "color-scheme" and _ROOT_SELECTOR.search(selector) and _LIGHT_ONLY.match(fact.value):
+                key = (fact.line, selector)
+                if key not in seen_schemes:
+                    seen_schemes.add(key)
+                    light_schemes.append({"file": rel, "line": fact.line, "selector": selector, "value": fact.value.strip()})
+            for m in _PAGE_PATTERN.finditer(selector):
+                page_patterns.add(("-" + m.group(2).lower(), "." + m.group(1)))
+
+    return FileSignals(
+        rel=rel,
+        has_header=has_header,
+        shell_hides=tuple(shell_hides),
+        page_patterns=tuple(sorted(page_patterns)),
+        light_color_schemes=tuple(light_schemes),
+    )
+
+
+def aggregate_consistency_signals(
+    file_signals: Iterable[FileSignals],
+    owner: Mapping[str, str],
+    scope_themes: Mapping[str, Sequence[str]],
+) -> dict[str, list[dict[str, Any]]]:
+    """Aggregate per-file signals into deterministic Envelope `consistencySignals`."""
+    shell_hides: list[dict[str, Any]] = []
+    header_files: dict[str, set[str]] = {}
+    patterns: dict[tuple[str, str], dict[str, set[str]]] = {}  # (scope, suffix) -> {file: {selector}}
+    dark_overrides: list[dict[str, Any]] = []
+
+    for sig in sorted(file_signals, key=lambda s: s.rel):
+        scope = owner.get(sig.rel, "default")
+        for h in sig.shell_hides:
+            shell_hides.append({"appScope": scope, **h})
+        if sig.has_header:
+            header_files.setdefault(scope, set()).add(sig.rel)
+        for suffix, sel in sig.page_patterns:
+            patterns.setdefault((scope, suffix), {}).setdefault(sig.rel, set()).add(sel)
+        themes = scope_themes.get(scope, ())
+        if "dark" in themes:
+            for item in sig.light_color_schemes:
+                dark_overrides.append({"appScope": scope, **item})
+
+    multiple_headers = [
+        {"appScope": scope, "files": sorted(files)}
+        for scope, files in sorted(header_files.items())
+        if len(files) >= _MIN_HEADER_FILES
+    ]
+    repeated_patterns = []
+    for (scope, suffix), by_file in sorted(patterns.items()):
+        if len(by_file) >= _MIN_REPEATED_PATTERN_FILES:
+            all_selectors = sorted({s for sels in by_file.values() for s in sels})
+            if len(all_selectors) >= _MIN_REPEATED_PATTERN_FILES:
+                repeated_patterns.append({
+                    "appScope": scope,
+                    "suffix": suffix,
+                    "files": sorted(by_file),
+                    "selectors": all_selectors,
+                })
+
+    return {
+        "shellHideRules": shell_hides,
+        "multipleShellHeaders": multiple_headers,
+        "repeatedPagePatterns": repeated_patterns,
+        "darkColorSchemeOverrides": dark_overrides,
+    }

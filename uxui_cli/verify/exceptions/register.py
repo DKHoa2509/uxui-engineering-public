@@ -52,6 +52,7 @@ class ExceptionEntry:
     check_id: str | None = None  # scoped form (`checkId`, `glob`, canonical `value`s; None: every value)
     glob: str | None = None
     values: frozenset[str] | None = None
+    ticket: str | None = None  # EXC-002 tracking reference (required on scoped form, optional on legacy)
 
     @property
     def legacy(self) -> bool:
@@ -146,7 +147,8 @@ def _entry(e: Any, ctx: RegisterContext, floor: frozenset[str], checked_rules: f
     if form == FILE:
         if not ctx.file_ok(e[FILE]):
             raise _invalid(eid, "file-outside-source-roots")
-        return ExceptionEntry(eid, rule, expires, file=e[FILE], prop=e["property"], legacy_value=e[VALUE])
+        return ExceptionEntry(eid, rule, expires, file=e[FILE], prop=e["property"], legacy_value=e[VALUE],
+                              ticket=e.get(TICKET))
     check = e["checkId"]
     if rule not in ctx.check_rules.get(check, ()):
         raise _invalid(eid, "check-not-for-rule")
@@ -159,7 +161,7 @@ def _entry(e: Any, ctx: RegisterContext, floor: frozenset[str], checked_rules: f
     for group, files in ctx.swept_groups.items() if check == SWEEP_CHECK_ID else ():
         if files and all(path_matches(f, e[GLOB]) for f in files):
             raise _invalid(eid, "glob-matches-every-swept-file-of-" + group)  # Story 6.9b
-    return ExceptionEntry(eid, rule, expires, check_id=check, glob=e[GLOB], values=values)
+    return ExceptionEntry(eid, rule, expires, check_id=check, glob=e[GLOB], values=values, ticket=e.get(TICKET))
 
 
 def load_register(raw: Sequence[Any], ctx: RegisterContext) -> Register:

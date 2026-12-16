@@ -21,7 +21,7 @@ from typing import Any
 
 from ...config import (CLASS_PROP_NAMES, CLASS_PROP_SUFFIX, CSS_LENGTH_PROPERTIES, CSS_PROPERTY_NAMES,
                        DESIGN_VALUE_PROPS, STYLE_ELEMENT, STYLE_PROP_NAMES, STYLE_SYSTEM_SPACING_KEYS)
-from ..adapters import Position, SourceText, css_property, grammar_for, parse_tree
+from ..adapters import Position, SourceText, css_property, grammar_for, has_real_syntax_error, parse_tree
 from ..css_literals import LengthKey, length_key, literal_text
 from .hits import MATCH_C, MATCH_D, SweepHit, block_hits, stylesheet_hits
 from .js_values import (DYNAMIC, Ranges, attr_name, captures, file_ranges, is_dynamic, outer, static_value,
@@ -210,7 +210,7 @@ def js_sweep(text: str, file: str, structural: frozenset[LengthKey]) -> JsSweep:
     lexer = _Lexer(src, structural)
     found = captures(tree.root_node, grammar)
     lexer.ranges = file_ranges(found, src)
-    lexer.out.recovered = tree.root_node.has_error
+    lexer.out.recovered = has_real_syntax_error(tree.root_node, src, file)
     lexer.out.has_jsx = bool(found.get("el") or found.get("self"))
     handlers: tuple[tuple[str, Callable[[Any], None]], ...] = (
         ("pair", lexer.pair), ("call", lexer.template), ("attr", lexer.attr), ("el", lexer.style_element))

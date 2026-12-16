@@ -363,6 +363,18 @@
     ],
     "wcag": []
   },
+  "ARC-006": {
+    "evidence": "Cross-route side-by-side screenshots (desktop and mobile, supported themes) or explicit Visual Cross-Route Consistency: NOT_RUN, shell/surface inventory and cross-app brand coherence notes.",
+    "method": "manual",
+    "passWhen": "Routes in an App scope share consistent shell, global controls, hero rhythm and surface language; exceptions and multi-app brand differences are explicit.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
   "AUT-001": {
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "mixed",

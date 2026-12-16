@@ -26,8 +26,8 @@ metadata:
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`)
 1. Resolve context (`uxui context --json`) and inspect the target diff.
-2. Run `uxui verify --scope changed --json` to gather deterministic lint/HTML/token findings.
-3. Evaluate semantic UX/a11y/security risks (state machine gaps, focus traps, server authority, contrast, responsive overflow).
+2. Run `uxui verify --scope changed --json` to gather deterministic lint/HTML/token findings and `consistencySignals`.
+3. Evaluate semantic UX/a11y/security risks (state machine gaps, focus traps, server authority, contrast, responsive overflow). When a PR adds a route or edits page-level CSS, compare shell, hero and surface consistency against at least one existing reference route in the same App scope (or report `Visual Cross-Route Consistency: NOT_RUN`).
 4. Report findings sorted by P0/P1/P2 with exact rule IDs, file/line references, and explicit `NOT_RUN` list for manual/AT checks.
 
 ## Write Scope & Approval Policy

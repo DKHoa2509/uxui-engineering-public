@@ -29,6 +29,8 @@ GAP_DETAIL_SEPARATOR = ","
 EXCEPTION_GAPS = "exceptionGaps"
 EXCEPTIONS_APPLIED = "exceptionsApplied"
 EXPIRED_EXCEPTIONS = "expiredExceptions"
+UNUSED_EXCEPTIONS = "unusedExceptions"
+MISSING_TICKET_EXCEPTIONS = "missingTicketExceptions"
 
 
 def _matches(entry: ExceptionEntry, issue: Mapping[str, Any], rel: str, suffix: str) -> bool:
@@ -76,9 +78,10 @@ def _entry_files(entry: ExceptionEntry, files: Sequence[str]) -> list[str]:
 
 
 def exception_report(register: Register, accepted: Sequence[Mapping[str, Any]], files: Sequence[str],
-                     scope_of: Callable[[str], str | None]) -> dict[str, Any]:
+                     scope_of: Callable[[str], str | None], *, full_scope: bool = True) -> dict[str, Any]:
     """Report keys of the register: gaps by App scope (None: no App scope in scope reads the file, or the entry
-    matches no file; counts for every one), places accepted per live entry (sorted by ID), expired entry IDs.
+    matches no file; counts for every one), places accepted per live entry (sorted by ID), expired entry IDs,
+    unused live entry IDs (full-scope runs only), and live entries missing an EXC-002 `ticket`.
     `files`: every File UI and scanned file of the project (`scope_of` gives the App scope reading each)."""
     ids: dict[str | None, set[str]] = {}
     places: dict[str | None, int] = {}
@@ -93,6 +96,9 @@ def exception_report(register: Register, accepted: Sequence[Mapping[str, Any]], 
     gaps = [{"appScope": owner, "count": max(places.get(owner, 0), 1), "detail": GAP_DETAIL_SEPARATOR.join(sorted(v))}
             for owner, v in ids.items()]
     used = [str(a[EXCEPTION_ID_FIELD]) for a in accepted]
+    applied = [{"id": e.id, "count": used.count(e.id)} for e in sorted(register.live, key=lambda e: e.id)]
     return {EXCEPTION_GAPS: gaps,
-            EXCEPTIONS_APPLIED: [{"id": e.id, "count": used.count(e.id)} for e in sorted(register.live, key=lambda e: e.id)],
-            EXPIRED_EXCEPTIONS: sorted(e.id for e in register.expired)}
+            EXCEPTIONS_APPLIED: applied,
+            EXPIRED_EXCEPTIONS: sorted(e.id for e in register.expired),
+            UNUSED_EXCEPTIONS: [row["id"] for row in applied if row["count"] == 0] if full_scope else [],
+            MISSING_TICKET_EXCEPTIONS: sorted(e.id for e in register.live if not e.ticket)}

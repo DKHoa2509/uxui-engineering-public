@@ -19,7 +19,8 @@ from .jsx_parse import (ADAPTER_DEPENDENCY_MISSING, TSX_GRAMMAR, TYPESCRIPT_GRAM
 # Story 6.9b: what the `raw-literal-sweep` lexer shares with the JSX/TSX and CSS adapters (positions, parsing).
 from .css import CUSTOM_PROPERTY_PREFIX
 from .jsx_css import PLACEHOLDER, css_property
-from .jsx_parse import COLUMN_BASE, LINE_BASE, Position, SourceText, language, parse_tree
+from .jsx_parse import (COLUMN_BASE, LINE_BASE, Position, SourceText, has_real_syntax_error,
+                        is_ts_export_type_star_error, language, parse_tree)
 
 # A Source adapter: (file text, project-relative path) -> facts.
 SourceAdapter = Callable[[str, str], SourceFacts]
@@ -43,6 +44,8 @@ __all__ = [
     "Position",
     "SourceText",
     "css_property",
+    "has_real_syntax_error",
+    "is_ts_export_type_star_error",
     "language",
     "parse_tree",
     "ResolvedClass",

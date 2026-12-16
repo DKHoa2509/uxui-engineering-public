@@ -1,3 +1,3 @@
-# Release status — v4.0.0-alpha.4
+# Release status — v4.0.0-alpha.5
 
 **Controlled pilot candidate.** This is not a production release, enterprise certification, full DTCG/Resolver implementation or WCAG conformity claim. The source, consumer and evidence archives are separate. The independent audit, product pilots, owner/license approval, cross-platform/AT/native tests and optional npm adapters are release blockers if applicable. See the evidence archive REPORT.md for executed checks and actual RG-01..10 statuses. A PASS in static mode describes that mode only; required NOT RUN prevents promotion. No publication or repository deployment was performed.

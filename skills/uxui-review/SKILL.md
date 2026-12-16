@@ -3,7 +3,7 @@ name: uxui-review
 description: "Review a UI pull request or diff against pinned UX/UI rules, reporting severity (P0/P1/P2), rule IDs, file paths and deterministic check results. Use when the user asks to review UI changes. Do not use to modify code or to review backend-only diffs; strictly read-only."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.4"
+  version: "4.0.0-alpha.5"
   release: "alpha"
   mode: "read-only"
   defaultTaskHint: "review"

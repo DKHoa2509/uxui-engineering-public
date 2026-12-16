@@ -3,7 +3,7 @@ name: uxui-theme
 description: "Implement or verify Light/Dark themes, density modes (comfortable/compact/touch) and scoped multi-brand overrides using semantic aliases and runtime `color-scheme`. Use when the task is about themes, density or brand overrides. Do not use to edit token sources or for backend work."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.4"
+  version: "4.0.0-alpha.5"
   release: "beta"
   mode: "write"
   defaultTaskHint: "theme"

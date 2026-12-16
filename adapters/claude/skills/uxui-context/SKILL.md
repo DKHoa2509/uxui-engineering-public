@@ -3,7 +3,7 @@ name: uxui-context
 description: "Resolve a project's UX/UI context: design.config.json, .uxui/lock.json pin integrity, detected components, policy precedence and applicable rule IDs. Use when a UI task needs its pinned rules and config first. Do not use for backend, API, SQL or infrastructure tasks; read-only."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.4"
+  version: "4.0.0-alpha.5"
   release: "alpha"
   mode: "read-only"
   defaultTaskHint: "context"

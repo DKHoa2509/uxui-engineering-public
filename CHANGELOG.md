@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.0.0-alpha.5 — Clarity visual preset, contrast hardening & roadmap G-01..G-06
+
+- **Visual preset engine & `clarity` preset (#6):** Added build-time Visual Preset compiler (`tokens/presets/clarity/`), `modes.preset` config option, `uxui tokens export --preset`, glass/blur/concentric-radius tokens, and `@media (prefers-reduced-transparency: reduce)` / `forced-colors` fallback for `[data-ds-glass]` in `tokens/runtime.css`. Published companion skill integration policy in `governance/companion-skills.md`.
+- **Verifier contrast & CSS hardening (#6):** Extended contrast analysis to resolve `component.*` color aliases, non-default brand/preset modes, `background` shorthand, and `color-mix()` declarations; `css-design-values` now checks raw lengths inside `backdrop-filter`.
+- **Cross-route & layout-primitives guidance (#7, G-01..G-03, G-06):** Added advisory rule `ARC-006` (`SHOULD`, `manual`, `web`; 133 rules total) covering shared shell/surface/cross-app parity, updated `uxui-audit`, `uxui-review`, `uxui-design`, and `uxui-build` with the 5-axis Visual Cross-Route Audit / `Visual Cross-Route Consistency: NOT_RUN` and Shared Layout Primitives First gates, and added strictly informational `consistencySignals` to the verify envelope.
+- **JSX/TS, exception hygiene & per-scope modes (#7, G-04, G-05):** Statically extracts literal branches inside conditional `className` expressions (`?:`, `&&`, `||`, `??`, `[...].join(' ')`); avoids false `PARSE_ERROR_RECOVERED` on TypeScript 5.0 `export type *` syntax; adds optional `ticket`, `unusedExceptions` (full scope), and `missingTicketExceptions` signals; supports optional `scopes[].modes` (`themes`, `densities`, `brands`, `preset`) for per-scope contrast evaluation.
+- **Trust catalog:** Appended the `4.0.0-alpha.5` Runtime digest to `uxui_cli/frameworkdata/trust-catalog.json`. Existing consumer pins remain unchanged until an explicit `uxui update`.
+
 ## 4.0.0-alpha.4 — Frontend architecture (candidate)
 
 - Added ARC-001 to ARC-005: web-only, manual SHOULD guidance on ownership, dependency

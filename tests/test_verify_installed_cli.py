@@ -32,6 +32,7 @@ from uxui_cli.verify import run_verify
 ROOT = Path(__file__).resolve().parents[1]
 EXECUTE_BITS = 0o111
 EXECUTED_PREFIX = "EXECUTED-"
+PRESET_MANIFEST = "tokens/presets/clarity/manifest.json"  # same name as the root descriptor but for its case
 # Files an alpha.1 Runtime shipped or a pull request could plant; each one records that it ran.
 PLANTED = ("tools/verify.py", "tools/common.py", "tools/lint_consumer.py", "tools/install.py", "tools/sitecustomize.py",
            "sitecustomize.py", "usercustomize.py")
@@ -53,7 +54,11 @@ def _git(repo: Path, *args: str) -> None:
 def alpha1_consumer(tmp_path: Path) -> Path:
     """A sample web repo installed from a Release whose Runtime is today's data plus alpha.1-style scripts."""
     src = tmp_path / "release-src"
-    shutil.copytree(bundled_runtime_dir(), src, ignore=shutil.ignore_patterns(DESCRIPTOR_NAME))
+    shutil.copytree(bundled_runtime_dir(), src)
+    # Only the root descriptor goes (the fake Release writes its own). `shutil.ignore_patterns` matches names at every
+    # level, and case-insensitively on Windows: it dropped the preset's `manifest.json` too (verify: `MISSING_PATH`).
+    (src / DESCRIPTOR_NAME).unlink()
+    assert (src / PRESET_MANIFEST).read_bytes() == (bundled_runtime_dir() / PRESET_MANIFEST).read_bytes()
     for rel in PLANTED:
         (src / rel).parent.mkdir(parents=True, exist_ok=True)
         (src / rel).write_text(_planted_source(rel), encoding="utf-8", newline="\n")

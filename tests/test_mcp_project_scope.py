@@ -99,7 +99,7 @@ def test_mv08_page_size_is_declared_on_the_request_type(repo: Path) -> None:
     pages = _pages(lambda c: run_rules(RulesRequest(project=repo, page_size=10, cursor=c)))
     baseline = Path(__file__).resolve().parents[1] / "governance/rule-baseline.json"
     required = json.loads(baseline.read_text(encoding="utf-8"))["requiredIds"]
-    assert [len(p["rules"]) for p in pages] == [10] * 13 + [2]  # 127 retained plus five advisory ARC rules
+    assert [len(p["rules"]) for p in pages] == [10] * 13 + [3]  # 127 retained plus six advisory ARC rules
     assert [r["id"] for p in pages for r in p["rules"]] == required
 
 

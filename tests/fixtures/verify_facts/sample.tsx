@@ -23,4 +23,4 @@ export const Box = styled.div`
 `;
 export const Accent = css`--accent: #0a0;`;
 export const Obj = css({ fontSize: 12 });
-export type * from './types';
+export const broken = @@@;

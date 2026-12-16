@@ -104,7 +104,7 @@ def test_story_6_3_bare_number_in_style_is_pixels_as_react_reads_it(key: str, nu
 # --- AC 3 -----------------------------------------------------------------------------------------------------
 
 def test_story_6_3_unsupported_syntax_is_a_recovered_parse_error_with_facts_of_the_healthy_part() -> None:
-    source = _facts("export type * from './x';\n" + AC2_TSX)
+    source = _facts("export const broken = @@@;\n" + AC2_TSX)
     assert [d.line for d in source.diagnostics_of(RECOVERED_PARSE_ERROR)] == [1]
     assert ("declaration", "color", "#123456") in _view(source)
 

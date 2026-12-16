@@ -15,7 +15,7 @@ from .mcp_session import CALLS, URIS
 from .versions import code_version, mask_versions
 
 ROOT = Path(__file__).resolve().parents[2]
-ARC_IDS = tuple(f"ARC-{n:03d}" for n in range(1, 6))
+ARC_IDS = tuple(f"ARC-{n:03d}" for n in range(1, 7))
 OLD_COUNT = 127
 ARC_FILE = "core/frontend-architecture.md"
 OLD_TRIGGER = "- **Activate when:** Request to audit existing UI quality, accessibility, tokens, or UX consistency."
@@ -29,7 +29,7 @@ RULEBOOK_ROW = ("| [Frontend architecture](core/frontend-architecture.md) | Cấ
 
 
 def check_levels(historical: dict[str, str], rows: list[dict[str, Any]]) -> None:
-    """Retain every pre-7.1b ID and level, plus exactly five new advisory Rules."""
+    """Retain every pre-7.1b ID and level, plus the declared advisory ARC Rules."""
     assert not set(ARC_IDS).intersection(historical)
     assert len(rows) == len(historical) + len(ARC_IDS)
     assert {r["id"]: r["level"] for r in rows if r["id"] not in ARC_IDS} == historical
@@ -47,7 +47,7 @@ def previous_metadata(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def previous_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Only the five complete canonical additions in their published order."""
+    """Only the complete canonical ARC additions in their published order."""
     canonical = json.loads((ROOT / "rule-index.json").read_text(encoding="utf-8"))["rules"]
     additions = [r for r in canonical if r["id"] in ARC_IDS]
     assert tuple(r["id"] for r in additions) == ARC_IDS
@@ -93,11 +93,12 @@ def previous_audit(text: str) -> str:
     assert "frontend architecture" in trigger
     lines[lines.index(trigger)] = OLD_TRIGGER
     start, = [i for i, line in enumerate(lines) if line.startswith("4. For web UI in scope,")]
-    assert "ARC-001 through ARC-005" in lines[start] and ARC_FILE in lines[start]
-    assert lines[start + 1].startswith("5. Map actual route")
-    assert lines[start + 2].startswith("6. Label each observation")
-    assert lines[start + 3].startswith("7. Deliver a prioritized")
-    lines[start:start + 4] = ["4." + lines[start + 3][2:]]
+    assert "ARC-001 through ARC-006" in lines[start] and ARC_FILE in lines[start]
+    assert lines[start + 1].startswith("5. Visual Cross-Route Audit")
+    assert lines[start + 2].startswith("6. Map actual route")
+    assert lines[start + 3].startswith("7. Label each observation")
+    assert lines[start + 4].startswith("8. Deliver a prioritized")
+    lines[start:start + 5] = ["4." + lines[start + 4][2:]]
     return "\n".join(lines)
 
 

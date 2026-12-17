@@ -1,5 +1,8 @@
 # Upgrading an existing project from alpha.3 to alpha.4
 
+> **Historical guide (alpha.4 only).** For the published alpha.6, follow the
+> [installation and upgrade guide](upgrade.md) instead. Do not mix assets across releases.
+
 Two different things change: **the CLI** installed in a Python environment, then
 **the pinned Runtime** in each project you choose to update. Do not try the new
 Runtime with an older CLI. Never bypass a failed trust check.

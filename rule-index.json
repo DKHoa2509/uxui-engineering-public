@@ -830,7 +830,9 @@
       "requirement": "Button thực thi hành động, link điều hướng. Inline link trong văn bản mặc định gạch chân (chính sách nội bộ), hoặc dấu hiệu thị giác khác đáp ứng WCAG 1.4.1. Không ép gạch chân navigation/CTA dạng button nếu đã có dấu hiệu nhận diện. Nhãn động từ + đối tượng; ưu tiên một primary mỗi nhóm tác vụ, không cấm nhiều vùng độc lập. Focus/hover/active/disabled/loading có behavior rõ; loading chống submit trùng; disabled lý do nằm cạnh control, không phụ thuộc tooltip không focus được.",
       "title": "Button và link",
       "verify": "Keyboard, click, async lỗi/thành công; đo hit area; kiểm tra button type trong form.",
-      "wcag": []
+      "wcag": [
+        "1.4.1"
+      ]
     },
     {
       "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
@@ -848,7 +850,10 @@
       "requirement": "Input/Select/Textarea có accessible name và instruction; chọn native theo nhu cầu. Money, date, search là pattern riêng, có thể dùng chung primitive. Không tự ép định dạng khi gõ gây mất caret, hỗ trợ IME/paste. Select nhiều lựa chọn cân nhắc search nếu giúp tìm.",
       "title": "Field và lựa chọn",
       "verify": "Kiểm tra tiếng Việt IME, autocomplete, lỗi, required, read-only, disabled, keyboard và screen reader.",
-      "wcag": []
+      "wcag": [
+        "3.3.2",
+        "4.1.2"
+      ]
     },
     {
       "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
@@ -1298,7 +1303,9 @@
       "requirement": "Border trang trí khác border control và focus ring. Khi boundary cần để nhận diện input/control, dùng semantic control border đạt non-text contrast với nền liền kề. Disabled có ngoại lệ WCAG nhưng vẫn cần dễ hiểu.",
       "title": "Phân biệt border",
       "verify": "Chạy contrast matrix và kiểm tra control trên surface thực; không thay border control bằng divider.",
-      "wcag": []
+      "wcag": [
+        "1.4.11"
+      ]
     },
     {
       "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
@@ -1388,7 +1395,12 @@
       "requirement": "Label, required/instructions, input, helper/error liên kết; lỗi inline và summary có link tới field khi nhiều lỗi. Nêu cách sửa, không báo lỗi chỉ bằng màu. Giữ dữ liệu đúng đã nhập.",
       "title": "Anatomy và lỗi",
       "verify": "Test required, invalid, server error, keyboard và AT; lỗi summary đưa focus hợp lý.",
-      "wcag": []
+      "wcag": [
+        "1.4.1",
+        "3.3.1",
+        "3.3.2",
+        "3.3.3"
+      ]
     },
     {
       "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",

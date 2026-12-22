@@ -25,6 +25,7 @@
     {"path": "RULEBOOK.md"},
     {"path": "consumers/enterprise/src/index.html"},
     {"path": "consumers/marketing/src/index.html"},
+    {"path": "docs/upgrade.md"},
     {"path": "governance/rule-baseline.json"},
     {"path": "package.json"},
     {"path": "tokens/README.md"},

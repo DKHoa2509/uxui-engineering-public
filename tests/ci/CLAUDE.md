@@ -7,11 +7,12 @@ Story 1.9a (FR-17, FR-20, AD-18, AD-19; audit MV-13, TP-10, TP-11, TP-12). Test 
 | File | Concern |
 |---|---|
 | `workflows.py` | List `.github/workflows/*.yml` + `templates/ci/*.yml`; `uses_pins` (SHA + `# vX.Y.Z` comment per `uses:` line), `hardening_errors` (concurrency, `timeout-minutes`, `persist-credentials: false`), `run_input_expressions` (`${{ }}` of inputs, `github.event.*`, `github.head_ref`, `steps/needs.*.outputs` inside `run:`), job `needs` graph helpers. |
-| `consumer_lint.py` | Story 3.2 (TP-13, TP-10): `consumer_template_errors` — pins and hardening, a SHA-256 check of the wheel against `UXUI_WHEEL_SHA256` before `pip install` before `uxui verify --json`, no step running, `pip install -r`-ing or importing a path under `vendor/rulebook/`; TP-13: `pip install` only of a file under `$RUNNER_TEMP` (never the work tree); review H-7 (AD-2): `checkout_code_errors` — every `python` call `-I`/`-P` or run from a working directory under `runner.temp`, bare `pip`/`uxui` only from there. |
+| `consumer_lint.py` | Story 3.2 (TP-13, TP-10): `consumer_template_errors` — pins and hardening, a SHA-256 check of the wheel against `UXUI_WHEEL_SHA256` before `pip install` before `uxui verify --json`, no step running, installing from or importing a path under `vendor/rulebook/`; TP-12: `pip install` only hash-locked (`--require-hashes --only-binary :all: -r`) or `--no-deps --no-index`; TP-13: `pip install` only of a file under `$RUNNER_TEMP` (never the work tree); review H-7 (AD-2): `checkout_code_errors` — every `python` call `-I`/`-P` or run from a working directory under `runner.temp`, bare `pip`/`uxui` only from there. |
 | `consumer_template.py` | Story 1.9b: `run_template` runs the `run:` steps of the Consumer CI template in bash like Actions (job/step env, `GITHUB_ENV`, stop at the first failing step) with stub `gh` (copies one given file) and stub `python [-I|-P] -m pip` (logged, no install; `working-directory` is not simulated); no network. |
 
 Tests using it: `tests/test_ci_workflows.py` (pins, Dependabot, job hardening, pytest pin),
 `tests/test_release_workflow.py` (release input via env, SemVer first step, VERSION/tag check, SM-1 gate, clean build),
+`tests/test_dependency_locks.py` (audit 2026-12-22 items 78, 79: locks equal `pyproject.toml`, every workflow install hash-locked, SBOM),
 `tests/test_release_wheel.py` (Story 1.9b: wheel from the git export, `--wheel` checks, SHA256SUMS line),
 `tests/test_consumer_ci_template.py` (Story 1.9b: pinned version and SHA-256, check before `pip install`;
 Story 3.2: the lint and one failing mutation per guard).

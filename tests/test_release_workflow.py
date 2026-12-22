@@ -127,10 +127,36 @@ def test_tp11_sm1_gate_runs_on_this_commit_before_the_build(wf: dict) -> None:
     assert re.search(r'python -m tests\.ledger\.gate\s+--version="\$RELEASE_VERSION"\s+--pr-outcomes "\$RUNNER_TEMP/pr-outcomes\.json"'
                      r'\s+--history-parity-ids tests/history_parity_ids\.txt', gate)
     assert "sm1-gate" in upstream_jobs(jobs, "build")
-    # Build and upload a run artifact only: no publish job, tag or GitHub release.
-    assert set(jobs) == {"check-input", "sm1-gate", "build"}
+    # Build, upload a run artifact and sign its provenance: no publish job, tag or GitHub release.
+    assert set(jobs) == {"check-input", "sm1-gate", "build", "attest"}
     assert not re.search(r"\b(gh release|git tag|git push|twine|npm publish)\b", RELEASE_WORKFLOW.read_text(encoding="utf-8"))
     assert "continue-on-error" not in yaml.safe_dump(jobs["sm1-gate"])
+
+
+def test_audit81_the_wheel_of_the_uploaded_bundle_is_installed_and_run_before_the_upload(wf: dict) -> None:
+    steps = wf["jobs"]["build"]["steps"]
+    smoke = next(i for i, s in enumerate(steps) if "check_wheel.py smoke" in str(s.get("run", "")))
+    upload = next(i for i, s in enumerate(steps) if "upload-artifact" in str(s.get("uses", "")))
+    script = steps[smoke]["run"]
+    assert 'WHEEL="$(ls "$RUNNER_TEMP"/build-a/*.whl)"' in script and '--no-deps --no-index "$WHEEL"' in script
+    assert steps[upload]["with"]["path"].rstrip("/").endswith("/build-a"), "the smoke test covers the uploaded file"
+    assert smoke < upload
+
+
+def test_audit82_only_the_attest_job_may_write_and_it_runs_no_repository_code(wf: dict) -> None:
+    assert wf["permissions"] == {"contents": "read"}
+    jobs = wf["jobs"]
+    assert [n for n, j in jobs.items() if "permissions" in j] == ["attest"]
+    attest = jobs["attest"]
+    assert attest["permissions"] == {"id-token": "write", "attestations": "write"}
+    assert attest["needs"] == "build"
+    assert [str(s.get("uses", "")).split("@")[0] for s in attest["steps"]] == [
+        "actions/download-artifact", "", "actions/attest-build-provenance"]
+    assert run_text(attest).strip() == "sha256sum --check --strict SHA256SUMS.txt"
+    upload = next(s for s in jobs["build"]["steps"] if "upload-artifact" in str(s.get("uses", "")))
+    download = attest["steps"][0]["with"]
+    assert download["name"] == upload["with"]["name"]
+    assert attest["steps"][2]["with"]["subject-path"] == f"{download['path']}/*", "every file of the bundle"
 
 
 def test_tp11_rehearsal_at_alpha_1_passes_no_milestone_and_release_version_passes_r1_only() -> None:

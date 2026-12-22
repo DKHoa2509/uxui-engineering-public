@@ -13,9 +13,11 @@ BETA_SKILL_SPECS: list[dict] = [
         "steps": [
             "Load context (`uxui context --task tokens --json`) and inspect `vendor/rulebook/tokens/README.md`, `vendor/rulebook/tokens/modes.json`, and `vendor/rulebook/tokens/coverage-contract.json`.",
             "Propose token RFC documenting semantic role, layer compliance (no primitive leak), contrast pairs, and compatibility impact (SemVer).",
-            "Apply authorized changes to JSON source tokens only, run token build and full contrast verification, and verify zero generated drift.",
+            "In a consumer repo: map the repo's own tokens to Framework roles in the Token bridge (`governance/token-bridge.json`, format in `vendor/rulebook/governance/token-bridge.md`), run `uxui doctor --json` for `tokenBridgeDigest`, and leave `approvedDigest` to a reviewer who is not the owner. A new brand, theme or role is a request to the Framework maintainers.",
+            "In the Framework source repository only: change the JSON source tokens, run the token build and the full contrast verification, and verify zero generated drift.",
+            "Finish with `uxui verify --scope full --json`; a repo that uses a Token bridge gets `NO_NEW_ISSUES` at best, never `PASS`.",
         ],
-        "write_scope": "Authorized token source files (or local brand overrides) only; never edit generated `vendor/rulebook/tokens/tokens.css` directly.",
+        "write_scope": "Consumer repo: the Token bridge and the app's own token files, when authorized; never any file under `vendor/rulebook/`. Framework source repository: the JSON token sources only, never generated CSS.",
         "pos_ex": "\"Add a semantic accent token for AI draft cards and verify contrast across light/dark.\"",
         "neg_ex": "\"Build a modal dialog using existing tokens.\" (Use `uxui-component`.)",
     },
@@ -116,7 +118,7 @@ BETA_SKILL_SPECS: list[dict] = [
         "triggers": "Explicit request to upgrade rulebook versions, migrate legacy CSS/tokens, or modernize legacy UI.",
         "non_triggers": "Greenfield UI features or read-only audits.",
         "steps": [
-            "Run `uxui status --json` and dry-run migration preview (`uxui update --to <ver> --dry-run --json` or `uxui init --dry-run --json`).",
+            "Run `uxui status --json`, then preview: `uxui update --to <version> --artifact <consumer-zip> --sha256 <hash> --dry-run --json` for an installed repo, or `uxui init --dry-run --json` for a new one. Take the hash from the verified `SHA256SUMS.txt` of the intended release, never from the ZIP you are about to install.",
             "Inventory legacy tokens, exceptions, custom brands, and active routes; preserve `vendor/rulebook/tokens/tokens.css` compatibility paths.",
             "Apply migration only after explicit authorization; verify zero broken imports, run `uxui verify --scope full --json`, and confirm rollback readiness.",
         ],

@@ -1,0 +1,13 @@
+# Review by the repository owner for every change. The rules below the first line repeat the paths where a change can
+# reach users of a release, so they stay owned if the default is ever narrowed. The last matching line wins.
+# CODEOWNERS only requests a review; a branch ruleset on `main` must require it.
+*                          @DKHoa2509
+/.github/                  @DKHoa2509
+/uxui_cli/                 @DKHoa2509
+/tools/                    @DKHoa2509
+/templates/ci/             @DKHoa2509
+/adapters/                 @DKHoa2509
+/skills/                   @DKHoa2509
+/workflows/                @DKHoa2509
+/pyproject.toml            @DKHoa2509
+/SECURITY.md               @DKHoa2509

@@ -9,6 +9,11 @@ name: UXUI Consumer Verification (Pinned)
 # Then add the repository secret UXUI_FRAMEWORK_READ_TOKEN: a fine-grained token with read-only access to the
 # Contents of that repository only. A missing or placeholder value, a wrong file or a hash mismatch stops the
 # job before anything is installed.
+# Dependencies: the checked wheel carries the exact versions and SHA-256 values of every package it needs; pip
+# refuses any other file. A release whose wheel has no such list (4.0.0-alpha.7 and older) stops the job.
+# Provenance, once per release, before you pin its hash: `gh attestation verify <wheel> --repo <owner/name>` shows
+# that the release workflow of the Framework repository built the file (releases after 4.0.0-alpha.7). The job does
+# not repeat it: the pinned SHA-256 already names that one file.
 # Trust root: the verifier code and its Trust catalog come only from that checked wheel. Nothing the repository
 # holds (vendor/rulebook, MANIFEST.json, .uxui/lock.json, design.config.json pins) can make a changed Runtime
 # trusted: `uxui verify` answers BLOCKED / UNTRUSTED_RUNTIME. A pull request runs the workflow file of its own
@@ -88,13 +93,23 @@ jobs:
             echo "SHA-256 of $UXUI_WHEEL_FILE is $ACTUAL, pinned $UXUI_WHEEL_SHA256: not installing" >&2
             exit 1
           fi
+      - name: Read the locked dependencies out of the checked wheel
+        shell: bash
+        run: |
+          if ! python -I -c 'import sys, zipfile; sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]))' \
+            "$RUNNER_TEMP/uxui-wheel/$UXUI_WHEEL_FILE" uxui_cli/frameworkdata/runtime-requirements.txt > "$RUNNER_TEMP/uxui-requirements.txt"; then
+            echo "$UXUI_WHEEL_FILE lists no locked dependencies (4.0.0-alpha.7 and older): not installing; pin a newer release" >&2
+            exit 1
+          fi
       # pip and uxui never run with the checkout as working directory, and Python runs isolated (`-I`: no current
       # directory on sys.path, no PYTHON* variables), so a file the checked repository adds (pip.py, sitecustomize.py,
       # a uxui_cli/ directory ...) is never imported in place of the installed code (AD-2).
       - name: Install the checked wheel
         shell: bash
         working-directory: ${{ runner.temp }}
-        run: python -I -m pip install "$RUNNER_TEMP/uxui-wheel/$UXUI_WHEEL_FILE"
+        run: |
+          python -I -m pip install --require-hashes --only-binary :all: -r "$RUNNER_TEMP/uxui-requirements.txt"
+          python -I -m pip install --no-deps --no-index "$RUNNER_TEMP/uxui-wheel/$UXUI_WHEEL_FILE"
       # The engine is the CLI installed from the checked wheel; the repository's Runtime copy is read as data only.
       - name: Verify the repository with the installed uxui CLI
         shell: bash

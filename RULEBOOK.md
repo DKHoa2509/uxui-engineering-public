@@ -8,7 +8,7 @@
 
 1. Điền design.config.json theo [DESIGN.md](DESIGN.md) theo sản phẩm; chọn một hoặc nhiều profile, chỉ định owner, thiết bị, density, scope accessibility, KPI và budget.
 2. Đọc Core và profile/pattern liên quan; kiểm tra contract component, source data, failure paths trước khi thiết kế. Dùng [templates](templates/README.md) cho feature mới.
-3. Thay brand/theme qua [tokens](tokens/README.md), chạy build/verify; không sửa generated CSS.
+3. Repo ứng dụng dùng [tokens](tokens/README.md) có sẵn hoặc ánh xạ token riêng qua [Token bridge](governance/token-bridge.md); không sửa `vendor/rulebook/`. Thêm hay đổi brand/theme của Framework chỉ làm trong repo nguồn của Framework: sửa JSON, chạy build/verify, không sửa generated CSS.
 4. Triển khai, test và lưu bằng chứng theo [PR](testing/pr-checklist.md), [release](testing/release-checklist.md), [accessibility](testing/accessibility-checklist.md). Chạy package + consumer verifier; repo ứng dụng vẫn phải có E2E, security và accessibility evidence riêng.
 5. Nếu xung đột dùng [exceptions](governance/exceptions.md), không tự làm yếu Core MUST.
 

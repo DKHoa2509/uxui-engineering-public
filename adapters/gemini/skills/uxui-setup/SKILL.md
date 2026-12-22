@@ -27,7 +27,7 @@ metadata:
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
 1. Run `uxui status --json` and `uxui init --dry-run --json` to inspect detected stack, profiles, and planned managed files without writing.
-2. Present detected platform, profile, tier, hosts, and config diff to the user; flag any ambiguity (e.g., mixed marketing + ERP routes or unsupported JSX/TSX stack).
+2. Present detected platform, profile, tier, hosts, and config diff to the user; flag any ambiguity (e.g., mixed marketing + ERP routes or a UI stack no static adapter reads, such as Vue, Svelte or native).
 3. Only after explicit user authorization, run `uxui init --apply` (with explicit `--agents`, `--profile`, `--tier`).
 4. Verify clean setup with `uxui doctor --json` and `uxui verify --scope full --json`.
 

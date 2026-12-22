@@ -27,7 +27,7 @@ metadata:
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`)
 1. Run `uxui skills list --json` and `uxui status --json` to inspect installed capabilities and active project pin.
 2. Summarize relevant skills grouped by task (Discovery/Design, Build/Fix, Review/Audit/Verify, Specialized Domains).
-3. Clearly state supported vs unsupported adapters (`css-html` supported; JSX/TSX/Vue/Native require explicit external adapters).
+3. Clearly state what static verify reads: HTML and CSS (`css-html`), JSX/TSX/JS (`jsx`; a file with a dynamic class or style expression or a syntax error is `PARTIAL`). Vue, Svelte, Astro and MDX files are `UNSUPPORTED`, native code is not read: report both as not checked.
 
 ## Write Scope & Approval Policy
 - Read-only. Zero filesystem writes.

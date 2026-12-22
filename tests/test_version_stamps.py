@@ -22,7 +22,8 @@ from uxui_cli.kernel import VERSION, Level, ReasonCode, Status, pep440_version
 STAMPER = "tools/stamp_version.py"
 # AC list of hand-written files the stamp generator owns (tokens/README.md line 1 was `v3 RC`).
 AC_STAMPED = {"package.json", "RELEASE.md", "RULEBOOK.md", "tokens/README.md", "governance/rule-baseline.json",
-              "tokens/coverage-contract.json", "consumers/enterprise/src/index.html", "consumers/marketing/src/index.html"}
+              "tokens/coverage-contract.json", "consumers/enterprise/src/index.html", "consumers/marketing/src/index.html",
+              "docs/upgrade.md"}
 AC_GENERATED = {"rule-index.json", "tokens/tokens.bundle.json", "skills/*/SKILL.md"}
 NEW_VERSION = "4.0.0-alpha.9"
 needs_git = pytest.mark.skipif(not is_git_checkout(), reason="needs a git checkout of the Framework")

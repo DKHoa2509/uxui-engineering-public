@@ -18,6 +18,8 @@ DTCG 2025.10 Format/Color **supported subset**, not full DTCG/Resolver certifica
 }
 ```
 
+A repo that keeps its own tokens maps them to these roles in a [Token bridge](../governance/token-bridge.md). A new brand, theme or role is a change to these JSON sources in the Framework source repository; an installed `vendor/rulebook/` copy is never edited.
+
 ## Export to Tailwind and TypeScript (`uxui tokens export`)
 
 `uxui tokens export --format tailwind-v3|tailwind-v4|ts [--preset <name>] --out <dir> [--dry-run|--apply] --json` writes the semantic tokens of the pinned Runtime (defaulting `--preset` to `modes.preset` in `design.config.json`, else `default`) into the app: `tailwind-preset.cjs` (Tailwind 3 preset, `presets: [require("./<dir>/tailwind-preset.cjs")]`), `tailwind-theme.css` (Tailwind 4 `@theme inline` block, imported after `@import "tailwindcss";`) or `tokens.ts` (typed constants). Theme values are the `--ds-semantic-*` variables, so keep importing `tokens.css` (plus `presets/<name>/preset.css` when using a visual preset). Without `--apply` nothing is written. The files are managed by the command (Ownership manifest source `tokens-export`; the Lock records each format and path): do not edit them; re-run `uxui tokens export --apply` (no flags: every recorded format) after `uxui update`. A hand-edited export stops the command (exit 4, `MODIFIED_MANAGED_FILE`); `--out` outside the project, in `vendor/rulebook/` or in `.uxui/` is `PATH_BOUNDARY_DENIED` (exit 2).
@@ -30,4 +32,4 @@ ctx.fillStyle = tokenValue("color.text.primary", "default/dark/comfortable");
 const emailLink = { color: SEMANTIC_TOKENS["color.text.link"] };
 ```
 
-Run `python tools/build_tokens.py` and `python tools/verify.py --mode package`; build index separately. Do not edit generated output by hand. CSS structural breakpoints are not runtime custom properties; use build-time/layout rules and documented structural exceptions. Deprecated tokens remain until reviewed migration. See [migration](migration.md) and [Rulebook](../RULEBOOK.md).
+Framework source repository only: run `python tools/build_tokens.py` and `python tools/verify.py --mode package`; build index separately. Do not edit generated output by hand. CSS structural breakpoints are not runtime custom properties; use build-time/layout rules and documented structural exceptions. Deprecated tokens remain until reviewed migration. See [migration](migration.md) and [Rulebook](../RULEBOOK.md).

@@ -26,6 +26,7 @@ from uxui_cli.hosts import LAUNCHER_EXECUTABLES
 
 from .distribution import iter_repo_files, populate_distribution
 from .payload import build_runtime_tree
+from .sbom import build_sbom, read_runtime_requirements
 from .wheel import check_wheel_name, require_wheel_from_tree
 
 # Fixed ZIP entry timestamp so two builds of the same tree are byte-identical (D-01).
@@ -59,32 +60,6 @@ def zip_deterministic(tree_root: Path, out_zip: Path, *, prefix: str, executable
     with zipfile.ZipFile(out, "r") as zf:
         require(zf.testzip() is None, f"ZIP integrity check failed: {out}")
     return sha256_file(out)
-
-
-def build_sbom(version: str) -> dict[str, Any]:
-    """Minimal deterministic CycloneDX 1.5 SBOM of pinned runtime dependencies."""
-    return {
-        "bomFormat": "CycloneDX",
-        "specVersion": "1.5",
-        "version": 1,
-        "metadata": {
-            "component": {
-                "type": "application",
-                "name": PRODUCT_NAME,
-                "version": version,
-            }
-        },
-        "components": [
-            {"type": "library", "name": "tinycss2", "version": "1.5.1", "purl": "pkg:pypi/tinycss2@1.5.1"},
-            {"type": "library", "name": "tree-sitter", "version": "0.27.0", "purl": "pkg:pypi/tree-sitter@0.27.0"},
-            {"type": "library", "name": "tree-sitter-typescript", "version": "0.23.2",
-             "purl": "pkg:pypi/tree-sitter-typescript@0.23.2"},
-            {"type": "library", "name": "jsonschema", "version": "4.26.0", "purl": "pkg:pypi/jsonschema@4.26.0"},
-            {"type": "library", "name": "markdown-it-py", "version": "4.2.0", "purl": "pkg:pypi/markdown-it-py@4.2.0"},
-            {"type": "library", "name": "defusedxml", "version": "0.7.1", "purl": "pkg:pypi/defusedxml@0.7.1"},
-            {"type": "library", "name": "pyyaml", "version": "6.0.2", "purl": "pkg:pypi/pyyaml@6.0.2"},
-        ],
-    }
 
 
 def check_release_version(version: str, *, declared: str = VERSION) -> None:
@@ -162,7 +137,7 @@ def build_release_bundle(
             artifacts[wheel_out.name] = {"kind": "wheel", "sha256": sha256_file(wheel_out), "bytes": wheel_out.stat().st_size}
 
         sbom_path = out / f"{PRODUCT_NAME}-{version}-sbom.cdx.json"
-        write_json(sbom_path, build_sbom(version))
+        write_json(sbom_path, build_sbom(version, read_runtime_requirements(source_root)))
         artifacts[sbom_path.name] = {"kind": "sbom", "sha256": sha256_file(sbom_path), "bytes": sbom_path.stat().st_size}
 
         manifest = {

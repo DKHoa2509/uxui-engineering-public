@@ -20,6 +20,10 @@ name: UXUI Protected Release Build
 #   wheel, so the SHA256SUMS diff covers the wheel too. A rehearsal is a workflow_dispatch run at the current
 #   VERSION: it uploads the bundle as a run artifact. This workflow publishes nothing: no publish job, no tag,
 #   no GitHub release, no package upload.
+# - The build job then installs the wheel of the bundle into a clean venv and runs it (tools/check_wheel.py smoke).
+# - attest: signed build provenance for every file of the bundle (`gh attestation verify`); the only job with write
+#   permissions, limited to signing.
+# - Dependencies come only from the hash-locked files of tools/lock_dependencies.py (`--require-hashes`), as in verify.yml.
 # Every action is pinned to the commit of a release tag (tag in the trailing comment; Dependabot bumps it).
 
 on:
@@ -65,8 +69,8 @@ jobs:
           python-version: "3.13"
       - name: Input and tag equal VERSION of this commit
         run: |
-          python -m pip install tinycss2==1.5.1 tree-sitter==0.27.0 tree-sitter-typescript==0.23.2 jsonschema==4.26.0 markdown-it-py==4.2.0 defusedxml==0.7.1 pyyaml==6.0.2
-          python -m pip install --no-deps -e .
+          python -m pip install --require-hashes --only-binary :all: -r tools/locks/ci.txt
+          python -m pip install --no-deps --no-build-isolation -e .
           python tools/check_release_input.py --version="$RELEASE_VERSION" --ref-type="$GITHUB_REF_TYPE" --ref-name="$GITHUB_REF_NAME"
       # Story 2.10b (AD-4): the Trust catalog of this commit lists the Runtime digest this commit builds for the version.
       - name: Trust catalog lists the Runtime of this release
@@ -85,8 +89,8 @@ jobs:
           python-version: "3.13"
       - name: Install locked dependencies & uxui CLI
         run: |
-          python -m pip install tinycss2==1.5.1 tree-sitter==0.27.0 tree-sitter-typescript==0.23.2 jsonschema==4.26.0 markdown-it-py==4.2.0 defusedxml==0.7.1 pyyaml==6.0.2 pytest==9.2.0
-          python -m pip install --no-deps -e .
+          python -m pip install --require-hashes --only-binary :all: -r tools/locks/ci.txt
+          python -m pip install --no-deps --no-build-isolation -e .
       - name: Verify canonical package, skills and run every public test (outcomes recorded for the gate)
         env:
           UXUI_LEDGER_OUTCOMES: ${{ runner.temp }}/pr-outcomes.json
@@ -116,8 +120,8 @@ jobs:
           python-version: "3.13"
       - name: Install pinned build tools, locked dependencies & uxui CLI
         run: |
-          python -m pip install build==1.2.2 setuptools==80.9.0 tinycss2==1.5.1 tree-sitter==0.27.0 tree-sitter-typescript==0.23.2 jsonschema==4.26.0 markdown-it-py==4.2.0 defusedxml==0.7.1 pyyaml==6.0.2
-          python -m pip install --no-deps -e .
+          python -m pip install --require-hashes --only-binary :all: -r tools/locks/ci.txt
+          python -m pip install --no-deps --no-build-isolation -e .
       - name: Checkout is clean (no tracked edit, no untracked file that is not ignored)
         run: |
           git status --porcelain --untracked-files=all > "$RUNNER_TEMP/git-status.txt"
@@ -130,8 +134,42 @@ jobs:
           uxui release build --version="$RELEASE_VERSION" --wheel "$WHEEL_B" --out "$RUNNER_TEMP/build-b" --json
           diff -u "$RUNNER_TEMP/build-a/SHA256SUMS.txt" "$RUNNER_TEMP/build-b/SHA256SUMS.txt"
           grep -E '^[0-9a-f]{64}  uxui_engineering-[^ ]+-py3-none-any\.whl$' "$RUNNER_TEMP/build-a/SHA256SUMS.txt"
+      # The wheel in build-a is the file the next step uploads: install that file, not another build of it. Its contents
+      # were compared with the commit by `uxui release build --wheel`; this step shows that it installs and runs.
+      - name: Install the wheel of the bundle into a clean venv and run it
+        run: |
+          WHEEL="$(ls "$RUNNER_TEMP"/build-a/*.whl)"
+          python -m venv "$RUNNER_TEMP/wheel-venv"
+          "$RUNNER_TEMP/wheel-venv/bin/python" -m pip install --require-hashes --only-binary :all: -r uxui_cli/frameworkdata/runtime-requirements.txt
+          "$RUNNER_TEMP/wheel-venv/bin/python" -m pip install --no-deps --no-index "$WHEEL"
+          "$RUNNER_TEMP/wheel-venv/bin/python" -m pip check
+          python tools/check_wheel.py smoke --venv "$RUNNER_TEMP/wheel-venv"
+          cd "$RUNNER_TEMP/build-a" && sha256sum --check --strict SHA256SUMS.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: uxui-release-${{ github.sha }}
           path: ${{ runner.temp }}/build-a/
           if-no-files-found: error
+
+  # Signed build provenance: which workflow, commit and repository produced each file (SHA256SUMS.txt alone only shows
+  # that a download is intact). The only job with write permissions, so it runs no code of this repository and installs
+  # nothing: it takes the files `build` uploaded, checks them and signs their digests. Attesting is not publishing:
+  # the files stay a run artifact until a maintainer releases them.
+  attest:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write # OIDC identity for the short-lived signing certificate
+      attestations: write # store the attestation with this repository
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: uxui-release-${{ github.sha }}
+          path: bundle
+      - name: Downloaded files are the ones SHA256SUMS.txt lists
+        working-directory: bundle
+        run: sha256sum --check --strict SHA256SUMS.txt
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: bundle/*

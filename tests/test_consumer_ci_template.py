@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import re
 import shutil
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -26,6 +27,9 @@ OTHER_VERSION_WHEEL = f"uxui_engineering-{pep440_version('4.0.0-alpha.1')}-py3-n
 SHA256_RE = re.compile(r"\b[0-9a-f]{64}\b")
 PIN_STEP = "Pinned Framework version, wheel SHA-256 and repository are filled in"
 CHECK_STEP = "Wheel is the pinned file and its SHA-256 equals the pinned value"
+LOCK_STEP = "Read the locked dependencies out of the checked wheel"
+LOCK_IN_WHEEL = "uxui_cli/frameworkdata/runtime-requirements.txt"
+LOCK_TEXT = f"demo==1.0 --hash=sha256:{'c' * 64}\n"
 DOWNLOAD_STEP = "Download the wheel asset of the pinned release (read-only token)"
 
 
@@ -38,7 +42,8 @@ def wf() -> dict:
 def wheel(tmp_path: Path) -> Path:
     path = tmp_path / "asset" / WHEEL_NAME
     path.parent.mkdir()
-    path.write_bytes(b"PK\x05\x06" + b"\0" * 18)  # an empty ZIP: a stand-in wheel, never installed
+    with zipfile.ZipFile(path, "w") as zf:  # a stand-in wheel, never installed
+        zf.writestr(LOCK_IN_WHEEL, LOCK_TEXT)
     return path
 
 
@@ -64,8 +69,21 @@ def test_story_1_9b_right_hash_reaches_the_install_of_that_file(wf: dict, wheel:
     assert run.steps_run[-1] == INSTALL_STEP
     # The template joins `$RUNNER_TEMP` (a native path) and `/uxui-wheel` with a slash, as bash does on every runner.
     wheel_dir = f"{tmp_path / 'job' / 'runner-temp'}/uxui-wheel"
-    assert run.pip_calls == [f"-I -m pip install {wheel_dir}/{WHEEL_NAME}"]  # isolated: no checkout file on sys.path (review H-7)
+    lock = f"{tmp_path / 'job' / 'runner-temp'}/uxui-requirements.txt"
+    assert run.pip_calls == [  # isolated: no checkout file on sys.path (review H-7); hash-locked (TP-12)
+        f"-I -m pip install --require-hashes --only-binary :all: -r {lock}",
+        f"-I -m pip install --no-deps --no-index {wheel_dir}/{WHEEL_NAME}",
+    ]
+    assert Path(lock).read_text(encoding="utf-8") == LOCK_TEXT
     assert run.gh_calls == [f"release download v{PINNED_VERSION} --repo {REPO} --pattern {WHEEL_NAME} --dir {wheel_dir}"]
+
+
+def test_tp12_wheel_without_locked_dependencies_stops_before_any_install(wf: dict, wheel: Path, tmp_path: Path) -> None:
+    with zipfile.ZipFile(wheel, "w") as zf:
+        zf.writestr("uxui_cli/__init__.py", "")
+    run = run_template(wf, tmp_path / "job", env=_pins(_sha(wheel)), asset=wheel, asset_name=WHEEL_NAME)
+    assert run.failed_step == LOCK_STEP and "lists no locked dependencies" in run.stderr
+    assert run.pip_calls == []
 
 
 VALID_SHA = "a" * 64
@@ -141,7 +159,9 @@ CHECKOUT_PIN = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0
 NEUTRAL_DIR = "        working-directory: ${{ runner.temp }}\n"
 VERIFY_RUN = "        run: uxui verify --project \"$GITHUB_WORKSPACE\" --json\n"
 VERIFY_STEP = "      - name: Verify the repository with the installed uxui CLI\n        shell: bash\n" + NEUTRAL_DIR + VERIFY_RUN
-INSTALL_RUN = "        run: python -I -m pip install \"$RUNNER_TEMP/uxui-wheel/$UXUI_WHEEL_FILE\"\n"
+LOCKED_LINE = "          python -I -m pip install --require-hashes --only-binary :all: -r \"$RUNNER_TEMP/uxui-requirements.txt\"\n"
+WHEEL_INSTALL_RUN = 'python -I -m pip install --no-deps --no-index "$RUNNER_TEMP/uxui-wheel/$UXUI_WHEEL_FILE"'
+INSTALL_RUN = "        run: |\n" + LOCKED_LINE + "          " + WHEEL_INSTALL_RUN + "\n"
 LINT_MUTATIONS = {
     "vendor-script": (VERIFY_RUN, "        run: python vendor/rulebook/tools/verify.py --mode consumer --root .\n"),
     "vendor-requirements": (VERIFY_STEP, "      - run: python -m pip install -r vendor/rulebook/tools/requirements.txt\n" + VERIFY_STEP),
@@ -156,14 +176,19 @@ LINT_MUTATIONS = {
     # Review H-7 (AD-2): a `pip.py`, `sitecustomize.py` or `uxui_cli/` the checked PR adds is never imported.
     "pip-from-checkout": (NEUTRAL_DIR + INSTALL_RUN, INSTALL_RUN.replace("python -I -m", "python -m")),
     "uxui-from-checkout": (NEUTRAL_DIR + VERIFY_RUN, VERIFY_RUN),
-    "python-not-isolated": ("python -I -c", "python -c"),
+    "python-not-isolated": ("python -I -c 'import hashlib", "python -c 'import hashlib"),
+    # TP-12: pip never picks a version or a file by itself.
+    "lock-without-hashes": ("--require-hashes ", ""),
+    "lock-from-checkout": ("-r \"$RUNNER_TEMP/uxui-requirements.txt\"", "-r requirements.txt"),
+    "source-builds-allowed": ("--only-binary :all: ", ""),
+    "wheel-resolves-dependencies": ("--no-deps --no-index ", ""),
+    "wheel-may-use-the-index": ("--no-deps --no-index ", "--no-deps "),
 }
 # TP-13: the CLI (verifier code and its Trust catalog) never comes from the pull request's own work tree.
-WHEEL_INSTALL_RUN = 'run: python -I -m pip install "$RUNNER_TEMP/uxui-wheel/$UXUI_WHEEL_FILE"'
 WORK_TREE_INSTALLS = {
     "wheel-and-work-tree": WHEEL_INSTALL_RUN + " .",
-    "editable": "run: python -I -m pip install -e .",
-    "repo-path": "run: python -I -m pip install ./dist/uxui_engineering.whl",
+    "editable": "python -I -m pip install -e .",
+    "repo-path": "python -I -m pip install ./dist/uxui_engineering.whl",
 }
 
 

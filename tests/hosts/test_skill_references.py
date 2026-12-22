@@ -6,6 +6,8 @@ table walked from the `cli` parser goes to the `hosts` command check; `uxui verf
 """
 from __future__ import annotations
 
+import re
+import shlex
 from pathlib import Path
 
 import pytest
@@ -13,11 +15,14 @@ import pytest
 from tests.architecture import TEMP_EDGES, collect_edges
 from tests.hosts import cli_command_table, install_every_host, installed_skill_texts, rule_ids, tree_paths
 from uxui_cli import hosts
+from uxui_cli.cli import build_parser
 
 ROOT = Path(__file__).resolve().parents[2]
 VENDOR_PATTERNS = "vendor/rulebook/patterns/"
 # Packages the Skill check must never reach (AD-1: `hosts` sits below `cli` and `lifecycle`).
 FORBIDDEN_FROM_SKILL_CHECK = ("uxui_cli/cli/", "uxui_cli/main.py", "uxui_cli/lifecycle/")
+# A code span that is a whole command line (with a flag), so an agent runs it as written.
+COMMAND_SPAN_RE = re.compile(r"`(uxui [^`\n]*--[^`\n]*)`")
 SKILL_CHECK_SOURCES = ("uxui_cli/hosts/", "tools/validate_skills.py")
 
 
@@ -86,6 +91,43 @@ def test_story_8_10_sa20_command_check_ignores_values_skill_names_and_css_proper
     step = ("Run `uxui update --to <ver> --dry-run --json`, `uxui skills list --json`; use `uxui-banner`, "
             "`uxui_context` and `--ds-semantic-*` tokens.")
     assert hosts.skill_command_errors(_fixture_skill(step), cli_command_table()) == []
+
+
+def _unparsable_commands(texts: dict[str, str]) -> list[str]:
+    """Command lines of the Skills the real CLI parser refuses (a required option is missing, a choice is wrong)."""
+    errors = []
+    for name, text in texts.items():
+        for command in COMMAND_SPAN_RE.findall(text):
+            try:
+                build_parser().parse_args(shlex.split(command)[1:])
+            except SystemExit:
+                errors.append(f"{name}: {command}")
+    return errors
+
+
+def test_audit84_every_command_line_in_the_skills_is_complete() -> None:
+    assert COMMAND_SPAN_RE.findall(_canonical()["uxui-migrate"]), "the update preview is checked"
+    assert _unparsable_commands(_canonical()) == []
+
+
+def test_audit84_a_command_line_without_a_required_option_is_found() -> None:
+    step = "Run `uxui update --to <ver> --dry-run --json`; `uxui update` alone is only a name."
+    assert _unparsable_commands(_fixture_skill(step)) == ["uxui-fixture: uxui update --to <ver> --dry-run --json"]
+
+
+def test_audit85_skills_name_the_stacks_static_verify_reads() -> None:
+    texts = _canonical()
+    assert "`jsx`" in texts["uxui-help"] and "JSX/TSX/Vue" not in texts["uxui-help"]
+    assert "unsupported JSX/TSX" not in texts["uxui-setup"]
+    for rel in ("adapters/README.md", "docs/compatibility.md"):
+        for line in (ROOT / rel).read_text(encoding="utf-8").splitlines():
+            assert not ("UNSUPPORTED" in line and re.search(r"JSX/TSX\s*[,/]\s*Vue", line)), (rel, line)
+
+
+def test_audit86_tokens_skill_gives_a_consumer_repo_a_path_outside_vendor() -> None:
+    text = _canonical()["uxui-tokens"]
+    assert "`governance/token-bridge.json`" in text and "never any file under `vendor/rulebook/`" in text
+    assert "In the Framework source repository only: change the JSON source tokens" in text
 
 
 def test_story_8_10_sa20_command_table_comes_from_the_cli_parser() -> None:

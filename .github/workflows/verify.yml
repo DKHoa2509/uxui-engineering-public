@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       os:
-        # A manual run may limit the OS matrix (e.g. iterate on a Windows fix without paying for macOS and Linux).
-        # `all` (default) keeps the full matrix. The Linux-only jobs always run (they are cheap and gate every PR).
+        # A manual run may limit the OS matrix (e.g. iterate on a Windows fix without waiting for macOS and Linux).
+        # `all` (default) keeps the full matrix. The Linux-only jobs always run.
         description: "OS matrix of the verify and wheel-install jobs"
         type: choice
         default: all
@@ -34,12 +34,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Pull requests run Linux only to save Actions minutes on the Free plan
-        # (Windows bills x2, macOS x10). Push to main and manual runs cover all three OS (a manual run's `os` input may limit it).
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || (github.event_name == 'workflow_dispatch' && inputs.os != 'all' && format('["{0}-latest"]', inputs.os)) || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
+        # Every event covers all three OS: standard runners are free for this public repository. Only a manual run's
+        # `os` input may limit it. Windows takes about an hour; the Linux result is there first.
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.os != 'all' && format('["{0}-latest"]', inputs.os) || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
         python-version: ["3.11", "3.13"]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ matrix.os == 'windows-latest' && 90 || 30 }}
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 90 || 45 }}
     env:
       PYTHONUTF8: "1"
     steps:
@@ -55,7 +55,7 @@ jobs:
           python -m pip install --no-deps -e .
       # Story 1.3 (FR-38, AD-15): rerun every generator of tools/generated-files.json in fixed order,
       # then fail on `git diff --exit-code`, new untracked files or missing markers; prints each drifted file.
-      # A step of this job (not its own job) so pull requests pay no extra runner setup.
+      # A step of this job (not its own job) so it needs no extra runner setup.
       - name: generated-drift (regenerate and compare with git)
         run: python tools/check_generated_drift.py
       # Story 1.6a (AD-3): build uxui_cli/_data (untracked) before Verify gói and tests, then check that
@@ -90,7 +90,7 @@ jobs:
   # Story 1.4 (FR-38, AD-25): PR gate for the browser suite (tools/browser_smoke.py) and the negative
   # regression suite (tools/mutation_tests.py). The expected cases come only from tools/regression-cases.json;
   # tools/run_suite.py fails on any NOT_RUN or FAIL case and when the cases run differ from the cases declared.
-  # No flag, env or continue-on-error skips a case. Linux and one Python only (Free plan Actions minutes).
+  # No flag, env or continue-on-error skips a case. Linux and one Python only: the cases test CSS in one pinned Chromium.
   browser-and-negative:
     # Pinned: ubuntu-latest moved to Ubuntu 26.04, where Playwright 1.57 refuses to install
     # chromium-headless-shell ("does not support ... ubuntu26.04-x64"). Revisit when Playwright is bumped.
@@ -144,12 +144,12 @@ jobs:
   # Story 1.7 (FR-19, AD-3; audit TP-01): build the wheel after the payload generator, check its contents,
   # install it into a clean venv and run `verify --package`, `init --dry-run`, `skills list` from a temporary
   # directory with no PYTHONPATH (tools/check_wheel.py), then again with `_data/runtime` removed (exit 3).
-  # Same OS policy as `verify`: pull requests run Linux only; push to main and manual runs cover all three OS.
+  # Same OS policy as `verify`: all three OS on every event.
   wheel-install:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || (github.event_name == 'workflow_dispatch' && inputs.os != 'all' && format('["{0}-latest"]', inputs.os)) || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.os != 'all' && format('["{0}-latest"]', inputs.os) || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
         python-version: ["3.11", "3.13"]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20

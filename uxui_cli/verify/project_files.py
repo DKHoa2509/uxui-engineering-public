@@ -28,7 +28,8 @@ def _walk(root: Path) -> list[str]:
     for folder, dirs, files in os.walk(root):  # never follows directory symlinks
         dirs[:] = sorted(d for d in dirs if d not in NO_GIT_SKIPPED_DIRS)
         base = Path(folder).relative_to(root)
-        found.extend((base / f).as_posix() for f in sorted(files))
+        links = [d for d in dirs if (Path(folder) / d).is_symlink()]  # one path each, as git lists them
+        found.extend((base / f).as_posix() for f in sorted([*files, *links]))
     return found
 
 
@@ -56,14 +57,14 @@ def _regular_or_missing(path: Path) -> bool | None:
         return None  # inaccessible: ambiguous, as are symlinks and non-regular files
 
 
-def project_listing(root: Path, timeout: float, *, staged: bool = False) -> ProjectListing:
+def project_listing(root: Path, timeout: float, *, staged: bool = False, index_file: Path | None = None) -> ProjectListing:
     """Every file of the project at `root` (see the module text) and the nested repositories git cannot list."""
     names: dict[str, str] = {}
     if git_marker_root(root) is None:
         for rel in _walk(root):
             register_path(names, rel)
         return ProjectListing(sorted(names), [], names)
-    listed = git_project_files(root, timeout, cached_only=staged)
+    listed = git_project_files(root, timeout, cached_only=staged, index_file=index_file)
     if listed is None:
         raise UnavailableError(f"git could not list the files of {root}", reason_code=NO_GIT)
     repos: set[str] = set()

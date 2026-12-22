@@ -46,7 +46,7 @@ thead { background:var(--ds-component-table-header-bg); }
 .price { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--ds-semantic-space-inline-gap); }
 .price dd { margin:0;text-align:right;font-variant-numeric:tabular-nums; }
 output { font-weight:var(--ds-semantic-font-weight-bold); }
-dialog { width:min(90%,var(--ds-semantic-size-dialog-max)); max-height:85vh; overflow:auto; padding:var(--ds-semantic-space-card-padding); color:var(--ds-semantic-color-text-primary);background:var(--ds-component-dialog-bg);border:var(--ds-semantic-border-control-width) solid var(--ds-semantic-color-border-control);border-radius:var(--ds-component-dialog-radius);box-shadow:var(--ds-component-dialog-shadow); }
+dialog { width:min(90%,var(--ds-semantic-size-dialog-max)); max-height:85%; overflow:auto; padding:var(--ds-semantic-space-card-padding); color:var(--ds-semantic-color-text-primary);background:var(--ds-component-dialog-bg);border:var(--ds-semantic-border-control-width) solid var(--ds-semantic-color-border-control);border-radius:var(--ds-component-dialog-radius);box-shadow:var(--ds-component-dialog-shadow); }
 dialog::backdrop { background:var(--ds-semantic-color-overlay-backdrop); }
 .skip:not(:focus),.sr-only { position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
 .skip:focus { display:inline-block;padding:var(--ds-semantic-space-inline-gap);color:var(--ds-semantic-color-text-link); }

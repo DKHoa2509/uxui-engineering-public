@@ -1,7 +1,8 @@
 """Check `declaration-contrast` (A11Y-001, Story 7.3b; FR-57): the `color` and `background-color` declarations of one
 CSS rule, their alpha composited, on the token values of its App scope (`contrast_use`).
 
-It reads the `declaration` facts of every Source adapter that emits them and never a file; a declaration with a raw
+It reads the `declaration` facts of the CSS and JSX adapters (and `element` facts: whose `style` a declaration is in)
+and never a file; a declaration with a raw
 value is not its (`FND-001` reports it). The colors come from `CheckContext.contrast`, so it runs in every App scope.
 
 Rule A11Y-001 (WCAG 1.4.3 contrast, minimum): text has enough contrast with the background it is drawn on.
@@ -11,7 +12,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from ..facts import DECLARATION, Diagnostic, Fact
+from ..adapters import CSS_ADAPTER, JSX_ADAPTER
+from ..facts import DECLARATION, ELEMENT, Diagnostic, Fact
 from .contrast_use import CONTRAST_RULE_ID, contrast_issues, rule_places
 from .declaration import CheckContext, CheckDecl
 
@@ -23,5 +25,5 @@ def declaration_contrast_issues(facts: Sequence[Fact], diagnostics: Sequence[Dia
     return contrast_issues(DECLARATION_CONTRAST_CHECK_ID, rule_places(facts), ctx.contrast)
 
 
-CHECK = CheckDecl(DECLARATION_CONTRAST_CHECK_ID, (CONTRAST_RULE_ID,), frozenset({DECLARATION}),
-                  declaration_contrast_issues)
+CHECK = CheckDecl(DECLARATION_CONTRAST_CHECK_ID, (CONTRAST_RULE_ID,), frozenset({DECLARATION, ELEMENT}),
+                  declaration_contrast_issues, adapters=frozenset({CSS_ADAPTER, JSX_ADAPTER}))

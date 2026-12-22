@@ -39,6 +39,8 @@ MODERN_AT = {"import", "tailwind", "theme", "utility", "apply", "property", "sco
 ALLOWED_AT = ALPHA1_AT | MODERN_AT
 # At-rules whose block holds declarations, not rules.
 DECLARATION_BLOCK_AT = ("font-face", "page", "theme", "utility", "property")
+# At-rules whose block holds keyframe selectors, never the declarations of a rule around it.
+KEYFRAMES_AT = ("keyframes", "-webkit-keyframes")
 # At-rules that end with `;` (a block makes them unsupported).
 STATEMENT_AT = ("import", "tailwind", "apply", "config")
 THEME_AT = "theme"

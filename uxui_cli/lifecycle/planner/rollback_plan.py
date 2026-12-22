@@ -23,7 +23,7 @@ from ...kernel import ConflictError, InvalidError, parse_semver, sha256_bytes
 from ..ownership import SOURCE_RUNTIME, build_managed_manifest, managed_entry, seeded_paths
 from ..preview import preview_json_diff
 from .blocks import plan_dropped_blocks, plan_instruction_blocks
-from .collisions import guard_unmanaged_writes
+from .collisions import guard_foreign_runtime_files, guard_unmanaged_writes
 from .drift import guard_modified_managed, other_source_entries, runtime_entries
 from .export_trust import unproven_exports
 from .export_writes import plan_export_writes
@@ -104,6 +104,7 @@ def plan_rollback(snap: Snapshot, slot: BackupSlot, projected: dict[str, bytes],
     guard_backup_integrity(slot)
     managed = snap.manifest
     guard_modified_managed(snap, ROLLBACK_MODIFIED_MESSAGE)  # Story 2.5, LC-02
+    guard_foreign_runtime_files(snap, slot.vendor_files)
     guard_unmanaged_writes(snap, projected, seeded_paths(managed))  # Story 2.4, LC-01
     exports = plan_export_writes(snap, lock_tokens_exports(snap.lock), export_files or {}, refusal="Rollback refused")
     cfg = convert_config(snap.config, schemas=schemas)[0]

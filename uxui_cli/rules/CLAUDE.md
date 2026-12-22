@@ -39,4 +39,7 @@ Story 1.2b (FR-19; AD-1, AD-15, AD-22). Domain foundation package; owns the Rule
 - Story 9.3 (FR-26, FR-56): a keyword inside a longer matched keyword does not count (`design tokens` → `tokens`,
   not `design`). Every table target exists in the Rule index; per-Skill MUST groups and the labeled question set
   (precision and recall ≥ 0.8) are measured in `tests/test_task_hint_quality.py` with labels in `tests/rules/`.
+- Audit 2026-12-22 item 17: list the English plural of a noun as its own keyword. A word backend tasks use too (payment,
+  pagination, chat, settings) goes in only as a UI phrase (`payment page`). Check the unaccented form of a Vietnamese
+  keyword for a second reading (`hiển thị bảng` ~ `hiển thị bằng`); a keyword that hides a shorter one drops its group.
 - Files ≤ 300 lines; this file ≤ 150 lines.

@@ -94,6 +94,12 @@ def _arbitrary(text: str) -> str:
     return text[1:-1].replace("\\_", "\0").replace("_", " ").replace("\0", "_").strip()
 
 
+def is_important(raw: str) -> bool:
+    """Whether the class is marked `!important`: `!x` (v3) or `x!` (v4), after its variants."""
+    utility = _split_top(raw, VARIANT_SEPARATOR)[-1]
+    return utility.startswith(IMPORTANT) or utility.endswith(IMPORTANT)
+
+
 def _alpha(modifier: str) -> float | None:
     text = _arbitrary(modifier) if modifier.startswith("[") and modifier.endswith("]") else modifier
     try:
@@ -160,7 +166,7 @@ def resolve_class(raw: str, theme: TailwindTheme | None = None) -> ResolvedClass
         if not variants or variants[0] != theme.prefix:
             return ResolvedClass(raw, tuple(variants))  # not a utility of this config: a class of the repo's own
         variants = variants[1:]
-    important = utility.startswith(IMPORTANT) or utility.endswith(IMPORTANT)
+    important = is_important(raw)
     utility = utility.removeprefix(IMPORTANT).removesuffix(IMPORTANT)
     done = ResolvedClass(raw, tuple(variants))
     unresolved = ResolvedClass(raw, tuple(variants), unresolved=True)
@@ -171,7 +177,9 @@ def resolve_class(raw: str, theme: TailwindTheme | None = None) -> ResolvedClass
         utility = bare
     match = _ARBITRARY_PROPERTY.match(utility)
     if match:
-        return ResolvedClass(raw, tuple(variants), ((match.group(1).lower(), _arbitrary("[" + match.group(2) + "]")),))
+        prop = match.group(1)
+        prop = prop if prop.startswith(CUSTOM_PROPERTY_PREFIX) else prop.lower()
+        return ResolvedClass(raw, tuple(variants), ((prop, _arbitrary("[" + match.group(2) + "]")),))
     if utility.startswith("[") and utility.endswith("]"):
         return unresolved  # a bracket class that is no `[property:value]`
     negative = utility.startswith(NEGATIVE)

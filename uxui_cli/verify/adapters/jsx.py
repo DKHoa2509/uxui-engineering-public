@@ -11,11 +11,13 @@ A pure function of the file text: it never reads the disk and never runs the cod
   resolved by the Tailwind resolver (`tailwind.py`).
 - `declaration` / `custom_property`: each literal entry of a `style` object (a bare number is pixels, as React reads
   it) or `style` string, each literal `fill`/`stroke`/`color` prop, each declaration of a CSS-in-JS template
-  (`styled.*`, `styled(…)`, `css`, `keyframes`, `createGlobalStyle`) and of an object given to `css(…)` /
+  (`styled.*`, `styled(…)`, `css`, `keyframes`, `createGlobalStyle`, with or without type arguments:
+  `jsx_type_arguments.py`) and of an object given to `css(…)` /
   `styled.*(…)`.
 - Diagnostics: `unanalyzed-expression` for each class or style expression it cannot read statically (a dynamic class
   value, any other class prop such as `classNames` or `iconClassName`, a spread prop, `style={box}`, a non-literal
-  style entry or spread, a template with substitutions, a non-literal `fill`/`stroke`/`color`, a non-static argument
+  style entry or spread, a template with substitutions or
+  after `<…>` that is not proved to be type arguments, a non-literal `fill`/`stroke`/`color`, a non-static argument
   of a class-merge call; Story 6.5: a `role`, `tabIndex` or `input` `type` expression that keeps the element Check
   `click-non-interactive` from deciding an element, `a11y_elements.click_access`); `unresolved-class` for each Tailwind class not resolved; `recovered-parse-error`
   for each syntax error `tree-sitter` recovered from. Nothing inside an error node gives a fact. Neither is an Issue:
@@ -39,6 +41,7 @@ from .jsx_class import ClassReader
 from .jsx_css import PLACEHOLDER, css_property, declaration, declaration_list_facts, number_value, template_facts
 from .jsx_parse import (Position, SourceText, grammar_for, has_real_syntax_error, is_ts_export_type_star_error,
                         parse_tree, walk)
+from .jsx_type_arguments import OPENING_NODES, TEMPLATE, typed_templates
 
 # Fact kinds this adapter emits.
 JSX_FACT_KINDS = frozenset({DECLARATION, CUSTOM_PROPERTY, CLASS_TOKEN, ELEMENT})
@@ -170,7 +173,7 @@ class _Reader(ClassReader):
             return
         root, methods = _callee(function, self.src)
         if arguments.type == "template_string":
-            if root in CSS_IN_JS_ROOTS or ATTRS_METHOD in methods:
+            if self.style_tag(function):
                 self._template(arguments)
         elif (function.type == "identifier" and root == CSS_CALL) or (
                 function.type == "member_expression" and root in CSS_IN_JS_ROOTS and ATTRS_METHOD not in methods):
@@ -179,6 +182,18 @@ class _Reader(ClassReader):
                     self.style_object(arg)
                 elif arg.type != "comment":
                     self.unanalyzed(arg)
+
+    def style_tag(self, tag: Any) -> bool:
+        root, methods = _callee(tag, self.src)
+        return root in CSS_IN_JS_ROOTS or ATTRS_METHOD in methods
+
+    def typed_templates(self, opening: list[Any], templates: list[Any], grammar: str) -> None:
+        """The CSS-in-JS templates whose tag has type arguments, which the grammar does not read as such."""
+        for typed in typed_templates(opening, templates, self.src, grammar, self.style_tag):
+            if typed.proved:
+                self._template(typed.template)
+            else:
+                self.unanalyzed(typed.template)
 
     def _template(self, template: Any) -> None:
         text, at = self.template_text(template)
@@ -222,8 +237,11 @@ def jsx_facts(text: str, file: str,
     `class_merge_functions`: the calls whose classes are read, `config.class_merge_functions`); raises
     `AdapterDependencyMissing` when the parser cannot be loaded."""
     src = SourceText(text)
-    tree = parse_tree(src.bytes, grammar_for(file))
+    grammar = grammar_for(file)
+    tree = parse_tree(src.bytes, grammar)
     reader = _Reader(src, file, class_merge_functions)
+    opening: list[Any] = []
+    templates: list[Any] = []
     for node in walk(tree.root_node):
         if node.is_missing or (node.type == "ERROR" and not is_ts_export_type_star_error(node, src, file)):
             reader.note(RECOVERED_PARSE_ERROR, node, RECOVERED_MESSAGE)
@@ -233,6 +251,13 @@ def jsx_facts(text: str, file: str,
             reader.call(node)
             if reader.merge_name(node) is not None and not reader.nested_in_merge(node):
                 reader.merge_call(node, reader.element_of(node))
+        elif node.type in OPENING_NODES:
+            opening.append(node)
+        elif node.type == TEMPLATE:
+            templates.append(node)
+        if node.type == "ERROR":  # its content gives no fact, but may be the tag of the template after it
+            opening.extend(n for n in walk(node, into_errors=True) if n.type in OPENING_NODES)
+    reader.typed_templates(opening, templates, grammar)
     if has_real_syntax_error(tree.root_node, src, file) and not any(
             d.kind == RECOVERED_PARSE_ERROR for d in reader.diagnostics):
         reader.note(RECOVERED_PARSE_ERROR, tree.root_node, RECOVERED_MESSAGE)

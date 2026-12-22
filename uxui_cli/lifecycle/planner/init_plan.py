@@ -29,7 +29,7 @@ from ...kernel import VERSION, dump_json, sha256_bytes
 from ..ownership import SOURCE_RUNTIME, build_managed_manifest, managed_entry
 from ..preview import preview_json_diff
 from .blocks import plan_instruction_blocks
-from .collisions import guard_unmanaged_writes
+from .collisions import guard_foreign_runtime_files, guard_unmanaged_writes
 from .drift import guard_modified_managed
 from .formats import format_upgrades, framework_dirs, lock_on_disk, upgraded_entries
 from .instruction_files import instruction_cover
@@ -87,7 +87,7 @@ class ConfigPlan:
 
 
 NO_UI = "no-ui"
-SEED_CONFIG_KEY, SEED_WARNINGS_KEY = "config", "warnings"  # keys of `context.seed_config`
+SEED_CONFIG_KEY, SEED_WARNINGS_KEY, SEED_NOTES_KEY = "config", "warnings", "notes"  # keys of `context.seed_config`
 GENERATED_ROOTS_KEY = "generatedRoots"  # the seed's existing generated roots survive any `--profile`
 
 
@@ -137,7 +137,9 @@ def plan_init_config(snap: Snapshot, opts: InitOptions, schemas: Mapping[int, di
         schemas=schemas,
     )
     warnings = tuple(opts.config_seed.get(SEED_WARNINGS_KEY) or ()) if platform != NO_UI else ()
-    return ConfigPlan(None, new_cfg, ["fresh schemaVersion 2 config created"], backup_retention(None),
+    # Why the stack was read as `no-ui`; not when `--profile` decided the platform.
+    seed_notes = list(opts.config_seed.get(SEED_NOTES_KEY) or ()) if platform == NO_UI and opts.profile is None else []
+    return ConfigPlan(None, new_cfg, ["fresh schemaVersion 2 config created", *seed_notes], backup_retention(None),
                       config_hosts(new_cfg), config_channel(new_cfg), warnings)
 
 
@@ -188,6 +190,7 @@ def plan_init(
     channel = guard_reinstall(snap, runtime, requested=opts.requested_version, desired_channel=cfg_plan.channel)
     trust_override = guard_runtime_trust(runtime, opts.trust)  # Story 2.10b: before anything is planned
     managed = snap.manifest
+    guard_foreign_runtime_files(snap, runtime.files)
     _check_projection_collisions(snap, runtime.projected, seeded)
     file_writes: dict[str, bytes] = dict(runtime.projected)
     new_managed_files: dict[str, Any] = upgraded_entries(managed.get("files", {}))

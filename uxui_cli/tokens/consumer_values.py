@@ -7,11 +7,11 @@ files) and the Token bridge; nothing here reads a file of the Consumer repo. For
   App scope), and then it sits in the layer of files of no App scope; within one layer, the file of a later entry of
   `TokenBridge.sources_of` (root entries, then the App scope's own) wins (then the later path), and within one file the
   later declaration.
-- slot of a declaration: its condition at-rules (`@media`, `@supports`, `@container`; `@layer` and other groupings do
-  not count) and its selector (each part of a selector list; a declaration block at-rule such as `@theme` stands for
-  `:root`). Theme `t` with selector `S` and density `d` (an at-rule such as `@media (pointer: coarse)` or a selector)
-  read `:root`, then `S`, then `d`, in cascade order; a theme or density that redefines nothing reads `:root`. With no
-  `themes` there is one theme, `default` (`:root`); density `default` reads no density slot.
+- slot of a declaration: its condition at-rules (`@media`, `@supports`, `@container`; `@layer` orders declarations
+  instead, `cascade.winner`; `@starting-style` gives no value) and its selector, compared in one form (`cascade`; each
+  part of a selector list; a declaration block at-rule such as `@theme` stands for `:root`). Theme `t` with selector `S` and density `d` (an at-rule such as `@media (pointer: coarse)` or a selector)
+  read `:root`, `S` and `d`, the winner by `!important`, `@layer`, then source order (`cascade.winner`);
+  a theme or density that redefines nothing reads `:root`. With no `themes` there is one theme, `default` (`:root`); density `default` reads no density slot.
 - `var(--a, fallback)` chains resolve at the one element the slots describe; a cycle or a token defined nowhere (with
   no fallback) is unresolved with a reason, never guessed. Bare HSL channels are given wrapped in `hsl()`. Each
   token is computed once per lookup (memo of every result that does not depend on the lookup path: values, undefined
@@ -25,18 +25,17 @@ files) and the Token bridge; nothing here reads a file of the Consumer repo. For
 """
 from __future__ import annotations
 
-import builtins
 import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Protocol
 
 from ..config import glob_matches
 from .bridge import TokenBridge
+from .cascade import (ROOT_SELECTOR, CustomPropertyFact, canonical_selector, is_starting_style, slots,
+                      winner)
 from .color_value import Rgba, is_bare_hsl, parse_color, value_kind
 
-DEFAULT_THEME, DEFAULT_DENSITY, ROOT_SELECTOR = "default", "default", ":root"
-CONDITION_AT_RULES = ("@media", "@supports", "@container")
+DEFAULT_THEME, DEFAULT_DENSITY = "default", "default"
 _VAR = re.compile(r"var\(", re.IGNORECASE)
 _SPACES = re.compile(r"\s+")
 # Nesting of `var()` references and fallbacks one lookup follows; far beyond hand-written token chains (a few levels),
@@ -48,24 +47,6 @@ MAX_RESOLVED_LENGTH = 64 * 1024
 # Resolve + substitute steps of one lookup: path-dependent failures (cycles, depth) are not memoized, so fallbacks
 # over them could still branch exponentially; real token sheets need a few hundred steps at most.
 MAX_RESOLVE_STEPS = 10_000
-
-
-class CustomPropertyFact(Protocol):
-    """What the resolver reads of a `custom_property` fact of `verify` (AD-10); `builtins.property`: a field is named
-    `property`."""
-
-    @builtins.property
-    def property(self) -> str: ...
-    @builtins.property
-    def value(self) -> str: ...
-    @builtins.property
-    def file(self) -> str: ...
-    @builtins.property
-    def line(self) -> int: ...
-    @builtins.property
-    def column(self) -> int: ...
-    @builtins.property
-    def context(self) -> tuple[str, ...]: ...
 
 
 @dataclass(frozen=True)
@@ -103,27 +84,6 @@ class UndeclaredSelector:
     tokens: tuple[str, ...]
 
 
-def _selectors(selector: str) -> tuple[str, ...]:
-    parts, depth, start = [], 0, 0
-    for i, ch in enumerate(selector):
-        if ch in "([":
-            depth += 1
-        elif ch in ")]":
-            depth -= 1
-        elif ch == "," and depth == 0:
-            parts.append(selector[start:i])
-            start = i + 1
-    parts.append(selector[start:])
-    return tuple(_SPACES.sub(" ", p).strip() for p in parts)
-
-
-def _slots(context: Sequence[str]) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    """(condition at-rules, selector parts) of a declaration; no selector part means `:root`."""
-    conditions = tuple(c for c in context if c.lower().startswith(CONDITION_AT_RULES))
-    last = context[-1] if context else ""
-    return conditions, (_selectors(last) if last and not last.startswith("@") else (ROOT_SELECTOR,))
-
-
 def _ordered(bridge: TokenBridge, sources: Iterable[TokenSourceFacts], app_scope: str) -> list[CustomPropertyFact]:
     entries = bridge.sources_of(app_scope)
 
@@ -148,21 +108,25 @@ class ScopeTokens:
     facts: tuple[CustomPropertyFact, ...]
     undeclared: tuple[UndeclaredSelector, ...]
 
-    def _table(self, theme: str, density: str) -> dict[str, CustomPropertyFact]:
-        selectors = {ROOT_SELECTOR, self.themes.get(theme, ROOT_SELECTOR)}
-        spec = self.density.get(density)
-        conditions = {spec} if spec and spec.startswith("@") else set()
+    def _table(self, theme: str, density: str) -> tuple[dict[str, CustomPropertyFact], dict[str, str]]:
+        """(token -> its declaration, token -> why its declaration is not known) of one slot."""
+        selectors = {ROOT_SELECTOR, canonical_selector(self.themes.get(theme, ROOT_SELECTOR))}
+        spec = canonical_selector(self.density.get(density, ""))
+        conditions = {spec} if spec.startswith("@") else set()
         if spec and not spec.startswith("@"):
             selectors.add(spec)
-        table: dict[str, CustomPropertyFact] = {}
+        applying: dict[str, list[CustomPropertyFact]] = {}
         for fact in self.facts:
-            conds, parts = _slots(fact.context)
-            if set(conds) <= conditions and selectors.intersection(parts):
-                table[fact.property] = fact
-        return table
+            conds, parts = slots(fact.context)
+            if (not is_starting_style(fact) and {canonical_selector(c) for c in conds} <= conditions
+                    and any(canonical_selector(p) in selectors for p in parts)):
+                applying.setdefault(fact.property, []).append(fact)
+        won = {name: winner(facts) for name, facts in applying.items()}
+        return ({name: fact for name, (fact, _) in won.items()},
+                {name: reason for name, (_, reason) in won.items() if reason is not None})
 
     def value(self, name: str, theme: str = DEFAULT_THEME, density: str = DEFAULT_DENSITY) -> ResolvedToken:
-        return _Resolver(self._table(theme, density)).resolve(name, ())
+        return _Resolver(*self._table(theme, density)).resolve(name, ())
 
 
 def _var_end(text: str, start: int) -> int:
@@ -186,18 +150,21 @@ def _split_fallback(args: str) -> tuple[str, str | None]:
 @dataclass(frozen=True)
 class _Outcome:
     """A substitution: `text` None means unresolved (`reason`); `on_path`: the failure depends on the lookup path
-    (cycle, depth, step budget), so it is not memoized."""
+    (cycle, depth, step budget), so it is not memoized; `undecided`: a token it needs is defined, but which declaration
+    wins is not known, so a fallback does not stand in for it."""
 
     text: str | None
     reason: str = ""
     on_path: bool = False
+    undecided: bool = False
 
 
 class _Resolver:
     """`var()` substitution over one slot table with a memo and a step budget (module text)."""
 
-    def __init__(self, table: Mapping[str, CustomPropertyFact]) -> None:
-        self.table = table
+    def __init__(self, table: Mapping[str, CustomPropertyFact], unknown: Mapping[str, str]) -> None:
+        self.table, self.unknown = table, unknown
+        self.undecided: set[str] = set()
         self.memo: dict[str, tuple[ResolvedToken, bool]] = {}
         self.steps = 0
 
@@ -223,6 +190,8 @@ class _Resolver:
                 return _Outcome(None, f"unbalanced var() in {text}")
             name, fallback = _split_fallback(text[m.end():end])
             done, on_path = self.lookup(name, stack, depth + 1)
+            if name in self.undecided:
+                return _Outcome(None, done.reason or "", on_path, True)
             if done.text is None and fallback is not None and name not in stack:
                 sub = self.substitute(fallback, stack, depth + 1)
                 if sub.text is None:
@@ -250,9 +219,14 @@ class _Resolver:
         fact = self.table.get(name)
         if fact is None:
             result = ResolvedToken(name, None, f"{name} is not defined"), False
+        elif name in self.unknown:
+            self.undecided.add(name)
+            result = ResolvedToken(name, None, self.unknown[name], fact.file, fact.line, fact.column), False
         else:
             sub = self.substitute(fact.value, (*stack, name), depth)
             text = sub.text
+            if sub.undecided:
+                self.undecided.add(name)
             if text is not None and is_bare_hsl(text):
                 text = f"hsl({_SPACES.sub(' ', text).strip()})"
             result = ResolvedToken(name, text, sub.reason or None, fact.file, fact.line, fact.column), sub.on_path
@@ -266,17 +240,19 @@ class _Resolver:
 
 def _undeclared(bridge: TokenBridge, facts: Iterable[CustomPropertyFact], mapped: Iterable[str]
                 ) -> tuple[UndeclaredSelector, ...]:
-    known_selectors = {ROOT_SELECTOR, *bridge.themes.values(), *(d for d in bridge.density.values()
-                                                                if not d.startswith("@"))}
-    known_conditions = {d for d in bridge.density.values() if d.startswith("@")}
+    density = [canonical_selector(d) for d in bridge.density.values()]
+    known_selectors = {ROOT_SELECTOR, *map(canonical_selector, bridge.themes.values()),
+                       *(d for d in density if not d.startswith("@"))}
+    known_conditions = {d for d in density if d.startswith("@")}
     names = set(mapped)
     found: dict[str, set[str]] = {}
     for fact in facts:
-        if fact.property not in names:
+        if fact.property not in names or is_starting_style(fact):
             continue
-        conds, parts = _slots(fact.context)
+        conds, parts = slots(fact.context)
         for part in parts:
-            if part not in known_selectors or not set(conds) <= known_conditions:
+            if (canonical_selector(part) not in known_selectors
+                    or not {canonical_selector(c) for c in conds} <= known_conditions):
                 found.setdefault(" ".join((*conds, part)), set()).add(fact.property)
     return tuple(UndeclaredSelector(s, tuple(sorted(found[s]))) for s in sorted(found))
 

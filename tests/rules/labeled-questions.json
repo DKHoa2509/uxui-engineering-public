@@ -449,6 +449,288 @@
         "FND",
         "GOV"
       ]
+    },
+    {
+      "lang": "vi",
+      "task": "làm lại màn hình thanh toán",
+      "profile": "ecommerce",
+      "expectedGroups": [
+        "CBK",
+        "ECM",
+        "SEC"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "thêm phân trang cho danh sách sản phẩm",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "FDB",
+        "NAV",
+        "TBL"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "sửa màu chữ khó đọc trên nền xám",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "FND"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "làm popup xác nhận khi xoá đơn hàng",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "CMP",
+        "FND",
+        "INT"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "tạo trang hồ sơ cá nhân",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "AUT",
+        "FRM",
+        "INT",
+        "NAV",
+        "SEC"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "căn lại khoảng cách giữa các thẻ",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "CMP",
+        "FND"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "làm màn hình chat với khách",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "ENT",
+        "FDB",
+        "RTL"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "sửa thẻ sản phẩm bị lệch trên điện thoại",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "CMP",
+        "RSP"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "lam trang thanh toan cho khach",
+      "profile": "ecommerce",
+      "expectedGroups": [
+        "CBK",
+        "ECM",
+        "SEC"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "trang cài đặt tài khoản người dùng",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "AUT",
+        "FRM",
+        "INT",
+        "NAV",
+        "SEC"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "add pagination to the product list",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "FDB",
+        "NAV",
+        "TBL"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "improve color contrast of gray text",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "FND"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "add tooltips to icons",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "CMP",
+        "FND"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "make the cart page work on phones",
+      "profile": "ecommerce",
+      "expectedGroups": [
+        "A11Y",
+        "CBK",
+        "CMP",
+        "ECM",
+        "RSP",
+        "SEC"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "add a payment page",
+      "profile": "ecommerce",
+      "expectedGroups": [
+        "CBK",
+        "ECM",
+        "SEC"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "create a user settings page",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "AUT",
+        "FRM",
+        "INT",
+        "NAV",
+        "SEC"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "add a chat window for support",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "ENT",
+        "FDB",
+        "RTL"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "add dropdown select for country",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "CMP"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "change the font size of headings",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "FND"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "reservations calendar",
+      "profile": "booking-services",
+      "expectedGroups": [
+        "BKG",
+        "CBK",
+        "FRM",
+        "SEC"
+      ]
+    }
+  ],
+  "noMatchQuestions": [
+    {
+      "lang": "vi",
+      "task": "viết webhook thanh toán cho ngân hàng"
+    },
+    {
+      "lang": "vi",
+      "task": "thêm phân trang cho API đơn hàng"
+    },
+    {
+      "lang": "vi",
+      "task": "thêm cột số điện thoại vào bảng khách hàng trong Postgres"
+    },
+    {
+      "lang": "vi",
+      "task": "tính khoảng cách từ kho đến khách"
+    },
+    {
+      "lang": "vi",
+      "task": "tối ưu câu truy vấn SQL chạy chậm"
+    },
+    {
+      "lang": "vi",
+      "task": "cấu hình máy chủ và chứng chỉ SSL"
+    },
+    {
+      "lang": "vi",
+      "task": "hien thi bang tieng Anh"
+    },
+    {
+      "lang": "vi",
+      "task": "co the san pham bi trung trong kho"
+    },
+    {
+      "lang": "vi",
+      "task": "ban di dong qua kenh dai ly"
+    },
+    {
+      "lang": "en",
+      "task": "handle duplicate payment webhooks"
+    },
+    {
+      "lang": "en",
+      "task": "add cursor pagination to the orders endpoint"
+    },
+    {
+      "lang": "en",
+      "task": "optimize a slow SQL query"
+    },
+    {
+      "lang": "en",
+      "task": "store the chat history in Redis"
+    },
+    {
+      "lang": "en",
+      "task": "move server settings to environment variables"
+    },
+    {
+      "lang": "en",
+      "task": "normalize phone numbers in the customer service"
+    },
+    {
+      "lang": "en",
+      "task": "redesign the database schema"
+    },
+    {
+      "lang": "en",
+      "task": "raise the memory limit of the Kubernetes pods"
+    },
+    {
+      "lang": "en",
+      "task": "rotate the storage credentials"
     }
   ]
 }

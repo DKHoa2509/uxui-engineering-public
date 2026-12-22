@@ -5,6 +5,7 @@ App scope per workspace with UI (a UI framework dependency or a File UI under it
 Tailwind version its `package.json` declares, component libraries, and the Profiles `config.detect_profiles` finds.
 A repo without workspaces is one App scope read from the root `package.json`. A directory in no workspace (for
 example a vendored sample with its own `package.json`) is never proposed as `sourceRoots`.
+`hasUi` needs UI evidence: a File UI or a UI framework; script files alone are none.
 The alpha.1 fields (`hasUi`, `suggestedProfile`, `frameworks`, `uiExtensions`, ...) stay; the 500-file cap and its
 `filesScanned` / `boundedScanCapped` fields are gone. `cli` passes the result to `lifecycle.init_project` (AD-6).
 Story 5.3 (E2E-03): each App scope adds `uiExtensions` / `unsupportedExtensions` (File UI suffixes under its source
@@ -34,8 +35,10 @@ FRAMEWORK_CONFIG_PREFIXES: dict[str, str] = {"vite.config.": "vite", "next.confi
 # Dependencies that make a workspace a UI workspace (rendering libraries).
 UI_FRAMEWORK_DEPENDENCIES = frozenset({
     "react", "react-dom", "next", "vue", "nuxt", "svelte", "@sveltejs/kit", "astro", "react-native", "preact",
-    "solid-js", "@angular/core",
+    "solid-js", "@angular/core", "lit",
 })
+# Reported frameworks that build or bundle but render nothing: a library or a backend uses them too.
+BUILD_TOOL_FRAMEWORKS = frozenset({"vite"})
 # Component library -> dependency patterns (prefix `@scope/` means every package of that scope).
 COMPONENT_LIBRARY_DEPENDENCIES: dict[str, tuple[str, ...]] = {
     "radix": ("@radix-ui/",), "mui": ("@mui/material", "@mui/joy", "@mui/base"), "antd": ("antd",),
@@ -153,7 +156,9 @@ def detect_stack(project_root: Path, scan: ProjectScan | None = None) -> dict[st
     frameworks = sorted({*_frameworks(dependency_names(scan.manifests.get(ROOT_DIR)), root_files, ROOT_DIR),
                          *(fw for s in scopes for fw in s["frameworks"])})
     ui_exts = dict(Counter(e for e in (PurePosixPath(f).suffix.lower() for f in scan.files) if e in COUNTED_EXTENSIONS))
-    has_ui = bool(ui_exts) or bool(frameworks)
+    # Script files (`.js`, `.ts`, ...) are counted but prove nothing: a backend or a CLI has them too. A File UI does
+    # (verify refuses `no-ui` for one), and so does a UI framework (its UI may live in `.js` files).
+    has_ui = bool(scopes) or bool(set(frameworks) - BUILD_TOOL_FRAMEWORKS) or any(is_ui_file(f) for f in scan.files)
     has_css_html = bool(ui_exts.get(".css") or ui_exts.get(".html"))
     component_dirs = sorted(d for d in scan.dirs if PurePosixPath(d).name.lower() in COMPONENT_DIR_NAMES)
     return {

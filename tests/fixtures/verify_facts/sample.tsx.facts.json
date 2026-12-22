@@ -507,7 +507,9 @@
     },
     {
       "column": 3,
-      "context": [],
+      "context": [
+        "template 19:31"
+      ],
       "file": "sample.tsx",
       "important": false,
       "kind": "declaration",
@@ -526,7 +528,10 @@
     },
     {
       "column": 13,
-      "context": [],
+      "context": [
+        "template 19:31",
+        "&:hover"
+      ],
       "file": "sample.tsx",
       "important": false,
       "kind": "declaration",
@@ -546,7 +551,9 @@
     },
     {
       "column": 27,
-      "context": [],
+      "context": [
+        "template 24:27"
+      ],
       "file": "sample.tsx",
       "important": false,
       "kind": "custom_property",
@@ -585,5 +592,5 @@
     }
   ],
   "file": "sample.tsx",
-  "schemaVersion": 5
+  "schemaVersion": 6
 }

@@ -1,7 +1,8 @@
 """The only place that starts a `git` subprocess (AD-2, AD-5).
 
 Fixed argument lists, never a shell, every `GIT_*` variable removed from the environment so the
-caller's repository settings (hooks, GIT_DIR, GIT_INDEX_FILE ...) cannot redirect the call.
+caller's repository settings (hooks, GIT_DIR, GIT_INDEX_FILE ...) cannot redirect the call. An index other than the
+usual one is an explicit argument (`index_file`, from `git_index_file.git_hook_index_file`).
 """
 from __future__ import annotations
 
@@ -26,8 +27,12 @@ _LS_FILES_ARGS = ("ls-files", "-z")
 _TOPLEVEL_ARGS = ("rev-parse", "--show-toplevel")
 
 
-def _git_env() -> dict[str, str]:
-    return {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+INDEX_FILE_VARIABLE = "GIT_INDEX_FILE"
+
+
+def _git_env(index_file: Path | None = None) -> dict[str, str]:
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+    return env if index_file is None else {**env, INDEX_FILE_VARIABLE: str(index_file)}
 
 
 def _run(cwd: Path, args: tuple[str, ...], timeout: float) -> subprocess.CompletedProcess[str] | None:
@@ -188,10 +193,11 @@ _PROJECT_UNTRACKED_ARGS = _UNTRACKED_ARGS
 _DIFF_NAMES_ARGS = ("diff", "--name-only", "-z", "--no-renames", "--diff-filter=d")
 
 
-def _call(cwd: Path, args: tuple[str, ...], timeout: float, stdin: bytes = b"") -> subprocess.CompletedProcess[bytes]:
+def _call(cwd: Path, args: tuple[str, ...], timeout: float, stdin: bytes = b"",
+          index_file: Path | None = None) -> subprocess.CompletedProcess[bytes]:
     try:
         return subprocess.run(["git", *args], cwd=str(cwd), input=stdin, capture_output=True, timeout=timeout,
-                              env=_git_env(), shell=False)
+                              env=_git_env(index_file), shell=False)
     except subprocess.TimeoutExpired as e:
         raise UnavailableError(f"git {args[0]} did not finish within {timeout} s (verify.gitTimeoutSeconds)",
                                reason_code="TIMEOUT") from e
@@ -199,8 +205,8 @@ def _call(cwd: Path, args: tuple[str, ...], timeout: float, stdin: bytes = b"") 
         raise UnavailableError(f"git could not be started: {e}", reason_code="NO_GIT") from e
 
 
-def _stdout(cwd: Path, args: tuple[str, ...], timeout: float) -> bytes | None:
-    r = _call(cwd, args, timeout)
+def _stdout(cwd: Path, args: tuple[str, ...], timeout: float, index_file: Path | None = None) -> bytes | None:
+    r = _call(cwd, args, timeout, index_file=index_file)
     return r.stdout if r.returncode == 0 else None
 
 
@@ -238,9 +244,10 @@ def git_merge_base(repo: Path, a: str, b: str, timeout: float) -> str | None:
     return _line(repo, ("merge-base", a, b), timeout)
 
 
-def git_diff_names(repo: Path, base: str, *, cached: bool, timeout: float) -> list[str] | None:
+def git_diff_names(repo: Path, base: str, *, cached: bool, timeout: float,
+                   index_file: Path | None = None) -> list[str] | None:
     """Paths (git-root relative) that differ from commit `base`: the work tree, or the index when `cached`."""
-    out = _stdout(repo, (*_DIFF_NAMES_ARGS, *(("--cached",) if cached else ()), base, "--"), timeout)
+    out = _stdout(repo, (*_DIFF_NAMES_ARGS, *(("--cached",) if cached else ()), base, "--"), timeout, index_file)
     return None if out is None else _z_list(out)
 
 
@@ -250,9 +257,9 @@ def git_untracked(repo: Path, timeout: float) -> list[str] | None:
     return None if out is None else _z_list(out)
 
 
-def git_index(repo: Path, timeout: float) -> dict[str, tuple[str, str]] | None:
+def git_index(repo: Path, timeout: float, index_file: Path | None = None) -> dict[str, tuple[str, str]] | None:
     """Stage-0 index entries: path (relative to `repo`, the git root) -> (mode, blob id)."""
-    out = _stdout(repo, _INDEX_ARGS, timeout)
+    out = _stdout(repo, _INDEX_ARGS, timeout, index_file)
     if out is None:
         return None
     entries: dict[str, tuple[str, str]] = {}
@@ -264,10 +271,11 @@ def git_index(repo: Path, timeout: float) -> dict[str, tuple[str, str]] | None:
     return entries
 
 
-def git_project_files(cwd: Path, timeout: float, *, cached_only: bool = False) -> list[str] | None:
+def git_project_files(cwd: Path, timeout: float, *, cached_only: bool = False,
+                      index_file: Path | None = None) -> list[str] | None:
     """Paths git lists under `cwd`, relative to `cwd` (review H-3): index entries, plus untracked files not ignored by
     a `.gitignore` of the tree unless `cached_only` (`--scope staged` reads the index only, AD-13)."""
-    out = _stdout(cwd, _PROJECT_FILES_ARGS, timeout)
+    out = _stdout(cwd, _PROJECT_FILES_ARGS, timeout, index_file)
     if out is None:
         return None
     names = _z_list(out)

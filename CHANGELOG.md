@@ -1,5 +1,43 @@
 # Changelog
 
+## [Unreleased] — Audit fixes (2026-12-22)
+
+These fixes can raise new Issues in a repo that passes today: preview with `uxui verify --scope full` before updating CI.
+
+### Data safety
+
+- Fixed: commits, recovery and `repair` write project files atomically; a process killed mid-write no longer truncates
+  a file or loses user text. Recovery and `repair` keep the preimage of every file they do not restore under
+  `.uxui/transactions/kept-<txId>/` and name it in `preimagesKept`.
+- Fixed: files in `vendor/rulebook/` that are not part of the Framework are never lost silently. `init`, `install`,
+  `update`, `rollback` and `uninstall` stop with `UNMANAGED_COLLISION` and list them; recovery and `repair` move them
+  aside and report `runtimeFilesKept`.
+- Changed: `init` needs a UI file or a UI framework to treat a repo as a UI project; `.js`, `.mjs`, `.cjs` and `.ts`
+  files alone give `no-ui`, with the reason. Pass `--profile` when that is wrong.
+
+### Verify
+
+- Fixed: `verify --scope staged` in a commit hook checks the index git builds for `git commit -a` and
+  `git commit <file>`; these commits passed unchecked before.
+- Fixed: symlinks that git ignores (pnpm `node_modules`, `.bin`) no longer stop verify with `SYMLINK_FORBIDDEN`. An
+  untracked symlink no longer blocks a `staged` run.
+- Fixed: CSS nesting is read, including nested at-rules and declarations after a nested rule.
+- Fixed: custom property names keep their case. Baseline entries for names with capitals must be recorded again.
+- Fixed: per-use contrast handles transparent and reset backgrounds and `!important`; system colors, and inherited text
+  colors on a painted background, are reported as not evaluated.
+- Fixed: Consumer token values follow `!important` and `@layer`; an undecidable layer order is unresolved, never
+  guessed. Token bridge selectors match regardless of quotes and white space.
+- Fixed: remote URLs in quoted `url()`, `src()`, `image()` and `image-set()` are reported.
+- Fixed: literals at the operands of `||`, `??` and `&&` in JS/TS, SCSS/Less/Sass maps, multi-line values and one-line
+  rules, and CSS-in-JS templates with type arguments (`` styled.div<Props>`…` ``) are checked.
+- Changed: raw lengths cover every CSS length unit (AD-11), such as `vw` and `ch`; `100vh` and `100dvh` are structural by
+  default. The two reference consumers replace `vw`, `vh` and `ch` lengths with token steps per breakpoint; above 1440px the
+  marketing hero is lower than before.
+
+### Context
+
+- Changed: the Task hint table covers more everyday UI wording in Vietnamese and English. Unknown hints are still refused.
+
 ## 4.0.0-alpha.6 — Landing guidance, contrast diagnostics and reliable rollback
 
 - **Contrast belongs to its App scope (A6-T1, A6-T3):** in a repo with several App scopes, a color the contrast Checks

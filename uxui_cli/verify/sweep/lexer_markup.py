@@ -85,6 +85,7 @@ class _Markup(HTMLParser):
                 self.out.hits.extend(_shift(SweepHit(h.line, h.column, h.literal, h.kind, h.prop, MATCH_D, h.snippet,
                                                      h.token_refs), start) for h in found.hits)
                 self.out.unanalyzed.extend(Position(start.line + p.line - 1, p.column) for p in found.unanalyzed)
+                self.out.recovered = self.out.recovered or found.recovered
         elif attrs.get("type", "").lower() in _JS_TYPES and "src" not in attrs:
             self._script(data, start, ".ts" if attrs.get("lang", "").lower() in _TS_LANGS else ".tsx")
 

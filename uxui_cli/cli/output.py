@@ -40,6 +40,10 @@ def emit_uxui_error(e: UxuiError, *, as_json: bool, sarif: bool = False) -> int:
         sys.stdout.write(dump_json(payload))
     else:
         sys.stderr.write(f"ERROR [{e.reason_code}]: {e}\n")
+        recovery = e.fields.get("recovery") or {}
+        for field in ("preimagesKept", "runtimeFilesKept"):  # user data recovery moved: named without `--json` too
+            for rel, saved in recovery.get(field, {}).items():
+                sys.stderr.write(f"Recovery kept a copy of {rel} in {saved}\n")
     return e.exit_code
 
 

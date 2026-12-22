@@ -6,7 +6,7 @@ An alpha.1 Journal has none of the `schemaVersion` 2 safeguards, so it is truste
   `vendor-pre-<txId>/` a real directory.
 - `PREPARED`: alpha.1 had written no file yet (it may have moved the Runtime): the Runtime is put back, files are
   not touched, then clean up.
-- Later states: preimage bytes written into each file in place (`restore.restore_file`, never `shutil.copy2`), only
+- Later states: preimage bytes put back in one step (`restore.restore_file`, never `shutil.copy2`), only
   where `recovery_policy.restore_decision` allows it (a file the Framework recorded; else `kept`). A
   listed file without a preimage is deleted only when its bytes equal the hash the Framework recorded for it in the
   Ownership manifest (read before any preimage is restored); otherwise it is kept and listed in `kept`.
@@ -19,11 +19,15 @@ from pathlib import Path
 from typing import Any, Collection
 
 from ..kernel import ConflictError, UxuiError, safe_inside, sha256_file
+from .atomic_write import remove_write_temp
+from .filestate import tree_file_hashes
+from .kept_preimages import keep_preimage
 from .layout import VENDOR_REL, legacy_runtime_pre_rel, preimage_dir_rel
 from .ownership import load_managed_manifest
 from .ownership_class import MANAGED, classify
 from .recovery_policy import export_only, restore_decision
 from .recovery_proof import read_ownership_proof, runtime_rel_trusted, trusted_digests
+from .runtime_files import keep_foreign_files
 from .restore import read_regular_file, regular_file, restore_file
 from .zone import FrameworkZone
 
@@ -104,6 +108,8 @@ def recover_legacy(root: Path, active_path: Path, journal: Any, zone: FrameworkZ
         _restore_legacy_runtime(root, tx_id, journal, report)
     else:  # a planted `vendor-pre-` never replaces the installed Runtime (security review of HIGH 1)
         report.setdefault("ignored", []).append(legacy_runtime_pre_rel(tx_id))
+        keep_foreign_files(root, tx_id, legacy_runtime_pre_rel(tx_id), report,
+                           known=tree_file_hashes(safe_inside(root, VENDOR_REL)))
         shutil.rmtree(safe_inside(root, legacy_runtime_pre_rel(tx_id)))
     if preimage_dir.is_dir():
         shutil.rmtree(preimage_dir, ignore_errors=True)
@@ -116,15 +122,17 @@ def _restore_legacy_files(root: Path, tx_id: str, touched: list[str], report: di
     manifest = _recorded_manifest(root)
     proof = read_ownership_proof(root, (VENDOR_REL, legacy_runtime_pre_rel(tx_id)), digests=digests)  # before moves
     for rel in touched:
+        remove_write_temp(root, rel, tx_id)  # left by an earlier recovery that was killed
         target = safe_inside(root, rel)
         pre = regular_file(root, f"{preimage_dir_rel(tx_id)}/{rel}")  # no symlink component, regular file only
         if pre is not None:
             data = read_regular_file(pre)
             current = read_regular_file(target) if regular_file(root, rel) is not None else None
             if restore_decision(rel, current, data, proof):  # HIGH 1: only files the Framework recorded
-                restore_file(target, data)
+                restore_file(target, data, tx_id)
                 report["restored"].append(rel)
             else:
+                keep_preimage(root, tx_id, rel, data, report)
                 report["kept"].append(rel)
         elif target.is_file():
             # Story 6.8 follow-up: alpha.1 never exported tokens, so a file the zone admits by name alone is kept.
@@ -140,10 +148,12 @@ def _restore_legacy_runtime(root: Path, tx_id: str, journal: dict[str, Any], rep
     vendor_target = safe_inside(root, VENDOR_REL)
     if vendor_backup.is_dir():
         if vendor_target.exists():
+            keep_foreign_files(root, tx_id, VENDOR_REL, report, known=tree_file_hashes(vendor_backup))
             shutil.rmtree(vendor_target)
         vendor_target.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(vendor_backup), str(vendor_target))
         report["restored"].append(VENDOR_REL)
     elif journal.get("vendorTouched") and not journal.get("hadPriorVendor") and vendor_target.exists():
+        keep_foreign_files(root, tx_id, VENDOR_REL, report, known={})
         shutil.rmtree(vendor_target)
         report["removed"].append(VENDOR_REL)

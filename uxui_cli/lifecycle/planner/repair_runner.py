@@ -3,7 +3,7 @@
 Snapshot + plan (`build`, reads only) → dry-run returns the plan's Envelope, 0 bytes. Apply: take the project lock
 (plus the Transaction directory's ignore file), `build` again and compare with the first plan (`STALE_PLAN` on any
 difference), then commit. Mode `recover` runs the recovery every write command runs. Mode `rebuild` writes, in this
-order: the Runtime (from the matching Runtime directory), each preimage (bytes in place), the removal of created
+order: the Runtime (from the matching Runtime directory), each preimage (one step per file; one not put back is saved for the user), the removal of created
 files, then the damaged Journal, then the sweep of the Transaction directory. It keeps no Journal of its own: each
 step is idempotent and its inputs (the damaged Journal, the preimages, the Lock) stay until the last steps, so a
 repair killed midway is finished by the next `repair --apply`. The Runtime is checked against the Pin last; when it
@@ -13,15 +13,20 @@ from __future__ import annotations
 
 import os
 import shutil
+import uuid
 from pathlib import Path
 from typing import Any, Callable, Collection
 
 from ...frameworkdata import open_journal_file, verify_locked_runtime
 from ...kernel import ConflictError, UxuiError, fsync_dir, safe_inside
+from ..atomic_write import sweep_write_temps
+from ..filestate import tree_file_hashes
+from ..kept_preimages import keep_preimage
 from ..layout import VENDOR_REL
 from ..lock import project_lock
 from ..recovery import recover_incomplete_transaction, sweep_orphans
 from ..restore import restore_file
+from ..runtime_files import keep_foreign_files
 from ..recovery_proof import ExportProof
 from ..txdir import ensure_tx_ignore
 from ..zone import framework_zone
@@ -46,7 +51,8 @@ def run_repair(root: Path, build: BuildRepair, *, apply: bool, digests: Collecti
         if plan.mode == MODE_RECOVER:
             envelope["recovery"] = recover_incomplete_transaction(root, digests=digests, export_proof=export_proof)
         else:
-            _rebuild(root, plan)
+            kept = _rebuild(root, plan)
+            envelope["repair"] = {**envelope["repair"], **kept}
         ok, why = verify_locked_runtime(safe_inside(root, VENDOR_REL), snap.lock)
         if not ok:
             raise ConflictError(f"Repair finished but the Runtime does not match the Pin ({why}) and no saved Runtime "
@@ -55,25 +61,38 @@ def run_repair(root: Path, build: BuildRepair, *, apply: bool, digests: Collecti
         return envelope
 
 
-def _rebuild(root: Path, plan: RepairPlan) -> None:
+def _rebuild(root: Path, plan: RepairPlan) -> dict[str, Any]:
+    """Apply mode `rebuild`; returns the added `repair` fields (files moved out of the replaced Runtime)."""
     zone = framework_zone()
     outside = zone.outside([*plan.restore, *plan.delete])
     if outside:  # the planner only lists zone paths; a bug here must never write outside it
         raise UxuiError("Refusing to repair paths outside the Framework zone: " + ", ".join(outside),
                         reason_code="INTERNAL_ERROR", paths=outside)
     errors: list[dict[str, str]] = []
+    kept: dict[str, Any] = {}
     if plan.runtime_source is not None:
         try:
             vendor = safe_inside(root, VENDOR_REL)
             if vendor.exists():
+                keep_foreign_files(root, plan.tx_id or uuid.uuid4().hex[:12], VENDOR_REL, kept,
+                                   known=tree_file_hashes(safe_inside(root, plan.runtime_source)))
                 shutil.rmtree(vendor)
             vendor.parent.mkdir(parents=True, exist_ok=True)
             os.replace(safe_inside(root, plan.runtime_source), vendor)
-        except OSError as e:
+        except (OSError, UxuiError) as e:
             errors.append({"path": VENDOR_REL, "error": f"{type(e).__name__}: {e}"})
+    try:  # the damaged Journal cannot name the temporary files of the killed process
+        sweep_write_temps(root, [*zone.files, *plan.restore, *plan.delete, *plan.keep_preimages])
+    except (OSError, UxuiError) as e:
+        errors.append({"path": getattr(e, "filename", None) or ".", "error": f"{type(e).__name__}: {e}"})
+    for rel, data in sorted(plan.keep_preimages.items()):
+        try:
+            keep_preimage(root, plan.tx_id, rel, data, {})  # the plan's Envelope already names the paths
+        except (OSError, UxuiError) as e:
+            errors.append({"path": rel, "error": f"{type(e).__name__}: {e}"})
     for rel, data in sorted(plan.restore.items()):
         try:
-            restore_file(safe_inside(root, rel), data)
+            restore_file(safe_inside(root, rel), data, plan.tx_id)
         except (OSError, UxuiError) as e:
             errors.append({"path": rel, "error": f"{type(e).__name__}: {e}"})
     for rel in plan.delete:
@@ -89,3 +108,4 @@ def _rebuild(root: Path, plan: RepairPlan) -> None:
     active.unlink(missing_ok=True)
     fsync_dir(active.parent)
     sweep_orphans(root)
+    return kept

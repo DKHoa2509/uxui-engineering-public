@@ -116,8 +116,7 @@ def scan_consumer(root: Path | str, config_path: str = PROJECT_CONFIG_FILE, rele
                   runtime_digest: str = "", baseline_filter: bool = True) -> dict[str, Any]:
     """Check a consumer repo against the Runtime at `framework_root`; raise `UxuiError` when it cannot run.
 
-    `selection`: the Scope file of a `changed`/`staged` run (Story 3.5), None for `--scope full`. An empty Scope file
-    is `N/A` / `NO_CHANGED_FILES`.
+    `selection`: the Scope file of a `changed`/`staged` run (Story 3.5; empty: `N/A` / `NO_CHANGED_FILES`), None for `full`.
     Story 5.4: files are selected per App scope (`run_selection`); `app_scope` names the one App scope `--app-scope`
     selected (`run_verify` refused unknown and out-of-scope names before), None for every App scope in scope. An error
     raised after the selection carries the App scope report fields (`UxuiError.fields`).
@@ -131,7 +130,8 @@ def scan_consumer(root: Path | str, config_path: str = PROJECT_CONFIG_FILE, rele
     root = Path(root).resolve()
     fw = Path(framework_root)
     cfg, exceptions = validate_consumer_config(root, config_path, release, framework_root=fw, view=view)
-    listing = project_listing(root, git_timeout, staged=selection is not None and selection.scope == STAGED_SCOPE)
+    listing = project_listing(root, git_timeout, staged=selection is not None and selection.scope == STAGED_SCOPE,
+                              index_file=view.index_file if view is not None else None)
     paths = listing.paths
     # Stories 6.2/6.3: the static import graph decides which Framework test/story files are File UI.
     graph = project_import_graph(root, paths, view, lambda rel: Path(rel).suffix.lower() in SCANNED_EXT, open_cache(),

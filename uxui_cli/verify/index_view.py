@@ -5,6 +5,8 @@ config, the governance files it names (exception register, performance budget, s
 HTML links come from the index, never from the work tree. Only regular index entries (modes 100644, 100755) are
 files; a symlink or gitlink entry is not. Directories are not content: `sourceRoots`/`generatedRoots` are still
 checked on disk. Paths are project-relative POSIX NFC.
+Inside a commit hook the index is the one git built for that commit (`index_file`, `kernel.git_hook_index_file`): it is
+found once per run, here, and every other index read of the run (`scope`, `project_files`) is given the same one.
 """
 from __future__ import annotations
 
@@ -12,7 +14,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
-from ..kernel import InvalidError, UnavailableError, git_index, git_read_blobs, git_work_tree_root, source_inside
+from ..kernel import (InvalidError, UnavailableError, git_hook_index_file, git_index, git_read_blobs, git_work_tree_root,
+                      source_inside)
 from .cache import CacheDir, CacheTally, cached_blob, keep_blob, open_cache
 from .scope import nfc, register_path
 
@@ -32,6 +35,7 @@ class IndexView:
     top: Path
     entries: Mapping[str, str]
     timeout: float
+    index_file: Path | None = None  # the index of the commit being made, None: the usual index of the work tree
     # Blobs read in this run, and the private verify cache (`cache.blobs`) they are also kept in (perf).
     _read: dict[str, bytes] = field(default_factory=dict, compare=False, repr=False)
     _cache: list[CacheDir] = field(default_factory=list, compare=False, repr=False)
@@ -95,7 +99,8 @@ def index_view(project_root: Path, timeout: float) -> IndexView:
     """The index of the work tree holding `project_root`, limited to the project (`NO_GIT` when there is none)."""
     root = Path(project_root).resolve()
     top = git_work_tree_root(root, timeout)
-    index = git_index(top, timeout) if top is not None else None
+    index_file = git_hook_index_file(top, timeout) if top is not None else None
+    index = git_index(top, timeout, index_file) if top is not None else None
     if top is None or index is None or not root.is_relative_to(top.resolve()):
         raise UnavailableError(f"git could not list the index of {root}", reason_code=NO_GIT)
     top = top.resolve()
@@ -108,4 +113,4 @@ def index_view(project_root: Path, timeout: float) -> IndexView:
         rel = path if prefix == "." else (path[len(prefix) + 1:] if path.startswith(prefix + "/") else None)
         if rel is not None:
             entries[register_path(names, rel)] = oid
-    return IndexView(root, top, entries, timeout)
+    return IndexView(root, top, entries, timeout, index_file)

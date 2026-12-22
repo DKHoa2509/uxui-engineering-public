@@ -6,6 +6,7 @@
 - Every target of the keyword table of `rules` exists in the Rule index (no `MBN-`).
 - The labeled question set `tests/rules/labeled-questions.json` (>= 40, Vietnamese/English within 2) reaches
   micro precision and recall >= 0.8 on returned Rule groups; the scores and wrong questions go to stderr.
+- Its `noMatchQuestions` (backend tasks, misread unaccented words) match no keyword (audit 2026-12-22 item 17).
 
 SA-01 and E2E-04 are closed `baseline-cli` entries (Story 9.1); the two measuring tests here import `uxui_cli`, so
 the ledger lists them under `fixTests` of those entries.
@@ -35,6 +36,18 @@ LANGUAGES = ("vi", "en")
 MIN_PRECISION = 0.8
 MIN_RECALL = 0.8
 MUST = "MUST"
+# Audit 2026-12-22 item 17: tasks with no UI in them (backend, SQL, infrastructure) and unaccented Vietnamese that
+# only looks like a keyword (`hien thi bang` is "bằng", not "bảng"). They have no Rule group: `task` and `lang` only.
+NO_MATCH_QUESTIONS = "noMatchQuestions"
+MIN_NO_MATCH_QUESTIONS = 15
+# Nouns people write in the plural; verbs and mass nouns of the table (`build`, `security`) have none.
+PLURALS = [(w, w + "s") for w in (
+    "token", "theme", "component", "button", "icon", "avatar", "form", "input field", "text field", "table",
+    "data table", "data grid", "banner", "breakpoint", "chatbot", "shopping cart", "booking", "reservation",
+    "appointment", "upload", "file upload", "notification", "toast", "wireframe", "landing page", "dashboard", "kpi",
+    "chart", "navbar", "menu", "sidebar", "breadcrumb", "filter", "dialog", "modal", "drawer", "tooltip", "popup",
+    "popover", "empty state", "loading state", "error state", "spinner", "dropdown", "date picker", "tab",
+    "product page", "product card", "carousel", "animation", "layout", "font")] + [("checkbox", "checkboxes")]
 # AC 1 (Given): the alpha.1 default Profiles of the Workflow contract; every other Skill uses `all`.
 ALPHA1_PROFILES = {"uxui-banner": "landing-content", "uxui-ai": "ai-native", "uxui-enterprise": "saas-erp-crm"}
 
@@ -160,6 +173,31 @@ def test_e2e04_labeled_question_set_precision_and_recall_at_least_0_8() -> None:
               f" questions={len(qs)} wrong={len(score.wrong)}", *score.wrong]
     print("\n".join(report), file=sys.stderr)
     assert score.precision >= MIN_PRECISION and score.recall >= MIN_RECALL, "\n".join(report)
+
+
+# Audit 2026-12-22 item 17: everyday UI wording is covered, backend wording is still refused.
+def _hint_table() -> rules.TaskHintTable:
+    return rules.load_task_hints(open_bundled_runtime())
+
+
+def test_item17_every_labeled_question_matches_a_keyword() -> None:
+    table = _hint_table()
+    qs = quality.questions(quality.load_json(quality.QUESTION_SET_FILE))
+    assert [q.task for q in qs if not rules.match_task_hint(q.task, table).keywords] == []
+
+
+def test_item17_backend_and_misread_unaccented_questions_match_no_keyword() -> None:
+    table = _hint_table()
+    tasks = [q["task"] for q in quality.load_json(quality.QUESTION_SET_FILE)[NO_MATCH_QUESTIONS]]
+    assert len(tasks) == len(set(tasks)) >= MIN_NO_MATCH_QUESTIONS
+    assert {t: hit for t in tasks if (hit := rules.match_task_hint(t, table).keywords)} == {}
+
+
+@pytest.mark.parametrize(("one", "many"), PLURALS)
+def test_item17_english_plural_selects_the_groups_of_the_singular(one: str, many: str) -> None:
+    table = _hint_table()
+    groups = rules.match_task_hint(one, table).groups
+    assert groups and rules.match_task_hint(many, table).groups == groups
 
 
 def test_story_9_3_micro_score_counts_every_returned_and_expected_group() -> None:

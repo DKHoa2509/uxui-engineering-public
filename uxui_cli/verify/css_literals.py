@@ -3,7 +3,7 @@
 `literal_text`: the canonical text of one value token (`#ABC` -> `#abc`, `1.0px` -> `1px`), the `literal` of an Issue
 on that token, and the form an exception register `value` is compared in (`canonical_literal`). `length_key`: the
 identity of a length token for the structural values of `checks.raw-length-value.structuralValues` (`0`, `0px` and
-`0rem` are one zero length; `1px`, `-1px`, `100%` are themselves). Pure; parses only the strings it is given.
+`0rem` are one zero length; `1px`, `-1px`, `100%`, `100vh`, `100dvh` are themselves). Pure; parses only the strings it is given.
 """
 from __future__ import annotations
 
@@ -11,11 +11,10 @@ from collections.abc import Iterable
 
 import tinycss2
 
+from ..config import CSS_LENGTH_UNITS
 from .adapters import value_tokens
 from .facts import CssValueToken
 
-# Length units of a raw design length (alpha.1 list of `css-design-values`).
-LENGTH_UNITS = ("px", "rem", "em", "pt", "cm", "mm", "in", "pc", "q")
 LengthKey = tuple[str, float, str]
 _ZERO: LengthKey = ("zero", 0.0, "")
 
@@ -48,7 +47,7 @@ def canonical_literal(text: str) -> str:
 def length_key(t: CssValueToken) -> LengthKey | None:
     """Identity of a length token (a zero number or length, a length, a percentage); None for any other token."""
     unit = str(t.unit).lower() if t.unit is not None else ""
-    if t.type == "number" or (t.type == "dimension" and unit in LENGTH_UNITS):
+    if t.type == "number" or (t.type == "dimension" and unit in CSS_LENGTH_UNITS):
         value = float(str(t.value))
         if value == 0:
             return _ZERO

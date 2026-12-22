@@ -14,6 +14,7 @@ from ...frameworkdata import LOCK_REL
 from ...kernel import safe_inside
 from ..filestate import read_file_state, tree_file_hashes
 from ..layout import ACTIVE_TX_REL, BACKUPS_DIR_REL, TX_DIR_REL, VENDOR_REL
+from ..runtime_files import read_runtime_tree
 from .instruction_links import read_instruction_link
 from .snapshot import CONFIG_REL, Snapshot, parent_dirs
 
@@ -46,7 +47,9 @@ def stale_paths(snap: Snapshot) -> list[str]:
         vendor = safe_inside(root, VENDOR_REL)
         if vendor.is_dir() != snap.runtime_present:
             changed.add(VENDOR_REL)
-        changed.update(_changed_tree(VENDOR_REL, dict(snap.runtime_files), tree_file_hashes(vendor)))
+        now_tree = read_runtime_tree(vendor)
+        changed.update(_changed_tree(VENDOR_REL, dict(snap.runtime_files), dict(now_tree.files)))
+        changed.update(f"{VENDOR_REL}/{rel}".rstrip("/") for rel in {*now_tree.others} ^ {*snap.runtime_tree.others})
     if snap.slots_captured:
         backups = safe_inside(root, BACKUPS_DIR_REL)
         now = {d.name: tuple(f"{BACKUPS_DIR_REL}/{d.name}/{rel}" for rel in tree_file_hashes(d))

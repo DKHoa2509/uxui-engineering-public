@@ -20,6 +20,11 @@
   git index may be listed as changed; a changed file is never left out. A filter name that is not UTF-8, or that contains
   `=` with git older than 2.31, stops the call with `NO_GIT`.
 
+### Install
+
+- Fixed: the hash-locked install in the upgrade guide works with Python 3.14 and 3.15. The locked PyYAML 6.0.2 had no
+  wheel for them and stopped it; it is now 6.0.5.
+
 - **Upgrade:** Install the matching CLI, preview the consumer update, then run `uxui verify --scope full`. The rules and
   tokens are those of 4.0.0-alpha.8. Existing projects keep their current pin until explicitly updated.
 

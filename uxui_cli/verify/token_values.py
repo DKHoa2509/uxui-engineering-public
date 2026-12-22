@@ -6,7 +6,7 @@ Source adapter on it and hands the `custom_property` facts, each file with its o
 (`config.assign_app_scope`), to `tokens.resolve_scope_tokens`. It resolves every App scope of the config where the
 bridge is in use and runs the type check (`tokens.bridge_type_errors`): a mismatch stops the run with
 `TOKEN_BRIDGE_INVALID` (exit 2, every entry in `tokenBridgeErrors`). A Check reading token values (contrast, Story
-7.3a) gets them from `BridgeScan.values`.
+7.3a) gets them from `BridgeScan.values`, with the parts of the files that were not read (`token_unread.py`).
 """
 from __future__ import annotations
 
@@ -25,6 +25,7 @@ from .safe_read import read_project_file
 from .source_limits import SourceRefused
 from .source_text import source_text
 from .sweep import SWEEP_MAX_FILE_BYTES
+from .token_unread import unread_parts
 
 
 def _text(root: Path, rel: str, view: IndexView | None, disk_name: Callable[[str], str]) -> str:
@@ -57,11 +58,14 @@ def token_source_facts(root: Path, cfg: Mapping[str, Any], bridge: TokenBridge, 
         owner = assign_app_scope(rel, scopes)
         scope = owner.name if owner is not None else None
         try:
-            facts = css_facts(_text(root, rel, view, disk_name), rel).of_kinds((CUSTOM_PROPERTY,))
+            text = _text(root, rel, view, disk_name)
+            source = css_facts(text, rel)
+            unread = unread_parts(text, source)
         except SourceRefused as e:  # the scan refuses the file by name; the App scopes reading it resolve no token
             out.append(TokenSourceFacts(rel, scope, (), str(e)))
             continue
-        out.append(TokenSourceFacts(rel, scope, tuple(f for f in facts if isinstance(f, DeclarationFact))))
+        facts = tuple(f for f in source.of_kinds((CUSTOM_PROPERTY,)) if isinstance(f, DeclarationFact))
+        out.append(TokenSourceFacts(rel, scope, facts, unread=unread))
     return out
 
 

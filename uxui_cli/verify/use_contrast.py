@@ -58,6 +58,12 @@ class ScopePalette:
             return list(self.tokens.themes)
         return sorted(self.framework)
 
+    @property
+    def theme_selectors(self) -> dict[str, str | None]:
+        """Each of `themes` with the selector the Token bridge declares for it (None: a Framework theme)."""
+        declared = self.tokens.themes if self.tokens is not None else {}
+        return {t: declared.get(t) for t in self.themes}
+
     def _framework(self, theme: str) -> Mapping[str, tuple[str, Rgba]]:
         if not self.framework:
             return {}

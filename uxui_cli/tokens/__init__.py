@@ -46,6 +46,8 @@ from .bridge import (  # Story 7.1a: the Token bridge format (AD-14, AD-22)
     seed_token_bridge,
     token_bridge_errors,
 )
+from .cascade import canonical_selector  # Audit 2026-12-22 item 24
+from .color_mix import mix_weights  # Audit 2026-12-22 item 27: one arithmetic for token values and per-use contrast
 from .color_value import COLOR, DIMENSION, Rgba, parse_color, value_kind  # Story 7.2 (AD-14)
 from .consumer_values import (  # Story 7.2: Consumer token values per App scope, theme and density
     DEFAULT_DENSITY,
@@ -57,6 +59,7 @@ from .consumer_values import (  # Story 7.2: Consumer token values per App scope
     ScopeTokens,
     TokenSourceFacts,
     UndeclaredSelector,
+    UnreadPart,  # Audit 2026-12-22 item 22
     resolve_scope_tokens,
 )
 from .bridge_types import bridge_type_errors  # Story 7.2
@@ -114,7 +117,10 @@ __all__ = [
     "ScopeTokens",
     "TokenSourceFacts",
     "UndeclaredSelector",
+    "UnreadPart",
     "bridge_type_errors",
+    "mix_weights",
+    "canonical_selector",
     "parse_color",
     "resolve_scope_tokens",
     "value_kind",

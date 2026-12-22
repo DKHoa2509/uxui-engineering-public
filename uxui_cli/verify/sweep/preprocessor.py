@@ -94,7 +94,7 @@ class _Reader:
     def _literals(self, p: Piece, prop: str, named: bool, lengths: bool) -> None:
         start = self.position(self._value_start(p.start, p.end))
         tokens = parse_value(self.text[p.start:p.end].strip())
-        for lit in value_literals(tokens, self.structural, named=named, lengths=lengths):
+        for lit in value_literals(tokens, self.structural, named=named or p.colors, lengths=lengths):
             at = shifted(lit.line, lit.column, start)
             self.hits.append(SweepHit(at.line, at.column, lit.text, lit.kind, prop, MATCH_CSS,
                                       self.lines[at.line - LINE_BASE].strip(), lit.token_refs))

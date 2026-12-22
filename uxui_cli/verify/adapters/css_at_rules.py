@@ -12,7 +12,9 @@ alpha.1's set (`@media`, `@supports`, `@container`, `@layer`, `@keyframes`, `@fo
 - `@theme` (v4): its block is a declaration list; each `--name: value` is a `custom_property` fact checked like any
   local custom property (a literal theme value is raw, PRD §FR-23). A namespace reset `--color-*: initial` is read
   as the custom property `--color-*`, not a parse error.
-- `@utility`, `@property`: declaration blocks; `@scope`: a rule block.
+- `@utility`, `@property`: declaration blocks; `@scope`: a rule block. Audit 2026-12-22 item 29: `@counter-style`,
+  `@view-transition`, `@position-try` and the margin boxes of `@page` (`@top-center` ..., only directly in it) are
+  declaration blocks too; `@charset` and `@namespace` are statements.
 - `@apply` (no block): each class is a `class_token` fact resolved like a `className` class (`tailwind.py`); a
   color or length class the resolver cannot give is an `unresolved-class` diagnostic (`TAILWIND_CLASS_UNRESOLVED`).
 - A Tailwind CSS function in a declaration value (`theme()`, `--theme()`, `--spacing()`, `--alpha()`, `--value()`,
@@ -35,14 +37,22 @@ ALPHA1_AT = {"media", "supports", "container", "layer", "keyframes", "-webkit-ke
              "starting-style"}
 # Story 6.6: Tailwind v3/v4 and modern CSS at-rules the adapter reads.
 MODERN_AT = {"import", "tailwind", "theme", "utility", "apply", "property", "scope",
-             "config"}  # Story 6.7: `@config "./tailwind.config.js";` names a config candidate
+             "config",  # Story 6.7: `@config "./tailwind.config.js";` names a config candidate
+             "charset", "namespace", "view-transition", "counter-style", "position-try"}
 ALLOWED_AT = ALPHA1_AT | MODERN_AT
 # At-rules whose block holds declarations, not rules.
-DECLARATION_BLOCK_AT = ("font-face", "page", "theme", "utility", "property")
+DECLARATION_BLOCK_AT = ("font-face", "page", "theme", "utility", "property", "view-transition",
+                        "counter-style", "position-try")
+PAGE_AT = "page"
+# CSS Paged Media 3 section 4.2: the margin boxes of a page, at-rules only inside `@page`.
+PAGE_MARGIN_AT = frozenset({
+    "top-left-corner", "top-left", "top-center", "top-right", "top-right-corner", "bottom-left-corner", "bottom-left",
+    "bottom-center", "bottom-right", "bottom-right-corner", "left-top", "left-middle", "left-bottom", "right-top",
+    "right-middle", "right-bottom"})
 # At-rules whose block holds keyframe selectors, never the declarations of a rule around it.
 KEYFRAMES_AT = ("keyframes", "-webkit-keyframes")
 # At-rules that end with `;` (a block makes them unsupported).
-STATEMENT_AT = ("import", "tailwind", "apply", "config")
+STATEMENT_AT = ("import", "tailwind", "apply", "config", "charset", "namespace")
 THEME_AT = "theme"
 APPLY_AT = "apply"
 IMPORT_AT = "import"
@@ -57,9 +67,11 @@ UNANALYZED_FUNCTION_MESSAGE = "Tailwind CSS function value not analyzable static
 _SKIPPED = ("whitespace", "comment")
 
 
-def at_rule_supported(rule: Any) -> bool:
-    """The adapter reads this at-rule (and the facts of its block)."""
+def at_rule_supported(rule: Any, in_page: bool = False) -> bool:
+    """The adapter reads this at-rule (and the facts of its block); `in_page`: it stands directly in a `@page`."""
     name = rule.lower_at_keyword
+    if in_page and name in PAGE_MARGIN_AT:
+        return rule.content is not None
     if name not in ALLOWED_AT:
         return False
     if name in STATEMENT_AT:

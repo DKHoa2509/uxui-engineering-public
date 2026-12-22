@@ -3,7 +3,8 @@ tokens `adapters.value_tokens` gives (positions relative to the text parsed); ne
 
 A colour function whose every colour channel is `var(--…)` (any literal alpha after `/`), or a `color-mix()` whose
 every colour input is `var(--…)` or `transparent` with at least one `var()`, is kept as a literal with `token_refs`:
-the custom properties it reads. The Check (`checks/raw_literal_sweep.py`) decides at its boundary whether those are
+the custom properties it reads. So is a relative colour that keeps every channel of a `var(--…)` (`token_color.py`,
+`rgb(from var(--x) r g b / 50%)`). The Check (`checks/raw_literal_sweep.py`) decides at its boundary whether those are
 valid tokens (then it is token use, no Issue) or not (then a hit).
 """
 from __future__ import annotations
@@ -17,6 +18,7 @@ from ..adapters import value_tokens
 from ..css_literals import LengthKey, length_key, literal_text
 from ..facts import CssValueToken
 from ..source_limits import component_values
+from ..token_color import relative_token, takes_colors
 
 COLOR = "color"
 LENGTH = "length"
@@ -85,6 +87,10 @@ def token_refs(fn: CssValueToken) -> tuple[str, ...] | None:
             elif not (len(colors) == 1 and colors[0].type == "ident" and str(colors[0].value).lower() == "transparent"):
                 return None
         return tuple(refs) or None
+    kept = relative_token(fn)
+    if kept is not None:
+        ref = _var_ref(kept)
+        return (ref,) if ref is not None else None
     channels: list[CssValueToken] = []
     for c in fn.children:
         if c.type == "literal" and c.value == _SLASH:
@@ -104,8 +110,9 @@ def _raw_length(t: CssValueToken, structural: frozenset[LengthKey]) -> bool:
 
 
 def value_literals(tokens: Sequence[CssValueToken], structural: frozenset[LengthKey], *, named: bool = True,
-                   lengths: bool = True) -> Iterator[Literal]:
-    """Every colour literal (named keywords only when `named`) and raw length (when `lengths`) of a CSS value."""
+                   lengths: bool = True, in_functions: bool = False) -> Iterator[Literal]:
+    """Every colour literal (named keywords only when `named`; with `in_functions`, a CSS text, also inside a function
+    that takes colours: `drop-shadow()`, a gradient) and raw length (when `lengths`) of a CSS value."""
     for t in tokens:
         if is_hex_color(t):
             yield Literal(t.line, t.column, literal_text(t), COLOR)
@@ -116,7 +123,8 @@ def value_literals(tokens: Sequence[CssValueToken], structural: frozenset[Length
         elif lengths and _raw_length(t, structural):
             yield Literal(t.line, t.column, literal_text(t), LENGTH)
         elif t.children:
-            yield from value_literals(t.children, structural, named=named, lengths=lengths)
+            yield from value_literals(t.children, structural, lengths=lengths, in_functions=in_functions,
+                                      named=named or (in_functions and takes_colors(t)))
 
 
 def whole_value(tokens: Sequence[CssValueToken]) -> bool:

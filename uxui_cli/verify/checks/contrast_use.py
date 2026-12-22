@@ -13,11 +13,14 @@ expression `contrast_value` does not read, a token without a color value in a th
 (`ScopePalette.skip`), never passed; A6-T2: a theme that does evaluate under the threshold is an Issue all the same, and
 a place is never both. A place that takes its text color from another element (`inherit`, `currentColor`, `unset`) and
 paints no background has no color of its own: it is no pair, so neither an Issue nor recorded (every CSS reset has it).
+Audit 2026-12-22: text on a `background-image` that is not `none` is not evaluated, whatever the background color under it
+(item 23; an image without a text color is decoration, no pair); a CSS rule is checked in the themes its selector
+applies in, and not at all when it styles a disabled component (item 24, `rule_selector.py`).
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Collection, Sequence
+from dataclasses import dataclass, replace
 from typing import Any
 
 from ...tokens import BACKDROP_ROLE, blend, contrast_ratio
@@ -26,10 +29,12 @@ from ..facts import DECLARATION, ClassTokenFact, DeclarationFact, ElementFact, F
 from ..fingerprint import CHECK_ID_FIELD, SNIPPET_FIELD
 from ..use_contrast import ScopePalette
 from ..contrast_value import (INHERITED_COLOR, MAX_COLOR_VALUE_LENGTH, OPAQUE, VALUE_TOO_LONG, ColorRead, Paint,
-                              read_color)
+                              read_color, read_image)
+from ..rule_selector import RuleThemes
 
 CONTRAST_RULE_ID = "A11Y-001"
 FOREGROUND, BACKGROUND, BACKGROUND_SHORTHAND = "color", "background-color", "background"
+BACKGROUND_IMAGE = "background-image"
 RATIO_DIGITS = 2  # as `token-contrast` (WCAG tools show two)
 # Utility prefixes of a text and of a background color class: such a class Tailwind could not resolve is a color the
 # Check cannot evaluate (an unresolved background counts only beside a text color: alone it colors no text here).
@@ -67,7 +72,8 @@ class _Side:
 @dataclass(frozen=True)
 class Place:
     """One element or rule: foreground and background token colors; `raw`: a color that is no token; `unknown_fg` /
-    `unknown_bg`: a text / background color that cannot be computed, `cause` why and `at` where."""
+    `unknown_bg`: a text / background color that cannot be computed, `cause` why and `at` where; `selector`: of a CSS rule
+    (None: every theme)."""
 
     fg: Use | None
     bg: Use | None
@@ -77,6 +83,7 @@ class Place:
     too_long: bool = False  # a color value over `MAX_COLOR_VALUE_LENGTH`
     cause: str | None = None
     at: Fact | None = None
+    selector: str | None = None
 
     @property
     def unknown(self) -> bool:
@@ -152,33 +159,45 @@ def _style_side(reads: Sequence[tuple[Fact, ColorRead, str]]) -> _Side:
     return side
 
 
+def _image(decls: Sequence[DeclarationFact], together: bool) -> _Side | None:
+    """The background when an image covers it: of the `background-image` or `background` that wins; of any of them when
+    the declarations are of several style objects (not `together`: which one is shown is not known)."""
+    found = [(f, read_image(f.value, shorthand=f.property == BACKGROUND_SHORTHAND)) for f in decls
+             if f.property in (BACKGROUND_IMAGE, BACKGROUND_SHORTHAND)]
+    if together and found:
+        found = [next((r for r in reversed(found) if r[0].important), found[-1])]
+    return next((_Side(None, f, cause) for f, cause in found if cause is not None), None)
+
+
 def rule_places(facts: Sequence[Fact]) -> list[Place]:
-    """The CSS rules of one file with a `color`, `background-color`, or `background` declaration, in source order."""
+    """The CSS rules of one file with a `color` or background declaration, in source order."""
     rules: dict[tuple[int, tuple[str, ...]], list[DeclarationFact]] = {}
     element = 0  # the element whose `style` a declaration without `context` is in (0: a style object of a call)
     for f in facts:
         if isinstance(f, ElementFact):
             element = f.element_id
         elif (isinstance(f, DeclarationFact) and f.kind == DECLARATION
-                and f.property in (FOREGROUND, BACKGROUND, BACKGROUND_SHORTHAND)):
+                and f.property in (FOREGROUND, BACKGROUND, BACKGROUND_SHORTHAND, BACKGROUND_IMAGE)):
             rules.setdefault((0 if f.context else element, f.context), []).append(f)
     out = []
     for (_, context), decls in rules.items():
         reads = [(f, read_color(f.value, background=f.property != FOREGROUND,
                                 shorthand=f.property == BACKGROUND_SHORTHAND), f"{f.property}: {f.value}")
-                 for f in decls]
+                 for f in decls if f.property != BACKGROUND_IMAGE]
         side = _side if context else _style_side
-        out.append(_place(side([r for r in reads if r[0].property == FOREGROUND]),
-                          side([r for r in reads if r[0].property != FOREGROUND]),
-                          next((f for f in decls if len(f.value) > MAX_COLOR_VALUE_LENGTH), None)))
+        place = _place(side([r for r in reads if r[0].property == FOREGROUND]),
+                       _image(decls, bool(context)) or side([r for r in reads if r[0].property != FOREGROUND]),
+                       next((f for f, _, _ in reads if len(f.value) > MAX_COLOR_VALUE_LENGTH), None))
+        named = context and not context[-1].startswith("@")
+        out.append(replace(place, selector=context[-1]) if named else place)
     return out
 
 
-def _ratios(p: ScopePalette, fg: Use, bg: Use | None) -> tuple[dict[str, float], list[str]]:
+def _ratios(p: ScopePalette, fg: Use, bg: Use | None, themes: Collection[str]) -> tuple[dict[str, float], list[str]]:
     """Theme -> ratio after compositing, and the themes where a color has no value."""
     out: dict[str, float] = {}
     missing: list[str] = []
-    for theme in p.themes:
+    for theme in (t for t in p.themes if t in themes):
         page, text = p.page(theme), fg.paint.color(lambda n, t=theme: p.color(n, t))
         under = bg.paint.color(lambda n, t=theme: p.color(n, t)) if bg is not None else page
         if page is None or text is None or under is None:
@@ -216,17 +235,21 @@ def contrast_issues(check_id: str, places: Sequence[Place], palette: ScopePalett
     if palette is None:
         return []
     issues = []
+    rules = RuleThemes(palette.theme_selectors)
     for place in places:
         fg, bg = place.fg, place.bg
         if place.raw or (fg is None and not place.unknown):
             continue
+        themes = rules.of(place.selector)
+        if not themes and place.selector is not None:
+            continue  # a disabled component: WCAG 1.4.3 asks no contrast of it
         if place.unknown or fg is None:
             if place.at is not None and place.cause is not None:
                 palette.skip(check_id, place.at, place.cause)
             continue
         if not (_known(palette, fg) and _known(palette, bg)):
             continue  # a token the App scope does not know: `FND-001`
-        ratios, missing = _ratios(palette, fg, bg)
+        ratios, missing = _ratios(palette, fg, bg, themes)
         limit = _limit(palette, check_id, fg, bg)
         low = {t: r for t, r in ratios.items() if r < limit}
         if low:

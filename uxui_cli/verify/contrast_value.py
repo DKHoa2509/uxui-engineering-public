@@ -10,6 +10,8 @@ Computed: `var(--x)`, `fn(var(--x) / a)`, and `color-mix(in srgb, A, B)` where A
 = the rest to 100%, two = scaled to 100% and, when their sum is below 100%, the result's alpha is that sum. A sum of 0 or
 a percentage above 100% is invalid CSS. Mixing is done on premultiplied channels. Anything else stays not evaluated:
 another color space, a nested function, `calc()`, a `var()` fallback, relative colors, gradients and images.
+`read_image` tells whether a `background-image`, or the one a `background` sets, covers the background color (Audit
+2026-12-22 item 23).
 """
 from __future__ import annotations
 
@@ -18,7 +20,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from ..config import CSS_COLOR_FUNCTIONS, CSS_NAMED_COLORS
-from ..tokens import Rgba
+from ..tokens import Rgba, mix_weights
 from .adapters import value_tokens
 from .facts import CssValueToken
 from .source_limits import component_values
@@ -60,6 +62,8 @@ _SYSTEM_COLORS = frozenset({
 _INITIAL = "initial"  # of `color`: the system color `CanvasText`
 _RAW_FUNCTIONS = CSS_COLOR_FUNCTIONS | {"device-cmyk"}
 _IMAGE = re.compile(r"(?:gradient|url|image-set)\s*\(", re.IGNORECASE)
+# Values of `background-image` (not inherited) that are no image.
+_NO_IMAGE = frozenset({"none", "initial", "unset", "revert"})
 _VAR_REF = re.compile(r"var\(\s*--[A-Za-z0-9_-]+", re.IGNORECASE)
 
 
@@ -107,20 +111,6 @@ def _input(before: str | None, token: str | None, after: str | None) -> tuple[st
     return token, None if given is None else float(given)
 
 
-def _weights(p: float | None, q: float | None) -> tuple[float, float, float] | None:
-    """(weight of the first, weight of the second, alpha), None for percentages CSS refuses."""
-    if any(x is not None and x > PERCENT for x in (p, q)):
-        return None
-    if p is None:
-        p = PERCENT / 2 if q is None else PERCENT - q
-    if q is None:
-        q = PERCENT - p
-    total = p + q
-    if total <= 0:
-        return None
-    return p / total, q / total, min(total / PERCENT, OPAQUE)
-
-
 def _read_mix(value: str) -> ColorRead:
     if not _VAR_REF.search(value):
         return ColorRead(raw=True)
@@ -128,7 +118,7 @@ def _read_mix(value: str) -> ColorRead:
     first, second = (_input(*m.groups()[:3]), _input(*m.groups()[3:])) if m else (None, None)
     if first is None or second is None:
         return ColorRead(cause=UNSUPPORTED_MIX)
-    weights = _weights(first[1], second[1])
+    weights = mix_weights(first[1], second[1])
     if weights is None:
         return ColorRead(cause=INVALID_MIX)
     a, b, alpha = weights
@@ -181,3 +171,12 @@ def read_color(value: str, *, background: bool = False, shorthand: bool = False)
     if _VAR_REF.search(value):
         return ColorRead(cause=UNSUPPORTED_EXPRESSION)
     return _read_keywords(value, background, shorthand)
+
+
+def read_image(value: str, *, shorthand: bool = False) -> str | None:
+    """Why the background of `background-image: value` (`shorthand`: of `background`) is not a color; None: no image."""
+    if _IMAGE.search(value):
+        return IMAGE_OR_GRADIENT
+    if shorthand or all(layer.strip().lower() in _NO_IMAGE for layer in value.split(",")):
+        return None
+    return UNSUPPORTED_EXPRESSION

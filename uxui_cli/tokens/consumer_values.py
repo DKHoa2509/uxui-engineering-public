@@ -13,7 +13,8 @@ files) and the Token bridge; nothing here reads a file of the Consumer repo. For
   read `:root`, `S` and `d`, the winner by `!important`, `@layer`, then source order (`cascade.winner`);
   a theme or density that redefines nothing reads `:root`. With no `themes` there is one theme, `default` (`:root`); density `default` reads no density slot.
 - `var(--a, fallback)` chains resolve at the one element the slots describe; a cycle or a token defined nowhere (with
-  no fallback) is unresolved with a reason, never guessed. Bare HSL channels are given wrapped in `hsl()`. Each
+  no fallback) is unresolved with a reason, never guessed. A token whose own value is bare HSL channels is given wrapped
+  in `hsl()`; inside another token's `hsl(var(--x))` they are substituted as written. Each
   token is computed once per lookup (memo of every result that does not depend on the lookup path: values, undefined
   tokens, over-long or unbalanced values); a chain deeper than `MAX_VAR_DEPTH`, a value longer than
   `MAX_RESOLVED_LENGTH` or a lookup past `MAX_RESOLVE_STEPS` steps is unresolved with a reason (a repo's CSS cannot
@@ -27,7 +28,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from ..config import glob_matches
 from .bridge import TokenBridge
@@ -50,14 +51,24 @@ MAX_RESOLVE_STEPS = 10_000
 
 
 @dataclass(frozen=True)
+class UnreadPart:
+    """Where a token source holds something its facts do not show (Audit 2026-12-22 item 22)."""
+
+    file: str
+    line: int
+    column: int
+
+
+@dataclass(frozen=True)
 class TokenSourceFacts:
     """The `custom_property` facts of one `tokenSources` file; `app_scope`: the App scope owning it, None for none;
-    `refused`: why the file could not be read (its facts are not known)."""
+    `refused`: why the file could not be read (its facts are not known); `unread`: the parts of it that were not."""
 
     file: str
     app_scope: str | None
     facts: tuple[CustomPropertyFact, ...]
     refused: str | None = None
+    unread: tuple[UnreadPart, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -104,7 +115,7 @@ def _ordered(bridge: TokenBridge, sources: Iterable[TokenSourceFacts], app_scope
 @dataclass(frozen=True)
 class ScopeTokens:
     """The resolved tokens of one App scope (module text); `refused`: why a file it reads could not be read, so that no
-    token is resolved from the files left."""
+    token is resolved from the files left; `unread`: the parts of those files not read (a value may be missing)."""
 
     app_scope: str
     themes: Mapping[str, str]
@@ -112,6 +123,7 @@ class ScopeTokens:
     facts: tuple[CustomPropertyFact, ...]
     undeclared: tuple[UndeclaredSelector, ...]
     refused: str | None = None
+    unread: tuple[UnreadPart, ...] = ()
 
     def _table(self, theme: str, density: str) -> tuple[dict[str, CustomPropertyFact], dict[str, str]]:
         """(token -> its declaration, token -> why its declaration is not known) of one slot."""
@@ -234,15 +246,17 @@ class _Resolver:
             text = sub.text
             if sub.undecided:
                 self.undecided.add(name)
-            if text is not None and is_bare_hsl(text):
-                text = f"hsl({_SPACES.sub(' ', text).strip()})"
             result = ResolvedToken(name, text, sub.reason or None, fact.file, fact.line, fact.column), sub.on_path
         if not result[1]:
             self.memo[name] = result
         return result
 
     def resolve(self, name: str, stack: tuple[str, ...]) -> ResolvedToken:
-        return self.lookup(name, stack)[0]
+        """The token's own value: bare HSL channels are wrapped only here, so `hsl(var(--x))` gets them as written."""
+        token = self.lookup(name, stack)[0]
+        if token.text is None or not is_bare_hsl(token.text):
+            return token
+        return replace(token, text=f"hsl({_SPACES.sub(' ', token.text).strip()})")
 
 
 def _undeclared(bridge: TokenBridge, facts: Iterable[CustomPropertyFact], mapped: Iterable[str]
@@ -271,4 +285,5 @@ def resolve_scope_tokens(bridge: TokenBridge, sources: Iterable[TokenSourceFacts
     refused = next((f"{s.file}: {s.refused}" for s in read if s.refused is not None), None)
     themes = dict(bridge.themes) or {DEFAULT_THEME: ROOT_SELECTOR}
     return ScopeTokens(app_scope, themes, {DEFAULT_DENSITY: "", **bridge.density}, tuple(facts),
-                       _undeclared(bridge, facts, bridge.effective(app_scope)), refused)
+                       _undeclared(bridge, facts, bridge.effective(app_scope)), refused,
+                       tuple(u for s in read for u in s.unread))

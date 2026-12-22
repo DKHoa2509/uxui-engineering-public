@@ -24,6 +24,7 @@ TOKEN_ROLE_UNMAPPED = "TOKEN_ROLE_UNMAPPED"
 TOKEN_THEME_UNDECLARED = "TOKEN_THEME_UNDECLARED"
 # Causes of `token-contrast` entries (the per-use causes are in `contrast_value` and `checks.contrast_use`).
 ROLE_UNMAPPED, THEME_UNDECLARED, UNRESOLVED_TOKEN = "role-unmapped", "theme-undeclared", "unresolved-token"
+SOURCE_PARTLY_READ = "token-source-partly-read"  # Audit 2026-12-22 item 22
 
 
 @dataclass(frozen=True)
@@ -52,13 +53,16 @@ def _place_items(places: Iterable[Unevaluated]) -> list[dict[str, Any]]:
 
 
 def scope_items(check_id: str, app_scope: str, missing_roles: Sequence[str], undeclared: bool,
-                unresolved: Iterable[tuple[str, Any]]) -> list[dict[str, Any]]:
-    """Entries of `token-contrast` in one App scope; `unresolved`: (theme, resolved token without a color)."""
+                unresolved: Iterable[tuple[str, Any]], unread: Iterable[Any] = ()) -> list[dict[str, Any]]:
+    """Entries of `token-contrast` in one App scope; `unresolved`: (theme, resolved token without a color); `unread`:
+    the parts of its token sources that were not read."""
     items = [_item(app_scope, check_id, TOKEN_ROLE_UNMAPPED, ROLE_UNMAPPED, subject=role) for role in missing_roles]
     if undeclared:
         items.append(_item(app_scope, check_id, TOKEN_THEME_UNDECLARED, THEME_UNDECLARED))
     items += [_item(app_scope, check_id, TOKEN_UNRESOLVED, UNRESOLVED_TOKEN, file=t.file, line=t.line, column=t.column,
                     themes=[theme], subject=t.name) for theme, t in unresolved]
+    items += [_item(app_scope, check_id, TOKEN_UNRESOLVED, SOURCE_PARTLY_READ, file=u.file, line=u.line,
+                    column=u.column) for u in unread]
     return items
 
 

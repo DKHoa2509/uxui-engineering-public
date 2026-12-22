@@ -38,8 +38,8 @@ from ..facts import (
 from ..media_query import MEDIA_AT_RULES, media_widths
 from ..snippet import snippet_text
 from ..source_limits import stylesheet
-from .css_at_rules import (ALLOWED_AT, APPLY_AT, DECLARATION_BLOCK_AT, KEYFRAMES_AT, THEME_AT, apply_classes,
-                           at_rule_supported, theme_content, theme_functions, unanalyzed_function)
+from .css_at_rules import (ALLOWED_AT, APPLY_AT, DECLARATION_BLOCK_AT, KEYFRAMES_AT, PAGE_AT, THEME_AT,
+                           apply_classes, at_rule_supported, theme_content, theme_functions, unanalyzed_function)
 from .css_nesting import (INVALID_NESTED_RULE_MESSAGE, NESTING_TOO_DEEP_MESSAGE, Scope, block_nodes,
                           is_nested_selector)
 from .css_tokens import value_tokens
@@ -73,13 +73,13 @@ def css_facts(text: str, file: str) -> SourceFacts:
         diagnostics.append(Diagnostic(UNANALYZED_EXPRESSION, file, node.source_line, node.source_column,
                                       snippet_text(NESTING_TOO_DEEP_MESSAGE), NESTING_TOO_DEEP_MESSAGE))
 
-    def block(content: Any, scope: Scope) -> None:
-        """Declarations of a block and the rules nested in it."""
+    def block(content: Any, scope: Scope, in_page: bool = False) -> None:
+        """Declarations of a block and the rules nested in it (`in_page`: the block of a `@page`)."""
         for d in block_nodes(content):
             if d.type == "error":
                 error(d)
             elif d.type == "at-rule":
-                at_rule(d, scope, True)
+                at_rule(d, scope, True, in_page)
             elif d.type == "qualified-rule":
                 if is_nested_selector(d.prelude):
                     rule(d, scope)
@@ -113,11 +113,11 @@ def css_facts(text: str, file: str) -> SourceFacts:
             elif r.type == "at-rule":
                 at_rule(r, scope, False)
 
-    def at_rule(r: Any, scope: Scope, in_block: bool) -> None:
+    def at_rule(r: Any, scope: Scope, in_block: bool, in_page: bool = False) -> None:
         """`in_block`: inside a rule or a declaration block, where its own block holds declarations too."""
         name = r.lower_at_keyword
         prelude = tinycss2.serialize(r.prelude)
-        supported = at_rule_supported(r)
+        supported = at_rule_supported(r, in_page)
         tokens = value_tokens(r.prelude)
         snippet = snippet_text(f"@{name} {prelude}")
         facts.append(AtRuleFact(AT_RULE, file, r.source_line, r.source_column, snippet, name, prelude, supported,
@@ -139,7 +139,7 @@ def css_facts(text: str, file: str) -> SourceFacts:
         if inner.too_deep:
             unread(r)
         elif nested or name in DECLARATION_BLOCK_AT:
-            block(content, inner)
+            block(content, inner, name == PAGE_AT)
         else:
             rules(tinycss2.parse_rule_list(content, skip_whitespace=True, skip_comments=True), inner)
 

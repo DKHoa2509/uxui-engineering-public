@@ -16,6 +16,8 @@ Story 6.9 (FR-25; audit CT-20): a length equal to a structural value of the file
 default `0`, `1px`, `-1px`, `100%`, `100vh`, `100dvh`) is no raw-length Issue; a default value the repo dropped from
 `checks.raw-length-value.structuralValues` is one (`0` and `100%`, never Issues before, only then). Each Issue on one
 value token carries its canonical `literal` (`css_literals.literal_text`), which a register `value` is compared with.
+Audit 2026-12-22: a color name inside a function that takes colors (`drop-shadow()`, a gradient) is raw whatever the
+property (item 25); an at-rule not read is named, only an `@import` is told to be a local link (item 29).
 """
 from __future__ import annotations
 
@@ -38,7 +40,7 @@ from ..fingerprint import CHECK_ID_FIELD, SNIPPET_FIELD
 from ..media_query import MEDIA_AT_RULES, matches_breakpoint, media_widths
 from ..source_limits import component_values
 from .declaration import DEFAULT_STRUCTURAL_KEYS, CheckContext, CheckDecl
-from ..token_color import token_color_function
+from ..token_color import color_walk, token_color_function
 
 # Properties whose length values are design decisions (a token or a reviewed exception is required).
 DESIGN_LENGTH = re.compile(
@@ -70,7 +72,9 @@ _REMOTE_URL = re.compile(r"(?i)\s*(?:javascript:|https?:|//)")
 # CSS functions whose string argument is a URL: tinycss2 gives `url("…")` as a function, only `url(…)` as a `url` token.
 _URL_FUNCTIONS = frozenset({"url", "src", "image", "image-set", "-webkit-image-set"})
 _PARSE_PROPERTY = "parse"
-UNSUPPORTED_AT_RULE_MESSAGE = "Unsupported at-rule in CSS adapter; @import must be a local HTML link"
+UNSUPPORTED_IMPORT_MESSAGE = "Unsupported at-rule in CSS adapter; @import must be a local HTML link"
+UNSUPPORTED_AT_RULE_MESSAGE = "Unsupported at-rule @{} in CSS adapter; its content was not checked"
+_IMPORT_AT = "import"
 MEDIA_BREAKPOINT_MESSAGE = "Media query width is not a breakpoint token (primitive.breakpoint.*)"
 # tinycss2 compares names ASCII-case-insensitively (`lower_name`, `lower_value`); so does this Check.
 _ASCII_LOWER = str.maketrans(string.ascii_uppercase, string.ascii_lowercase)
@@ -110,7 +114,8 @@ def css_design_value_issues(facts: Sequence[Fact], diagnostics: Sequence[Diagnos
             add(item.line, item.column, _PARSE_PROPERTY, "", item.message)
         elif isinstance(item, AtRuleFact):
             if not item.supported:
-                add(item.line, item.column, "@" + item.name, item.prelude, UNSUPPORTED_AT_RULE_MESSAGE)
+                add(item.line, item.column, "@" + item.name, item.prelude, UNSUPPORTED_IMPORT_MESSAGE
+                    if item.name == _IMPORT_AT else UNSUPPORTED_AT_RULE_MESSAGE.format(item.name))
             elif item.name in MEDIA_AT_RULES:
                 _media_issues(item, ctx.breakpoints, add)
         elif isinstance(item, DeclarationFact):
@@ -144,7 +149,8 @@ def _placed(token: CssValueToken, line: int, column: int) -> CssValueToken:
 def _declaration_issues(fact: DeclarationFact, ctx: CheckContext, add: AddIssue, definition: bool = False) -> None:
     known = ctx.known
     prop, val = fact.property, fact.value
-    tokens = list(token_walk(fact.value_tokens))
+    walked = list(color_walk(fact.value_tokens))
+    tokens = [t for t, _ in walked]
     if prop.startswith("--ds-"):
         add(fact.line, fact.column, prop, val, "Override of reserved design token outside generated source")
     elif definition:
@@ -153,8 +159,9 @@ def _declaration_issues(fact: DeclarationFact, ctx: CheckContext, add: AddIssue,
         return
     # Local custom properties may otherwise conceal raw literals.
     design_len = bool(DESIGN_LENGTH.fullmatch(prop)) or prop.startswith("--") or prop in EXTRA_LENGTH_PROPERTIES
-    for t in tokens:
-        _token_issues(t, prop, val, design_len, ctx, add)
+    named_prop = prop.startswith("--") or any(s in prop for s in COLOR_PROPERTY_PARTS)
+    for t, colors in walked:
+        _token_issues(t, prop, val, design_len, ctx, add, named_prop or colors)
     if any(_REMOTE_URL.match(url) for t in tokens for url in _urls(t)):
         add(fact.line, fact.column, prop, val, "Remote/active CSS URL outside offline adapter")
 
@@ -194,7 +201,9 @@ def _framework_var_issues(t: CssValueToken, here: Callable[[str], None], known: 
         here("Unknown token " + n)
 
 
-def _token_issues(t: CssValueToken, prop: str, val: str, design_len: bool, ctx: CheckContext, add: AddIssue) -> None:
+def _token_issues(t: CssValueToken, prop: str, val: str, design_len: bool, ctx: CheckContext, add: AddIssue,
+                  named: bool) -> None:
+    """`named`: a color name is a color here (a color property, or inside a function that takes colors)."""
     known = ctx.known
 
     def here(why: str) -> None:
@@ -212,8 +221,7 @@ def _token_issues(t: CssValueToken, prop: str, val: str, design_len: bool, ctx: 
         n = _var_name(t)
         if n is not None and not n.startswith("--ds-") and n not in known:
             here("Unknown token " + n)
-    if (t.type == "ident" and _lower(str(t.value)) in NAMED_COLOR and _lower(str(t.value)) not in SYSTEM
-            and (prop.startswith("--") or any(s in prop for s in COLOR_PROPERTY_PARTS))):
+    if t.type == "ident" and named and _lower(str(t.value)) in NAMED_COLOR and _lower(str(t.value)) not in SYSTEM:
         here("Raw named color")
     if design_len and _raw_length(t, ctx.structural):
         here("Raw design length; token or reviewed structural exception required")

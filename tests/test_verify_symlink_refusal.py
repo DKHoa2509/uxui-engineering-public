@@ -91,7 +91,7 @@ def test_item13_without_git_package_and_build_folders_are_left_out(
 
 def _refused(env: dict[str, Any], rel: str) -> None:
     assert (env["exitCode"], env["status"], env["reasonCode"]) == (4, "BLOCKED", SYMLINK_FORBIDDEN), env
-    assert env["error"].endswith(rel), env["error"]
+    assert env["error"].replace("\\", "/").endswith(rel), env["error"]  # the message has the disk path
 
 
 @pytest.mark.parametrize("in_git", [True, False])

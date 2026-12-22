@@ -79,7 +79,7 @@ jobs:
   sm1-gate:
     needs: check-input
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60 # the public suite takes 20 to 35 minutes, depending on the runner
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

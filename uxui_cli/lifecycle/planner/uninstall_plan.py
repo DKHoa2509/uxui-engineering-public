@@ -9,7 +9,7 @@ export rebuilt from the trusted Runtime (`export_trust`); else it is kept and li
 """
 from __future__ import annotations
 
-from typing import Any, Collection
+from typing import Any, Collection, Mapping
 
 from ...frameworkdata import LOCK_REL
 from ..ownership_class import MANAGED, MODIFIED_MANAGED, classify
@@ -20,6 +20,7 @@ from ..ownership import MANAGED_MANIFEST_REL, SOURCE_RUNTIME, is_legacy_managed_
 from .blocks import blocks_through_links, guard_instruction_files
 from .export_trust import unproven_exports
 from .operations import with_operations
+from .collisions import guard_foreign_runtime_files
 from .snapshot import Snapshot, parent_dirs
 from .write_plan import WritePlan
 
@@ -67,11 +68,14 @@ def _empty_after(snap: Snapshot, gone: set[str]) -> list[str]:
     return removable
 
 
-def plan_uninstall(snap: Snapshot, *, seeded: Collection[str], apply: bool, purge_backups: bool = False) -> WritePlan:
+def plan_uninstall(snap: Snapshot, *, seeded: Collection[str], apply: bool, purge_backups: bool = False,
+                   payload_files: Mapping[str, str] | None = None) -> WritePlan:
+    """`payload_files`: files of the CLI's own Runtime, which name the Framework's when the installed descriptor cannot."""
     managed = snap.manifest
     # Story 2.4: an instruction file that is not UTF-8 or has ambiguous markers stops uninstall; no block is
     # removed in part.
     guard_instruction_files(snap, managed.get("managedBlocks", {}))
+    guard_foreign_runtime_files(snap, payload_files or {})
     to_delete: list[str] = []
     retained_modified: list[str] = []
     block_updates: dict[str, bytes] = {}

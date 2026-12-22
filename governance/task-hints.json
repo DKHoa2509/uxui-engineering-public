@@ -8,13 +8,17 @@
           "a11y",
           "wcag",
           "screen reader",
-          "keyboard navigation"
+          "keyboard navigation",
+          "screen readers",
+          "focus ring",
+          "focus order"
         ],
         "vi": [
           "trợ năng",
           "khả năng tiếp cận",
           "trình đọc màn hình",
-          "điều hướng bàn phím"
+          "điều hướng bàn phím",
+          "thứ tự focus"
         ]
       },
       "targets": [
@@ -55,12 +59,14 @@
           "theme",
           "theming",
           "dark mode",
-          "light mode"
+          "light mode",
+          "themes"
         ],
         "vi": [
           "chế độ tối",
           "chế độ sáng",
-          "giao diện tối"
+          "giao diện tối",
+          "giao diện sáng"
         ]
       },
       "targets": [
@@ -78,12 +84,17 @@
           "component",
           "components",
           "button",
-          "buttons"
+          "buttons",
+          "icon",
+          "icons",
+          "avatar",
+          "avatars"
         ],
         "vi": [
           "thành phần",
           "nút",
-          "nút bấm"
+          "nút bấm",
+          "biểu tượng"
         ]
       },
       "targets": [
@@ -101,7 +112,10 @@
           "form",
           "forms",
           "input field",
-          "form validation"
+          "form validation",
+          "input fields",
+          "text field",
+          "text fields"
         ],
         "vi": [
           "biểu mẫu",
@@ -125,11 +139,16 @@
           "tables",
           "data table",
           "data grid",
-          "datagrid"
+          "datagrid",
+          "data tables",
+          "data grids",
+          "sticky header",
+          "sticky headers"
         ],
         "vi": [
           "bảng dữ liệu",
-          "lưới dữ liệu"
+          "lưới dữ liệu",
+          "bảng thống kê"
         ]
       },
       "targets": [
@@ -167,7 +186,8 @@
       "keywords": {
         "en": [
           "banner",
-          "hero"
+          "hero",
+          "banners"
         ],
         "vi": [
           "biểu ngữ",
@@ -188,11 +208,32 @@
         "en": [
           "responsive",
           "breakpoint",
-          "breakpoints"
+          "breakpoints",
+          "on mobile",
+          "mobile layout",
+          "mobile view",
+          "mobile screen",
+          "mobile screens",
+          "mobile navigation",
+          "mobile friendly",
+          "on phones",
+          "on a phone",
+          "small screen",
+          "small screens",
+          "tablet",
+          "tablets",
+          "responsive layout"
         ],
         "vi": [
           "giao diện đáp ứng",
-          "màn hình nhỏ"
+          "màn hình nhỏ",
+          "trên điện thoại",
+          "màn hình điện thoại",
+          "trên di động",
+          "giao diện di động",
+          "giao diện mobile",
+          "trên mobile",
+          "máy tính bảng"
         ]
       },
       "targets": [
@@ -207,7 +248,8 @@
         "en": [
           "ai",
           "llm",
-          "chatbot"
+          "chatbot",
+          "chatbots"
         ],
         "vi": [
           "trí tuệ nhân tạo",
@@ -228,11 +270,25 @@
           "commerce",
           "ecommerce",
           "checkout",
-          "shopping cart"
+          "shopping cart",
+          "cart page",
+          "cart icon",
+          "cart total",
+          "mini cart",
+          "add to cart",
+          "shopping carts",
+          "payment page",
+          "payment screen",
+          "payment form",
+          "payment step",
+          "payment options"
         ],
         "vi": [
           "thương mại điện tử",
-          "giỏ hàng"
+          "giỏ hàng",
+          "trang thanh toán",
+          "màn hình thanh toán",
+          "giao diện thanh toán"
         ]
       },
       "targets": [
@@ -248,7 +304,10 @@
         "en": [
           "booking",
           "reservation",
-          "appointment"
+          "appointment",
+          "bookings",
+          "reservations",
+          "appointments"
         ],
         "vi": [
           "đặt chỗ",
@@ -273,13 +332,17 @@
           "log in",
           "sign in",
           "sign up",
-          "password"
+          "password",
+          "signup page",
+          "logout",
+          "log out"
         ],
         "vi": [
           "đăng nhập",
           "đăng ký",
           "mật khẩu",
-          "xác thực"
+          "xác thực",
+          "đăng xuất"
         ]
       },
       "targets": [
@@ -294,11 +357,18 @@
       "keywords": {
         "en": [
           "upload",
-          "file upload"
+          "file upload",
+          "uploads",
+          "file uploads"
         ],
         "vi": [
           "tải lên",
-          "tải tệp"
+          "tải tệp",
+          "tải ảnh lên",
+          "tải file lên",
+          "tải hình lên",
+          "kéo thả file",
+          "kéo thả ảnh"
         ]
       },
       "targets": [
@@ -313,7 +383,8 @@
         "en": [
           "notifications",
           "notification",
-          "toast"
+          "toast",
+          "toasts"
         ],
         "vi": [
           "thông báo"
@@ -407,10 +478,13 @@
       "keywords": {
         "en": [
           "design",
-          "wireframe"
+          "wireframe",
+          "wireframes",
+          "user interface"
         ],
         "vi": [
-          "thiết kế"
+          "thiết kế",
+          "giao diện người dùng"
         ]
       },
       "targets": [
@@ -569,11 +643,16 @@
       "keywords": {
         "en": [
           "landing page",
-          "landing"
+          "landing",
+          "landing pages",
+          "homepage",
+          "home page",
+          "pricing page"
         ],
         "vi": [
           "trang đích",
-          "trang giới thiệu"
+          "trang giới thiệu",
+          "trang chủ"
         ]
       },
       "targets": [
@@ -590,12 +669,17 @@
           "dashboard",
           "kpi",
           "chart",
-          "charts"
+          "charts",
+          "dashboards",
+          "kpis",
+          "report page"
         ],
         "vi": [
           "bảng điều khiển",
           "biểu đồ",
-          "chỉ số"
+          "chỉ số",
+          "trang báo cáo",
+          "màn hình báo cáo"
         ]
       },
       "targets": [
@@ -615,7 +699,12 @@
           "breadcrumb",
           "search",
           "filter",
-          "filters"
+          "filters",
+          "navbars",
+          "menus",
+          "sidebars",
+          "breadcrumbs",
+          "footer"
         ],
         "vi": [
           "thanh điều hướng",
@@ -679,11 +768,25 @@
           "dialog",
           "modal",
           "drawer",
-          "tooltip"
+          "tooltip",
+          "dialogs",
+          "modals",
+          "drawers",
+          "tooltips",
+          "popup",
+          "popups",
+          "pop up",
+          "pop ups",
+          "popover",
+          "popovers",
+          "bottom sheet",
+          "bottom sheets"
         ],
         "vi": [
           "hộp thoại",
-          "cửa sổ bật lên"
+          "cửa sổ bật lên",
+          "cửa sổ nổi",
+          "chú giải công cụ"
         ]
       },
       "targets": [
@@ -698,11 +801,25 @@
         "en": [
           "empty state",
           "loading state",
-          "error state"
+          "error state",
+          "empty states",
+          "loading states",
+          "error states",
+          "spinner",
+          "spinners",
+          "skeleton screen",
+          "skeleton loading",
+          "loading skeleton",
+          "error page",
+          "404 page"
         ],
         "vi": [
           "trạng thái rỗng",
-          "trạng thái lỗi"
+          "trạng thái lỗi",
+          "trạng thái tải",
+          "trạng thái đang tải",
+          "màn hình chờ",
+          "trang lỗi"
         ]
       },
       "targets": [
@@ -729,6 +846,320 @@
         "RTL-002",
         "FDB-001",
         "SEC-005"
+      ]
+    },
+    {
+      "id": "choice",
+      "keywords": {
+        "en": [
+          "dropdown",
+          "dropdowns",
+          "drop down",
+          "select box",
+          "combobox",
+          "checkbox",
+          "checkboxes",
+          "radio button",
+          "radio buttons",
+          "toggle switch",
+          "date picker",
+          "date pickers",
+          "datepicker"
+        ],
+        "vi": [
+          "danh sách thả xuống",
+          "thả xuống",
+          "hộp chọn",
+          "bộ chọn ngày"
+        ]
+      },
+      "targets": [
+        "CMP-004",
+        "A11Y-002",
+        "A11Y-005"
+      ]
+    },
+    {
+      "id": "tabs",
+      "keywords": {
+        "en": [
+          "tab",
+          "tabs",
+          "accordion",
+          "accordions"
+        ],
+        "vi": []
+      },
+      "targets": [
+        "CMP-005",
+        "NAV-001",
+        "A11Y-002",
+        "A11Y-005"
+      ]
+    },
+    {
+      "id": "list",
+      "keywords": {
+        "en": [
+          "pagination controls",
+          "pagination bar",
+          "pagination links",
+          "product list",
+          "list page",
+          "list view",
+          "infinite scroll"
+        ],
+        "vi": [
+          "phân trang danh sách",
+          "phân trang cho danh sách",
+          "phân trang bảng",
+          "phân trang cho bảng",
+          "trang danh sách",
+          "màn hình danh sách",
+          "cuộn vô hạn"
+        ]
+      },
+      "targets": [
+        "NAV-003",
+        "TBL-002",
+        "FDB-001"
+      ]
+    },
+    {
+      "id": "color",
+      "keywords": {
+        "en": [
+          "contrast",
+          "color palette",
+          "colour palette",
+          "color scheme",
+          "text color",
+          "text colors",
+          "text colour",
+          "background color",
+          "background colors",
+          "background colour",
+          "brand colors"
+        ],
+        "vi": [
+          "độ tương phản",
+          "tương phản",
+          "màu chữ",
+          "màu nền"
+        ]
+      },
+      "targets": [
+        "A11Y-001",
+        "FND-001",
+        "FND-002"
+      ]
+    },
+    {
+      "id": "typography",
+      "keywords": {
+        "en": [
+          "typography",
+          "font",
+          "fonts",
+          "font size",
+          "font sizes"
+        ],
+        "vi": [
+          "phông chữ",
+          "kích thước chữ"
+        ]
+      },
+      "targets": [
+        "FND-004",
+        "A11Y-004"
+      ]
+    },
+    {
+      "id": "spacing",
+      "keywords": {
+        "en": [
+          "spacing",
+          "whitespace",
+          "rounded corners"
+        ],
+        "vi": [
+          "khoảng cách giữa các",
+          "khoảng cách dòng",
+          "khoảng cách chữ",
+          "chỉnh khoảng cách",
+          "tăng khoảng cách",
+          "giảm khoảng cách",
+          "căn lề",
+          "canh lề"
+        ]
+      },
+      "targets": [
+        "FND-005"
+      ]
+    },
+    {
+      "id": "layout",
+      "keywords": {
+        "en": [
+          "layout",
+          "layouts"
+        ],
+        "vi": [
+          "bố cục"
+        ]
+      },
+      "targets": [
+        "RSP-001",
+        "RSP-003",
+        "FND-005"
+      ]
+    },
+    {
+      "id": "account-settings",
+      "keywords": {
+        "en": [
+          "settings page",
+          "settings pages",
+          "settings screen",
+          "settings panel",
+          "account settings",
+          "preferences page",
+          "profile page",
+          "profile pages",
+          "profile screen",
+          "edit profile",
+          "account page"
+        ],
+        "vi": [
+          "trang cài đặt",
+          "màn hình cài đặt",
+          "cài đặt tài khoản",
+          "trang cá nhân",
+          "trang hồ sơ",
+          "hồ sơ cá nhân",
+          "trang tài khoản"
+        ]
+      },
+      "targets": [
+        "FRM-001",
+        "FRM-003",
+        "INT-003",
+        "NAV-001",
+        "SEC-003",
+        "AUT-002"
+      ]
+    },
+    {
+      "id": "messaging",
+      "keywords": {
+        "en": [
+          "chat window",
+          "chat screen",
+          "chat box",
+          "chatbox",
+          "chat widget",
+          "chat interface",
+          "chat bubble",
+          "chat bubbles",
+          "live chat"
+        ],
+        "vi": [
+          "khung chat",
+          "cửa sổ chat",
+          "màn hình chat",
+          "giao diện chat",
+          "hộp chat",
+          "màn hình trò chuyện",
+          "khung trò chuyện",
+          "màn hình tin nhắn"
+        ]
+      },
+      "targets": [
+        "ENT-002",
+        "RTL-001",
+        "FDB-002",
+        "A11Y-007"
+      ]
+    },
+    {
+      "id": "product",
+      "keywords": {
+        "en": [
+          "product page",
+          "product pages",
+          "product card",
+          "product cards",
+          "product detail page",
+          "product details page"
+        ],
+        "vi": [
+          "trang chi tiết sản phẩm",
+          "trang bảng giá"
+        ]
+      },
+      "targets": [
+        "ECM-001",
+        "CBK-001",
+        "CBK-002",
+        "CMP-006",
+        "MED-"
+      ]
+    },
+    {
+      "id": "media",
+      "keywords": {
+        "en": [
+          "carousel",
+          "carousels",
+          "slideshow",
+          "slideshows",
+          "image gallery"
+        ],
+        "vi": [
+          "trình chiếu ảnh"
+        ]
+      },
+      "targets": [
+        "CMP-006",
+        "RSP-005",
+        "A11Y-009",
+        "MED-"
+      ]
+    },
+    {
+      "id": "motion",
+      "keywords": {
+        "en": [
+          "animation",
+          "animations",
+          "reduced motion"
+        ],
+        "vi": [
+          "hiệu ứng chuyển động",
+          "hoạt ảnh"
+        ]
+      },
+      "targets": [
+        "FND-006",
+        "A11Y-009"
+      ]
+    },
+    {
+      "id": "drag-drop",
+      "keywords": {
+        "en": [
+          "drag and drop",
+          "drag handle",
+          "kanban"
+        ],
+        "vi": [
+          "kéo thả"
+        ]
+      },
+      "targets": [
+        "A11Y-008",
+        "A11Y-002",
+        "INT-004"
       ]
     }
   ],

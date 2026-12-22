@@ -26,6 +26,7 @@ from .generated import (
 from .git import git_head_sha, git_ls_files, git_marker_root, git_ls_tree, git_read_blobs, git_status_porcelain, git_toplevel, git_worktree_changes
 # Story 3.5 (AD-13): Scope `changed` / `staged`.
 from .git_ignore import git_check_ignore
+from .git_index_file import git_hook_index_file
 from .git import git_commit, git_diff_names, git_index, git_merge_base, git_project_files, git_untracked, git_upstream, git_version, git_work_tree_root
 from .htmlparse import HtmlIdCollector, html_ids
 # Story 8.6 (FR-28, AD-2): where a CLI may run from; the Host version probe of `doctor`.
@@ -125,6 +126,7 @@ __all__ = [
     "git_check_ignore",
     "git_commit",
     "git_diff_names",
+    "git_hook_index_file",
     "git_index",
     "git_project_files",
     "git_merge_base",

@@ -64,15 +64,21 @@ def run_write(root: Path, build: BuildPlan, *, apply: bool, inject_crash_stage: 
     with project_lock(root):
         ensure_tx_ignore(root)  # Story 2.8: git ignores the Transaction directory
         recovery = recover_incomplete_transaction(root, digests=digests, export_proof=export_proof)
-        if recovery is not None or planned is None:
-            planned = build()  # re-plan from the state under the lock; a guard it hits stops the command here
-        else:
-            changed = stale_paths(planned[0])
-            if changed:
-                raise ConflictError(
-                    f"Plan is stale: {', '.join(changed)} changed between planning and taking the lock; run the command again",
-                    reason_code="STALE_PLAN", paths=changed)
-        return _commit(root, planned[1], recovery, inject_crash_stage)
+        try:
+            # An open Journal seen while planning may be gone without a report (alpha.1 `COMMITTED`): plan again too.
+            if recovery is not None or planned is None or planned[0].open_journal:
+                planned = build()  # re-plan from the state under the lock; a guard it hits stops the command here
+            else:
+                changed = stale_paths(planned[0])
+                if changed:
+                    raise ConflictError(
+                        f"Plan is stale: {', '.join(changed)} changed between planning and taking the lock; run the command again",
+                        reason_code="STALE_PLAN", paths=changed)
+            return _commit(root, planned[1], recovery, inject_crash_stage)
+        except UxuiError as e:
+            if recovery is not None:  # it changed the repo, so a refusal reports it too (kept files, saved preimages)
+                e.fields.setdefault("recovery", recovery)
+            raise
 
 
 def _unchanged_envelope(plan: WritePlan) -> dict[str, Any]:

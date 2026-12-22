@@ -12,13 +12,14 @@ from .css import ALLOWED_AT, CSS_FACT_KINDS, css_facts, value_tokens
 from .html import HTML_FACT_KINDS, ConsumerHtml, html_facts
 from .jsx import JSX_FACT_KINDS, jsx_facts
 from .jsx_imports import StaticImports, static_imports
-from .tailwind import ResolvedClass, resolve_class  # Story 6.4
+from .tailwind import ResolvedClass, is_important, resolve_class  # Story 6.4
 from .tailwind_palette import TAILWIND_PALETTE, TAILWIND_PALETTE_SOURCE
 from .jsx_parse import (ADAPTER_DEPENDENCY_MISSING, TSX_GRAMMAR, TYPESCRIPT_GRAMMAR, AdapterDependencyMissing,
                         clear_parser_cache, grammar_for)
 # Story 6.9b: what the `raw-literal-sweep` lexer shares with the JSX/TSX and CSS adapters (positions, parsing).
-from .css import CUSTOM_PROPERTY_PREFIX
+from .css import CUSTOM_PROPERTY_PREFIX, declared_name
 from .jsx_css import PLACEHOLDER, css_property
+from .jsx_type_arguments import typed_templates
 from .jsx_parse import (COLUMN_BASE, LINE_BASE, Position, SourceText, has_real_syntax_error,
                         is_ts_export_type_star_error, language, parse_tree)
 
@@ -43,8 +44,11 @@ __all__ = [
     "PLACEHOLDER",
     "Position",
     "SourceText",
+    "typed_templates",
     "css_property",
+    "declared_name",
     "has_real_syntax_error",
+    "is_important",
     "is_ts_export_type_star_error",
     "language",
     "parse_tree",

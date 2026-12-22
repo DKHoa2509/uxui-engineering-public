@@ -18,6 +18,7 @@ from typing import Any
 
 from ..frameworkdata import LOCK_REL, delete_lock, lock_file, open_journal_file, write_lock
 from ..kernel import UxuiError, dump_json, now_utc, safe_inside, sha256_bytes, write_json
+from .atomic_write import replace_file
 from .backup import publish_slot
 from .journal_format import (
     COMMITTED,
@@ -151,8 +152,7 @@ def commit_transaction(
 
         for rel, data in sorted(file_writes.items()):
             p = safe_inside(root, rel)
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_bytes(data)
+            replace_file(p, data, tx_id)  # one step: a killed process never leaves half a file
         for rel in file_deletes:
             p = safe_inside(root, rel)
             if p.is_file():

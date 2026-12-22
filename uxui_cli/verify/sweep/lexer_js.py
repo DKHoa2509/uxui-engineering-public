@@ -1,7 +1,8 @@
 """The JS/TS lexer of `raw-literal-sweep` (Story 6.9b; AD-2, AD-11): token level, `tree-sitter` grammars by suffix,
 never runs code.
 
-Each string or template value (a `+` chain of literals is merged first) is a hit at the first AD-11 condition it
+Each string or template value (a `+` chain of literals is merged first; the branches of `?:` and the operands of `||`,
+`??`, `&&` are values of their own, an operand of a comparison is none) is a hit at the first AD-11 condition it
 meets: (d) a template tagged `styled`/`css`/`keyframes`/`createGlobalStyle`/`styled.*`/`styled(…)`/`*.attrs(…)` or the
 content of a JSX `<style>`; (c) the value of an object key or JSX/markup attribute named as a colour- or
 length-carrying CSS property (camelCase or kebab) or a known style prop (`sx`, `bg`, `p` …), at any depth, or any value
@@ -21,11 +22,12 @@ from typing import Any
 
 from ...config import (CLASS_PROP_NAMES, CLASS_PROP_SUFFIX, CSS_LENGTH_PROPERTIES, CSS_PROPERTY_NAMES,
                        DESIGN_VALUE_PROPS, STYLE_ELEMENT, STYLE_PROP_NAMES, STYLE_SYSTEM_SPACING_KEYS)
-from ..adapters import Position, SourceText, css_property, grammar_for, has_real_syntax_error, parse_tree
+from ..adapters import (Position, SourceText, css_property, grammar_for, has_real_syntax_error, parse_tree,
+                        typed_templates)
 from ..css_literals import LengthKey, length_key, literal_text
 from .hits import MATCH_C, MATCH_D, SweepHit, block_hits, stylesheet_hits
-from .js_values import (DYNAMIC, Ranges, attr_name, captures, file_ranges, is_dynamic, outer, static_value,
-                        style_template_tag)
+from .js_values import (DYNAMIC, Ranges, attr_name, captures, file_ranges, is_choice, is_dynamic, outer,
+                        static_value, style_template_tag)
 from .literals import LENGTH, parse_value
 from .string_hits import string_hits
 
@@ -65,13 +67,26 @@ class _Lexer:
         self.structural = structural
         self.out = JsSweep()
         self.ranges = Ranges()
+        self._contexts: dict[int, tuple[str | None, str | None]] = {}  # choice node id -> its context
 
     # --- string values ----------------------------------------------------------------------------------------
 
     def context(self, value: Any) -> tuple[str | None, str | None]:
         """(object key or attribute name holding the value, `attr`/`key`), climbing through wrappers."""
-        node = outer(value)
-        parent = node.parent
+        path: list[int] = []
+        found: tuple[str | None, str | None] | None = None
+        while found is None:
+            node = outer(value)
+            value = node.parent
+            if value is not None and (value.type == "ternary_expression" or is_choice(value, self.src)):
+                found = self._contexts.get(value.id)  # each choice of a long chain is climbed once
+                path.append(value.id)
+            else:
+                found = self._holder(node, value)
+        self._contexts.update(dict.fromkeys(path, found))
+        return found
+
+    def _holder(self, node: Any, parent: Any) -> tuple[str | None, str | None]:
         if parent is None:
             return None, None
         if parent.type == "pair" and parent.child_by_field_name("value") == node:
@@ -80,8 +95,6 @@ class _Lexer:
             parent = parent.parent
         if parent is not None and parent.type == "jsx_attribute":
             return attr_name(parent, self.src), "attr"
-        if parent is not None and parent.type == "ternary_expression":
-            return self.context(parent)
         return None, None
 
     def string_value(self, node: Any) -> None:
@@ -89,7 +102,8 @@ class _Lexer:
         name, kind = self.context(node)
         in_c = (name is not None and _style_name(name)) or Ranges.inside(self.ranges.factory, node)
         if value == DYNAMIC:
-            if in_c and not self._adapter_counts(node, name if kind == "attr" else None):
+            # An operand of `||`, `??`, `&&` is counted once, with the whole expression.
+            if in_c and not is_choice(outer(node).parent, self.src) and not self._adapter_counts(node, name if kind == "attr" else None):
                 self.unanalyzed(node)
             return
         if not isinstance(value, tuple):
@@ -140,10 +154,14 @@ class _Lexer:
 
     def template(self, call: Any) -> None:
         args = call.child_by_field_name("arguments")
-        if args is not None and args.type == "template_string" and style_template_tag(call, self.src):
-            text, start = _placeholder_text(args, self.src)
-            found, _ = block_hits(text, start, self.structural, MATCH_D)
-            self.out.hits.extend(found)  # dynamic parts: counted by the JSX/TSX adapter
+        function = call.child_by_field_name("function")
+        if args is not None and args.type == "template_string" and style_template_tag(function, self.src):
+            self.css_template(args)
+
+    def css_template(self, template: Any) -> None:
+        text, start = _placeholder_text(template, self.src)
+        found, _ = block_hits(text, start, self.structural, MATCH_D)
+        self.out.hits.extend(found)  # dynamic parts: counted by the JSX/TSX adapter
 
     def style_element(self, el: Any) -> None:
         if not _is_style_element(el, self.src):
@@ -180,13 +198,13 @@ def _placeholder_text(template: Any, src: SourceText) -> tuple[str, Position]:
 
 
 def _skip_string(node: Any, src: SourceText) -> bool:
-    """Strings handled elsewhere or not values: part of a `+` chain, a key, an import source, a tagged template, the
+    """Strings handled elsewhere or not values: part of a `+` chain or a comparison, a key, an import source, a tagged template, the
     content of a substitution or of a JSX `<style>`."""
     parent = node.parent
     if parent is None:
         return True
     if parent.type == "binary_expression":
-        return True
+        return not is_choice(parent, src)
     if parent.type == "pair" and parent.child_by_field_name("key") == node:
         return True
     if parent.type in ("import_statement", "export_statement", "template_substitution", "call_expression"):
@@ -217,11 +235,18 @@ def js_sweep(text: str, file: str, structural: frozenset[LengthKey]) -> JsSweep:
     for key, handle in handlers:
         for node in found.get(key, []):
             handle(node)
+    css_templates: set[int] = set()
+    for typed in typed_templates([*found.get("bin", []), *found.get("inst", [])], found.get("tpl", []), src, grammar,
+                                 lambda tag: style_template_tag(tag, src)):
+        if typed.proved:  # else counted by the JSX/TSX adapter
+            lexer.css_template(typed.template)
+            css_templates.add(typed.template.id)
     for key in ("str", "tpl", "bin"):
         for node in found.get(key, []):
-            if key == "bin" and (node.parent is not None and node.parent.type == "binary_expression"):
+            if key == "bin" and (node.parent is not None and node.parent.type == "binary_expression") \
+                    and (is_choice(node, src) or not is_choice(node.parent, src)):
                 continue
-            if key != "bin" and _skip_string(node, src):
+            if key != "bin" and (node.id in css_templates or _skip_string(node, src)):
                 continue
             if key == "bin" and static_value(node, src) is None:
                 continue

@@ -445,7 +445,7 @@
                     },
                     "uniqueItems": true,
                     "x-uxui-kind": "parameter",
-                    "x-uxui-why": "Story 6.9 (FR-25; audit CT-20): structural lengths (default 0, 1px, -1px, 100%: the .sr-only pattern and full width) that the raw-length Issues of css-design-values never name; a value dropped from the default list becomes an Issue again, and adding a value (13px, #123456) is CONFIG_INVALID.",
+                    "x-uxui-why": "Story 6.9 (FR-25; audit CT-20): structural lengths (default 0, 1px, -1px, 100%, 100vh, 100dvh: the .sr-only pattern, full width and full viewport height) that the raw-length Issues of css-design-values never name; a value dropped from the default list becomes an Issue again, and adding a value (13px, #123456) is CONFIG_INVALID.",
                     "x-uxui-direction": "subset"
                   }
                 },
@@ -592,7 +592,7 @@
               },
               "uniqueItems": true,
               "x-uxui-kind": "parameter",
-              "x-uxui-why": "Story 6.9 (FR-25; audit CT-20): structural lengths (default 0, 1px, -1px, 100%: the .sr-only pattern and full width) that the raw-length Issues of css-design-values never name; a value dropped from the default list becomes an Issue again, and adding a value (13px, #123456) is CONFIG_INVALID.",
+              "x-uxui-why": "Story 6.9 (FR-25; audit CT-20): structural lengths (default 0, 1px, -1px, 100%, 100vh, 100dvh: the .sr-only pattern, full width and full viewport height) that the raw-length Issues of css-design-values never name; a value dropped from the default list becomes an Issue again, and adding a value (13px, #123456) is CONFIG_INVALID.",
               "x-uxui-direction": "subset"
             }
           },

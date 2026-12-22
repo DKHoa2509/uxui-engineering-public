@@ -15,8 +15,10 @@ Files matching the Framework test/story globs (`config.in_framework_globs`) are 
 globs imports them statically (`imports`, built by `import_graph`; `config.imported_framework_files`): then they are
 File UI like any other; else they are left out (counted in `excludedFileCount`, not a gap). When the graph is not
 known (`graph_complete` False: parser not loaded), such a file in a checked App scope is kept unchecked
-(`not_run`, `NOT_RUN` / `ADAPTER_DEPENDENCY_MISSING`), never read as "not imported". A symlink under the `sourceRoots` of a selected App
-scope stops the run (`SYMLINK_FORBIDDEN`), as the alpha.1 walk did. Scan order is the alpha.1 walk order: App scope,
+(`not_run`, `NOT_RUN` / `ADAPTER_DEPENDENCY_MISSING`), never read as "not imported". A symlink among the project `paths` under
+the `sourceRoots` of a selected App scope, in the folders of such a path, or in a source root's own path stops the run
+(`SYMLINK_FORBIDDEN`). Links git ignores (`node_modules` of pnpm, `.bin`) are not project paths: nothing reads them, so
+they stop nothing (audit 2026-12-22 item 13). Scan order is the alpha.1 walk order: App scope,
 then the first `sourceRoots` element holding the file, then path components.
 """
 from __future__ import annotations
@@ -104,8 +106,12 @@ class RunSelection:
         return out
 
 
+def _holds(source_root: str, rel: str) -> bool:
+    return source_root == "." or rel == source_root or rel.startswith(source_root + "/")
+
+
 def _order(scope: AppScope, rel: str) -> tuple[int, tuple[str, ...]]:
-    holding = [i for i, r in enumerate(scope.source_roots) if r == "." or rel == r or rel.startswith(r + "/")]
+    holding = [i for i, r in enumerate(scope.source_roots) if _holds(r, rel)]
     return (min(holding) if holding else len(scope.source_roots), PurePosixPath(rel).parts)
 
 
@@ -119,12 +125,23 @@ def _adapter_reads(scope: AppScope, suffix: str) -> str | None:
     return found or (JSX_SOURCE_ADAPTER if suffix in JS_EXT else None)
 
 
-def _refuse_symlinks(root: Path, scopes: Sequence[AppScope]) -> None:
+def _refuse_symlinks(root: Path, scopes: Sequence[AppScope], paths: Sequence[str], disk_name: Callable[[str], str]) -> None:
+    """Refuse a source root, a listed file under one, or a folder of such a file that is a symlink (module text)."""
     for scope in scopes:
         for folder in scope.source_roots:
-            for f in sorted(source_inside(root, folder).rglob("*")):
-                if f.is_symlink():
-                    raise ConflictError("Symlink in authored source " + str(f), reason_code=SYMLINK_FORBIDDEN)
+            source_inside(root, folder)  # raises on a symlink in the root's own path
+    real: set[Path] = set()  # folders and files already seen not to be a symlink: siblings share their parents
+    for rel in paths:
+        if not any(_holds(r, rel) for s in scopes for r in s.source_roots):
+            continue
+        current = root
+        for part in PurePosixPath(disk_name(rel)).parts:
+            current = current / part
+            if current in real:
+                continue
+            if current.is_symlink():
+                raise ConflictError("Symlink in authored source " + str(current), reason_code=SYMLINK_FORBIDDEN)
+            real.add(current)
 
 
 def select_run_files(root: Path, cfg: Mapping[str, Any], paths: Sequence[str], *, trusted_lock: bool,
@@ -148,7 +165,7 @@ def select_run_files(root: Path, cfg: Mapping[str, Any], paths: Sequence[str], *
     run.excluded_total = (len(ui.uncovered.get(EXCLUDE_GLOB, [])) + len(ui.uncovered.get(GENERATED_ROOT, []))
                           + sum(1 for rel in ui.framework_excluded if run.checking_scope(rel) is None))
     run.ui_files = sorted(set(ui.uncovered_files) | {p for s in ui.scopes for p in s.files})
-    _refuse_symlinks(root, chosen)
+    _refuse_symlinks(root, chosen, paths, disk_name)
     picked: dict[str, list[str]] = {s.name: [] for s in chosen}
     for rel in paths:
         if PurePosixPath(rel).suffix.lower() not in SCANNED_EXT:

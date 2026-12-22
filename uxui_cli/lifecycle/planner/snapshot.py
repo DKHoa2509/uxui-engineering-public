@@ -16,6 +16,7 @@ from ..backup import slot_versions
 from ..filestate import FileState, file_state_of, read_file_state, read_presence_state, tree_file_hashes
 from ..layout import ACTIVE_TX_REL, BACKUPS_DIR_REL, TX_IGNORE_REL, TX_LOCK_REL, VENDOR_REL
 from ..relpath import is_safe_rel
+from ..runtime_files import RuntimeTree, read_runtime_tree
 from ..ownership import MANAGED_MANIFEST_REL, empty_managed_manifest, load_managed_manifest
 from .manifest_guard import require_valid_manifest
 from .instruction_links import INSTRUCTION_FILE_RELS, read_instruction_link
@@ -44,6 +45,8 @@ class Snapshot:
     # Story 2.2 follow-up: Runtime files (path under `vendor/rulebook/` -> SHA-256) and Backup slots
     # (slot directory name -> project-relative files), for the `planOperations` Envelope field.
     runtime_files: Mapping[str, str] = field(default_factory=dict)
+    # The same tree with what its descriptor lists and the entries that are no regular file (`collisions`).
+    runtime_tree: RuntimeTree = field(default_factory=RuntimeTree)
     backup_slots: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     # Story 2.9: the version each Backup slot's descriptor names (None: unreadable), for the slots `update` prunes.
     backup_slot_versions: Mapping[str, str | None] = field(default_factory=dict)
@@ -143,9 +146,9 @@ def with_dirs(snap: Snapshot, dirs: Iterable[str]) -> Snapshot:
 def with_runtime_presence(snap: Snapshot) -> Snapshot:
     """Whether the Runtime directory exists, and the hash of every file in it."""
     vendor = safe_inside(snap.root, VENDOR_REL)
-    present = vendor.is_dir()
+    tree = read_runtime_tree(vendor)
     snap = with_dirs(snap, [VENDOR_REL])
-    return replace(snap, runtime_present=present, runtime_files=tree_file_hashes(vendor) if present else {},
+    return replace(snap, runtime_present=vendor.is_dir(), runtime_files=tree.files, runtime_tree=tree,
                    runtime_captured=True)
 
 

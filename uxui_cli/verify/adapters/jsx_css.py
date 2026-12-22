@@ -16,7 +16,8 @@ import tinycss2
 
 from ..facts import CUSTOM_PROPERTY, DECLARATION, CssValueToken, DeclarationFact, Fact
 from ..snippet import snippet_text
-from .css import CUSTOM_PROPERTY_PREFIX, value_tokens
+from .css import CUSTOM_PROPERTY_PREFIX, declared_name, value_tokens
+from .css_nesting import Scope
 from .jsx_parse import COLUMN_BASE, LINE_BASE, Position
 
 # Stands for one code point of a `${…}` substitution in a CSS-in-JS template, so the template keeps its positions.
@@ -80,23 +81,30 @@ def declaration(file: str, prop: str, value: str, at: Position, value_at: Positi
                            tuple(_shift(t, value_at) for t in tokens))
 
 
-def _declaration_facts(nodes: Iterable[Any], file: str, start: Position, facts: list[Fact]) -> int:
+def _declaration_facts(nodes: Iterable[Any], file: str, start: Position, facts: list[Fact],
+                       scope: Scope = Scope()) -> int:
     """Facts of tinycss2 declarations parsed from text that begins at `start`; returns the parts not read (errors,
-    rules of a declaration list)."""
+    rules of a declaration list). `scope`: the template, nested rules and at-rules around them (`context`): a
+    declaration of `&:hover {…}` is not the template's own."""
+    if scope.too_deep:
+        return 1
     unread = 0
     for d in nodes:
         if d.type == "declaration":
             value = tinycss2.serialize(d.value).strip()
-            if PLACEHOLDER in d.lower_name or PLACEHOLDER in value:
+            name = declared_name(d)
+            if PLACEHOLDER in name or PLACEHOLDER in value:
                 continue  # holds a substitution: dynamic, counted once for its template
             line, column = _shifted(d.source_line, d.source_column, start)
-            kind = CUSTOM_PROPERTY if d.lower_name.startswith(CUSTOM_PROPERTY_PREFIX) else DECLARATION
-            facts.append(DeclarationFact(kind, file, line, column, snippet_text(f"{d.lower_name}: {value}"),
-                                         d.lower_name, value, d.important,
-                                         tuple(_shift(t, start) for t in value_tokens(d.value))))
+            kind = CUSTOM_PROPERTY if name.startswith(CUSTOM_PROPERTY_PREFIX) else DECLARATION
+            facts.append(DeclarationFact(kind, file, line, column, snippet_text(f"{name}: {value}"), name, value,
+                                         d.important, tuple(_shift(t, start) for t in value_tokens(d.value)),
+                                         scope.context))
         elif d.type in ("qualified-rule", "at-rule") and getattr(d, "content", None) is not None:
+            inner = (scope.rule(d) if d.type == "qualified-rule" else
+                     scope.at_rule(snippet_text(f"@{d.lower_at_keyword} {tinycss2.serialize(d.prelude)}")))
             unread += _declaration_facts(tinycss2.parse_blocks_contents(d.content, skip_whitespace=True,
-                                                                        skip_comments=True), file, start, facts)
+                                                                        skip_comments=True), file, start, facts, inner)
         elif d.type == "error":
             unread += 1
     return unread
@@ -112,8 +120,9 @@ def declaration_list_facts(text: str, file: str, start: Position) -> tuple[list[
 
 def template_facts(text: str, file: str, start: Position) -> tuple[list[Fact], int]:
     """Facts of a CSS-in-JS template (declarations, nested rules, at-rules); `text` has every substitution replaced
-    by `PLACEHOLDER` code points. (facts, number of parse errors)."""
+    by `PLACEHOLDER` code points. (facts, number of parse errors). Their `context` begins with the template's position,
+    so two templates of one file are two rules."""
     facts: list[Fact] = []
     unread = _declaration_facts(tinycss2.parse_blocks_contents(text, skip_whitespace=True, skip_comments=True),
-                                file, start, facts)
+                                file, start, facts, Scope((f"template {start.line}:{start.column}",)))
     return facts, unread

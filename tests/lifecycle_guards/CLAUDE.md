@@ -22,7 +22,7 @@ dead Journal, dry-run warning), `tests/test_lifecycle_concurrent_updates.py` (20
 test is `tests/test_lifecycle_stale_plan_baseline.py` (Linux only). Lock holding and the fd signal: `tests/ledger/lock_wait.py`.
 
 Story 2.6b (FR-3; LC-03): `tests/test_lifecycle_postconditions.py` (`POSTCONDITION_FAILED` by fault injection in-process
-through `uxui_cli.main.main` with a patched `shutil.copytree` / `Path.write_bytes`; `BACKUP_INTEGRITY_FAILED` for
+through `uxui_cli.main.main` with a patched `shutil.copytree` / `os.replace`; `BACKUP_INTEGRITY_FAILED` for
 `rollback` apply and dry-run). Its LC-03 tests are `fixTests` of the ledger entry.
 
 ## Rules

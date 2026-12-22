@@ -21,10 +21,13 @@ _WRAPPERS = frozenset({"parenthesized_expression", "as_expression", "satisfies_e
 # Values that hold no design value, so never count as unanalyzed (`color: undefined`).
 _INERT = frozenset({"true", "false", "null", "undefined", "object", "array", "jsx_element", "jsx_self_closing_element",
                     "regex", "number"})
+# Operators whose value is one of their operands (`color ?? '#fff'`), unlike `+` and the comparisons.
+_VALUE_OPERATORS = frozenset({"||", "??", "&&"})
 _ATTRS = "attrs"
 _STYLE_ATTR = "style"
 _CSS_CALL = "css"
-_COMMON = "(string) @str (template_string) @tpl (binary_expression) @bin (pair) @pair (call_expression) @call"
+_COMMON = ("(string) @str (template_string) @tpl (binary_expression) @bin (pair) @pair (call_expression) @call"
+           " (instantiation_expression) @inst")
 _JSX = " (jsx_attribute) @attr (jsx_element) @el (jsx_self_closing_element) @self"
 
 
@@ -49,9 +52,18 @@ def unwrap(node: Any) -> Any:
 
 def outer(node: Any) -> Any:
     """The node standing for `node`'s value in its parent: up through parentheses and `as`/`satisfies`."""
-    while node.parent is not None and node.parent.type in _WRAPPERS:
-        node = node.parent
+    parent = node.parent  # asked once a step: tree-sitter finds it from the root
+    while parent is not None and parent.type in _WRAPPERS:
+        node, parent = parent, parent.parent
     return node
+
+
+def is_choice(node: Any, src: SourceText) -> bool:
+    """`a || b`, `a ?? b`, `a && b`: each operand is a value of its own, like the branches of a ternary."""
+    if node is None or node.type != "binary_expression":
+        return False
+    operator = node.child_by_field_name("operator")
+    return operator is not None and src.text(operator) in _VALUE_OPERATORS
 
 
 def static_value(node: Any, src: SourceText) -> tuple[str, Position] | str | None:
@@ -118,12 +130,9 @@ def callee(function: Any, src: SourceText) -> tuple[str | None, list[str]]:
     return None, names
 
 
-def style_template_tag(call: Any, src: SourceText) -> bool:
-    """A tagged template of condition (d): `styled.x`, `styled(X)`, `css`, `keyframes`, `createGlobalStyle`, any
+def style_template_tag(function: Any, src: SourceText) -> bool:
+    """The tag of a tagged template of condition (d): `styled.x`, `styled(X)`, `css`, `keyframes`, `createGlobalStyle`, any
     `*.attrs(…)` tag."""
-    function = call.child_by_field_name("function")
-    if function is None:
-        return False
     root, names = callee(function, src)
     return root in STYLE_TEMPLATE_TAGS or root in CSS_IN_JS_ROOTS or _ATTRS in names
 

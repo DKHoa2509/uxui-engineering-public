@@ -6,10 +6,12 @@ Five fact kinds: `declaration`, `class_token`, `element`, `at_rule`, `custom_pro
 1-based `line` and `column`, and `snippet` (AD-12: the text the Issue fingerprint is computed on).
 
 - `declaration` / `custom_property`: one CSS declaration (`custom_property` when the name starts with `--`); `property`
-  (lower-case), `value` (serialized, trimmed), `important`, and `valueTokens` (the parsed value as a tree of
+  (lower-case; a custom property as written: its name is case-sensitive, schema 6), `value` (serialized, trimmed), `important`, and `valueTokens` (the parsed value as a tree of
   `CssValueToken`, whitespace and comments left out) so a Check never parses CSS again. Since schema 5 (Story 7.2)
   `context`: the blocks around it, outermost first: each at-rule as `@<name> <prelude>` and the selector of its rule,
   whitespace runs as one space (`("@media (pointer: coarse)", ":root")`); empty in a JSX `style` object.
+  Since schema 6 a nested rule has the selector it stands for (`css_nesting.py`), and in a CSS-in-JS template the first
+  block is the template (`template <line>:<column>`).
 - `at_rule`: `name` (lower-case), `prelude`, `supported` (the adapter understands it and emitted the facts of
   its block; an unsupported at-rule's block is not read), and since schema 4 (Story 6.6) `preludeTokens` (the parsed
   prelude, like `valueTokens`: a Check reads a media query's width conditions without parsing CSS).
@@ -43,7 +45,8 @@ from dataclasses import dataclass, field
 # 3: Story 6.4 adds `class_token.variants`, `elementId` null outside a JSX element and the diagnostic `unresolved-class`.
 # 4: Story 6.6 adds `at_rule.preludeTokens`.
 # 5: Story 7.2 adds `declaration.context` / `custom_property.context`.
-FACTS_SCHEMA_VERSION = 5
+# 6: custom property names keep their case; CSS nesting is read, `context` holds the un-nested selector.
+FACTS_SCHEMA_VERSION = 6
 
 DECLARATION = "declaration"
 CLASS_TOKEN = "class_token"

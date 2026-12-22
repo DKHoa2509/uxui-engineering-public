@@ -59,7 +59,8 @@ def test_markup_start_tags_lex_in_linear_time(tag: str) -> None:
 
 def test_ordinary_lines_keep_their_literals() -> None:
     scss = css_sweep("$brand:  #ff0000 ;\n.x { color: #00ff00; }\n@include m(#0000ff);\n", ".scss", NO_STRUCTURAL)
-    assert [(h.line, h.column, h.literal) for h in scss.hits] == [(1, 10, "#ff0000"), (3, 12, "#0000ff")]
+    assert [(h.line, h.column, h.literal) for h in scss.hits] == [
+        (1, 10, "#ff0000"), (2, 13, "#00ff00"), (3, 12, "#0000ff")]
     html = markup_sweep('<div bgcolor="#123456" data-x=a=b class="p-[13px]">\n', ".html", NO_STRUCTURAL)
     assert [(h.line, h.column, h.literal) for h in html.hits] == [(1, 15, "#123456"), (1, 45, "13px")]
 

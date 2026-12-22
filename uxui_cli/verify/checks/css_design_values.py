@@ -13,7 +13,7 @@ Story 6.6 (CT-10): a width value of a media query (`@media`, `@import ... (width
 (`CheckContext.breakpoints`) is an Issue at the value's position, with the at-rule as `snippet`; `@apply` classes
 come as `class_token` facts like `className` ones.
 Story 6.9 (FR-25; audit CT-20): a length equal to a structural value of the file's App scope (`CheckContext.structural`,
-default `0`, `1px`, `-1px`, `100%`) is no raw-length Issue; a default value the repo dropped from
+default `0`, `1px`, `-1px`, `100%`, `100vh`, `100dvh`) is no raw-length Issue; a default value the repo dropped from
 `checks.raw-length-value.structuralValues` is one (`0` and `100%`, never Issues before, only then). Each Issue on one
 value token carries its canonical `literal` (`css_literals.literal_text`), which a register `value` is compared with.
 """
@@ -66,6 +66,8 @@ COLOR_PROPERTY_PARTS = ("color", "background", "border", "shadow", "outline", "f
 DESIGN_RULE_ID = "FND-001"
 CSS_CHECK_ID = "css-design-values"
 _REMOTE_URL = re.compile(r"(?i)\s*(?:javascript:|https?:|//)")
+# CSS functions whose string argument is a URL: tinycss2 gives `url("…")` as a function, only `url(…)` as a `url` token.
+_URL_FUNCTIONS = frozenset({"url", "src", "image", "image-set", "-webkit-image-set"})
 _PARSE_PROPERTY = "parse"
 UNSUPPORTED_AT_RULE_MESSAGE = "Unsupported at-rule in CSS adapter; @import must be a local HTML link"
 MEDIA_BREAKPOINT_MESSAGE = "Media query width is not a breakpoint token (primitive.breakpoint.*)"
@@ -152,8 +154,17 @@ def _declaration_issues(fact: DeclarationFact, ctx: CheckContext, add: AddIssue,
     design_len = bool(DESIGN_LENGTH.fullmatch(prop)) or prop.startswith("--") or prop in EXTRA_LENGTH_PROPERTIES
     for t in tokens:
         _token_issues(t, prop, val, design_len, ctx, add)
-    if any(t.type == "url" and _REMOTE_URL.match(str(t.value)) for t in tokens):
+    if any(_REMOTE_URL.match(url) for t in tokens for url in _urls(t)):
         add(fact.line, fact.column, prop, val, "Remote/active CSS URL outside offline adapter")
+
+
+def _urls(t: CssValueToken) -> list[str]:
+    """The URLs a value token names itself (a function inside it is its own token)."""
+    if t.type == "url":
+        return [str(t.value)]
+    if t.type == "function" and _lower(t.name or "") in _URL_FUNCTIONS:
+        return [str(c.value) for c in t.children if c.type == "string"]
+    return []
 
 
 def _raw_length(t: CssValueToken, structural: frozenset[LengthKey]) -> bool:

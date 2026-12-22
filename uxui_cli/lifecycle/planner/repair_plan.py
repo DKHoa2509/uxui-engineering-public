@@ -8,7 +8,8 @@ commit marker, AD-7) and the preimages on disk:
   matches it (sorted, first match); none matching leaves the Runtime and the apply ends with `PIN_MISMATCH`.
 - A preimage set `pre-<txId>/` whose `.uxui/lock.json` preimage equals the Lock on disk belongs to a Transaction
   that never wrote its Lock: each zone preimage whose bytes differ from the file goes back (bytes in place) when
-  `recovery_policy.restore_decision` proves the Framework recorded the file (else listed in `kept`). Files
+  `recovery_policy.restore_decision` proves the Framework recorded the file (else listed in `kept`, the preimage
+  saved for the user, `kept_preimages`). Files
   the newer Ownership manifest records and the preimage manifest does not were created by that Transaction: removed
   when they still hold the recorded hash, else kept. A set without a Lock preimage, or with another one, belongs to
   a Transaction whose Lock is on disk (committed): nothing is restored. Two such rollback sets are ambiguous:
@@ -23,7 +24,8 @@ from typing import Any, Mapping
 
 from ...frameworkdata import LOCK_REL
 from ...kernel import ConflictError, UxuiError, parse_json, sha256_bytes
-from ..layout import ACTIVE_TX_REL, VENDOR_REL
+from ..kept_preimages import PREIMAGES_KEPT_FIELD
+from ..layout import ACTIVE_TX_REL, PREIMAGE_DIR_PREFIX, VENDOR_REL, kept_preimage_rel
 from ..ownership import MANAGED_MANIFEST_REL
 from ..ownership_class import MANAGED, classify
 from ..recovery_policy import OwnershipProof, export_only, recorded_blocks, recorded_manifest, restore_decision
@@ -41,12 +43,15 @@ class RepairPlan:
     runtime_source: str | None = None
     restore: Mapping[str, bytes] = field(default_factory=dict)
     delete: tuple[str, ...] = ()
+    # Preimages not put back (`kept`): saved for the user before the preimage directory goes. `tx_id` names them.
+    keep_preimages: Mapping[str, bytes] = field(default_factory=dict)
+    tx_id: str = ""
     runtime_consistent: bool = True
 
     def fingerprint(self) -> tuple[Any, ...]:
         """What the apply would do; a different value under the lock is `STALE_PLAN`."""
         return (self.mode, self.runtime_source, tuple(sorted((r, sha256_bytes(b)) for r, b in self.restore.items())),
-                self.delete, self.envelope.get("repair"))
+                self.delete, tuple(sorted((r, sha256_bytes(b)) for r, b in self.keep_preimages.items())), self.envelope.get("repair"))
 
 
 def _rollback_sets(snap: RepairSnapshot) -> list[PreimageSet]:
@@ -106,6 +111,7 @@ def plan_repair(snap: RepairSnapshot, *, apply: bool) -> RepairPlan:
                             + ", ".join(s.dir_rel for s in sets) + "); keep the one of the interrupted Transaction",
                             reason_code="INCOMPLETE_TRANSACTION", paths=[s.dir_rel for s in sets])
     restore: dict[str, bytes] = {}
+    unrestored: dict[str, bytes] = {}
     remove: list[str] = []
     keep: list[str] = []
     trusted_skills = {rel: t for rel, t in snap.runtime_skills.items() if rel in snap.trusted_runtimes}
@@ -120,6 +126,7 @@ def plan_repair(snap: RepairSnapshot, *, apply: bool) -> RepairPlan:
                 restore[rel] = state.data
             else:
                 keep.append(rel)
+                unrestored[rel] = state.data
         # MEDIUM 1: Skill projections of the Runtime the Transaction brought, found from the Runtime trees on disk.
         recorded = {*remove, *keep, *(snap.manifest.get("files", {}) if isinstance(snap.manifest, Mapping) else {})}
         more_remove, more_keep = projection_created(snap.runtime_skills, snap.skill_files, snap.trusted_runtimes,
@@ -133,9 +140,12 @@ def plan_repair(snap: RepairSnapshot, *, apply: bool) -> RepairPlan:
     repair = {"mode": MODE_REBUILD, "runtime": runtime, "restored": sorted(restore), "removed": remove, "kept": keep,
               "ignored": ignored, "direction": "backward" if sets else "forward",
               "preimageSet": sets[0].dir_rel if sets else None}
+    tx_id = sets[0].dir_rel.rsplit("/", 1)[-1][len(PREIMAGE_DIR_PREFIX):] if sets else ""
+    if unrestored:
+        repair[PREIMAGES_KEPT_FIELD] = {rel: kept_preimage_rel(tx_id, rel) for rel in sorted(unrestored)}
     ops = {"create": sorted(r for r in restore if not sets[0].targets[r].exists) if sets else [],
            "replace": sorted(([VENDOR_REL] if source else []) + [r for r in restore if sets[0].targets[r].exists]),
            "delete": sorted([*remove, ACTIVE_TX_REL])}
     return RepairPlan(MODE_REBUILD, {**base, "repair": repair, "planOperations": ops}, runtime_source=source,
-                      restore=restore, delete=tuple(remove),
+                      restore=restore, delete=tuple(remove), keep_preimages=unrestored, tx_id=tx_id,
                       runtime_consistent=snap.runtime_matches_pin or source is not None)

@@ -213,7 +213,8 @@ def _run_verify(
     selection: ScopeSelection | None = None
     if scope in NARROW_SCOPES:
         try:
-            selection = resolve_scope(root, scope, base=base, timeout=git_timeout)
+            selection = resolve_scope(root, scope, base=base, timeout=git_timeout,
+                                      index_file=view.index_file if view is not None else None)
         except UxuiError as e:  # NO_GIT, GIT_VERSION_UNSUPPORTED, TIMEOUT, BASE_NOT_FOUND
             return run_error_envelope(e.reason_code, str(e), scope=scope, release=release)
 

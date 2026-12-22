@@ -3,12 +3,12 @@
 `schemaVersion` 2 Journal, after `journal_format.check_trusted`:
 - `PREPARED`: nothing outside the Transaction directory was touched yet: clean up only.
 - `PREIMAGES_SAVED` … `FILES_WRITTEN`: backward. The Runtime first (the moved-away Runtime back in place, or a Runtime
-  the Transaction installed removed), then every replaced file gets its preimage bytes written into the file on disk
+  the Transaction installed removed), then every replaced file gets its preimage bytes back in one step (`atomic_write`)
   (its permissions stay those on disk; a file already equal is left alone), then created files
   (only those still holding the bytes the Transaction wrote, `createdHashes`; others are listed in `kept`) and
   created empty directories are removed. Epic 2 review HIGH 1: the Journal proves nothing (anyone can write it), so
   a file is put back or removed only where `recovery_policy` finds a Framework record (`recovery_proof`, read before
-  anything moves), else kept and listed in `kept`; only the Transaction this process just failed (`own_tx_id`) is
+  anything moves), else kept and listed in `kept`, its preimage saved for the user (`kept_preimages`); only the Transaction this process just failed (`own_tx_id`) is
   followed as written. Every error is collected, none stops the others; with errors the Journal
   and preimages
   stay, the command stops with `INCOMPLETE_TRANSACTION` (exit 4) and the Envelope lists `recoveryErrors`.
@@ -28,7 +28,9 @@ from typing import Any, Collection
 
 from ..frameworkdata import open_journal_file
 from ..kernel import UxuiError, fsync_dir, load_json, safe_inside, sha256_bytes
+from .atomic_write import remove_write_temp, sweep_state_temps
 from .backup import publish_slot
+from .filestate import tree_file_hashes
 from .journal_format import (
     JOURNAL_SCHEMA_VERSION,
     PREPARED,
@@ -37,11 +39,13 @@ from .journal_format import (
     is_forward,
     is_v2_journal,
 )
+from .kept_preimages import keep_preimage
 from .layout import BACKUPS_DIR_REL, TX_DIR_REL, TX_WORK_PREFIXES, VENDOR_REL, preimage_dir_rel, runtime_new_rel, runtime_pre_rel
 from .recovery_legacy import recover_legacy
 from .recovery_policy import DELETE, KEEP, WRITE, created_decision, export_only, restore_decision
 from .recovery_support import recovery_error, slot_retention
 from .recovery_proof import ExportProof, read_ownership_proof, runtime_rel_trusted, trusted_digests
+from .runtime_files import keep_foreign_files
 from .restore import read_regular_file, regular_file, restore_file
 from .zone import framework_zone
 
@@ -77,6 +81,7 @@ def sweep_orphans(root: Path) -> None:
     tx_dir = safe_inside(root, TX_DIR_REL)
     if not tx_dir.is_dir() or open_journal_file(root).is_file():
         return
+    sweep_state_temps(root)
     for child in tx_dir.iterdir():
         if child.is_dir() and not child.is_symlink() and child.name.startswith(TX_WORK_PREFIXES):
             shutil.rmtree(child)
@@ -124,9 +129,14 @@ def _roll_back(root: Path, journal: dict[str, Any], report: dict[str, Any], *, o
     trusted = trusted_digests(digests)
     pre_ok = own or runtime_rel_trusted(root, runtime_pre_rel(tx_id), trusted)
     try:
-        _restore_runtime(root, tx_id, journal["runtime"]["action"], report, restore_pre=pre_ok)
+        _restore_runtime(root, tx_id, journal["runtime"]["action"], report, restore_pre=pre_ok, keep=not own)
     except (OSError, UxuiError) as e:  # LOW 3: a symlinked `runtime-pre-` is SYMLINK_FORBIDDEN, collected
         errors.append(recovery_error(VENDOR_REL, e))
+    for rel in (*journal["replacedFiles"], *journal["createdFiles"]):
+        try:  # before the restores (same names) and before the created directories must be empty
+            remove_write_temp(root, rel, tx_id)
+        except (OSError, UxuiError) as e:
+            errors.append(recovery_error(rel, e))
     for rel in journal["replacedFiles"]:
         try:
             pre = regular_file(root, f"{preimage_dir_rel(tx_id)}/{rel}")
@@ -136,9 +146,10 @@ def _roll_back(root: Path, journal: dict[str, Any], report: dict[str, Any], *, o
             target = safe_inside(root, rel)
             current = read_regular_file(target) if regular_file(root, rel) is not None else None
             if not own and not restore_decision(rel, current, data, proof):
+                keep_preimage(root, tx_id, rel, data, report)
                 report["kept"].append(rel)  # not a file the Framework recorded: never overwritten
                 continue
-            restore_file(target, data)
+            restore_file(target, data, tx_id)
             report["restored"].append(rel)
         except (OSError, UxuiError) as e:
             errors.append(recovery_error(rel, e))
@@ -153,7 +164,7 @@ def _roll_back(root: Path, journal: dict[str, Any], report: dict[str, Any], *, o
                 report["kept"].append(rel)  # not bytes the Framework can prove it wrote: never deleted
                 continue
             if action == WRITE and rest is not None:
-                restore_file(target, rest)  # an instruction file: only its Managed block goes
+                restore_file(target, rest, tx_id)  # an instruction file: only its Managed block goes
                 report["restored"].append(rel)
                 continue
             target.unlink()
@@ -170,11 +181,17 @@ def _roll_back(root: Path, journal: dict[str, Any], report: dict[str, Any], *, o
     return errors
 
 
-def _restore_runtime(root: Path, tx_id: str, action: str, report: dict[str, Any], *, restore_pre: bool) -> None:
+def _restore_runtime(root: Path, tx_id: str, action: str, report: dict[str, Any], *, restore_pre: bool,
+                     keep: bool) -> None:
     """`restore_pre`: the Runtime in `runtime-pre-` is trusted; an untrusted one never replaces the installed Runtime
-    (it is listed in `ignored` and removed with the work directories)."""
+    (it is listed in `ignored` and removed with the work directories). `keep`: files in a Runtime about to go that are
+    not its own are the user's and are moved out first (`runtime_files`); never needed for this process's own copy."""
     vendor = safe_inside(root, VENDOR_REL)
     moved_away = safe_inside(root, runtime_pre_rel(tx_id))
+    if keep and vendor.exists() and (action == RUNTIME_INSTALL or moved_away.is_dir() and restore_pre):
+        keep_foreign_files(root, tx_id, VENDOR_REL, report, known=tree_file_hashes(moved_away))
+    if keep and moved_away.is_dir() and not restore_pre:
+        keep_foreign_files(root, tx_id, runtime_pre_rel(tx_id), report, known=tree_file_hashes(vendor))
     if moved_away.is_dir() and not restore_pre:
         report.setdefault("ignored", []).append(runtime_pre_rel(tx_id))
     elif moved_away.is_dir():

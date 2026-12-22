@@ -3,6 +3,7 @@
 - `changed`: every path of the work tree that differs from the base (tracked edits, staged or not) plus untracked
   files not ignored by a `.gitignore` of the tree (`--untracked-files=all` semantics: a new directory lists its files).
 - `staged`: every path of the index that differs from the base; its content is read from the index, never from disk.
+  `index_file`: the index of the commit a hook runs for (`index_view.IndexView.index_file`), None for the usual one.
 - Base: `--base <rev>` -> the fork point of `<rev>` and `HEAD`; without it, `changed` takes the fork point with the
   upstream of the current branch when there is one, else `HEAD`; `staged` takes `HEAD`. No commit yet: every
   file of the index (and, for `changed`, every untracked file) is new.
@@ -147,18 +148,20 @@ def _need(value: list[str] | dict[str, tuple[str, str]] | None, what: str) -> li
     return list(value)
 
 
-def _changed_names(top: Path, scope: str, base: str | None, timeout: float) -> list[str]:
+def _changed_names(top: Path, scope: str, base: str | None, timeout: float, index_file: Path | None) -> list[str]:
     staged = scope == STAGED_SCOPE
     if base is None:
-        names = _need(git_index(top, timeout), "index")
+        names = _need(git_index(top, timeout, index_file), "index")
     else:
-        names = _need(git_diff_names(top, base, cached=staged, timeout=timeout), "changed files")
+        names = _need(git_diff_names(top, base, cached=staged, timeout=timeout, index_file=index_file),
+                      "changed files")
     if not staged:
         names += _need(git_untracked(top, timeout), "untracked files")
     return names
 
 
-def resolve_scope(project_root: Path, scope: str, *, base: str | None = None, timeout: float) -> ScopeSelection:
+def resolve_scope(project_root: Path, scope: str, *, base: str | None = None, timeout: float,
+                  index_file: Path | None = None) -> ScopeSelection:
     """The Scope file of a `changed` or `staged` run of the project at `project_root` (see the module text)."""
     if scope not in NARROW_SCOPES:
         raise ValueError(f"resolve_scope takes {NARROW_SCOPES}, not {scope!r}")
@@ -170,7 +173,7 @@ def resolve_scope(project_root: Path, scope: str, *, base: str | None = None, ti
     head = git_commit(top, HEAD_REF, timeout)
     base_commit, base_ref = _base(top, head, scope, base, timeout)
     names: dict[str, str] = {}
-    for name in _changed_names(top, scope, base_commit, timeout):
+    for name in _changed_names(top, scope, base_commit, timeout, index_file):
         rel = name if prefix == "." else (name[len(prefix) + 1:] if name.startswith(prefix + "/") else None)
         if rel is None or not (PurePosixPath(rel).suffix.lower() in UI_SUFFIXES or is_swept(rel)):  # Story 6.9b
             continue
@@ -180,12 +183,12 @@ def resolve_scope(project_root: Path, scope: str, *, base: str | None = None, ti
     selection = tuple(ScopeFile(p, names[p]) for p in sorted(names))
     if scope == CHANGED_SCOPE:
         return ScopeSelection(scope, base_commit, base_ref, selection)
-    return _with_index_content(top, prefix, scope, base_commit, base_ref, selection, timeout)
+    return _with_index_content(top, prefix, scope, base_commit, base_ref, selection, timeout, index_file)
 
 
 def _with_index_content(top: Path, prefix: str, scope: str, base: str | None, base_ref: str,
-                        files: tuple[ScopeFile, ...], timeout: float) -> ScopeSelection:
-    index = git_index(top, timeout)
+                        files: tuple[ScopeFile, ...], timeout: float, index_file: Path | None) -> ScopeSelection:
+    index = git_index(top, timeout, index_file)
     if index is None:
         raise UnavailableError("git could not list the index", reason_code=NO_GIT)
     top_rel = {f.path: f.disk if prefix == "." else f"{prefix}/{f.disk}" for f in files}

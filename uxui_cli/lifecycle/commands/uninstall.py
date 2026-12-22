@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from ...frameworkdata import TrustCatalog
+from ...frameworkdata import TrustCatalog, bundled_artifact_manifest
 from ..ownership import seeded_paths
 from ..recovery_proof import ExportProof
 from ..planner import (
@@ -44,7 +44,10 @@ def uninstall_project(project_root: Path, *, apply: bool = False, purge_backups:
         snap = with_export_hashes(snap, digests=digests, export_proof=export_proof)  # Story 6.8 follow-up
         if purge_backups:
             snap = with_backup_slots(snap)
-        return snap, plan_uninstall(snap, seeded=seeded_paths(snap.manifest), apply=apply, purge_backups=purge_backups)
+        # Read only for a damaged Runtime: `uninstall` must not need the CLI payload otherwise.
+        payload = bundled_artifact_manifest()["files"] if snap.runtime_present and snap.runtime_tree.listed is None else {}
+        return snap, plan_uninstall(snap, seeded=seeded_paths(snap.manifest), apply=apply, purge_backups=purge_backups,
+                                    payload_files=payload)
 
     return run_write(root, build, apply=apply, inject_crash_stage=inject_crash_stage,
                      digests=digests, export_proof=export_proof)

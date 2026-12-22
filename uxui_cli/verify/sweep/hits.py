@@ -15,7 +15,7 @@ from dataclasses import dataclass
 import tinycss2
 
 from ...config import CSS_COLOR_PROPERTIES, CSS_PROPERTY_NAMES
-from ..adapters import COLUMN_BASE, CUSTOM_PROPERTY_PREFIX, LINE_BASE, PLACEHOLDER, Position, value_tokens
+from ..adapters import COLUMN_BASE, CUSTOM_PROPERTY_PREFIX, LINE_BASE, PLACEHOLDER, Position, declared_name, value_tokens
 from ..css_literals import LengthKey
 from ..snippet import snippet_text
 from .literals import Literal, value_literals
@@ -68,7 +68,7 @@ def declaration_hits(nodes: Iterable[object], start: Position, structural: froze
     for d in nodes:
         kind = getattr(d, "type", "")
         if kind == "declaration":
-            name = str(getattr(d, "lower_name"))
+            name = declared_name(d)
             value = tinycss2.serialize(getattr(d, "value")).strip()
             if PLACEHOLDER in name or PLACEHOLDER in value:
                 continue  # dynamic: counted once for its template

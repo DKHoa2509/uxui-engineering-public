@@ -18,7 +18,7 @@ from ...kernel import semver_channel, sha256_bytes
 from ..layout import VENDOR_REL
 from ..ownership import SOURCE_RUNTIME, build_managed_manifest, managed_entry, seeded_paths
 from .blocks import guard_instruction_files, plan_dropped_blocks, plan_instruction_blocks
-from .collisions import guard_unmanaged_writes
+from .collisions import guard_foreign_runtime_files, guard_unmanaged_writes
 from .drift import guard_modified_managed, other_source_entries, runtime_entries
 from .export_trust import unproven_exports
 from .formats import format_upgrades, framework_dirs, guard_legacy_pin
@@ -87,6 +87,7 @@ def plan_update(snap: Snapshot, runtime: StagedRuntime, opts: UpdateOptions, sch
     target_channel = _check_version_and_channel(old_ver, new_ver, opts, desired_channel)
     retention = backup_retention(cfg, schemas=schemas)  # Story 2.9 (FR-6): `lifecycle.backupRetention`, default 2
     trust_override = guard_runtime_trust(runtime, opts.trust)  # Story 2.10b (AD-4)
+    guard_foreign_runtime_files(snap, runtime.files)
     guard_unmanaged_writes(snap, runtime.projected, seeded_paths(managed))  # Story 2.4, LC-01
 
     hosts = config_hosts(cfg)

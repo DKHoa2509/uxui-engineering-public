@@ -67,10 +67,11 @@ LEGACY_PATH_KEYS: dict[str, str] = {
 CONTRAST_MINIMUM_FLOOR = 4.5
 # Class-merge functions the JSX adapter always reads (Story 6.4); `adapterOptions.jsx.classMergeFunctions` only adds.
 DEFAULT_CLASS_MERGE_FUNCTIONS: tuple[str, ...] = ("cn", "cva", "clsx", "twMerge")
-# Story 6.9 (FR-25; audit CT-20): structural lengths no raw-length Issue names (the `.sr-only` pattern, full width);
+# Story 6.9 (FR-25; audit CT-20): structural lengths no raw-length Issue names (the `.sr-only` pattern, full width,
+# full viewport height: `100vh` and `100dvh` only, the other viewport lengths are raw, owner decision 2026-12-22);
 # `checks.raw-length-value.structuralValues` may only drop items (schema direction `subset`), never add one.
 RAW_LENGTH_CHECK_KEY = "raw-length-value"
-DEFAULT_STRUCTURAL_VALUES: tuple[str, ...] = ("0", "1px", "-1px", "100%")
+DEFAULT_STRUCTURAL_VALUES: tuple[str, ...] = ("0", "1px", "-1px", "100%", "100vh", "100dvh")
 # --- Story 6.3 (FR-22, AD-11): props of a JSX element the JSX Source adapter reads or counts ---------------------
 # Class props: these names, or a name ending in `CLASS_PROP_SUFFIX`. Only `READ_CLASS_PROPS` are read (static class
 # strings -> `class_token`); any other class prop (`classNames`, `iconClassName`) is counted as unanalyzed.

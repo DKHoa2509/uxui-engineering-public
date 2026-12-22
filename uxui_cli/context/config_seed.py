@@ -20,6 +20,8 @@ from ..kernel import ReasonCode, warning_entry
 
 SEED_CONFIG_KEY = "config"
 SEED_WARNINGS_KEY = "warnings"
+SEED_NOTES_KEY = "notes"  # only in a `no-ui` seed of a repo with script files
+SCRIPT_SUFFIXES = (".js", ".mjs", ".ts")  # the ones `detect_stack` counts
 NO_UI_PLATFORM = "no-ui"
 WEB_PLATFORM = "web"
 # Profile of an App scope without Profile signals when the stack suggests none (alpha.1 `init` default).
@@ -71,11 +73,23 @@ def _ordered_union(lists: Sequence[Sequence[str]], order: Sequence[str] | None =
     return sorted(seen, key=order.index) if order is not None else seen
 
 
+def _no_ui_note(stack: Mapping[str, Any]) -> dict[str, list[str]]:
+    """Why a repo with script files is seeded `no-ui`, and the flag that decides otherwise (UI built in script files
+    alone cannot be told from a backend without reading them)."""
+    count = sum(int(n) for e, n in (stack.get("uiExtensions") or {}).items() if e in SCRIPT_SUFFIXES)
+    if not count:
+        return {}
+    return {SEED_NOTES_KEY: [f"platform is no-ui: {count} script file(s) but no File UI (HTML, CSS, JSX, Vue, ...) and "
+                             "no UI framework found; if this project has a UI, run init with `--profile <profile>` "
+                             "before the config is created"]}
+
+
 def seed_config(stack: Mapping[str, Any]) -> dict[str, Any]:
     """`{"config": <stack-derived config keys>, "warnings": [...]}` for `init` (see the module text)."""
     generated = {"generatedRoots": list(stack.get("suggestedGeneratedRoots") or ())}
     if not stack.get("hasUi"):
-        return {SEED_CONFIG_KEY: {"platform": NO_UI_PLATFORM, **generated}, SEED_WARNINGS_KEY: []}
+        return {SEED_CONFIG_KEY: {"platform": NO_UI_PLATFORM, **generated}, SEED_WARNINGS_KEY: [],
+                **_no_ui_note(stack)}
     suggested = str(stack.get("suggestedProfile") or FALLBACK_PROFILE)
     proposed = list(stack.get("appScopes") or ())
     if not proposed:  # UI markers but no App scope (no File UI, no UI framework): the alpha.1 default config

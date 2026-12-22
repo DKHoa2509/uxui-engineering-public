@@ -8,6 +8,7 @@ postcondition check must catch before the Lock is written. Setup steps and the B
 from __future__ import annotations
 
 import json
+import os
 import shutil
 from pathlib import Path
 from typing import Any
@@ -124,13 +125,18 @@ def test_LC_03_managed_file_differing_after_write_rolls_back_with_postcondition_
     project = _project(tmp_path, releases)
     before = tree_state(project)
     target = project / FIXTURE_SKILL_REL
-    real_write_bytes = Path.write_bytes
+    real_replace = os.replace
+    torn: list[Path] = []
 
-    def write_other_bytes(self: Path, data: Any) -> int:
-        # The Transaction writes the projected Skill, but other bytes land on disk than the manifest records.
-        return real_write_bytes(self, data + b"torn write\n" if self == target else data)
+    def replace_with_other_bytes(src: Any, dst: Any, *args: Any, **kwargs: Any) -> None:
+        # The Transaction writes the projected Skill, but other bytes land on disk than the manifest records
+        # (once: the rollback writes the file through the same function).
+        if Path(dst) == target and not torn:
+            torn.append(target)
+            Path(src).write_bytes(Path(src).read_bytes() + b"torn write\n")
+        real_replace(src, dst, *args, **kwargs)
 
-    monkeypatch.setattr(Path, "write_bytes", write_other_bytes)
+    monkeypatch.setattr(os, "replace", replace_with_other_bytes)
     code, env = _main_json(capsys, *_update_argv(project, releases[R2]))
     monkeypatch.undo()
 

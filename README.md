@@ -2,7 +2,7 @@
 
 Agent-native, deterministic UX/UI engineering framework upgraded directly from Universal UX/UI Rulebook `v3.0.0-rc.1`. Install once, initialize any repository without overwriting existing files, discover 18 portable skills across coding agents, verify deterministically without an AI model, and optionally connect via a strictly **read-only local MCP server** (per-repo or global).
 
-> **Status:** Public source, alpha pilot candidate. CLI and package version `4.0.0-alpha.7` (see [CHANGELOG.md](CHANGELOG.md)). This is a prerelease, not a production release or a claim of complete roadmap coverage. CI: `.github/workflows/verify.yml` (`ubuntu-latest` on pull requests; `ubuntu-latest`, `macos-latest`, `windows-latest` × Python `3.11` & `3.13` on `main`).
+> **Status:** Public source, alpha pilot candidate. CLI and package version `4.0.0-alpha.7` (see [CHANGELOG.md](CHANGELOG.md)). This is a prerelease, not a production release or a claim of complete roadmap coverage. CI: `.github/workflows/verify.yml` (`ubuntu-latest`, `macos-latest`, `windows-latest` × Python `3.11` & `3.13` on pull requests and `main`).
 
 ---
 

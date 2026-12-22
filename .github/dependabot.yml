@@ -2,7 +2,7 @@
 # Dependabot rewrites both the commit SHA and the trailing tag comment. templates/ci/uxui-verify.yml is not
 # scanned (it is not a workflow of this repo); tests/test_ci_workflows.py fails until its pins equal the
 # workflows' pins, so a bump is copied there in the same pull request.
-# Weekly and grouped into one pull request: each Dependabot PR spends Actions minutes (GitHub Free).
+# Weekly and grouped into one pull request: each Dependabot PR runs the whole OS matrix (about an hour).
 version: 2
 updates:
   - package-ecosystem: "github-actions"

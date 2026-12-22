@@ -117,14 +117,15 @@ def test_tp10_hardening_check_reports_missing_concurrency_timeout_and_credential
     assert "s: workflow has no concurrency group" not in hardening_errors(wf, "s")
 
 
-def test_story_1_9a_pull_requests_run_linux_only() -> None:
-    """GitHub Free: matrix jobs of verify.yml expand to ubuntu-latest only on pull requests."""
+def test_pull_requests_run_every_os() -> None:
+    """The repository is public, so runners are free: only a manual run's `os` input may limit the OS matrix."""
     jobs = load_workflow(ROOT / ".github/workflows/verify.yml")["jobs"]
     for name, job in jobs.items():
         runs_on = str(job["runs-on"])
         if "matrix.os" in runs_on:
             expr = str(job["strategy"]["matrix"]["os"])
-            assert "github.event_name == 'pull_request' && '[\"ubuntu-latest\"]'" in expr, name
+            assert "pull_request" not in expr, name
+            assert expr.endswith("""|| '["ubuntu-latest", "macos-latest", "windows-latest"]') }}"""), name
         else:
             assert runs_on.startswith("ubuntu-"), name
 

@@ -18,6 +18,7 @@ from ..checks import SweepFact
 from ..css_literals import LengthKey
 from ..facts import DECLARATION, RECOVERED_PARSE_ERROR, UNANALYZED_EXPRESSION
 from ..safe_read import read_project_file
+from ..source_text import source_text
 from .hits import SweepHit
 from .lexer_css import TINYCSS_SUFFIXES, css_sweep
 from .lexer_js import js_sweep, text_holds_jsx
@@ -125,7 +126,7 @@ def holds_jsx(root: Path, rel: str) -> bool:
         return False
     data = read_project_file(root, rel, SWEEP_MAX_FILE_BYTES).data
     try:
-        return data is not None and text_holds_jsx(data.decode("utf-8"), rel)
+        return data is not None and text_holds_jsx(source_text(data), rel)
     except (UnicodeDecodeError, AdapterDependencyMissing):
         return False  # refused, not text or no parser: nothing proves JSX (a refused file is `NOT_RUN` in the sweep)
 

@@ -32,6 +32,7 @@ from .cache import CacheDir, CacheTally, graph_key, open_graph_memo, open_specif
 from .import_resolve import ALIAS_CONFIG_NAMES, AliasConfig, alias_configs, nearest_alias_config, resolve_specifier
 from .import_specs import disk_specs, index_specs, parser_loads
 from .index_view import IndexView
+from .source_text import source_text
 
 # Files whose imports are read: every suffix of the JSX/TSX adapter's two grammars (AD-11).
 IMPORT_SOURCE_SUFFIXES = frozenset({".ts", ".mts", ".cts", ".tsx", ".jsx", ".js", ".mjs", ".cjs"})
@@ -67,7 +68,7 @@ def project_reader(root: Path, files: Iterable[str], view: IndexView | None,
     if view is None:
         def read_disk(rel: str) -> str | None:
             try:
-                return (root / disk_name(rel)).read_bytes().decode("utf-8", "replace")
+                return source_text((root / disk_name(rel)).read_bytes(), "replace")
             except OSError:
                 return None  # listed but gone from the work tree: no content, no import
         return read_disk
@@ -77,7 +78,7 @@ def project_reader(root: Path, files: Iterable[str], view: IndexView | None,
     blobs = git_read_blobs(view.top, [view.entries[rel] for rel in wanted], view.timeout) if wanted else {}
     if blobs is None:
         raise UnavailableError("git could not read the index content", reason_code=NO_GIT)
-    texts = {rel: blobs[view.entries[rel]].decode("utf-8", "replace") for rel in wanted}
+    texts = {rel: source_text(blobs[view.entries[rel]], "replace") for rel in wanted}
     return lambda rel: texts[rel] if rel in texts else view.entry_text(rel)  # `extends` targets: any index file
 
 

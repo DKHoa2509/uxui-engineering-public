@@ -25,6 +25,7 @@ from .cache import SpecifierStore
 from .import_parse import parse_specifiers
 from .import_resolve import ALIAS_CONFIG_NAMES
 from .index_view import IndexView
+from .source_text import source_text
 
 NO_GIT = "NO_GIT"
 Specs = dict[str, "tuple[str, ...] | None"]  # source file -> its specifiers (None: no content, no import)
@@ -109,5 +110,5 @@ def index_specs(view: IndexView, files: frozenset[str], sources: Iterable[str], 
         found = out[rel]
         if found is not None:
             store.record(key, found)
-    texts = {rel: blobs[view.entries[rel]].decode("utf-8", "replace") for rel in configs}
+    texts = {rel: source_text(blobs[view.entries[rel]], "replace") for rel in configs}
     return (lambda rel: texts[rel] if rel in texts else view.entry_text(rel)), out  # `extends` targets: any index file

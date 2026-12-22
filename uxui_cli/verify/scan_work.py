@@ -20,6 +20,7 @@ from .cache import open_cache
 from .checks import CheckContext, CheckDecl, run_checks
 from .facts import FACTS_SCHEMA_VERSION
 from .scope import NAME_NOT_UTF8_REASON, is_utf8_name
+from .source_text import source_text, without_bom
 from .sweep import SweepRun
 from .workers import FileWork, ScanJob, WorkItem
 
@@ -33,7 +34,7 @@ def _source_text(f: Path, staged: Mapping[str, bytes] | None, rel: str) -> str:
     # A source file that is not UTF-8 is bad input (exit 2), not a defect of verify; message as alpha.1, after the path.
     # Story 3.5: a `staged` run reads the content of the index, never the file on disk.
     try:
-        return read_text(f) if staged is None else staged[rel].decode("utf-8")
+        return without_bom(read_text(f)) if staged is None else source_text(staged[rel])
     except UnicodeDecodeError as e:
         raise InvalidError(f"{rel}: {e}", reason_code=INVALID_INPUT) from e
 

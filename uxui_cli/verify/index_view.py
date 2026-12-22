@@ -18,6 +18,7 @@ from ..kernel import (InvalidError, UnavailableError, git_hook_index_file, git_i
                       source_inside)
 from .cache import CacheDir, CacheTally, cached_blob, keep_blob, open_cache
 from .scope import nfc, register_path
+from .source_text import source_text
 
 # Index modes read as file content (regular, executable), as `scope` reads Scope files.
 _REGULAR_MODES = frozenset({"100644", "100755"})
@@ -92,7 +93,7 @@ class IndexView:
         data = self.read_blob(self.entries[rel])
         if data is None:
             raise UnavailableError("git could not read the index content", reason_code=NO_GIT)
-        return data.decode("utf-8", "replace")
+        return source_text(data, "replace")
 
 
 def index_view(project_root: Path, timeout: float) -> IndexView:

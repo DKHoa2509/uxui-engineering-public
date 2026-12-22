@@ -22,7 +22,7 @@ from typing import Any
 
 from ...config import (CLASS_PROP_NAMES, CLASS_PROP_SUFFIX, CSS_LENGTH_PROPERTIES, CSS_PROPERTY_NAMES,
                        DESIGN_VALUE_PROPS, STYLE_ELEMENT, STYLE_PROP_NAMES, STYLE_SYSTEM_SPACING_KEYS)
-from ..adapters import (Position, SourceText, css_property, grammar_for, has_real_syntax_error, parse_tree,
+from ..adapters import (PLACEHOLDER, REACT_UNITLESS, Position, SourceText, css_property, grammar_for, has_real_syntax_error, parse_tree,
                         typed_templates)
 from ..css_literals import LengthKey, length_key, literal_text
 from .hits import MATCH_C, MATCH_D, SweepHit, block_hits, stylesheet_hits
@@ -36,6 +36,8 @@ _SPACING_KEYS = frozenset(k for keys in STYLE_SYSTEM_SPACING_KEYS.values() for k
 # Props whose dynamic value the JSX/TSX Source adapter already counts (Story 6.3).
 _ADAPTER_PROPS = frozenset({"style", *DESIGN_VALUE_PROPS, *CLASS_PROP_NAMES})
 _NUMBER_TYPES = frozenset({"number", "unary_expression"})
+# A bare number of these is no length (`lineHeight: 1.5`), as the JSX/TSX Source adapter reads it.
+_UNITLESS_PROPERTIES = frozenset(css_property(key) for key in REACT_UNITLESS)
 
 
 @dataclass
@@ -126,7 +128,8 @@ class _Lexer:
         in_c = _style_name(name) or Ranges.inside(self.ranges.factory, pair)
         node = self.parents.outer(value)
         if node.type in _NUMBER_TYPES and css_property(name) in CSS_LENGTH_PROPERTIES:
-            self._number(node, name, Ranges.inside(self.ranges.style_attr, pair))
+            if css_property(name) not in _UNITLESS_PROPERTIES:
+                self._number(node, name, Ranges.inside(self.ranges.style_attr, pair))
         elif in_c and value.type not in ("string", "template_string", "binary_expression") and is_dynamic(value, self.src):
             if not self._adapter_counts(value, None):
                 self.unanalyzed(value)
@@ -160,8 +163,12 @@ class _Lexer:
 
     def css_template(self, template: Any) -> None:
         text, start = _placeholder_text(template, self.src)
-        found, _ = block_hits(text, start, self.structural, MATCH_D)
-        self.out.hits.extend(found)  # dynamic parts: counted by the JSX/TSX adapter
+        self._css(text, block_hits(text, start, self.structural, MATCH_D))
+
+    def _css(self, text: str, found: tuple[list[SweepHit], int]) -> None:
+        """Hits of CSS text; what does not parse is `recovered`, unless a dynamic part (counted elsewhere) is why."""
+        self.out.hits.extend(found[0])
+        self.out.recovered = self.out.recovered or (bool(found[1]) and PLACEHOLDER not in text)
 
     def style_element(self, el: Any) -> None:
         if not _is_style_element(el, self.src):
@@ -180,14 +187,13 @@ class _Lexer:
                     else self.src.inner(target)
                 if target.type == "template_string" and is_dynamic(target, self.src):
                     self.unanalyzed(target)
-            self.out.hits.extend(stylesheet_hits(text, start, self.structural, MATCH_D)[0])
+            self._css(text, stylesheet_hits(text, start, self.structural, MATCH_D))
 
     def unanalyzed(self, node: Any) -> None:
         self.out.unanalyzed.append(self.src.start(node))
 
 
 def _placeholder_text(template: Any, src: SourceText) -> tuple[str, Position]:
-    from ..adapters import PLACEHOLDER
     data = bytearray(src.bytes[template.start_byte + 1:template.end_byte - 1])
     for sub in reversed(template.named_children):
         if sub.type == "template_substitution":

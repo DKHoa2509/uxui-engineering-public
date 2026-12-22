@@ -24,6 +24,7 @@ from ..consumer_config import CONFIG_INVALID
 from ..facts import CLASS_TOKEN, SourceFacts
 from ..index_view import IndexView
 from ..safe_read import NOT_REGULAR_REASON, OUTSIDE_REASON, SYMLINK_REASON, read_project_file, too_large_reason
+from ..source_text import source_text
 from .apply import apply_themes
 from .modules import ModuleReader, ReadText
 from .scope_setup import CONFIG_PATH_KEY_PATH, ScopeTailwind, scope_tailwind
@@ -74,7 +75,7 @@ def read_candidate(root: Path, view: IndexView | None, rel: str, refused: dict[s
     if data is not None and len(data) > MAX_CONFIG_BYTES:
         refused[rel] = TOO_LARGE_REASON
         return None
-    return data.decode("utf-8", "replace") if data is not None else None
+    return source_text(data, "replace") if data is not None else None
 
 
 def _config_path(root: Path, value: Any, pointer: str) -> str | None:

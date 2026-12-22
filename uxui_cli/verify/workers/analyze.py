@@ -15,8 +15,8 @@ import json
 from pathlib import PurePosixPath
 
 from ...kernel import ReasonCode
-from ..adapters import (ADAPTER_BY_SUFFIX, FACT_KINDS_BY_SUFFIX, AdapterDependencyMissing, SourceAdapter, css_facts,
-                        grammar_for, html_facts, jsx_facts)
+from ..adapters import (ADAPTER_BY_SUFFIX, CLASS_MARKERS, FACT_KINDS_BY_SUFFIX, AdapterDependencyMissing,
+                        SourceAdapter, css_facts, grammar_for, html_facts, jsx_facts)
 from ..cache import CacheDir, CacheEntryInvalid, decode_facts, encode_facts
 from ..checks import run_checks
 from ..class_results import unresolved_entry
@@ -75,7 +75,8 @@ def _emitted(out: FileWork, code: str, source: str) -> None:
 
 
 def _prefiltered(job: ScanJob, item: WorkItem, suffix: str) -> bool:
-    return job.ts_prefilter and suffix in TS_EXT and not any(name in item.text for name in job.merge_functions)
+    return job.ts_prefilter and suffix in TS_EXT and not any(
+        name in item.text for name in (*job.merge_functions, *CLASS_MARKERS))
 
 
 def _refuser(item: WorkItem, suffix: str) -> str:

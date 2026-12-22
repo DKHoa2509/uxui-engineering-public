@@ -5,7 +5,9 @@
 content (JS/TS types only) and an `.astro` front matter go to the JS/TS lexer; a `style` attribute is a declaration
 list (c); an attribute named as a CSS property or style prop (`fill`, `bgcolor`, `stop-color`, Svelte `style:color`)
 is (c); a bound attribute (`:x`, `v-bind:x`) is a JS expression; any other value is a class string (b) or a whole
-value (a). A value holding a template expression (`{…}`, `{{…}}`) at (c) is `unanalyzed`.
+value (a). A value holding a template expression (`{…}`, `{{…}}`) at (c) is `unanalyzed`. A `>` inside an unquoted
+`{…}` of a Svelte, Astro or MDX tag does not end the tag (`markup_expressions`). CSS that does not parse, in `<style>`
+or a static `style` attribute, is `recovered`, as in a `.css` file.
 """
 from __future__ import annotations
 
@@ -19,6 +21,7 @@ from ..css_literals import LengthKey
 from .hits import MATCH_C, MATCH_D, SweepHit, block_hits, index_position, stylesheet_hits
 from .lexer_css import css_sweep
 from .lexer_js import js_sweep
+from .markup_expressions import EXPRESSION_SUFFIXES, mask_expressions
 from .string_hits import string_hits
 
 _SCRIPT = "script"
@@ -79,7 +82,9 @@ class _Markup(HTMLParser):
         if tag == STYLE_ELEMENT:
             suffix = _STYLE_LANG_SUFFIX.get(attrs.get("lang", "").lower())
             if suffix is None:
-                self.out.hits.extend(stylesheet_hits(data, start, self.structural, MATCH_D)[0])
+                hits, errors = stylesheet_hits(data, start, self.structural, MATCH_D)
+                self.out.hits.extend(hits)
+                self.out.recovered = self.out.recovered or bool(errors)
             else:
                 found = css_sweep(data, suffix, self.structural)
                 self.out.hits.extend(_shift(SweepHit(h.line, h.column, h.literal, h.kind, h.prop, MATCH_D, h.snippet,
@@ -106,7 +111,10 @@ class _Markup(HTMLParser):
             self.out.unanalyzed.append(at)
             return
         if name == _STYLE_ATTR:
-            self.out.hits.extend(block_hits(value, at, self.structural, MATCH_C)[0])
+            hits, errors = block_hits(value, at, self.structural, MATCH_C)
+            self.out.hits.extend(hits)
+            # A template expression is no CSS; without one, what does not parse is a syntax error of the page.
+            self.out.recovered = self.out.recovered or (bool(errors) and _TEMPLATE_EXPR.search(value) is None)
             return
         self.out.hits.extend(string_hits(value, at, name, in_c, self.structural))
 
@@ -119,6 +127,10 @@ def markup_sweep(text: str, suffix: str, structural: frozenset[LengthKey]) -> Ma
     if front is not None:
         parser._script(front.group(1), Position(2, 1), ".ts")
         body = "\n" * text.count("\n", 0, front.end()) + text[front.end():]
+    if suffix in EXPRESSION_SUFFIXES:
+        body, unclosed = mask_expressions(body)
+        if unclosed is not None:
+            out.unanalyzed.append(index_position(body, unclosed, Position(1, 1)))
     parser.feed(body)
     parser.close()
     out.hits.sort(key=lambda h: (h.line, h.column))

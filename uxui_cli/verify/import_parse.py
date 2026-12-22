@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
 
 from .adapters import static_imports
+from .source_text import source_text
 
 # Files per process below which another process costs more than it saves (interpreter start and parser load, about
 # a second, against about two milliseconds per file): runs with few unknown files stay in the main process.
@@ -24,7 +25,7 @@ Item = tuple[bytes, str]  # (file content, project-relative path: picks the gram
 
 
 def parse_one(data: bytes, rel: str) -> tuple[str, ...]:
-    return static_imports(data.decode("utf-8", "replace"), rel).specifiers
+    return static_imports(source_text(data, "replace"), rel).specifiers
 
 
 def _chunk(items: Sequence[Item]) -> list[tuple[str, ...]]:

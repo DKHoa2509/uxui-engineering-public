@@ -23,6 +23,7 @@ from .facts import CUSTOM_PROPERTY, DeclarationFact
 from .index_view import IndexView
 from .safe_read import read_project_file
 from .source_limits import SourceRefused
+from .source_text import source_text
 from .sweep import SWEEP_MAX_FILE_BYTES
 
 
@@ -41,7 +42,7 @@ def _text(root: Path, rel: str, view: IndexView | None, disk_name: Callable[[str
 
 def _decoded(data: bytes, rel: str) -> str:
     try:
-        return data.decode("utf-8")
+        return source_text(data)
     except UnicodeDecodeError as e:
         raise InvalidError(f"{rel}: {e}", reason_code=ReasonCode.INVALID_INPUT.code) from e  # bad input, as a source file
 

@@ -18,8 +18,10 @@ from .jsx_parse import (ADAPTER_DEPENDENCY_MISSING, TSX_GRAMMAR, TYPESCRIPT_GRAM
                         clear_parser_cache, grammar_for)
 # Story 6.9b: what the `raw-literal-sweep` lexer shares with the JSX/TSX and CSS adapters (positions, parsing).
 from .css import CUSTOM_PROPERTY_PREFIX, declared_name
-from .jsx_css import PLACEHOLDER, css_property
+from .jsx_css import PLACEHOLDER, REACT_UNITLESS, css_property
+from .jsx_callee import callee
 from .jsx_operands import operands
+from .jsx_props import CLASS_MARKERS
 from .jsx_type_arguments import typed_templates
 from .jsx_parse import (COLUMN_BASE, LINE_BASE, Position, SourceText, has_real_syntax_error,
                         is_ts_export_type_star_error, language, parse_tree)
@@ -39,11 +41,14 @@ FACT_KINDS_BY_SUFFIX: Mapping[str, frozenset[str]] = {CSS_EXT: CSS_FACT_KINDS, H
                                                       **{ext: JSX_FACT_KINDS for ext in (*JSX_EXT, *TS_EXT)}}
 
 __all__ = [
+    "CLASS_MARKERS",
+    "callee",
     "COLUMN_BASE",
     "CUSTOM_PROPERTY_PREFIX",
     "LINE_BASE",
     "PLACEHOLDER",
     "Position",
+    "REACT_UNITLESS",
     "SourceText",
     "operands",
     "typed_templates",

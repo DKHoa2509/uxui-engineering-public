@@ -136,9 +136,12 @@ def test_tp08_doc04_ci_job_runs_both_suites_on_every_pr() -> None:
     assert "python tools/release.py" in runs
     assert 'python tools/run_suite.py --dist "$RUNNER_TEMP/dist/consumer"' in runs
     assert "python -m playwright install --with-deps --only-shell chromium" in runs
+    assert "python -m pip install --require-hashes --only-binary :all: -r tools/locks/browser.txt" in runs
+    locked = {line.split()[0] for line in (ROOT / "tools/locks/browser.txt").read_text(encoding="utf-8").splitlines()
+              if line and not line[0].isspace()}
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     for pin in pyproject["project"]["optional-dependencies"]["browser"]:
-        assert pin in runs, f"CI installs {pin} as pinned in pyproject.toml"
+        assert pin in locked, f"CI installs {pin} as pinned in pyproject.toml"
     cache = next(s for s in job["steps"] if str(s.get("uses", "")).startswith("actions/cache@"))
     assert "PLAYWRIGHT_VERSION" in cache["with"]["key"] and cache["with"]["path"] == "~/.cache/ms-playwright"
 

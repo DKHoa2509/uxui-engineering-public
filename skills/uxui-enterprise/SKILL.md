@@ -3,7 +3,7 @@ name: uxui-enterprise
 description: "Build or audit SaaS/ERP/CRM interfaces: dense data tables, bulk actions, dashboards, realtime concurrency, tenant/RBAC scoping and safe import/export. Use when the task is an enterprise data-heavy UI. Do not use for marketing pages or for backend, API or SQL work."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.6"
+  version: "4.0.0-alpha.7"
   release: "beta"
   mode: "write"
   defaultTaskHint: "enterprise"

@@ -4,7 +4,7 @@ description: "Apply minimal, explicitly authorized fixes for selected UX/UI audi
 disable-model-invocation: true
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.6"
+  version: "4.0.0-alpha.7"
   release: "alpha"
   mode: "explicit-write"
   defaultTaskHint: "fix"

@@ -3,7 +3,7 @@ name: uxui-component
 description: "Build or specify reusable UI components with explicit contracts (anatomy, states, keyboard/ARIA, semantic tokens, responsive behavior, tests). Use when the user asks for a reusable component. Do not use to create a duplicate of an existing component or for page-level layout work."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.6"
+  version: "4.0.0-alpha.7"
   release: "beta"
   mode: "write"
   defaultTaskHint: "component"

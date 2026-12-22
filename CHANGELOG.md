@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased] — Audit fixes (2026-12-22)
+## 4.0.0-alpha.7 — Data safety, commit hook coverage and fewer false passes
 
 These fixes can raise new Issues in a repo that passes today: preview with `uxui verify --scope full` before updating CI.
 
@@ -33,7 +33,6 @@ These fixes can raise new Issues in a repo that passes today: preview with `uxui
 - Changed: raw lengths cover every CSS length unit (AD-11), such as `vw` and `ch`; `100vh` and `100dvh` are structural by
   default. The two reference consumers replace `vw`, `vh` and `ch` lengths with token steps per breakpoint; above 1440px the
   marketing hero is lower than before.
-
 - Fixed: one unusual source file no longer stops the whole run. CSS brackets, or class and style code, nested more than
   100 levels deep, a file name that is not UTF-8, and a non-UTF-8 file only the raw-literal sweep reads are reported as
   `SOURCE_FILE_REFUSED` by name, and the other files keep their results. The error for any other source file that is not
@@ -56,6 +55,10 @@ These fixes can raise new Issues in a repo that passes today: preview with `uxui
 ### Context
 
 - Changed: the Task hint table covers more everyday UI wording in Vietnamese and English. Unknown hints are still refused.
+
+- **Upgrade:** Install the matching CLI, preview the consumer update, then run `uxui verify --scope full` and review new
+  Issues before changing CI. The first run rebuilds the verify cache. Existing projects keep their current pin until
+  explicitly updated.
 
 ## 4.0.0-alpha.6 — Landing guidance, contrast diagnostics and reliable rollback
 

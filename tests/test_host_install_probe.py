@@ -19,6 +19,12 @@ STEPS = ["version", "marketplace-add", "install", "list-skills"]
 posix_only = pytest.mark.skipif(os.name == "nt", reason="fake CLIs are POSIX scripts with a shebang")
 
 
+# Every fake CLI step is a new Python process, which can need over a second to start on a busy machine: the limit must
+# stop only the step that hangs.
+PREFLIGHT_SEC = 10
+HANG_SEC = 60
+
+
 def _hosts(doc: dict) -> dict[str, dict]:
     return {h["host"]: h for h in doc["hosts"]}
 
@@ -64,7 +70,7 @@ def test_story_8_8_version_other_than_the_pin_fails(tmp_path: Path) -> None:
     [
         ("version", {"rc": 1, "err": "Not logged in. Please run `claude login`.\n"}, "login or credential required"),
         ("marketplace-add", {"rc": 1, "err": "getaddrinfo ENOTFOUND registry.npmjs.org\n"}, "network error"),
-        ("marketplace-add", {"sleep": 5}, "no exit within 1s with stdin closed"),
+        ("marketplace-add", {"sleep": HANG_SEC}, f"no exit within {PREFLIGHT_SEC}s with stdin closed"),
     ],
 )
 def test_story_8_8_precheck_login_network_or_timeout_is_not_run_and_stops_the_host(
@@ -72,7 +78,7 @@ def test_story_8_8_precheck_login_network_or_timeout_is_not_run_and_stops_the_ho
     log = tmp_path / "calls.jsonl"
     clis = {"claude": write_fake(tmp_path / "bin/claude", "claude", log, SKILLS, {step: behavior}),
             "codex": write_fake(tmp_path / "bin/codex", "codex", log, SKILLS)}
-    proc, doc = run_probe(tmp_path, clis, "--preflight-timeout-sec=1")
+    proc, doc = run_probe(tmp_path, clis, f"--preflight-timeout-sec={PREFLIGHT_SEC}")
     assert proc.returncode == 0, proc.stdout + proc.stderr  # NOT_RUN is not a failure; the result file says it
     h = _hosts(doc)["claude"]
     assert h["status"] == "NOT_RUN" and h["reason"].startswith(f"{step}: {reason}"), h

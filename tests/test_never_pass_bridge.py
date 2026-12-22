@@ -22,7 +22,7 @@ from uxui_cli.tokens import bridge_digest, export_files, token_set_from_dir
 from uxui_cli.verify import TOKEN_CONTRAST_CHECK_ID
 
 FILES = {"src/a.tsx": tsx_each("bg-primary", "text-chart-1")}  # Story 7.3a: `--ring` is not used in File UI
-PAIRS_PER_THEME = 91
+PAIRS_PER_THEME = 103
 RING = "--ring"
 RING_PAIRS = 18  # pairs of the contrast-pairs file reading `--ring`'s roles, both themes
 RAW_CSS = ".x { color: #ff0000; }\n"

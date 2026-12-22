@@ -1,0 +1,13 @@
+{
+  "semantic": {
+    "color": {
+      "text": {
+        "secondary": {
+          "$description": "Clarity dark theme: secondary text stays stronger than muted text.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.100}"
+        }
+      }
+    }
+  }
+}

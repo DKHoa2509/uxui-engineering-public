@@ -112,6 +112,25 @@ def test_runtime_css_includes_reduced_transparency_and_forced_colors_glass_fallb
     assert (TOKEN_DIR / "runtime.css").read_text(encoding="utf-8") == RUNTIME_CSS
 
 
+def _media_block(condition: str) -> str:
+    return RUNTIME_CSS.split(f"@media ({condition}) {{", 1)[1].split("\n}\n", 1)[0]
+
+
+def test_reduced_motion_stops_delays_iterations_and_the_dialog_backdrop() -> None:
+    block = _media_block("prefers-reduced-motion: reduce")
+    selector, declarations = block.split("{", 1)
+    assert {s.strip() for s in selector.split(",")} == {"*", "*::before", "*::after", "*::backdrop"}
+    for declaration in ("animation-duration: 0ms", "animation-delay: 0ms", "animation-iteration-count: 1",
+                        "transition-duration: 0ms", "transition-delay: 0ms"):
+        assert f"{declaration} !important;" in declarations
+
+
+def test_forced_colors_control_border_wins_over_app_classes() -> None:
+    control = next(x for x in _media_block("forced-colors: active").splitlines() if x.strip().startswith("button,"))
+    assert "border-style: solid !important;" in control
+    assert "border-width: var(--ds-semantic-border-control-width) !important;" in control
+
+
 # --- Part 2: Build-time visual presets (`clarity`) ----------------------------------------------------------
 
 
@@ -122,7 +141,7 @@ def test_clarity_preset_catalog_contrast_and_generated_css() -> None:
     assert cat["clarity"]["name"] == "clarity"
     summary = verify_presets(TOKEN_DIR)
     assert summary["clarity"]["modes"] == 12
-    assert summary["clarity"]["contrastChecks"] == 1092
+    assert summary["clarity"]["contrastChecks"] == 1236
     assert summary["clarity"]["lowestContrast"] >= 3.0
     preset_css_path = TOKEN_DIR / "presets/clarity/preset.css"
     assert preset_css_path.read_text(encoding="utf-8") == build_preset_css(TOKEN_DIR, "clarity")

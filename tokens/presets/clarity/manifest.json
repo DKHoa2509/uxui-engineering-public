@@ -4,6 +4,7 @@
   "provenance": "Original clean-room UXUI Engineering tokens (MIT). Contains no third-party guideline text or proprietary assets.",
   "files": [
     "primitive.json",
-    "semantic.json"
+    "semantic.json",
+    "themes/dark.json"
   ]
 }

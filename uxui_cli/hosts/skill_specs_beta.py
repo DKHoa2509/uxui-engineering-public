@@ -27,7 +27,7 @@ BETA_SKILL_SPECS: list[dict] = [
         "non_triggers": "Backend tasks or unrelated content edits.",
         "steps": [
             "Load context (`uxui context --task theme --json`) and verify declared modes in `design.config.json`.",
-            "Apply complete `data-brand`, `data-theme`, `data-density` tuples on scoped containers; import both `vendor/rulebook/tokens/tokens.css` and `vendor/rulebook/tokens/runtime.css`.",
+            "Apply complete `data-brand`, `data-theme`, `data-density` tuples on scoped containers, each setting its own `color` and `background` from semantic tokens (children inherit the computed color, not the token); import both `vendor/rulebook/tokens/tokens.css` and `vendor/rulebook/tokens/runtime.css`.",
             "Verify computed styles, nested resets (light inside dark), elevation/focus visibility, and `uxui verify --scope changed --json`.",
         ],
         "write_scope": "Authorized UI style/markup files within project source roots.",

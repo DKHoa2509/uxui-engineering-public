@@ -25,7 +25,8 @@ class TailwindRole:
     strip: str | None = None
 
 
-# (token group, `$type`) -> role. Groups and types are those of `tokens/semantic.json`.
+# (token group, `$type`) -> role. Groups and types are those of `tokens/semantic.json`. Tailwind v4 creates utilities only
+# from the namespaces it knows: `duration-*` reads `--transition-duration-*`, not `--duration-*`.
 TAILWIND_ROLES: dict[tuple[str, str], TailwindRole] = {
     ("color", "color"): TailwindRole("colors", "color"),
     ("space", "dimension"): TailwindRole("spacing", "spacing"),
@@ -38,7 +39,7 @@ TAILWIND_ROLES: dict[tuple[str, str], TailwindRole] = {
     ("font", "fontWeight"): TailwindRole("fontWeight", "font-weight", "weight"),
     ("font", "number"): TailwindRole("lineHeight", "leading", "line-height"),
     ("layer", "number"): TailwindRole("zIndex", "z-index"),
-    ("motion", "duration"): TailwindRole("transitionDuration", "duration"),
+    ("motion", "duration"): TailwindRole("transitionDuration", "transition-duration"),
     ("motion", "cubicBezier"): TailwindRole("transitionTimingFunction", "ease"),
     ("shadow", "shadow"): TailwindRole("boxShadow", "shadow"),
 }

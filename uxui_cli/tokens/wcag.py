@@ -24,6 +24,15 @@ ALLOWED_MINIMUMS = (3, 4.5, 7)
 # Package baseline for the hit-target token (WCAG 2.5.8 minimum target size, CSS px).
 HIT_TARGET_MIN_PX = 24
 RATIO_DIGITS = 4
+# Text roles from strongest to weakest: primary > secondary >= muted on every surface text sits on.
+TEXT_ROLES = tuple(f"semantic.color.text.{name}" for name in ("primary", "secondary", "muted"))
+TEXT_SURFACES = tuple(f"semantic.color.bg.{name}" for name in ("page", "surface", "elevated"))
+# The one text role guaranteed on glass, and the AA floor it keeps over any content behind the glass: each channel of
+# the blend lies between the blends over black and over white, so those two bound the ratio.
+GLASS_ROLE = "semantic.color.surface.glass"
+GLASS_TEXT_ROLE = TEXT_ROLES[0]
+GLASS_TEXT_MIN = 4.5
+GLASS_BACKDROPS = {"black": 0.0, "white": 1.0}
 
 
 def _channel(x: float) -> float:
@@ -46,8 +55,26 @@ def _key(p: dict[str, Any]) -> tuple[str, str]:
     return p["foreground"], p["background"]
 
 
+def _check_text_order(mode: str, res: dict[str, Any]) -> None:
+    for surface in TEXT_SURFACES:
+        primary, secondary, muted = (ratio(res[role], res[surface]) for role in TEXT_ROLES)
+        require(primary > secondary >= muted,
+                f"Text role order FAIL {mode}: on {surface} primary {primary:.4f}, secondary {secondary:.4f}, muted {muted:.4f}")
+
+
+def _check_glass_text(mode: str, res: dict[str, Any]) -> None:
+    glass = res[GLASS_ROLE]
+    alpha = glass.get("alpha", 1)
+    for name, channel in GLASS_BACKDROPS.items():
+        blend = {"components": [x * alpha + channel * (1 - alpha) for x in glass["components"]]}
+        r = ratio(res[GLASS_TEXT_ROLE], blend)
+        require(r >= GLASS_TEXT_MIN, f"Glass text contrast FAIL {mode}: {GLASS_TEXT_ROLE} over {name} = {r:.4f} < {GLASS_TEXT_MIN}")
+
+
 def contrast(token_dir: Path, base: Flat, ov: dict[str, dict[str, Flat]]) -> list[dict[str, Any]]:
-    """Check every declared contrast pair in every mode combination; return one row per (pair, mode)."""
+    """Check every declared contrast pair in every mode combination; return one row per (pair, mode).
+
+    Each mode must also keep the text role order and readable primary text on glass (no row: not declared pairs)."""
     td = Path(token_dir)
     c = load_source_json(td / "coverage-contract.json")
     pairs = load_source_json(td / "contrast-pairs.json")
@@ -70,6 +97,8 @@ def contrast(token_dir: Path, base: Flat, ov: dict[str, dict[str, Flat]]) -> lis
             r = ratio(res[p["foreground"]], res[p["background"]])
             require(r >= p["minimum"], f'Contrast FAIL {mode}: {_key(p)} = {r:.4f} < {p["minimum"]}')
             out.append({**p, "mode": mode, "ratio": round(r, RATIO_DIGITS), "status": "PASS"})
+        _check_text_order(mode, res)
+        _check_glass_text(mode, res)
         hit = res["semantic.size.hit-target"]
         require(hit["unit"] == "px" and hit["value"] >= HIT_TARGET_MIN_PX, "Hit target token below package baseline 24px")
         require(res["semantic.size.control-height"]["value"] >= hit["value"], "Control below declared hit target")

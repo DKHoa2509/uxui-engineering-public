@@ -12,6 +12,9 @@ form.addEventListener('submit', event => {
   const ok = !!input.value.trim();
   input.setAttribute('aria-invalid', String(!ok));
   error.hidden = ok;
+  // A hidden element still gives its text to aria-describedby, so the reference exists only while there is an error.
+  if (ok) input.removeAttribute('aria-describedby');
+  else input.setAttribute('aria-describedby', error.id);
   status.textContent = ok ? `Lần kiểm tra ${++attempts}: hợp lệ. Chưa gửi dữ liệu.` : 'Cần nhập tên mẫu.';
   if (!ok) input.focus();
 });

@@ -788,9 +788,59 @@
           "id": "B-MIX",
           "name": "invalid var(--a) 101%, var(--b)",
           "needsBrowser": true
+        },
+        {
+          "id": "V-09-positive",
+          "name": "delays and dialog backdrop",
+          "needsBrowser": true
+        },
+        {
+          "id": "V-10-positive",
+          "name": "forced colors submit button",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-PLACEHOLDER",
+          "name": "enterprise/light",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-PLACEHOLDER",
+          "name": "enterprise/dark",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-PLACEHOLDER",
+          "name": "marketing/light",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-PLACEHOLDER",
+          "name": "marketing/dark",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-FORM",
+          "name": "error described only while invalid",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-BOOK",
+          "name": "error described only while invalid",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-FORM",
+          "name": "invalid border kept on focus",
+          "needsBrowser": true
+        },
+        {
+          "id": "B-AI",
+          "name": "edit after approval",
+          "needsBrowser": true
         }
       ],
-      "expectedCount": 157,
+      "expectedCount": 167,
       "keyFields": [
         "checkId",
         "scope"

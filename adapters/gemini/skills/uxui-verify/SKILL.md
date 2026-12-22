@@ -3,7 +3,7 @@ name: uxui-verify
 description: "Run deterministic UXUI verification (`uxui verify`) and report the exact status (PASS, NO_NEW_ISSUES, N/A, PARTIAL, FAIL, NOT_RUN, BLOCKED, ERROR) with its evidence without modifying code; NO_NEW_ISSUES and PARTIAL are never PASS. Use when the user asks to verify UI changes or a release gate. Do not use to fix code, fabricate PASS or waive mandatory gates."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.8"
+  version: "4.0.0-alpha.9"
   release: "alpha"
   mode: "read-only"
   defaultTaskHint: "verify"

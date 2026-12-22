@@ -1,4 +1,4 @@
-# Token contract — v4.0.0-alpha.8
+# Token contract — v4.0.0-alpha.9
 
 DTCG 2025.10 Format/Color **supported subset**, not full DTCG/Resolver certification. Supports structured opaque/alpha sRGB (optional hex fallback), px/rem, ms/s, numbers, font weight, font family strings/arrays, cubicBezier, shadow object or array, whole-token references, group metadata/inherited type/deprecated, token extensions preserved in source. Internal rules: description required per token, three layers with whole-value aliases, names collision-free. No `$extends`, JSON Pointer, property-level refs, arbitrary color spaces or general composite support; not a Figma/native adapter (Tailwind and TypeScript: `uxui tokens export`, below). Hex fallback is preserved, canonical components used; review inconsistent fallbacks. Generated resolved bundle is our JSON contract, not DTCG Resolver Module.
 

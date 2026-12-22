@@ -1,11 +1,11 @@
-# Install or update UXUI Engineering 4.0.0-alpha.8
+# Install or update UXUI Engineering 4.0.0-alpha.9
 
 Install the **CLI** once. Then initialize **new** projects or update the pinned **Runtime** of each **existing**
 project separately. You do not need a source checkout, a release build or a new Baseline.
 
 ## 1. Install the matching CLI first
 
-Use the [official v4.0.0-alpha.8 prerelease](https://github.com/DKHoa2509/uxui-engineering-public/releases/tag/v4.0.0-alpha.8).
+Use the [official v4.0.0-alpha.9 prerelease](https://github.com/DKHoa2509/uxui-engineering-public/releases/tag/v4.0.0-alpha.9).
 Download the wheel (`uxui_engineering-*.whl`), the consumer ZIP and `SHA256SUMS.txt` from **that same release** into an
 empty directory. Do not use GitHub's automatic source ZIP. A checksum file from an untrusted mirror is not proof of
 origin.
@@ -15,7 +15,7 @@ shell open. Use a new environment outside the project.
 
 ```bash
 set -e
-TARGET=4.0.0-alpha.8
+TARGET=4.0.0-alpha.9
 WHEEL="$(ls uxui_engineering-*-py3-none-any.whl)"
 ZIP="uxui-engineering-$TARGET-consumer.zip"
 SHA256="$(python3 - "$WHEEL" "$ZIP" <<'PY'
@@ -107,7 +107,7 @@ Issues the old one missed: read the [changelog](../CHANGELOG.md) and review them
 with your backup, including custom text, config and token exports. A package check does not certify a project or a Host.
 
 **Windows clones.** Git for Windows usually converts line endings (`core.autocrlf=true`). A CLI newer than
-4.0.0-alpha.8 accepts such a clone as it is. The Runtime is pinned by its bytes, so with 4.0.0-alpha.8 or older `verify`
+4.0.0-alpha.9 accepts such a clone as it is. The Runtime is pinned by its bytes, so with 4.0.0-alpha.9 or older `verify`
 stops there with `PIN_MISMATCH`. If someone on the project still uses such a CLI, commit this line in the project's
 `.gitattributes`, then clone again:
 

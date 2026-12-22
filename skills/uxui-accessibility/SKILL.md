@@ -3,7 +3,7 @@ name: uxui-accessibility
 description: "Perform criterion-level WCAG 2.2 A/AA reviews with the 55-row worksheet, separating automated checks from manual keyboard, screen-reader and zoom checks. Use when the user asks for an accessibility review. Do not use to claim WCAG conformance from static lint alone or to modify code."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.8"
+  version: "4.0.0-alpha.9"
   release: "beta"
   mode: "read-only"
   defaultTaskHint: "accessibility"

@@ -7,7 +7,6 @@ recorded for it. What changed but cannot be read is a `SCOPE_EXCLUDED` gap (deta
 from __future__ import annotations
 
 import os
-import shutil
 from pathlib import Path
 from typing import Any
 
@@ -115,8 +114,8 @@ def test_base_commit_missing_from_a_shallow_submodule_is_a_gap(repo: Path, tmp_p
     source = tmp_path / "ui"
     write(source, {"ui.css": CLEAN + "/* 2 */\n"})
     new = commit(source)
-    shutil.rmtree(repo / LIB)
-    shutil.rmtree(repo / ".git" / "modules")
+    (repo / LIB).rename(tmp_path / "old-work-tree")  # moved, not deleted: git objects are read-only on Windows
+    (repo / ".git" / "modules").rename(tmp_path / "old-modules")
     git(repo, "clone", "-q", "--depth", "1", source.as_uri(), LIB)
     assert git(repo / LIB, "rev-parse", "HEAD") == new
     env, code = verify(repo, scope="changed")

@@ -4,7 +4,7 @@ description: "Plan and execute controlled legacy UI or rulebook migrations (v1/v
 disable-model-invocation: true
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.7"
+  version: "4.0.0-alpha.8"
   release: "beta"
   mode: "explicit-write"
   defaultTaskHint: "migrate"

@@ -4,7 +4,7 @@ description: "Initialize or configure a repository for UXUI Engineering v4 (desi
 disable-model-invocation: true
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.7"
+  version: "4.0.0-alpha.8"
   release: "alpha"
   mode: "explicit-write"
   defaultTaskHint: "setup"

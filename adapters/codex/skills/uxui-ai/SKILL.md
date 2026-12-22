@@ -3,7 +3,7 @@ name: uxui-ai
 description: "Design or build AI-native/copilot UX: AI draft vs confirmed data boundaries, provenance, stop/cancel controls, tool permission gates, human approval and audit trails. Use when the UI presents AI output or agent actions. Do not use for model, prompt or backend AI pipeline work."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.7"
+  version: "4.0.0-alpha.8"
   release: "beta"
   mode: "write"
   defaultTaskHint: "ai"

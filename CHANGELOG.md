@@ -1,5 +1,84 @@
 # Changelog
 
+## 4.0.0-alpha.8 — Wider verify coverage, recovery without a Lock and a hash-locked release
+
+These fixes can raise new Issues or change a `PASS` to `PARTIAL` or `NO_NEW_ISSUES` in a repo that passes today: preview
+with `uxui verify --scope full` before updating CI.
+
+### Verify: what is read
+
+- Fixed: files changed inside checked-out git submodules are checked, untracked ones too. Submodule changes that cannot
+  be read, files a sparse checkout left out, and import aliases that may name a story are a `SCOPE_EXCLUDED` gap.
+- Changed: `--scope changed` stops with `BASE_NOT_FOUND` when a shallow clone has no common ancestor with its upstream.
+  Fetch more history or pass `--base`.
+- Fixed: import aliases from `extends` lists, project `references` and package `imports` are followed.
+- Fixed: attributes after an arrow function in Svelte, Astro and MDX tags are read; `class=` inside another attribute's
+  value is not. Vue and Alpine class bindings, and classes in `createElement`, `cloneElement`, `.attrs()`, `className =`
+  and `classList`, are read, or reported when dynamic. `cva` and `tv` configs are read by value.
+- Fixed: CSS that cannot be parsed in `<style>`, `style` or a static CSS-in-JS template is `PARSE_ERROR_RECOVERED`.
+- Fixed: Tailwind `theme()`, `--theme()`, `--spacing()`, `utility-(--x)` and `--spacing-*` resolve or are unresolved, and
+  more default utilities are known. `@theme` resets such as `--color-*: initial` are no parse error.
+- Fixed: files that start with a UTF-8 byte order mark are read correctly; unitless React numbers are no raw lengths.
+- Fixed: `@charset`, `@namespace`, `@view-transition`, `@counter-style`, `@position-try` and `@page` margin boxes are
+  supported; any other unsupported at-rule is named.
+
+### Verify: colors and contrast
+
+- Fixed: text over a `background-image` is not evaluated instead of passing. A rule is checked only in the themes its
+  selector applies in, and disabled components are skipped as in WCAG 1.4.3.
+- Fixed: `token-contrast` is `NOT_RUN` when a token source is only partly read, for example because of a remote `@import`.
+- Fixed: token values in named colors, `hwb()`, `lab()`, `lch()`, `oklab()`, `color()` and `color-mix(in srgb)`, and bare HSL
+  channels in `hsl(var(--x) / a)`, are computed; colors outside sRGB in these forms are not evaluated.
+- Fixed: color names inside `drop-shadow()` and gradients are raw colors in every property. A relative color that only
+  changes the alpha of a token is a token use.
+- Changed: 12 status text pairs join the contrast contract (103 pairs), also evaluated for Token bridges
+  ([ADR 0001](docs/adr/0001-status-text-on-page-and-rows.md)).
+
+### Verify: runs and exceptions
+
+- Changed: an exception's owner and reviewer whose names differ only in case, spacing or Unicode form are one person.
+  Expiry uses the UTC date on every machine.
+- Fixed: a run that times out or is interrupted ends its worker processes. `staged` runs read git objects in batches, and
+  long call chains no longer take quadratic time.
+- Fixed: git calls no longer start the file monitor program (`core.fsmonitor`) a repository names.
+- Fixed: `--redact-paths` covers the git root, the temporary directory and paths with spaces.
+- Changed: CMP-003, CMP-004, FND-003 and FRM-001 name their WCAG criteria and join the mandatory floor.
+
+### Install, recovery and CLI
+
+- Fixed: `repair` and `uninstall` finish an interrupted transaction that left no Lock. A damaged journal is no longer a
+  dead end, and user content held only in a preimage is saved.
+- Fixed: a Managed block whose markers were removed is replaced or removed in place when its text is unchanged; edited
+  text is kept, with a warning.
+- Added: `WRITE_FAILED` (exit 4) names the path when a file cannot be written.
+- Fixed: stack detection skips virtual environments, vendored dependencies, build output and files git ignores; a project
+  without `src` gets its real UI directories.
+- Changed: unknown Rule IDs and profiles, a missing `--project` and an invalid update catalog exit 2, and usage errors
+  honor `--json`. `status` and `doctor` name unreadable files and continue. CLI output is always UTF-8.
+- Fixed: Task hints no longer read English "in an" as print or Vietnamese "ai" (who) as AI. Rules the profile filter
+  leaves out are reported.
+
+### Tokens
+
+- Changed: the Tailwind v4 export names motion tokens `--transition-duration-*`, so `duration-fast` works. Export again
+  with `uxui tokens export --apply` and rename direct uses of `var(--duration-*)`.
+- Changed: preset `clarity` has stronger dark secondary text than muted text again, and a slightly darker danger red that
+  meets 4.5:1 on active rows.
+- Fixed: in forced colors, buttons and fields keep a visible border even when an app class removes it. Reduced motion also
+  removes delays and repeats, and covers `::backdrop`.
+
+### Release and docs
+
+- Added: runtime, CI and browser dependencies are locked by hash and the wheel carries its runtime list. Release files get
+  a GitHub build provenance attestation. The SBOM lists every locked runtime package with hashes and licenses.
+- Changed: the consumer CI template installs only hash-locked dependencies and needs this release or newer.
+- Added: guides for [upgrading](docs/upgrade.md), the [Token bridge](governance/token-bridge.md) and
+  [exceptions](governance/exceptions.md), and a [security policy](SECURITY.md).
+
+- **Upgrade:** Install the matching CLI, preview the consumer update, then run `uxui verify --scope full` and review new
+  Issues before changing CI. Give shallow CI clones enough history for `--scope changed`. The first run rebuilds the verify
+  cache. Existing projects keep their current pin until explicitly updated.
+
 ## 4.0.0-alpha.7 — Data safety, commit hook coverage and fewer false passes
 
 These fixes can raise new Issues in a repo that passes today: preview with `uxui verify --scope full` before updating CI.

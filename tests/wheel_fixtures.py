@@ -51,5 +51,8 @@ def with_record(files: Mapping[str, bytes], version: str) -> dict[str, bytes]:
 def write_wheel(path: Path, members: Iterable[tuple[str | zipfile.ZipInfo, bytes]]) -> Path:
     with zipfile.ZipFile(path, "w") as zf:
         for name, data in members:
-            zf.writestr(name, data)
+            info = name if isinstance(name, zipfile.ZipInfo) else zipfile.ZipInfo(name)
+            if isinstance(name, str):
+                info.filename = name  # as given: on Windows `ZipInfo` changes each `\` to `/`
+            zf.writestr(info, data)
     return path

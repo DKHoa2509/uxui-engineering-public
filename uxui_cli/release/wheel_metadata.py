@@ -59,7 +59,7 @@ def read_wheel(wheel: Path) -> tuple[dict[str, bytes], list[str]]:
     problems: list[str] = []
     with zipfile.ZipFile(wheel) as zf:
         for info in zf.infolist():
-            name = info.filename
+            name = info.orig_filename  # as stored: on Windows `filename` has each `\` changed to `/`
             if info.is_dir() or stat.S_IFMT(info.external_attr >> 16) not in (0, stat.S_IFREG):
                 problems.append(f"not a regular file {name}")
             elif _unsafe_name(name):

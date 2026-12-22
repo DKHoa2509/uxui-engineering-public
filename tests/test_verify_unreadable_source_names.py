@@ -40,8 +40,9 @@ def _index_file(repo: Path, name: bytes, text: str = RAW) -> None:
     """Put a file in the index only: the disk of macOS refuses the name."""
     oid = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=repo, input=text.encode(), check=True,
                          capture_output=True).stdout.strip().decode()
-    subprocess.run([b"git", b"update-index", b"--add", b"--cacheinfo", b"100644," + oid.encode() + b"," + name],
-                   cwd=repo, check=True, capture_output=True)
+    # Through stdin: Windows takes only Unicode text as a command argument.
+    subprocess.run(["git", "update-index", "-z", "--index-info"], cwd=repo, check=True, capture_output=True,
+                   input=b"100644 " + oid.encode() + b"\t" + name + b"\0")
 
 
 def _refused(env: dict[str, Any]) -> list[str]:
@@ -112,7 +113,7 @@ def test_a_bad_name_on_disk_is_refused_by_name(enterprise: Path, tmp_path: Path)
     repo = _git_repo(enterprise, tmp_path)
     try:
         (repo / os.fsdecode(BAD_NAME)).write_text(RAW, encoding="utf-8")
-    except OSError:
+    except (OSError, UnicodeDecodeError):  # macOS refuses the name, Windows has no such names
         pytest.skip("this file system takes only UTF-8 names")
     for scope in ("full", "changed"):
         env, _ = verify(repo, scope=scope)

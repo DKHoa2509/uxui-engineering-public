@@ -6,6 +6,7 @@ built by the pinned setuptools is checked in CI (`tools/check_wheel.py contents`
 from __future__ import annotations
 
 import importlib
+import os
 import warnings
 import zipfile
 from pathlib import Path
@@ -16,7 +17,7 @@ from tests.generated.workspace import copy_tracked
 from tests.test_release_wheel import stand_in_files
 from tests.wheel_fixtures import dist_info, with_record, write_wheel
 from uxui_cli.kernel import VERSION
-from uxui_cli.release import build_runtime_tree, requirement_key, wheel_problems
+from uxui_cli.release import build_runtime_tree, read_wheel, requirement_key, wheel_problems
 
 INFO = dist_info(VERSION)
 METADATA, RECORD, POINTS = f"{INFO}/METADATA", f"{INFO}/RECORD", f"{INFO}/entry_points.txt"
@@ -118,6 +119,14 @@ def test_audit77_unsafe_or_repeated_members_are_refused(tmp_path: Path, tree: Pa
     for name, data, expected in added:
         problems = _problems(tmp_path, tree, runtime, [*with_record(good, VERSION).items(), (name, data)])
         assert len(problems) == 1 and expected in problems[0], (name, problems)
+
+
+def test_audit77_a_backslash_is_unsafe_where_it_separates_folders(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """`zipfile` on Windows shows `uxui_cli\\main.py` as `uxui_cli/main.py`."""
+    wheel = write_wheel(tmp_path / "w.whl", [("uxui_cli\\main.py", b"")])
+    monkeypatch.setattr(os, "sep", "\\")
+    files, problems = read_wheel(wheel)
+    assert files == {} and problems == ["unsafe member name uxui_cli\\main.py"]
 
 
 def test_audit77_check_wheel_tool_applies_the_same_checks(tmp_path: Path, tree: Path, good: dict[str, bytes],

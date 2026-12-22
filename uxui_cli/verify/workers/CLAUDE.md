@@ -9,7 +9,7 @@ process or in `verify.workers` processes; the Envelope never depends on the coun
 |---|---|
 | `job.py` | `ScanJob` (sent once per process: adapters, runnable Checks, owners, Tailwind setup, known tokens, cache dir, key base), `WorkItem` (one file's texts), `FileWork` (what comes back). |
 | `analyze.py` | One file: adapter facts (verify cache), `.ts` pre-filter (no class-merge function name in the text: class-string step skipped, sweep still runs), Tailwind themes, partial/unresolved entries, the Checks needing only this file, sweep merge. Checks with `CheckDecl.gathers` only get their fact kinds handed back (`FileWork.gathered`). A file no reader may read (`source_limits.SourceRefused`) is refused whole (`FileWork.refused`), never cached. |
-| `pool.py` | `run_items`: results in item order; `process_count` = min(`verify.workers`, items / `MIN_FILES_PER_WORKER`), 1 = main process; `spawn` start method; `channel` (the one result hook tests record). |
+| `pool.py` | `run_items`: results in item order; `process_count` = min(`verify.workers`, items / `MIN_FILES_PER_WORKER`), 1 = main process; the pool itself is `../process_pool.py` (`spawn`; stopped, then killed when the run is cancelled, so every loop over files calls `stop_if_cancelled`); `channel` (the one result hook tests record). |
 
 ## Rules
 

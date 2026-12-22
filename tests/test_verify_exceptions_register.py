@@ -43,6 +43,8 @@ def _condition(entry: dict[str, Any]) -> tuple[str | None, str]:
     ({"ruleId": "A11Y-005"}, "rule-in-mandatory-floor"),
     ({"ruleId": "AGR-001"}, "rule-without-check"),
     ({"reviewer": "A"}, "reviewer-is-owner"),
+    ({"reviewer": "a "}, "reviewer-is-owner"),
+    ({"owner": "Ho\u00e0  An", "reviewer": " hoa\u0300 AN"}, "reviewer-is-owner"),
     ({"ticket": None}, "glob-without-ticket"),
     ({"checkId": None}, "glob-without-checkId"),
     ({"value": None}, "glob-without-value"),
@@ -119,3 +121,7 @@ def test_story_6_9_ac_expired_run_code_is_fail_exit_1() -> None:
     out = aggregate_run(files=[FileOutcome("src/app.css", checked=True)], checks=[], issue_count=1,
                         run_codes=["EXCEPTION_EXPIRED"])
     assert (out.status.value, out.reason_code, out.exit_code(release=False)) == ("FAIL", "EXCEPTION_EXPIRED", 1)
+
+
+def test_a_reviewer_whose_name_differs_by_an_accent_is_another_person() -> None:
+    load_register([{**SCOPED, "owner": "Ho\u00e0", "reviewer": "Hoa"}], _ctx())

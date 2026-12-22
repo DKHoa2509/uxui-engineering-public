@@ -134,6 +134,7 @@ def test_story_7_1a_token_bridge_invalid_in_kernel_enum() -> None:
     ({"reviewer": ""}, ("missing-reviewer",)),
     ({"approvedOn": ""}, ("missing-approved-on",)),
     ({"reviewer": "Owner"}, ("reviewer-equals-owner",)),
+    ({"reviewer": "owner"}, ("reviewer-equals-owner",)),
     ({"approvedDigest": ""}, ("approval-stale",)),
     ({"owner": "", "approvedOn": "", "approvedDigest": "0" * 64}, ("missing-owner", "missing-approved-on",
                                                                    "approval-stale")),

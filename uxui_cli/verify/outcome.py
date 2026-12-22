@@ -30,7 +30,7 @@ from .disabled_checks import disabled_gaps
 from .engine import CheckOutcome, FileOutcome, GapInput, RunOutcome, aggregate_run
 from .exceptions import EXCEPTION_EXPIRED, EXCEPTION_GAPS, EXPIRED_EXCEPTIONS
 from . import file_results
-from .scope_select import MIN_GAP_COUNT, NARROW_FIELDS, PARTIAL_SCOPE, UNCOVERED_UI
+from .scope_select import MIN_GAP_COUNT, NARROW_FIELDS, ONLY_UNREAD, PARTIAL_SCOPE, UNCOVERED_UI
 from .token_bridge_run import bridge_gaps
 from .token_contrast import token_contrast_outcomes
 from .use_contrast import use_contrast_outcomes
@@ -115,7 +115,8 @@ def _scope_excluded(raw: dict[str, Any]) -> list[GapInput]:
         count += narrow[UNCOVERED_UI]
     if not sources:
         return []
-    return [GapInput(SCOPE_EXCLUDED, max(MIN_GAP_COUNT, count), ",".join(sorted(sources)))]
+    return [GapInput(SCOPE_EXCLUDED, max(MIN_GAP_COUNT, count), ",".join(sorted(sources)),
+                     holds_every_change=bool(narrow.get(ONLY_UNREAD)))]
 
 
 def uncovered_ui_file_count(raw: dict[str, Any]) -> int | None:

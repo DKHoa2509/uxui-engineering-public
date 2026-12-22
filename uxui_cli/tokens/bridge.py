@@ -31,7 +31,7 @@ from typing import Any
 from jsonschema import Draft202012Validator
 
 from ..config import glob_matches
-from ..kernel import InvalidError, dump_json, parse_json, sha256_bytes
+from ..kernel import InvalidError, dump_json, parse_json, same_person, sha256_bytes
 from .sources import get_base
 
 TOKEN_BRIDGE_SCHEMA_NAME = "token-bridge.schema.json"
@@ -122,7 +122,7 @@ def approval_problems(doc: Mapping[str, Any], digest: str) -> tuple[str, ...]:
         "missing-owner": not owner,
         "missing-reviewer": not reviewer,
         "missing-approved-on": not str(doc.get("approvedOn", "")).strip(),
-        "reviewer-equals-owner": bool(owner) and owner == reviewer,
+        "reviewer-equals-owner": bool(owner) and same_person(owner, reviewer),
         "approval-stale": doc.get("approvedDigest", "") != digest,
     }
     return tuple(code for code in APPROVAL_DETAILS if found[code])

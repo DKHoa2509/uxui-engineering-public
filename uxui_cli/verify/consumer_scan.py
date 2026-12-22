@@ -1,7 +1,6 @@
 """Consumer verify service: select authored files, run the CSS and HTML checks, report (Story 3.1).
 
-Moved from alpha.1 `tools/lint_consumer.py:scan` and the consumer branch of `tools/verify.py`. One
-behavior change (AD-2): `.js`/`.mjs` files are still selected but no longer handed to Node for a syntax check.
+From alpha.1 `tools/lint_consumer.py:scan`; `.js`/`.mjs` files are no longer handed to Node (AD-2).
 Story 6.3 (AD-11): the JSX/TSX Source adapter reads `.tsx`, `.jsx`, `.js`, `.mjs`, `.cjs` (`JS_SYNTAX_NOT_CHECKED`
 is no longer cited); a file it reads only in part is listed in `partialFiles`, one whose parser cannot be loaded in
 `notRunFiles` (`file_results`).
@@ -43,6 +42,7 @@ from .run_selection import SCANNED_EXT, RunSelection, select_run_files
 from .scope import STAGED_SCOPE, ScopeSelection
 from .scope_select import NARROW_FIELDS, NarrowScan, narrow_to_scope, scoped_issues
 from .tailwind_config import TailwindSetup, tailwind_setup
+from .unread_files import Unread
 from .sweep import (Candidates, SweepInputs, TokenFile, disabled_scopes, holds_jsx, merge_partial, plan_sweep,
                     sweep_candidates)
 from .scan_work import gathered_issues, scan_job, work_items
@@ -133,12 +133,13 @@ def scan_consumer(root: Path | str, config_path: str = PROJECT_CONFIG_FILE, rele
     listing = project_listing(root, git_timeout, staged=selection is not None and selection.scope == STAGED_SCOPE,
                               index_file=view.index_file if view is not None else None)
     paths = listing.paths
-    # Stories 6.2/6.3: the static import graph decides which Framework test/story files are File UI.
+    # Stories 6.2/6.3: the import graph decides which test/story files are File UI.
+    changed_unread = selection.unread if selection is not None else {}
     graph = project_import_graph(root, paths, view, lambda rel: Path(rel).suffix.lower() in SCANNED_EXT, open_cache(),
                                  verify_workers(cfg), disk_name=listing.disk_name)
     run = select_run_files(root, cfg, paths, trusted_lock=has_trusted_lock(root), app_scope=app_scope,
                            nested_repos=listing.nested_repos, imports=graph.graph, graph_complete=graph.complete,
-                           disk_name=listing.disk_name)
+                           disk_name=listing.disk_name, unread=Unread(listing.sparse, graph.unresolved, changed_unread))
     candidates = sweep_candidates(paths, run)  # Story 6.9b (AD-10): whatever the scope keys say
     if cfg["platform"] == "no-ui":
         # Review H-3 (PRD §3): `no-ui` is valid only for a project without File UI (Story 5.4: counted by `config`).
@@ -184,7 +185,7 @@ def _scan_selected(root: Path, fw: Path, cfg: dict[str, Any], rules: tuple[Regis
     narrow: NarrowScan | None = None
     if selection is not None:
         narrow = narrow_to_scope(selection, root, run, selected, unsupported, targets)
-        if narrow.empty:
+        if narrow.empty and not narrow.unread:
             return {"status": "N/A", "reasonCode": NO_CHANGED_FILES, "files": [], "issues": [], "acceptedRisks": [],
                     "warnings": [], NARROW_FIELDS: narrow.fields, **declared}
         selected, unsupported = narrow.selected, narrow.unsupported
@@ -192,8 +193,7 @@ def _scan_selected(root: Path, fw: Path, cfg: dict[str, Any], rules: tuple[Regis
     base = get_base(fw / "tokens")[1]
     known = frozenset(css_name(k) for k in base)
     breakpoints = breakpoint_px(base)  # Story 6.6: media query widths are compared with these
-    # Story 6.1 (AD-10): a Check runs only when every Rule ID it declares is in the Runtime's Rule index.
-    register, rule_index = rules
+    register, rule_index = rules  # Story 6.1 (AD-10): a Check runs only when its Rule IDs are in the Rule index
     runnable, not_run = runnable_checks(runtime_rule_ids(rule_index))
     structural = {n: structural_keys(v) for n, v in structural_values(cfg).items()}  # Story 6.9 (CT-20)
     default_structural = structural_keys(DEFAULT_STRUCTURAL_VALUES)
@@ -257,11 +257,11 @@ def _scan_selected(root: Path, fw: Path, cfg: dict[str, Any], rules: tuple[Regis
         entry = merge_partial(rel, swept_file, None)
         if entry is not None and rel not in unsupported:
             partial.append(entry)
-    if not selected and not unsupported and not files_not_run and not (issues or accepted or partial or swept_only):
+    if not (selected or unsupported or files_not_run or issues or accepted or partial or swept_only
+            or (narrow is not None and narrow.unread)):
         raise UnavailableError(_ADAPTER_EMPTY_MESSAGE, reason_code=NO_SUPPORTED_FILES)
     contrast, contrast_report = token_contrast_report(bridge, run.selected_scopes, fw, cfg, declared[DISABLED_CHECKS])
     issues.extend(contrast)  # Story 7.3a: `token-contrast`, once per App scope using the Token bridge
-    # A low tier cannot disable mandatory checks. Strict adds a stronger no-accepted-risk gate.
     if cfg["tier"] == "strict" and accepted:
         issues.extend(fingerprint_issues([{"ruleId": DESIGN_RULE_ID, "message": _STRICT_TIER_MESSAGE,
                                            CHECK_ID_FIELD: CSS_CHECK_ID, SNIPPET_FIELD: STRICT_TIER_SNIPPET}]))

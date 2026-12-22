@@ -21,9 +21,9 @@ from pathlib import Path, PurePosixPath
 
 from ..kernel import UnavailableError, git_read_blobs
 from .adapters import TSX_GRAMMAR, TYPESCRIPT_GRAMMAR, AdapterDependencyMissing, grammar_for, language
+from .alias_config import ALIAS_CONFIG_NAMES
 from .cache import SpecifierStore
 from .import_parse import parse_specifiers
-from .import_resolve import ALIAS_CONFIG_NAMES
 from .index_view import IndexView
 from .source_text import source_text
 

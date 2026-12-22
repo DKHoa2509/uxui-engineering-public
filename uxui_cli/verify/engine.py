@@ -75,12 +75,15 @@ class CheckOutcome:
 
 @dataclass(frozen=True)
 class GapInput:
-    """A conformance gap as emitted. `app_scope` None: not attributable to one App scope, counts for every one."""
+    """A conformance gap as emitted. `app_scope` None: not attributable to one App scope, counts for every one.
+    `holds_every_change`: a narrow run whose only changes are ones it cannot read (a submodule commit, a file outside a
+    sparse checkout), which this gap names: without a file to check, the gap decides the status, not `NOT_RUN`."""
 
     code: str
     count: int
     detail: str | None = None
     app_scope: str | None = None
+    holds_every_change: bool = False
 
 
 @dataclass(frozen=True)
@@ -167,7 +170,8 @@ def aggregate_run(*, files: Sequence[FileOutcome], checks: Sequence[CheckOutcome
     for c in not_run_checks:
         cited.append(_require_level(c.reason_code, Level.CHECK, f"Check {c.check_id}"))
 
-    if not checked:
+    only_unread = not files and any(g.holds_every_change for g in gaps)  # never `PASS`: the gap is in `gap_items`
+    if not checked and not only_unread:
         # Nothing checked can never pass. A caller run code keeps its own reasonCode.
         statuses.append(Status.NOT_RUN)
         if not run_codes:

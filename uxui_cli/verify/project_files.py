@@ -7,6 +7,8 @@ list (`config.UI_FILE_SUFFIXES`); without git, every file under the root outside
 which leave `vendor/rulebook/` out only when the project has a Lock that `run_verify` checked against the Pin).
 Story 6.2: the files of a checked-out git submodule are project files; `project_listing` also returns the nested
 repositories git lists as a directory (counted by `config.select_ui_files` as the `SCOPE_EXCLUDED` source `submodule`).
+Untracked files of a checked-out submodule are project files too. `sparse`: files of the index a sparse checkout left
+out of the work tree; nobody can read them, so `unread_files` counts them (a staged run reads the index: none).
 """
 from __future__ import annotations
 
@@ -41,6 +43,7 @@ class ProjectListing:
     paths: list[str]
     nested_repos: list[str]
     names: dict[str, str]
+    sparse: frozenset[str] = frozenset()
 
     def disk_name(self, rel: str) -> str:
         """The literal spelling listed on disk, not a guessed normalization of a report path."""
@@ -64,7 +67,8 @@ def project_listing(root: Path, timeout: float, *, staged: bool = False, index_f
         for rel in _walk(root):
             register_path(names, rel)
         return ProjectListing(sorted(names), [], names)
-    listed = git_project_files(root, timeout, cached_only=staged, index_file=index_file)
+    skipped: set[str] = set()
+    listed = git_project_files(root, timeout, cached_only=staged, index_file=index_file, skipped=skipped)
     if listed is None:
         raise UnavailableError(f"git could not list the files of {root}", reason_code=NO_GIT)
     repos: set[str] = set()
@@ -84,7 +88,8 @@ def project_listing(root: Path, timeout: float, *, staged: bool = False, index_f
             if state == (True, False):
                 continue
         register_path(names, rel)
-    return ProjectListing(sorted(names.keys() - repos), sorted(repos), names)
+    sparse = frozenset() if staged else frozenset(report_name(rel) for rel in skipped if not os.path.lexists(root / rel))
+    return ProjectListing(sorted(names.keys() - repos), sorted(repos), names, sparse)
 
 
 def project_paths(root: Path, timeout: float, *, staged: bool = False) -> list[str]:

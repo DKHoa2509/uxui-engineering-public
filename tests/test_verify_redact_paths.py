@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +22,7 @@ from tests.regression import build_fixtures
 from tests.scope_git_repos import RAW_COLOR_CSS, append, committed_copy, git, mcp_verify_env, verify_env
 from uxui_cli.frameworkdata import installed_runtime_digest
 from uxui_cli.kernel import verify_envelope_errors
+from uxui_cli.verify import path_redactor
 
 ROOT = Path(__file__).resolve().parents[1]
 REDACT = "--redact-paths"
@@ -132,3 +135,46 @@ def test_mv20_redact_paths_envelope_holds_no_absolute_path(enterprise: Path, tmp
     env = json.loads(proc.stdout)
     _assert_no_absolute_path(proc.stdout, repo, home, work)
     assert env["runtimeRoot"] == "vendor/rulebook" and env["projectRoot"] == "apps/web"
+
+
+_ABSOLUTE = re.compile(r"(?<![\w./<>~-])(?:/(?!/)[\w.-]+|[A-Za-z]:[\\/])[\\/]")
+
+
+def _strings(value: Any) -> Iterator[str]:
+    if isinstance(value, dict):
+        for item in value.values():
+            yield from _strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _strings(item)
+    elif isinstance(value, str):
+        yield value
+
+
+@pytest.mark.parametrize("home_above", [True, False])
+def test_git_root_above_the_project_is_redacted_whole(
+        home_repo: tuple[Path, Path, Path], capsys: pytest.CaptureFixture[str], tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch, home_above: bool) -> None:
+    _home, top, repo = home_repo
+    if not home_above:
+        monkeypatch.setenv("HOME", str(tmp_path / "elsewhere"))
+    _code, plain = verify_env(capsys, repo, "--release")
+    assert str(top.resolve()) in plain["error"]  # control: the message names the git root
+    _code, env = verify_env(capsys, repo, "--release", REDACT)
+    assert env["reasonCode"] == plain["reasonCode"]
+    assert "code" not in env["error"].split() and "/code" not in env["error"], env["error"]
+    assert [s for s in _strings(env) if _ABSOLUTE.search(s)] == []
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("at {home}/client/mono; run", "at <redacted-path>; run"),
+    ("'{home}/My Client/mono' is", "'<redacted-path>' is"),
+    ("{root}/src/app.css", "src/app.css"),
+    ("{home}-other/x", "{home}-other/x"),
+    ("docs{home}/x", "docs{home}/x"),
+])
+def test_redaction_covers_the_rest_of_an_outside_path_only(tmp_path: Path, text: str, expected: str) -> None:
+    home = tmp_path / "home"
+    redact = path_redactor(home / "code", [home])
+    names = {"home": home.as_posix(), "root": (home / "code").as_posix()}
+    assert redact(text.format(**names)) == expected.format(**names)

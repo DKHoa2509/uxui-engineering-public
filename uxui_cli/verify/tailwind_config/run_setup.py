@@ -143,14 +143,17 @@ def tailwind_setup(root: Path, cfg: Mapping[str, Any], paths: Sequence[str], sel
     """The themes of each App scope of `selected_scopes`; see the module text."""
     files = frozenset(paths)
     refused: dict[str, str] = {}
-    read = _reader(root, view, refused)
-    reader = ModuleReader(files, read, _workspaces(paths, read), refused)
-    shared = _config_path(root, _option(cfg), "/" + "/".join((ADAPTER_OPTIONS, TAILWIND, CONFIG_PATH)))
     declared = cfg.get(SCOPES_KEY) or []
     css: dict[str, list[str]] = {}
     for rel in paths:
         if PurePosixPath(rel).suffix.lower() == CSS_SUFFIX:
             css.setdefault(checking_scope(rel) or "", []).append(rel)
+    if view is not None:  # every file below is read: ask git for them together, not one process a file
+        view.prefetch([*(rel for rel in paths if PurePosixPath(rel).name == PACKAGE_MANIFEST_FILE),
+                       *(rel for scope in selected_scopes for rel in css.get(scope.name, []))])
+    read = _reader(root, view, refused)
+    reader = ModuleReader(files, read, _workspaces(paths, read), refused)
+    shared = _config_path(root, _option(cfg), "/" + "/".join((ADAPTER_OPTIONS, TAILWIND, CONFIG_PATH)))
     out: dict[str, ScopeTailwind] = {}
     for scope in selected_scopes:
         extra = [shared] if shared else []

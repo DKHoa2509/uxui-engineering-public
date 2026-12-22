@@ -27,7 +27,8 @@ from .git import git_head_sha, git_ls_files, git_marker_root, git_ls_tree, git_r
 # Story 3.5 (AD-13): Scope `changed` / `staged`.
 from .git_ignore import git_check_ignore
 from .git_index_file import git_hook_index_file
-from .git import git_commit, git_diff_names, git_index, git_merge_base, git_project_files, git_untracked, git_upstream, git_version, git_work_tree_root
+from .git import git_commit, git_diff_names, git_index, git_merge_base, git_untracked, git_upstream, git_version, git_work_tree_root
+from .git_project import Submodule, git_project_files, git_submodules, git_tree_links
 from .htmlparse import HtmlIdCollector, html_ids
 # Story 8.6 (FR-28, AD-2): where a CLI may run from; the Host version probe of `doctor`.
 from .cli_location import INSIDE_PROJECT, CliLocation, check_cli_location, project_roots, running_cli_location
@@ -46,6 +47,7 @@ from .jsonio import (
     write_text,
 )
 from .paths import FRAMEWORK_ROOT, IGNORED_DIRS, find_repo_root, list_files, project_file, require_existing_project, safe_inside, source_inside
+from .person_names import same_person
 from .reason_codes import CONFORMANCE_GAP_CODES, RUN_CODE_EXITS, STATUS_FOR_RUN_EXIT, FileStatus, Level, ReasonCode, Status, is_reason_code, reason
 from .request_args import (
     TRANSPORT_CLI_ONLY_FLAGS,
@@ -128,7 +130,11 @@ __all__ = [
     "git_diff_names",
     "git_hook_index_file",
     "git_index",
+    "Submodule",
+    "same_person",
     "git_project_files",
+    "git_submodules",
+    "git_tree_links",
     "git_merge_base",
     "git_untracked",
     "git_upstream",

@@ -38,6 +38,10 @@ OUTSIDE_SOURCE_ROOTS = "outside-source-roots"
 OUT_OF_SCOPE_APP = "out-of-scope-app"  # spine AD-5 name
 EXCLUDE_GLOB = "exclude-glob"
 SUBMODULE = "submodule"  # Story 6.2: a directory, not a file: never File UI itself
+# Files the declarations keep but a run cannot read or place (`verify.unread_files` adds them to `uncovered`): left out
+# of the work tree by a sparse checkout; a test/story file an import seems to name through an alias nothing resolves.
+SPARSE_CHECKOUT = "sparse-checkout"
+UNRESOLVED_IMPORT = "unresolved-import"
 
 
 def is_ui_file(rel: str) -> bool:

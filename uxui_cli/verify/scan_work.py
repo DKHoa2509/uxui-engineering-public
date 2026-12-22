@@ -3,7 +3,7 @@
 `work_items` reads each file once (Source adapter text as `kernel.read_text` gives it, or the index for a staged run;
 the sweep's text from `sweep.plan_sweep`); `scan_job` builds what every worker gets once, with the verify cache
 (`cache.open_cache`: a warning goes to stderr when it is off, AD-24) and the cache key part shared by every file
-(CLI version, facts schema, Runtime digest, effective config); `gathered_issues` runs, in the main process, the
+(CLI and parser versions, facts schema, Runtime digest, effective config); `gathered_issues` runs, in the main process, the
 Checks that gather several files on the facts the workers handed back.
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from ..kernel import VERSION, InvalidError, read_text
-from .cache import open_cache
+from .cache import facts_parser_versions, open_cache
 from .checks import CheckContext, CheckDecl, run_checks
 from .facts import FACTS_SCHEMA_VERSION
 from .scope import NAME_NOT_UTF8_REASON, is_utf8_name
@@ -63,9 +63,9 @@ def work_items(selected: Sequence[tuple[Path, str]], sweep: SweepRun,
     return items
 
 
-def _key_base(cfg: Mapping[str, Any], runtime_digest: str) -> str:
+def _key_base(cfg: Mapping[str, Any], runtime_digest: str, parsers: Sequence[str]) -> str:
     config = json.dumps(cfg, sort_keys=True, default=str)
-    parts = [VERSION, FACTS_SCHEMA_VERSION, runtime_digest, hashlib.sha256(config.encode("utf-8")).hexdigest()]
+    parts = [VERSION, FACTS_SCHEMA_VERSION, list(parsers), runtime_digest, hashlib.sha256(config.encode("utf-8")).hexdigest()]
     return hashlib.sha256(json.dumps(parts).encode("utf-8")).hexdigest()
 
 
@@ -73,7 +73,9 @@ def scan_job(cfg: Mapping[str, Any], runtime_digest: str, staged: bool, **fields
     cache = open_cache()
     if cache.warning is not None:
         sys.stderr.write(cache.warning + "\n")  # AD-24: diagnostics on stderr only; stdout keeps the Envelope
-    return ScanJob(**fields, ts_prefilter=TS_PREFILTER, cache_dir=cache.path, key_base=_key_base(cfg, runtime_digest),
+    parsers = facts_parser_versions()  # not known: no facts are kept or reused
+    return ScanJob(**fields, ts_prefilter=TS_PREFILTER, cache_dir=cache.path if parsers is not None else None,
+                   key_base=_key_base(cfg, runtime_digest, parsers or ()),
                    source_kind=INDEX_SOURCE if staged else DISK_SOURCE)
 
 

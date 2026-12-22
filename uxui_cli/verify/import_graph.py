@@ -4,8 +4,8 @@
 the globs imports them, directly or through other files inside the globs); this module builds the graph it walks:
 every JS/TS file of the project (`IMPORT_SOURCE_SUFFIXES`, outside `vendor/rulebook/`) is parsed with the JSX/TSX
 adapter's parser (`adapters.static_imports`: `import`, `export … from`, `import()` / `require()` with a static
-string) and each specifier is resolved to a project file (`import_resolve`: relative paths, `tsconfig` / `jsconfig`
-`paths` and `baseUrl`). No code of the Consumer repo is run (AD-2).
+string) and each specifier is resolved to a project file (`import_resolve`: relative paths, the aliases of `tsconfig` /
+`jsconfig` and of `package.json` `imports`); `import_unresolved` finds the files an unresolved alias may name. No code of the Consumer repo is run (AD-2).
 
 The graph is built only when the project has a file inside the globs a run could read; otherwise nothing is parsed.
 When the parser cannot be loaded the graph is not known (`complete` False): the caller must not infer "no import",
@@ -15,11 +15,12 @@ so it keeps every file inside the globs unchecked (`NOT_RUN` / `ADAPTER_DEPENDEN
 A verify run (`project_import_graph`) takes each file's specifiers from the private specifier store when its content
 is known (`import_specs`, `cache.specifiers`): the same graph as parsing every file, without parsing unchanged files
 again (a `changed`/`staged` run still needs the whole graph, AD-9). The resolved graph is kept too
-(`cache.graph_memo`), keyed by everything resolution reads: the project paths, the alias configs after `extends` and
-each file's specifiers; a run whose inputs differ in any way resolves again.
+(`cache.graph_memo`), keyed by everything resolution reads: the project paths, the aliases (`alias_config`) and each
+file's specifiers; a run whose inputs differ in any way resolves again.
 """
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
@@ -28,9 +29,11 @@ from ..config import in_framework_globs
 from ..frameworkdata import in_project_runtime_dir
 from ..kernel import UnavailableError, git_read_blobs
 from .adapters import AdapterDependencyMissing, static_imports
+from .alias_config import ALIAS_CONFIG_NAMES, alias_configs, manifest_files, package_imports
 from .cache import CacheDir, CacheTally, graph_key, open_graph_memo, open_specifiers
-from .import_resolve import ALIAS_CONFIG_NAMES, AliasConfig, alias_configs, nearest_alias_config, resolve_specifier
-from .import_specs import disk_specs, index_specs, parser_loads
+from .import_resolve import PACKAGE_IMPORT, Aliases
+from .import_specs import Specs, disk_specs, index_specs, parser_loads
+from .import_unresolved import unresolved_framework_files
 from .index_view import IndexView
 from .source_text import source_text
 
@@ -39,15 +42,18 @@ IMPORT_SOURCE_SUFFIXES = frozenset({".ts", ".mts", ".cts", ".tsx", ".jsx", ".js"
 NO_GIT = "NO_GIT"
 DISK_SOURCE, INDEX_SOURCE = "disk", "index"  # specifier store of the work tree / of the index (staged)
 ReadText = Callable[[str], "str | None"]
+# Names an alias config, or a config it extends or references, usually has (others are read one by one).
+_CONFIG_FILE = re.compile(r"(?:ts|js)config[^/]*\.json")
 
 
 @dataclass(frozen=True)
 class GraphBuild:
     """`graph`: project file -> project files it imports statically; `complete` False: the parser could not be
-    loaded, so the graph is unknown (never read as "no import")."""
+    loaded, so the graph is unknown (never read as "no import"); `unresolved`: `import_unresolved`."""
 
     graph: dict[str, tuple[str, ...]] = field(default_factory=dict)
     complete: bool = True
+    unresolved: frozenset[str] = frozenset()
     cache: CacheTally = field(default_factory=CacheTally, compare=False)  # Story 7.6a: specifiers and graph memo
 
 
@@ -82,40 +88,48 @@ def project_reader(root: Path, files: Iterable[str], view: IndexView | None,
     return lambda rel: texts[rel] if rel in texts else view.entry_text(rel)  # `extends` targets: any index file
 
 
-def _graph(files: frozenset[str], sources: list[str], configs: dict[str, AliasConfig],
-           specs_of: Callable[[str], "tuple[str, ...] | None"]) -> dict[str, tuple[str, ...]]:
+def _aliases(files: frozenset[str], specs: Specs, read: ReadText, view: IndexView | None = None) -> Aliases:
+    """The aliases of the project; `package.json` files are read only when some import may need them (`#x`)."""
+    if view is not None:  # one git call for the configs any of them may extend or reference
+        view.prefetch(f for f in files if _CONFIG_FILE.fullmatch(PurePosixPath(f).name))
+    configs = alias_configs(files, read)
+    if not any(spec.startswith(PACKAGE_IMPORT) for found in specs.values() for spec in found or ()):
+        return Aliases(configs)
+    if view is not None:
+        view.prefetch(manifest_files(files))
+    return Aliases(configs, package_imports(files, read))
+
+
+def _graph(files: frozenset[str], aliases: Aliases, specs: Specs) -> dict[str, tuple[str, ...]]:
     graph: dict[str, tuple[str, ...]] = {}
-    for rel in sources:
-        found = specs_of(rel)
-        if found is None:
-            continue
-        alias = nearest_alias_config(rel, configs)
-        targets = (resolve_specifier(spec, rel, files, alias) for spec in found)
+    for rel, found in specs.items():
+        targets = (aliases.resolve(spec, rel, files) for spec in found or ())
         resolved = tuple(dict.fromkeys(t for t in targets if t is not None and t != rel))
         if resolved:
             graph[rel] = resolved
     return graph
 
 
-def _memo_parts(files: frozenset[str], configs: dict[str, AliasConfig],
-                specs: dict[str, tuple[str, ...] | None]) -> list[object]:
+def _memo_parts(files: frozenset[str], aliases: Aliases, specs: Specs) -> list[object]:
     """Every input of `_graph`'s resolution, JSON-ready (the key of `cache.graph_memo`)."""
-    return [sorted(files), [[d, c.base_url, [[p, list(t)] for p, t in c.paths]] for d, c in sorted(configs.items())],
+    return [sorted(files), *([[d, c.as_json()] for d, c in sorted(found.items())]
+                             for found in (aliases.configs, aliases.packages)),
             [[rel, None if found is None else list(found)] for rel, found in specs.items()]]
 
 
 def build_import_graph(paths: Iterable[str], read: ReadText) -> GraphBuild:
     """The import graph of the project files `paths` (`read`: a project file's text, None when it cannot be read)."""
     files = frozenset(paths)
-    configs = alias_configs(files, read)
-
-    def specs_of(rel: str) -> tuple[str, ...] | None:
-        text = read(rel)
-        return None if text is None else static_imports(text, rel).specifiers
+    specs: Specs = {}
     try:
-        return GraphBuild(_graph(files, _sources(files), configs, specs_of))
+        for rel in _sources(files):
+            text = read(rel)
+            specs[rel] = None if text is None else static_imports(text, rel).specifiers
     except AdapterDependencyMissing:
         return GraphBuild({}, complete=False)
+    aliases = _aliases(files, specs, read)
+    graph = _graph(files, aliases, specs)
+    return GraphBuild(graph, unresolved=unresolved_framework_files(files, specs, aliases, graph))
 
 
 def project_import_graph(root: Path, paths: Iterable[str], view: IndexView | None,
@@ -138,12 +152,12 @@ def project_import_graph(root: Path, paths: Iterable[str], view: IndexView | Non
     else:
         read, specs = index_specs(view, files, sources, store, workers)
     store.save()
-    configs = alias_configs(files, read)
+    aliases = _aliases(files, specs, read, view)
     memo = open_graph_memo(cache, root, DISK_SOURCE if view is None else INDEX_SOURCE)
-    key = graph_key(_memo_parts(files, configs, specs))
+    key = graph_key(_memo_parts(files, aliases, specs))
     graph = memo.get(key)
     store.tally.count(graph is not None)
     if graph is None:
-        graph = _graph(files, sources, configs, specs.get)
+        graph = _graph(files, aliases, specs)
         memo.put(key, graph)
-    return GraphBuild(graph, cache=store.tally)
+    return GraphBuild(graph, unresolved=unresolved_framework_files(files, specs, aliases, graph), cache=store.tally)

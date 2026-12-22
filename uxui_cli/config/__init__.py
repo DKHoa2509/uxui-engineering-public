@@ -31,7 +31,7 @@ from .paths_settings import config_path, config_paths
 from .schema import config_errors, json_pointer
 from .scopes import AppScope, app_scopes, assign_app_scope, declared_scopes, normalize_root
 from .ui_selection import (OUT_OF_SCOPE_APP, EXCLUDE_GLOB, GENERATED_ROOT, OUTSIDE_SOURCE_ROOTS, Placement, Placer,
-                           RUNTIME_DIR_WITHOUT_LOCK, SUBMODULE, ScopeUiFiles, UiSelection, generated_roots,
+                           RUNTIME_DIR_WITHOUT_LOCK, SPARSE_CHECKOUT, SUBMODULE, UNRESOLVED_IMPORT, ScopeUiFiles, UiSelection, generated_roots,
                            is_ui_file, placement, select_ui_files)
 from .ui_selection import svg_asset_count  # Story 6.2 follow-up: Envelope `svgAssetCount`
 # Story 6.2 (FR-21, FR-22): Source adapter names, the import graph walk that makes imported test/story files File UI.
@@ -163,7 +163,9 @@ __all__ = [
     "CSS_HTML_SOURCE_ADAPTER",
     "ImportGraph",
     "JSX_SOURCE_ADAPTER",
+    "SPARSE_CHECKOUT",
     "SUBMODULE",
+    "UNRESOLVED_IMPORT",
     "imported_framework_files",
     "in_framework_globs",
     "verify_workers",

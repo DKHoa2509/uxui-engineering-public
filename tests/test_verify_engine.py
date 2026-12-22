@@ -5,6 +5,7 @@ and the conformance gaps. Simulated results only (no `.tsx` fixture); CLI cases 
 from __future__ import annotations
 
 import inspect
+from dataclasses import replace
 from itertools import combinations
 
 import pytest
@@ -85,6 +86,16 @@ def test_story_3_4b_no_ratio_or_config_parameter_can_make_pass() -> None:
     params = inspect.signature(aggregate_run).parameters
     assert set(params) == ENGINE_PARAMS
     assert all(p.kind is inspect.Parameter.KEYWORD_ONLY for p in params.values())
+
+
+def test_a_gap_holding_every_change_of_a_narrow_run_is_not_a_pass_and_not_a_block() -> None:
+    gap = GapInput("SCOPE_EXCLUDED", 1, "submodule", holds_every_change=True)
+    outcome = _run([], gaps=(gap,))
+    assert (outcome.status, outcome.reason_code) == (Status.NO_NEW_ISSUES, "SCOPE_EXCLUDED")
+    assert (outcome.exit_code(False), outcome.exit_code(True)) == (0, 1)
+    assert _run([], gaps=(replace(gap, holds_every_change=False),)).status is Status.NOT_RUN  # control
+    unread = FileOutcome("a.vue", checked=False, reason_code=UNSUPPORTED)
+    assert _run([unread], gaps=(gap,)).status is Status.NOT_RUN  # a file not checked still counts
 
 
 def test_story_3_4b_lower_level_codes_must_have_their_level() -> None:

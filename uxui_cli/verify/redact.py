@@ -2,8 +2,8 @@
 
 With the flag, every path of the Envelope is a POSIX path relative to the project root: a path field
 (`runtimeRoot`, `environment.cwd`) becomes relative when it is inside the project root, else null; inside any
-other string, the project root becomes relative and the absolute paths of the working directory, the home
-directory and the Runtime are replaced by `REDACTED_PATH`. `projectRoot` (relative to the git root, Story 3.5) and
+other string, the project root becomes relative and any path at or under the working directory, the home
+directory, the git root, the temporary directory or the Runtime is replaced, whole, by `REDACTED_PATH`. `projectRoot` (relative to the git root, Story 3.5) and
 `base` (a commit id) are already free of absolute paths and stay as they are. Without the flag nothing changes
 (alpha.1 path fields). The message of an error that escapes the run is redacted the same way.
 """
@@ -11,9 +11,12 @@ from __future__ import annotations
 
 import os
 import re
+import tempfile
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
+
+from ..kernel import git_marker_root
 
 # Stands for an absolute path outside the project root inside a free text (an error message, an Issue message).
 REDACTED_PATH = "<redacted-path>"
@@ -26,12 +29,24 @@ CWD_FIELD = "cwd"
 _PATH_END = r"(?=$|[\\/\s'\"`,;:)\]}])"
 # The rest of a path after the project root: every character up to where a path match ends (separators included).
 _REST = r"([^\s'\"`,;:)\]}]*)"
+# An outside path starts where no path goes on: `/tmp` is not one inside `src/tmp/a.css` or `$DIR/tmp`.
+_PATH_START = r"(?<![\w.\-~%$@+)\]}])"
+# Longest rest of a quoted path looked at (a closing quote further on is not the path's): above any OS path limit used.
+_MAX_QUOTED_REST = 4096
+
+
+def _outside_pattern(spellings: list[str]) -> re.Pattern[str]:
+    """A path at or under one of `spellings` (longest first): up to the closing quote when it is quoted (it may hold
+    spaces), else up to where a path match ends."""
+    base = "(?:" + "|".join(re.escape(s) for s in spellings) + ")"
+    quoted = "|".join(f"(?<={q}){base}[\\\\/][^{q}\n]{{0,{_MAX_QUOTED_REST}}}(?={q})" for q in "'\"`")
+    return re.compile(f"{quoted}|{_PATH_START}{base}(?:[\\\\/]{_REST[1:-1]}|{_PATH_END})")
 
 
 def _spellings(path: Path) -> list[str]:
     """Every spelling of an absolute path that may reach a text (as given, resolved, POSIX form)."""
-    out = {str(path), str(path.resolve()), path.as_posix(), path.resolve().as_posix()}
-    return sorted((p for p in out if p not in ("", "/", os.sep)), key=len, reverse=True)
+    found = [p for p in (path, path.resolve()) if p.is_absolute() and p.parent != p]  # `/` or `C:\\` names no place
+    return sorted({s for p in found for s in (str(p), p.as_posix())}, key=len, reverse=True)
 
 
 def _relative(path_text: str, root: Path) -> str | None:
@@ -54,8 +69,8 @@ def path_redactor(project_root: Path, outside: Iterable[Path]) -> Callable[[str]
         rules.append((re.compile(re.escape(spelling) + r"[\\/]" + _REST), lambda m: m.group(1).replace(os.sep, "/")))
         rules.append((re.compile(re.escape(spelling) + _PATH_END), lambda _m: PROJECT_ROOT_TEXT))
     others = sorted({s for p in outside for s in _spellings(Path(p))}, key=len, reverse=True)
-    for spelling in others:
-        rules.append((re.compile(re.escape(spelling) + _PATH_END), lambda _m: REDACTED_PATH))
+    if others:
+        rules.append((_outside_pattern(others), lambda _m: REDACTED_PATH))
 
     def redact(text: str) -> str:
         for pattern, repl in rules:
@@ -75,10 +90,15 @@ def _walk(value: Any, redact: Callable[[str], str]) -> Any:
     return value
 
 
-def outside_paths(envelope: dict[str, Any] | None = None, extra: Iterable[Path] = ()) -> list[Path]:
-    """Absolute paths a verify Envelope may hold besides the project root: home, working directory, Runtime, config,
-    and `extra` (Story 5.7: `config_source.redaction_paths`, the files an external config names)."""
-    paths = [Path.home(), Path.cwd()]
+def outside_paths(project_root: Path, envelope: dict[str, Any] | None = None,
+                  extra: Iterable[Path] = ()) -> list[Path]:
+    """Absolute paths a verify Envelope may hold besides the project root: home, working directory, temporary
+    directory, the git root above the project (`release_scope` names it), Runtime, config, and `extra` (Story 5.7:
+    `config_source.redaction_paths`, the files an external config names)."""
+    paths = [Path.home(), Path.cwd(), Path(tempfile.gettempdir())]
+    top = git_marker_root(project_root)
+    if top is not None:
+        paths.append(top)
     for key in PATH_FIELDS:  # the Runtime and (Story 5.7) a config file outside the project root
         value = (envelope or {}).get(key)
         if isinstance(value, str) and Path(value).is_absolute():
@@ -97,13 +117,13 @@ def redact_envelope(envelope: dict[str, Any], project_root: Path, extra: Iterabl
     env = out.get(ENVIRONMENT_FIELD)
     if isinstance(env, dict) and isinstance(env.get(CWD_FIELD), str):
         out[ENVIRONMENT_FIELD] = {**env, CWD_FIELD: _relative(env[CWD_FIELD], root)}
-    redacted: dict[str, Any] = _walk(out, path_redactor(root, outside_paths(envelope, extra)))
+    redacted: dict[str, Any] = _walk(out, path_redactor(root, outside_paths(root, envelope, extra)))
     return redacted
 
 
 def redact_error(exc: BaseException, project_root: Path, extra: Iterable[Path] = ()) -> None:
     """Rewrite the message of an error that escapes the run (its type, Reason code and fields are kept)."""
-    redact = path_redactor(Path(project_root), outside_paths(extra=extra))
+    redact = path_redactor(Path(project_root), outside_paths(Path(project_root), extra=extra))
     exc.args = tuple(redact(a) if isinstance(a, str) else a for a in exc.args)
     if isinstance(exc, OSError):
         for attr in ("filename", "filename2"):

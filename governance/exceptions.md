@@ -55,7 +55,7 @@ File JSON ở `paths.exceptions` của `design.config.json` (mặc định `gove
 
 - Không trộn hai dạng, không có trường lạ, `id` không trùng; mọi trường của dạng đó là chuỗi không rỗng.
 - `reviewer` khác `owner`.
-- `expires` là ngày `YYYY-MM-DD`, tối đa 365 ngày kể từ ngày chạy. Hết hạn: mục không còn hiệu lực và run là `FAIL` (`EXCEPTION_EXPIRED`).
+- `expires` là ngày `YYYY-MM-DD`, tối đa 365 ngày kể từ ngày chạy, tính theo ngày UTC trên mọi máy. Hết hạn: mục không còn hiệu lực và run là `FAIL` (`EXCEPTION_EXPIRED`).
 - `ruleId` không thuộc sàn bắt buộc (EXC-001) và phải là Rule mà một Check tĩnh kiểm; `checkId` phải là Check của Rule đó.
 - `glob` không được khớp toàn bộ file UI của một App scope; `file` phải nằm trong phần được kiểm.
 

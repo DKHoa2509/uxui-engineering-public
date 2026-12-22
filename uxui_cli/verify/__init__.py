@@ -49,7 +49,8 @@ from .import_graph import GraphBuild, build_import_graph
 from .adapters import TAILWIND_PALETTE, TAILWIND_PALETTE_SOURCE, ResolvedClass, resolve_class
 from .class_results import TAILWIND_CLASS_UNRESOLVED, TS_FILES_SCANNED, UNRESOLVED_TAILWIND_CLASSES
 from .facts import UNRESOLVED_CLASS
-from .import_resolve import AliasConfig, alias_configs, load_alias_config, nearest_alias_config, resolve_specifier, strip_jsonc
+from .alias_config import AliasConfig, alias_configs, load_alias_config, strip_jsonc
+from .import_resolve import nearest_alias_config, resolve_specifier
 # Story 7.3a (FR-57; AD-14): the scope-level `token-contrast` Check and its Envelope fields.
 from .token_contrast import (CONTRAST_ISSUE_COUNT, NOT_APPLICABLE_REASON, PAIRS_EVALUATED, PAIRS_NOT_EVALUATED,
                              TOKEN_CONTRAST, TOKEN_CONTRAST_CHECK_ID)
@@ -101,6 +102,9 @@ from .cache import (BLOB_MAX_BYTES, BLOB_PREFIX, HASH_LEN, RACY_WINDOW_NS, cache
 from .cache import CACHE_STATES, CacheTally, cache_field, cache_state
 from .code_sources import FILE_CODE_SOURCES, file_code_sources
 from .import_graph import project_import_graph, project_reader
+from .deadline import RunCancelled, run_with_deadline, stop_if_cancelled
+from .process_pool import map_chunks
+from .redact import path_redactor
 from .index_view import index_view as staged_index_view
 
 __all__ = [
@@ -279,6 +283,11 @@ __all__ = [
     "open_cache",
     "open_graph_memo",
     "open_specifiers",
+    "RunCancelled",
+    "map_chunks",
+    "path_redactor",
+    "run_with_deadline",
+    "stop_if_cancelled",
     "project_import_graph",
     "project_reader",
     "seal",

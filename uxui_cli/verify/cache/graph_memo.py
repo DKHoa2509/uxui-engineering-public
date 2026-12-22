@@ -20,7 +20,7 @@ from ...kernel import VERSION
 from .sealed import seal, unseal
 from .store import CacheDir
 
-GRAPH_SCHEMA_VERSION = "2"  # project-relative import targets now resolve to NFC keys
+GRAPH_SCHEMA_VERSION = "3"  # aliases: every `extends`, `references` and `package.json` `imports`
 GRAPH_PREFIX = "import-graph-"
 # Largest graph document read or written (~100 bytes per import edge); a larger graph is resolved in every run.
 MAX_GRAPH_BYTES = 128 * 1024 * 1024

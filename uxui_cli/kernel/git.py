@@ -19,6 +19,8 @@ GIT_REV_PARSE_TIMEOUT_SEC = 5
 # Story 1.8: listing and reading every blob of a Framework commit (a few hundred files) for a release build.
 GIT_EXPORT_TIMEOUT_SEC = 120
 
+# `core.fsmonitor` of a repository names a program that `status`, `diff` and `ls-files` start: reading a project must not.
+_GIT = ("git", "-c", "core.fsmonitor=false")
 _STATUS_ARGS = ("status", "--porcelain")
 _HEAD_ARGS = ("rev-parse", "HEAD")
 # Story 1.8 (FR-16): every change a release build must see, untracked files included; ignored files are not changes.
@@ -38,7 +40,7 @@ def _git_env(index_file: Path | None = None) -> dict[str, str]:
 def _run(cwd: Path, args: tuple[str, ...], timeout: float) -> subprocess.CompletedProcess[str] | None:
     try:
         return subprocess.run(
-            ["git", *args],
+            [*_GIT, *args],
             cwd=str(cwd),
             capture_output=True,
             encoding="utf-8",
@@ -56,7 +58,7 @@ def _run_bytes(cwd: Path, args: tuple[str, ...], stdin: bytes | None = None,
     """stdout bytes of a successful git call (no text decoding: blob bytes and `-z` lists), else None."""
     try:
         r = subprocess.run(
-            ["git", *args],
+            [*_GIT, *args],
             cwd=str(cwd),
             input=stdin if stdin is not None else b"",
             capture_output=True,
@@ -182,13 +184,6 @@ _VERSION_PATTERN = re.compile(r"git version (\d+)\.(\d+)")
 # so one tree gives one Scope file on every machine (AD-5).
 _UNTRACKED_ARGS = ("ls-files", "-z", "--others", "--exclude-per-directory=.gitignore")
 _INDEX_ARGS = ("ls-files", "-s", "-z")
-# Review H-3 (PRD §3 File UI): files git lists under the project: tracked (the index) and, unless `cached_only`,
-# untracked ones no `.gitignore` of the tree ignores (same exclude rule as `_UNTRACKED_ARGS`).
-# Story 6.2 (FR-21): the files of a checked-out git submodule are listed as project files (`--recurse-submodules`,
-# which git accepts with `--cached` only, so untracked files are a second call); a submodule not checked out stays one
-# gitlink path (a directory), an untracked nested repository one `dir/` entry: the caller counts them.
-_PROJECT_FILES_ARGS = ("ls-files", "-z", "--cached", "--recurse-submodules")
-_PROJECT_UNTRACKED_ARGS = _UNTRACKED_ARGS
 # Names only, renames split into delete + add, deleted paths left out: a Scope file holds paths that still exist.
 _DIFF_NAMES_ARGS = ("diff", "--name-only", "-z", "--no-renames", "--diff-filter=d")
 
@@ -196,7 +191,7 @@ _DIFF_NAMES_ARGS = ("diff", "--name-only", "-z", "--no-renames", "--diff-filter=
 def _call(cwd: Path, args: tuple[str, ...], timeout: float, stdin: bytes = b"",
           index_file: Path | None = None) -> subprocess.CompletedProcess[bytes]:
     try:
-        return subprocess.run(["git", *args], cwd=str(cwd), input=stdin, capture_output=True, timeout=timeout,
+        return subprocess.run([*_GIT, *args], cwd=str(cwd), input=stdin, capture_output=True, timeout=timeout,
                               env=_git_env(index_file), shell=False)
     except subprocess.TimeoutExpired as e:
         raise UnavailableError(f"git {args[0]} did not finish within {timeout} s (verify.gitTimeoutSeconds)",
@@ -269,17 +264,3 @@ def git_index(repo: Path, timeout: float, index_file: Path | None = None) -> dic
         if stage == "0":
             entries[path] = (mode, oid)
     return entries
-
-
-def git_project_files(cwd: Path, timeout: float, *, cached_only: bool = False,
-                      index_file: Path | None = None) -> list[str] | None:
-    """Paths git lists under `cwd`, relative to `cwd` (review H-3): index entries, plus untracked files not ignored by
-    a `.gitignore` of the tree unless `cached_only` (`--scope staged` reads the index only, AD-13)."""
-    out = _stdout(cwd, _PROJECT_FILES_ARGS, timeout, index_file)
-    if out is None:
-        return None
-    names = _z_list(out)
-    if cached_only:
-        return names
-    untracked = _stdout(cwd, _PROJECT_UNTRACKED_ARGS, timeout)
-    return None if untracked is None else names + _z_list(untracked)

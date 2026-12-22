@@ -2,6 +2,7 @@
 nested rule stands for (`verify/adapters/css_nesting.py`)."""
 from __future__ import annotations
 
+import tracemalloc
 from pathlib import Path
 
 import pytest
@@ -87,3 +88,15 @@ def test_nested_rule_of_a_css_in_js_template_is_not_the_templates_own() -> None:
 @pytest.mark.parametrize("css", [".a { color: red; margin 13px; }", ".a { : red; }"])
 def test_a_declaration_error_without_nesting_stays_one_parse_error(css: str) -> None:
     assert len(css_facts(css, "a.css").diagnostics) == 1
+
+
+def test_many_parent_marks_of_a_long_parent_are_not_multiplied_out() -> None:
+    parent, marks = "." + "a" * 3000, 10_000  # 30 MB of selector text if it were written out
+    tracemalloc.start()
+    try:
+        source = css_facts(parent + "{" + "&" * marks + "{color:#123456}}", "a.css")
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert [d[1] for d in _decls(source)] == ["#123456"]
+    assert peak < len(parent) * marks

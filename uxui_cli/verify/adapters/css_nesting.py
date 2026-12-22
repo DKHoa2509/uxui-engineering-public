@@ -110,9 +110,13 @@ def _multiplied(parents: Sequence[str], groups: Sequence[Sequence[Any]]) -> tupl
     out: list[str] = []
     size = 0
     for group in groups:
+        named = _parent_count(group)
         for parent in parents:
+            # Checked before the text is built: a long parent times many `&` is far more text than the sheet holds.
+            if size + max(named, 1) * len(parent) > MAX_NESTED_SELECTOR_LENGTH:
+                return None
             first = next((n for n in group if n.type not in _SKIPPED), None)
-            relative = not _names_parent(group) or (first is not None and first.type == "literal"
+            relative = not named or (first is not None and first.type == "literal"
                                                     and first.value in _COMBINATORS)
             out.append(snippet_text((f"{parent} " if relative else "") + _written(group, parent, not relative)))
             size += len(out[-1])
@@ -127,8 +131,9 @@ def _children(node: Any) -> Sequence[Any] | None:
     return list(node.content) if node.type == "() block" else None
 
 
-def _names_parent(nodes: Sequence[Any]) -> bool:
-    return any(n == _PARENT or _names_parent(_children(n) or ()) for n in nodes)
+def _parent_count(nodes: Sequence[Any]) -> int:
+    """How many `&` the nodes hold, at any depth."""
+    return sum(1 if n == _PARENT else _parent_count(_children(n) or ()) for n in nodes)
 
 
 def _written(nodes: Sequence[Any], parent: str, top: bool) -> str:

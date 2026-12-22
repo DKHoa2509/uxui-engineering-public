@@ -82,8 +82,7 @@ class _Reader:
                 self._literals(p, prop, named, lengths)
 
     def _parsable(self, p: Piece) -> bool:
-        return not p.dynamic and (self.text.count("(", p.start, p.end)
-                                  + self.text.count("[", p.start, p.end)) <= MAX_PIECE_BRACKETS
+        return not p.dynamic and sum(self.text.count(c, p.start, p.end) for c in "([{") <= MAX_PIECE_BRACKETS
 
     def _not_read(self, start: int, end: int) -> None:
         self.unanalyzed.append(self.position(self._value_start(start, end)))

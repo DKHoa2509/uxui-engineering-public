@@ -108,3 +108,12 @@ def test_hostile_text_is_read_in_linear_time(unit: str, suffix: str) -> None:
     start = time.process_time()
     css_sweep("\n".join([line] * LINES) + "\n", suffix, NO_STRUCTURAL)
     assert time.process_time() - start < TIME_BOUND_SECONDS
+
+
+@pytest.mark.parametrize("pair", ["()", "[]", "{}"])
+def test_a_value_nested_too_deep_is_unanalyzed_not_a_crash(pair: str) -> None:
+    deep = 3000  # past the interpreter's recursion limit
+    text = f'.a {{ background: url("" {pair[0] * deep}{pair[1] * deep}); color: #ff0000; }}\n'
+    swept = css_sweep(text, ".scss", NO_STRUCTURAL)
+    assert len(swept.unanalyzed) == 1
+    assert [h.literal for h in swept.hits] == ["#ff0000"]

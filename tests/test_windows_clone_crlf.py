@@ -78,7 +78,8 @@ def test_a_clone_with_crlf_reads_as_the_pinned_runtime(project: Path) -> None:
     status = ok(run_cli("status", "--project", project, "--json"))
     assert status["pinMatch"] is True and status["runtimeIntegrityError"] is None
     assert status["managedDrift"] == {"modified": [], "missing": []}
-    ok(run_cli("doctor", "--project", project, "--json"))
+    doctor = envelope(run_cli("doctor", "--project", project, "--json"))
+    assert {f["code"] for f in doctor["findings"]} <= {"HOST_NOT_AVAILABLE", "CLI_NOT_RESOLVABLE"}, doctor  # what the machine has on PATH
     ok(run_cli("context", "--project", project, "--task", "audit", "--json"))
     assert tree_state(project) == before
 

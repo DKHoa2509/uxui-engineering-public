@@ -25,7 +25,7 @@ AC_STAMPED = {"package.json", "RELEASE.md", "RULEBOOK.md", "tokens/README.md", "
               "tokens/coverage-contract.json", "consumers/enterprise/src/index.html", "consumers/marketing/src/index.html",
               "docs/upgrade.md"}
 AC_GENERATED = {"rule-index.json", "tokens/tokens.bundle.json", "skills/*/SKILL.md"}
-NEW_VERSION = "4.0.0-alpha.9"
+NEW_VERSION = "4.0.0-alpha.99"
 needs_git = pytest.mark.skipif(not is_git_checkout(), reason="needs a git checkout of the Framework")
 
 

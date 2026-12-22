@@ -15,6 +15,7 @@ import json
 import os
 import stat
 import tempfile
+from importlib import metadata
 from pathlib import Path
 from typing import Any
 
@@ -129,3 +130,27 @@ def test_ac5_shared_cache_dir_is_ignored_with_a_stderr_warning(enterprise: Path,
     env = json.loads(proc.stdout)
     assert CACHE_WARNING_PREFIX in proc.stderr and env["status"] == expected["status"]
     assert _entries() == before  # nothing written to a directory others can read
+
+
+@needs_posix
+@pytest.mark.parametrize("package", ["tree-sitter", "tree-sitter-typescript", "tinycss2"])
+def test_facts_of_another_parser_version_are_not_reused(enterprise: Path, tmp_path: Path, package: str,
+                                                        monkeypatch: pytest.MonkeyPatch) -> None:
+    repo = sweep_repo(enterprise, tmp_path / "repo", {"src/A.tsx": TSX})
+    verify(repo)
+    assert verify(repo)[0]["cache"]["state"] == "warm"  # control: the same versions
+    real = metadata.version
+    monkeypatch.setattr(metadata, "version", lambda name: "99.0" if name == package else real(name))
+    env, _ = verify(repo)
+    assert env["cache"]["hits"] == 0 and env["cache"]["misses"] > 0, env["cache"]
+
+
+@needs_posix
+def test_facts_are_not_kept_when_a_parser_version_is_unknown(enterprise: Path, tmp_path: Path,
+                                                             monkeypatch: pytest.MonkeyPatch) -> None:
+    def unknown(name: str) -> str:
+        raise metadata.PackageNotFoundError(name)
+    repo = sweep_repo(enterprise, tmp_path / "repo", {"src/A.tsx": TSX})
+    monkeypatch.setattr(metadata, "version", unknown)
+    first, second = verify(repo)[0], verify(repo)[0]
+    assert first["cache"]["hits"] == second["cache"]["hits"] == 0 and _stable(first) == _stable(second)

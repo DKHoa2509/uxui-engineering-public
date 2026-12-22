@@ -32,6 +32,7 @@ from ..config import (EXCLUDE_GLOB, GENERATED_ROOT, JSX_SOURCE_ADAPTER, SOURCE_A
                       in_framework_globs, normalize_root, select_ui_files)
 from ..kernel import ConflictError, source_inside
 from .file_kinds import ADAPTER_EXT, JS_EXT, TS_EXT
+from .unread_files import Unread, add_unread
 
 # Suffixes a run looks at in a checked App scope (lower-case): every File UI and every suffix a Source adapter reads.
 SCANNED_EXT = frozenset(UI_FILE_SUFFIXES | ADAPTER_EXT | set(TS_EXT))
@@ -146,8 +147,10 @@ def _refuse_symlinks(root: Path, scopes: Sequence[AppScope], paths: Sequence[str
 
 def select_run_files(root: Path, cfg: Mapping[str, Any], paths: Sequence[str], *, trusted_lock: bool,
                      app_scope: str | None, nested_repos: Sequence[str] = (), imports: ImportGraph | None = None,
-                     graph_complete: bool = True, disk_name: Callable[[str], str] = str) -> RunSelection:
-    """Selection of one run on the project `paths` (`project_files.project_paths`); see the module text."""
+                     graph_complete: bool = True, disk_name: Callable[[str], str] = str,
+                     unread: Unread = Unread()) -> RunSelection:
+    """Selection of one run on the project `paths` (`project_files.project_paths`); see the module text. `unread`:
+    files known but not readable or placed (`unread_files`), counted in `uncovered`."""
     scopes = app_scopes(cfg)
     chosen = tuple(s for s in scopes if s.in_scope and (app_scope is None or s.name == app_scope))
     run = RunSelection(scopes, tuple(s.name for s in chosen), tuple(s.name for s in scopes if not s.in_scope),
@@ -185,6 +188,7 @@ def select_run_files(root: Path, cfg: Mapping[str, Any], paths: Sequence[str], *
             else:
                 continue  # not File UI and no enabled Source adapter reads it: not part of the run
             run.owner[rel] = scope.name
+    add_unread(run, unread)
     return run
 
 

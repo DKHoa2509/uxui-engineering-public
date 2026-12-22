@@ -4,7 +4,7 @@ Import only from here (`from uxui_cli.release import ...`); never from release s
 """
 from __future__ import annotations
 
-from .bundle import ADAPTER_HOSTS, FIXED_ZIP_DATE, NO_COMMIT_SHA, WHEEL_SOURCE_DATE_EPOCH, build_release_bundle, build_sbom, check_release_version, zip_deterministic
+from .bundle import ADAPTER_HOSTS, FIXED_ZIP_DATE, NO_COMMIT_SHA, WHEEL_SOURCE_DATE_EPOCH, build_release_bundle, check_release_version, zip_deterministic
 from .distribution import (
     CONSUMER_DIRS,
     CONSUMER_TOP_FILES,
@@ -23,6 +23,7 @@ from .wheel_metadata import WHEEL_DIST_NAME, dist_info_dir, dist_info_problems, 
 from .docs_check import check_docs, check_link, md_parts, slug
 from .payload import PAYLOAD_GENERATOR, RUNTIME_KIND, build_runtime_payload, build_runtime_tree, check_payload_current, generated_runtime_digest
 from .package_verify import package_report, printable, run_package_verify, verify_package
+from .sbom import RUNTIME_REQUIREMENTS_REL, build_sbom, parse_locked_requirements
 from .svg_check import SAFE_ATTR, SAFE_TAG, SVG_NS, check_svg
 
 __all__ = [
@@ -37,6 +38,7 @@ __all__ = [
     "PAYLOAD_GENERATOR",
     "RUNTIME_CODE_SUFFIXES",
     "RUNTIME_KIND",
+    "RUNTIME_REQUIREMENTS_REL",
     "SOURCE_ONLY_FILES",
     "SAFE_ATTR",
     "SAFE_TAG",
@@ -64,6 +66,7 @@ __all__ = [
     "iter_repo_files",
     "md_parts",
     "package_report",
+    "parse_locked_requirements",
     "populate_distribution",
     "printable",
     "read_wheel",

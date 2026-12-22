@@ -23,13 +23,15 @@ from tests.test_verify_jsx_run import CLASS_EXPRESSION_UNANALYZED, EXIT_OK, _par
 from tests.test_verify_jsx_run import enterprise  # noqa: F401  (module fixture)
 from tests.regression import build_fixtures
 from uxui_cli.tokens import get_base
-from uxui_cli.verify import INITIAL_FONT_SIZE_PX, AtRuleFact, breakpoint_px, css_facts, css_issues, media_widths
+from uxui_cli.verify import (INITIAL_FONT_SIZE_PX, AtRuleFact, breakpoint_px, css_facts, css_issues, css_sweep,
+                             media_widths)
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW_RULE = "FND-001"
 CSS_CHECK = "css-design-values"
 CLASS_CONTRAST = "class-contrast"  # Story 7.3b: reads `class_token` facts too
-UNSUPPORTED = "Unsupported at-rule in CSS adapter; @import must be a local HTML link"
+UNSUPPORTED = "Unsupported at-rule in CSS adapter; @import must be a local HTML link"  # an `@import` that is not read
+UNSUPPORTED_OTHER = "Unsupported at-rule @{} in CSS adapter; its content was not checked"
 BREAKPOINT_MESSAGE = "Media query width is not a breakpoint token (primitive.breakpoint.*)"
 TAILWIND_CLASS_UNRESOLVED = "TAILWIND_CLASS_UNRESOLVED"
 AC1_CSS = ('@import "tailwindcss";\n'
@@ -47,7 +49,7 @@ BREAKPOINTS = breakpoint_px(get_base(ROOT / "tokens")[1])
 
 
 def _syntax_issues(issues: list[dict]) -> list[dict]:
-    return [i for i in issues if i["property"] == "parse" or i["message"] == UNSUPPORTED]
+    return [i for i in issues if i["property"] == "parse" or i["message"].startswith("Unsupported at-rule")]
 
 
 # --- AC 1 -----------------------------------------------------------------------------------------------------------
@@ -163,6 +165,51 @@ def test_story_6_6_resolved_apply_class_is_checked_like_class_name() -> None:
 
 
 @pytest.mark.parametrize("css", ['@import url(https://cdn.example.com/x.css);\n', '@import "data:text/css,a{}";\n',
-                                 "@custom-variant dark (&:is(.dark *));\n", "@import \"x.css\" { }\n"])
+                                 "@import \"x.css\" { }\n"])
 def test_story_6_6_at_rule_not_read_keeps_the_alpha1_issue(css: str) -> None:
     assert [i["message"] for i in css_issues(css, set(), "u.css", BREAKPOINTS)] == [UNSUPPORTED]
+
+
+# --- Audit 2026-12-22, items 20 and 29 --------------------------------------------------------------------------------
+
+@pytest.mark.parametrize(("css", "name"), [("@custom-variant dark (&:is(.dark *));\n", "custom-variant"),
+                                           ("@font-feature-values Font One { @styleset { a: 1; } }\n",
+                                            "font-feature-values"),
+                                           ("@top-center { opacity: 1; }\n", "top-center"),
+                                           (".a { @top-center { opacity: 1; } }\n", "top-center"),
+                                           ('@charset "utf-8" { }\n', "charset")])
+def test_an_unsupported_at_rule_is_named_and_not_called_an_import(css: str, name: str) -> None:
+    assert [i["message"] for i in css_issues(css, set(), "u.css", BREAKPOINTS)] == [UNSUPPORTED_OTHER.format(name)]
+
+
+@pytest.mark.parametrize("css", ['@charset "utf-8";\n', "@namespace svg url(http://www.w3.org/2000/svg);\n",
+                                 "@view-transition { navigation: auto; }\n",
+                                 '@counter-style tick { system: cyclic; symbols: "x"; suffix: " "; }\n',
+                                 "@position-try --below { position-area: bottom; }\n",
+                                 "@page { size: A4; @top-center { content: \"x\"; } }\n",
+                                 "@page :first { @bottom-right-corner { content: none; } }\n"])
+def test_standard_at_rules_give_no_issue(css: str) -> None:
+    source = css_facts(css, "s.css")
+    assert all(f.supported for f in source.facts if isinstance(f, AtRuleFact)) and source.diagnostics == ()
+    assert css_issues(css, set(), "s.css", BREAKPOINTS) == []
+
+
+@pytest.mark.parametrize("css", ["@position-try --b { width: 13px; }\n", "@page { @top-center { width: 13px; } }\n"])
+def test_the_blocks_of_these_at_rules_are_checked(css: str) -> None:
+    assert [i["message"] for i in css_issues(css, set(), "s.css", BREAKPOINTS)] == [
+        "Raw design length; token or reviewed structural exception required"]
+
+
+def test_a_theme_namespace_reset_is_no_parse_error_of_the_sweep(
+        enterprise: Path, tmp_path: Path) -> None:  # noqa: F811
+    reset = "@theme { --color-*: initial; --*: initial; }\n"
+    assert css_sweep(reset, ".css", frozenset()).recovered is False
+    env, code = _verify(_project(enterprise, tmp_path, {"src/theme.css": reset}))
+    assert (env["status"], code, env["reasonCodes"], env["partialFiles"]) == ("PASS", EXIT_OK, [], [])
+
+
+def test_the_sweep_still_reads_and_recovers_a_theme_block() -> None:
+    swept = css_sweep("@theme { --color-*: initial; --color-a: #ff0000; }\n", ".css", frozenset())
+    assert [(h.column, h.literal) for h in swept.hits] == [(41, "#ff0000")] and not swept.recovered
+    assert css_sweep("@theme { --color-a initial; }\n", ".css", frozenset()).recovered
+    assert css_sweep(".a { --color-*: initial; }\n", ".css", frozenset()).recovered  # only `@theme` has resets

@@ -11,13 +11,14 @@ parse. Never changes a result: a cold and a warm run give the same Envelope (but
 | `codec.py` | JSON form of `SourceFacts` (never pickle): a decoded entry may only build the facts dataclasses of an allowlist; anything else is `CacheEntryInvalid` (a miss). |
 | `sealed.py` | perf: `seal`/`unseal` — `<sha256 of body>\n<JSON body>`; a body that does not match its hash or is not JSON reads as missing. |
 | `specifiers.py` | perf (`changed`/`staged` on large repos): one sealed bundle per CLI version, parser versions, source (`disk`/`index`) and project root: content key (`<grammar>:sha256-…` / `<grammar>:git-<blob>`) -> import specifiers, and path -> stat signature (`dev`, `ino`, `size`, `mtime_ns`, `ctime_ns`) + content key. A signature is kept only when `mtime`/`ctime` are older than `RACY_WINDOW_NS` before the run started; only entries the run used are saved. |
-| `graph_memo.py` | perf: the resolved import graph per project root and source, under the hash of every resolution input (paths, alias configs after `extends`, specifiers); another key is a miss. |
+| `parser_versions.py` | Versions of the parsers, in every key of facts and specifiers; not known: nothing kept. |
+| `graph_memo.py` | perf: the resolved import graph per project root and source, under the hash of every resolution input (paths, aliases, specifiers); another key is a miss. |
 | `tally.py` | Story 7.6a: `CacheTally` (hits/misses of cache items in one run: facts of a file, specifiers of a JS/TS file, the graph memo, the Baseline verdict, an index blob), `cache_state` (`off`/`cold`/`partial`/`warm`), `cache_field` (Envelope `cache`). Counted only while the cache is on; never changes a result. |
 | `blobs.py` | perf: index blobs a staged run reads one by one (`IndexView.read_blob`); an entry is used only when its git object id (SHA-1/SHA-256 by id length) is the hash of the stored bytes; kept up to `BLOB_MAX_BYTES` (= the largest Baseline, so a large Baseline read from the index is reused; Story 7.6 follow-up). |
 
 ## Rules
 
-- Key (built in `workers/analyze.py` and `scan_work.py`): CLI version, facts schema version, Runtime digest, effective
+- Key (built in `workers/analyze.py` and `scan_work.py`): CLI version, parser versions, facts schema version, Runtime digest, effective
   config digest, adapter, grammar, project-relative path, App scope, source (`disk`/`index`), SHA-256 of the text.
   A new input that changes facts must join the key.
 - Only local analysis before app interpretation is cached: the Framework's own Source adapters' facts, before the

@@ -148,3 +148,10 @@ def test_doc05_spec_and_plan_first_line_marks_superseded(doc: str) -> None:
 )
 def test_doc05_label_check_fails_when_label_or_prd_link_missing(first_line: str) -> None:
     assert superseded_label_errors(f"{first_line}\n\nbody\n", "docs/SPEC.md") != []
+
+
+def test_mcp_readme_names_every_process_the_server_starts() -> None:
+    text = (REPO_ROOT / "adapters/mcp/README.md").read_text(encoding="utf-8")
+    (line,) = [x for x in text.splitlines() if "No Arbitrary Shell Execution" in x]
+    for claim in ("`git`", "every scope", "`<host> --version`", "`uxui_doctor`", "`verify.workers`"):
+        assert claim in line, claim

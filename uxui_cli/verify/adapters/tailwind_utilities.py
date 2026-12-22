@@ -68,7 +68,8 @@ KEYWORD_VALUES: dict[str, frozenset[str]] = {
                      "right", "left-top", "left-bottom", "right-top", "right-bottom", "top-left", "top-right",
                      "bottom-left", "bottom-right", "radial", "conic"}),
     "border": frozenset({"solid", "dashed", "dotted", "double", "hidden", "none", "collapse", "separate"}),
-    "divide": frozenset({"solid", "dashed", "dotted", "double", "none", "x-reverse", "y-reverse"}),
+    "divide": frozenset({"solid", "dashed", "dotted", "double", "none"}),
+    **{p: frozenset({"reverse"}) for p in ("space-x", "space-y", "divide-x", "divide-y")},
     "outline": frozenset({"none", "solid", "dashed", "dotted", "double", "hidden"}),
     "ring": frozenset({"inset"}),
     "shadow": frozenset({"none"}),
@@ -107,3 +108,6 @@ NON_DESIGN_PREFIXES: tuple[str, ...] = (
 )
 # Story 6.7: a bare prefix that sets the outline style in v3 (`outline`), a 1px width in v4.
 V3_STYLE_ONLY = frozenset({"outline"})
+# v3 `bg-opacity-50`: the alpha of a color another class sets, no color of its own (v4 has no such utility).
+V3_OPACITY_UTILITIES = frozenset({"bg", "text", "border", "divide", "ring", "placeholder"})
+V3_OPACITY = "opacity-"

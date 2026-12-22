@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from datetime import date, datetime, timedelta, timezone, tzinfo
 from pathlib import Path
 from typing import Any
 
@@ -99,3 +100,24 @@ def test_story_6_9_ac_invalid_entry_is_error_exit_2_naming_entry(
     code, env = _verify(capsys, _repo(enterprise, tmp_path / "r", [_entry(**change)]))
     assert (code, env["status"], env["reasonCode"]) == (2, "ERROR", "EXCEPTION_INVALID"), env
     assert env["invalidException"] == {"id": "EX-HERO", "condition": condition}
+
+
+@pytest.mark.parametrize(("expires", "expired"), [("2026-12-21", True), ("2026-12-22", False)])
+def test_expiry_day_is_the_utc_one_on_every_machine(
+        enterprise: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch,
+        expires: str, expired: bool) -> None:
+    """00:10 UTC on 22 December, on a machine whose local day is still the 21st."""
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz: tzinfo | None = None) -> datetime:
+            moment = datetime(2026, 12, 22, 0, 10, tzinfo=timezone.utc)
+            return moment if tz is not None else (moment - timedelta(hours=12)).replace(tzinfo=None)
+
+    class LocalDay(date):
+        @classmethod
+        def today(cls) -> date:
+            return date(2026, 12, 21)
+    monkeypatch.setattr("uxui_cli.verify.exceptions.setup.datetime", Clock, raising=False)
+    monkeypatch.setattr("uxui_cli.verify.exceptions.setup.date", LocalDay)
+    code, env = _verify(capsys, _repo(enterprise, tmp_path / "r", [_entry(expires=expires)]))
+    assert (code, "EXCEPTION_EXPIRED" in env["reasonCodes"]) == ((1, True) if expired else (0, False)), env

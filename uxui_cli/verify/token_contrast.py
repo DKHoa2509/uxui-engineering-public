@@ -8,7 +8,8 @@ Story 7.2 resolved (`BridgeScan.values`), with the pairs of the opened Runtime's
   still evaluated);
 - `TOKEN_THEME_UNDECLARED`: a selector of its `tokenSources` redefines a mapped token and is no declared theme or
   density (Story 7.2 `undeclared`);
-- `TOKEN_UNRESOLVED`: a token of an otherwise evaluable pair does not resolve to a color.
+- `TOKEN_UNRESOLVED`: a token of an otherwise evaluable pair does not resolve to a color, or a part of a
+  `tokenSources` file it reads was not read (`token_unread.py`: another value may stand there).
 Each (foreground token, background token) combination under the threshold is one Issue of `A11Y-001`: `file`/`line`
 are the declaration of the foreground token for that theme, `snippet` names the App scope, the theme and both roles
 (AD-12); Issues are sorted by file and foreground declaration so equal snippets number in declaration order. With no
@@ -89,7 +90,7 @@ def _not_run(result: ScopeContrast, scan: BridgeScan) -> list[str]:
     codes = [TOKEN_ROLE_UNMAPPED] if result.missing_roles else []
     if scan.values[result.app_scope].undeclared:
         codes.append(TOKEN_THEME_UNDECLARED)
-    if result.unresolved:
+    if result.unresolved or scan.values[result.app_scope].unread:
         codes.append(TOKEN_UNRESOLVED)
     return codes
 
@@ -126,7 +127,8 @@ def token_contrast_report(scan: BridgeScan, selected: Collection[str], fw: Path,
                                       for theme, ok, no in result.by_theme)  # Story 7.6a
         report[CONTRAST_OUTCOMES].extend((name, code) for code in _not_run(result, scan))
         report[CONTRAST_SCOPE_ITEMS].extend(scope_items(TOKEN_CONTRAST_CHECK_ID, name, result.missing_roles,
-                                                        bool(scan.values[name].undeclared), result.unresolved_by_theme))
+                                                        bool(scan.values[name].undeclared), result.unresolved_by_theme,
+                                                        scan.values[name].unread))
         issues.extend(_issue(name, f) for f in result.failures)
     issues.sort(key=lambda i: (i["file"], i["line"], i["column"]))
     return fingerprint_issues(issues), report

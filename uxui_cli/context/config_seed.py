@@ -6,7 +6,8 @@
 is one App scope): its `sourceRoots`, one suggested Profile, and the installed Source adapters that read at least one
 of its File UI (`config.usable_adapters`), never a Source adapter that reads none of them. An App scope with File UI
 but no installed Source adapter reading any is written `inScope: false` with `outOfScopeReason`. Every App scope with
-File UI that no installed Source adapter reads gets a `SOURCE_ADAPTER_MISSING` warning.
+File UI that no installed Source adapter reads gets a `SOURCE_ADAPTER_MISSING` warning, and one with File UI outside its
+seeded `sourceRoots` a `SCOPE_EXCLUDED` warning with their count.
 `generatedRoots` is the stack's `suggestedGeneratedRoots` (only roots that exist; verify refuses a missing one).
 The config is `seeded` (AD-9): this proposal is used only when `init` creates the file, never to rewrite it.
 """
@@ -26,9 +27,10 @@ NO_UI_PLATFORM = "no-ui"
 WEB_PLATFORM = "web"
 # Profile of an App scope without Profile signals when the stack suggests none (alpha.1 `init` default).
 FALLBACK_PROFILE = "saas-erp-crm"
-# A proposed source root at the project root (a package without `src/`) would hold `generatedRoots` (`vendor`, the
-# Runtime), which verify refuses; the seed writes the default root instead (alpha.1 `init`, which creates it), so the
-# File UI at the project root stay outside `sourceRoots` and are counted as `SCOPE_EXCLUDED`, never checked silently.
+# A proposed source root at the project root (no `src/`, and File UI only at the root itself) would hold
+# `generatedRoots` (`vendor`, the Runtime), which verify refuses; the seed writes the default root instead (alpha.1
+# `init`, which creates it). Those File UI stay outside `sourceRoots`: `init` warns with their count, and verify counts
+# them as `SCOPE_EXCLUDED`, never silently.
 PROJECT_ROOT = "."
 DEFAULT_SOURCE_ROOTS: list[str] = list(CONFIG_KEY_DEFAULTS["sourceRoots"])
 
@@ -54,6 +56,18 @@ def _missing_adapter_warning(scope: Mapping[str, Any]) -> dict[str, Any]:
             "message": (f"App scope '{scope['name']}': no installed Source adapter reads {', '.join(exts)} "
                         f"({count} File UI); a Source adapter for {', '.join(exts)} is missing, so these files are "
                         "UNSUPPORTED")}
+
+
+def _outside_roots_warning(scope: Mapping[str, Any], roots: Sequence[str]) -> dict[str, Any] | None:
+    count = int(scope.get("uiFilesOutsideSourceRoots", 0))
+    if PROJECT_ROOT in scope["sourceRoots"]:  # replaced by the default root, which holds none of them
+        count += sum(int(n) for n in scope["uiExtensions"].values())
+    if not count:
+        return None
+    return {**warning_entry(ReasonCode.SCOPE_EXCLUDED, count), "appScope": scope["name"], "sourceRoots": list(roots),
+            "message": (f"App scope '{scope['name']}': {count} File UI lie outside its sourceRoots ({', '.join(roots)}) "
+                        "and will not be checked; add their directories to `sourceRoots` in design.config.json, or "
+                        "move them")}
 
 
 def _scope_entry(scope: Mapping[str, Any], suggested: str) -> dict[str, Any]:
@@ -106,4 +120,6 @@ def seed_config(stack: Mapping[str, Any]) -> dict[str, Any]:
         **generated,
     }
     warnings = [_missing_adapter_warning(s) for s in proposed if s["unsupportedExtensions"]]
+    outside = [_outside_roots_warning(s, entry["sourceRoots"]) for s, entry in zip(proposed, scopes)]
+    warnings += [w for w in outside if w is not None]
     return {SEED_CONFIG_KEY: config, SEED_WARNINGS_KEY: warnings}

@@ -63,6 +63,16 @@ SPACING_PREFIXES = frozenset({*_PADDING, *_MARGIN, *_INSET, "gap", "gap-x", "gap
 # Tailwind v4: any integer of these is that many px (`border-3`); `leading-N` is spacing times N.
 _V4_PX_PREFIXES = frozenset({*_BORDER_SIDES, "divide-x", "divide-y", "outline", "outline-offset", "ring",
                              "ring-offset", "decoration", "underline-offset"})
+# v4 prefixes that also take a container size (`w-md`), and those whose integers have no unit (`stroke-2`).
+_V4_CONTAINER_PREFIXES = frozenset({"w", "min-w", "max-w", "basis"})
+_V4_NUMBER_PREFIXES = frozenset({"stroke"})
+_PX, _ONE_PIXEL = "px", "1px"
+# v3 `max-w-screen-md`: a width of `theme.screens`.
+SCREENS, _SCREEN_PREFIX, _SCREEN_NAME = "screens", "max-w", "screen-"
+# `@theme` namespace (`--color-*`) -> theme key.
+V4_NAMESPACES: Mapping[str, str] = {"color": "colors", "text": "fontSize", "radius": "borderRadius",
+                                    "tracking": "letterSpacing", "leading": "lineHeight", "container": "maxWidth",
+                                    "shadow": "boxShadow", "spacing": "spacing"}
 
 
 @dataclass(frozen=True)
@@ -97,18 +107,32 @@ def theme_color(theme: TailwindTheme, prefix: str, name: str, alpha: float | Non
     return None
 
 
+def spacing_length(theme: TailwindTheme, number: str) -> str | None:
+    """v4: `number` times `--spacing`."""
+    if theme.major < V4 or not theme.spacing_base or not _NUMBER.match(number):
+        return None
+    return f"calc({theme.spacing_base} * {number})"
+
+
 def theme_length(theme: TailwindTheme, prefix: str, name: str) -> str | None:
     """The length a theme gives a length utility (`name` '' for a bare one: its `DEFAULT`)."""
     key = name or DEFAULT_KEY
-    keys = (*_LENGTH_KEYS.get(prefix, ()), *(("spacing",) if prefix in SPACING_PREFIXES else ()))
+    keys = (*_LENGTH_KEYS.get(prefix, ()), *(("spacing",) if prefix in SPACING_PREFIXES else ()),
+            *(("maxWidth",) if theme.major >= V4 and prefix in _V4_CONTAINER_PREFIXES else ()))
     for scale in keys:
         hit = theme.scales.get(scale, {}).get(key)
         if hit is not None:
             return hit
+    if theme.major < V4 and prefix == _SCREEN_PREFIX and name.startswith(_SCREEN_NAME):
+        return theme.scales.get(SCREENS, {}).get(name[len(_SCREEN_NAME):])
     if theme.major < V4 or not name:
         return None
-    if theme.spacing_base and _NUMBER.match(name) and (prefix in SPACING_PREFIXES or prefix == "leading"):
-        return f"calc({theme.spacing_base} * {name})"
+    if prefix in SPACING_PREFIXES or prefix == "leading":
+        spacing = _ONE_PIXEL if name == _PX and prefix != "leading" else spacing_length(theme, name)
+        if spacing is not None:
+            return spacing
+    if prefix in _V4_NUMBER_PREFIXES and _INTEGER.match(name):
+        return name
     if prefix in _V4_PX_PREFIXES and _INTEGER.match(name):
         return f"{name}px"
     return None

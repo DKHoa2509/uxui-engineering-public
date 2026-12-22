@@ -4,7 +4,7 @@ description: "Design, audit or update 3-layer DTCG design tokens (primitive -> s
 disable-model-invocation: true
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.7"
+  version: "4.0.0-alpha.8"
   release: "beta"
   mode: "explicit-write"
   defaultTaskHint: "tokens"
@@ -28,10 +28,12 @@ metadata:
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
 1. Load context (`uxui context --task tokens --json`) and inspect `vendor/rulebook/tokens/README.md`, `vendor/rulebook/tokens/modes.json`, and `vendor/rulebook/tokens/coverage-contract.json`.
 2. Propose token RFC documenting semantic role, layer compliance (no primitive leak), contrast pairs, and compatibility impact (SemVer).
-3. Apply authorized changes to JSON source tokens only, run token build and full contrast verification, and verify zero generated drift.
+3. In a consumer repo: map the repo's own tokens to Framework roles in the Token bridge (`governance/token-bridge.json`, format in `vendor/rulebook/governance/token-bridge.md`), run `uxui doctor --json` for `tokenBridgeDigest`, and leave `approvedDigest` to a reviewer who is not the owner. A new brand, theme or role is a request to the Framework maintainers.
+4. In the Framework source repository only: change the JSON source tokens, run the token build and the full contrast verification, and verify zero generated drift.
+5. Finish with `uxui verify --scope full --json`; a repo that uses a Token bridge gets `NO_NEW_ISSUES` at best, never `PASS`.
 
 ## Write Scope & Approval Policy
-- Authorized token source files (or local brand overrides) only; never edit generated `vendor/rulebook/tokens/tokens.css` directly.
+- Consumer repo: the Token bridge and the app's own token files, when authorized; never any file under `vendor/rulebook/`. Framework source repository: the JSON token sources only, never generated CSS.
 - Host policy, security policy, and explicit user authorization prevail. Framework MUST rules cannot be waived by a `lite` tier.
 - Never commit, push, publish, or run hidden background network updates.
 

@@ -189,3 +189,26 @@ def test_story_7_2_resolver_reads_no_file(module: str) -> None:
     imported |= {n.module or "" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
     assert not imported & {"pathlib", "io", "os", "glob", "shutil"}
     assert not any(isinstance(n, ast.Name) and n.id == "open" for n in ast.walk(tree))
+
+
+# --- Audit 2026-12-22, item 21: bare channels are substituted as written and wrapped only as a token's own value -----
+
+@pytest.mark.parametrize(("css", "text", "color"), [
+    ("--raw: 0 0% 100%; --bg: hsl(var(--raw));", "hsl(0 0% 100%)", Rgba(1.0, 1.0, 1.0, 1.0)),
+    ("--raw: 0 0% 100%; --bg: hsl(var(--raw) / 0.5);", "hsl(0 0% 100% / 0.5)", Rgba(1.0, 1.0, 1.0, 0.5)),
+    ("--raw: 0 0% 100% / 0.5; --bg: hsl(var(--raw));", "hsl(0 0% 100% / 0.5)", Rgba(1.0, 1.0, 1.0, 0.5)),
+    ("--raw: 0 0% 100%; --mid: var(--raw); --bg: hsl(var(--mid));", "hsl(0 0% 100%)", Rgba(1.0, 1.0, 1.0, 1.0)),
+    ("--raw: 0 0% 100%; --bg: hsl(var(--none, var(--raw)));", "hsl(0 0% 100%)", Rgba(1.0, 1.0, 1.0, 1.0)),
+    ("--raw: 0 0%  100%; --bg: var(--raw);", "hsl(0 0% 100%)", Rgba(1.0, 1.0, 1.0, 1.0)),
+    ("--raw: 255 255 255; --bg: rgb(var(--raw));", "rgb(255 255 255)", Rgba(1.0, 1.0, 1.0, 1.0)),
+])
+def test_bare_hsl_channels_are_wrapped_once(css: str, text: str, color: Rgba) -> None:
+    top = _one(f":root {{ {css} }}", "--bg")
+    assert (top.text, top.color) == (text, color)
+
+
+def test_the_channels_token_keeps_its_own_color_after_another_token_used_it() -> None:
+    bridge = _bridge({"--bg": "semantic.color.bg.page"}, tokenSources=["t.css"])
+    css = ":root { --bg: hsl(var(--raw)); --raw: 210 40% 98%; }"
+    tokens = resolve_scope_tokens(bridge, [_source("t.css", css, None)], "web")
+    assert [tokens.value(n).text for n in ("--bg", "--raw")] == ["hsl(210 40% 98%)"] * 2

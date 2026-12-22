@@ -3,7 +3,7 @@ name: uxui-theme
 description: "Implement or verify Light/Dark themes, density modes (comfortable/compact/touch) and scoped multi-brand overrides using semantic aliases and runtime `color-scheme`. Use when the task is about themes, density or brand overrides. Do not use to edit token sources or for backend work."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.7"
+  version: "4.0.0-alpha.8"
   release: "beta"
   mode: "write"
   defaultTaskHint: "theme"
@@ -26,7 +26,7 @@ metadata:
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
 1. Load context (`uxui context --task theme --json`) and verify declared modes in `design.config.json`.
-2. Apply complete `data-brand`, `data-theme`, `data-density` tuples on scoped containers; import both `vendor/rulebook/tokens/tokens.css` and `vendor/rulebook/tokens/runtime.css`.
+2. Apply complete `data-brand`, `data-theme`, `data-density` tuples on scoped containers, each setting its own `color` and `background` from semantic tokens (children inherit the computed color, not the token); import both `vendor/rulebook/tokens/tokens.css` and `vendor/rulebook/tokens/runtime.css`.
 3. Verify computed styles, nested resets (light inside dark), elevation/focus visibility, and `uxui verify --scope changed --json`.
 
 ## Write Scope & Approval Policy

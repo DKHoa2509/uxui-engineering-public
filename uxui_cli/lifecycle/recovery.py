@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any, Collection
 
 from ..frameworkdata import open_journal_file
-from ..kernel import UxuiError, fsync_dir, load_json, safe_inside, sha256_bytes
+from ..kernel import InvalidError, UxuiError, fsync_dir, load_json, safe_inside, sha256_bytes
 from .atomic_write import remove_write_temp, sweep_state_temps
 from .backup import publish_slot
 from .filestate import tree_file_hashes
@@ -40,7 +40,8 @@ from .journal_format import (
     is_v2_journal,
 )
 from .kept_preimages import keep_preimage
-from .layout import BACKUPS_DIR_REL, TX_DIR_REL, TX_WORK_PREFIXES, VENDOR_REL, preimage_dir_rel, runtime_new_rel, runtime_pre_rel
+from .journal_health import REPAIR_COMMAND
+from .layout import ACTIVE_TX_REL, BACKUPS_DIR_REL, TX_DIR_REL, TX_WORK_PREFIXES, VENDOR_REL, preimage_dir_rel, runtime_new_rel, runtime_pre_rel
 from .recovery_legacy import recover_legacy
 from .recovery_policy import DELETE, KEEP, WRITE, created_decision, export_only, restore_decision
 from .recovery_support import recovery_error, slot_retention
@@ -67,7 +68,11 @@ def recover_incomplete_transaction(project_root: Path, *, own_tx_id: str | None 
     if not active_path.is_file():
         sweep_orphans(project_root)
         return None
-    journal = load_json(active_path)
+    try:
+        journal = load_json(active_path, rel=ACTIVE_TX_REL)
+    except InvalidError as e:  # the one command that does not need the Journal's content
+        raise InvalidError(f"{e}. The Transaction Journal is damaged; run `{REPAIR_COMMAND}`", reason_code=e.reason_code,
+                           paths=[ACTIVE_TX_REL]) from e
     zone = framework_zone()
     if not is_v2_journal(journal):
         return recover_legacy(project_root, active_path, journal, zone, digests)

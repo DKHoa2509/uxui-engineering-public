@@ -4,7 +4,8 @@ v3 (`tailwind.config.*` and its `presets`, flattened lowest first: each preset's
 config): a `theme.<key>` replaces the default of that key (the highest layer declaring it wins), then every layer's
 `theme.extend.<key>` is merged over it, lowest first. v4 (`@theme` custom properties): the defaults of v4, a namespace
 reset (`--color-*: initial`, `--*: initial`) clears them, `--color-<name>` -> `colors`, `--text-*`, `--radius-*`,
-`--tracking-*`, `--leading-*`, `--container-*`, `--shadow-*`, and `--spacing` (the base of numeric spacing).
+`--tracking-*`, `--leading-*`, `--container-*`, `--shadow-*`, `--spacing-*` (named spacing), and `--spacing` (the base
+of numeric spacing).
 
 Every value the reader could not give (`Unread`) is an `UnresolvedPart`: file, key path by section (`theme.colors`,
 `theme.extend.colors`, `theme.spacing`, `presets`, `plugins` ...) and reason; `kinds` are the theme sections the
@@ -19,7 +20,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..adapters.tailwind_defaults import DEFAULT_KEY, V4, V4_SPACING_BASE, default_scales
-from ..adapters.tailwind_theme import COLOR_KIND, LENGTH_KIND, TailwindTheme
+from ..adapters.tailwind_theme import COLOR_KIND, LENGTH_KIND, SCREENS, V4_NAMESPACES, TailwindTheme
 from .budget import Budget
 from .js_values import SPREAD_KEY, Unread
 
@@ -42,9 +43,6 @@ LENGTH_THEME_KEYS = frozenset({
     "textUnderlineOffset", "boxShadow"})
 # Keys whose unread value leaves the whole theme unknown.
 _WHOLE_THEME_KEYS = frozenset({"", THEME, PRESETS, PREFIX})
-V4_NAMESPACES: Mapping[str, str] = {"color": "colors", "text": "fontSize", "radius": "borderRadius",
-                                    "tracking": "letterSpacing", "leading": "lineHeight", "container": "maxWidth",
-                                    "shadow": "boxShadow"}
 V4_RESET = "initial"
 V4_SPACING = "--spacing"
 _ALL_NAMESPACES = "--*"
@@ -144,6 +142,10 @@ def flatten(value: Any, budget: Budget, prefix: str = "") -> dict[str, str]:
     return out
 
 
+def _all_strings(scale: Any) -> bool:
+    return isinstance(scale, Mapping) and SPREAD_KEY not in scale and all(isinstance(v, str) for v in scale.values())
+
+
 def _theme_of(layer: Mapping[str, Any]) -> Mapping[str, Any]:
     theme = layer.get(THEME)
     return theme if isinstance(theme, Mapping) else {}
@@ -163,6 +165,10 @@ def build_theme(layers: Sequence[Mapping[str, Any]], major: int, source: str,
         for key, value in (extend.items() if isinstance(extend, Mapping) else ()):
             if key != SPREAD_KEY:
                 scales[key] = {**scales.get(key, {}), **flatten(value, budget)}
+    written = [part[SCREENS] for layer in layers for part in (_theme_of(layer), _theme_of(layer).get(EXTEND))
+               if isinstance(part, Mapping) and SCREENS in part]
+    if not all(_all_strings(value) for value in written):
+        scales[SCREENS] = {}  # an unread section of no Check's kind: its defaults must not stand in for it
     prefix = next((p for p in (layer.get(PREFIX) for layer in reversed(layers)) if isinstance(p, str)), "")
     important = next((i for i in (layer.get(IMPORTANT) for layer in reversed(layers)) if i is not None), False)
     return TailwindTheme(scales, major, prefix, V4_SPACING_BASE if major >= V4 else None, source,

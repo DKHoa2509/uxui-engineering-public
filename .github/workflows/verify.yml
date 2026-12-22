@@ -24,6 +24,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Dependencies come only from the hash-locked files `tools/lock_dependencies.py` writes from pyproject.toml
+# (audit TP-12): `--require-hashes` stops on a package that is not listed or whose file differs, and
+# `--only-binary :all:` never runs a dependency's build script. The CLI itself is installed with the locked
+# setuptools (`--no-build-isolation`), so pip fetches nothing else.
+
 # Every job runs on a fresh checkout of one commit (no git history needed). The history gate (tests marked
 # `history_parity`, listed in tests/history_parity_ids.txt, plus the ledger baseline-cli proof against the alpha.1
 # baseline commit, tests/ledger/proof.py) needs the private Framework history: it runs outside these public workflows,
@@ -51,8 +56,8 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install locked dependencies & uxui CLI
         run: |
-          python -m pip install tinycss2==1.5.1 tree-sitter==0.27.0 tree-sitter-typescript==0.23.2 jsonschema==4.26.0 markdown-it-py==4.2.0 defusedxml==0.7.1 pyyaml==6.0.2 pytest==9.2.0
-          python -m pip install --no-deps -e .
+          python -m pip install --require-hashes --only-binary :all: -r tools/locks/ci.txt
+          python -m pip install --no-deps --no-build-isolation -e .
       # Story 1.3 (FR-38, AD-15): rerun every generator of tools/generated-files.json in fixed order,
       # then fail on `git diff --exit-code`, new untracked files or missing markers; prints each drifted file.
       # A step of this job (not its own job) so it needs no extra runner setup.
@@ -107,8 +112,8 @@ jobs:
           python-version: "3.13"
       - name: Install locked dependencies, browser extra & uxui CLI
         run: |
-          python -m pip install tinycss2==1.5.1 tree-sitter==0.27.0 tree-sitter-typescript==0.23.2 jsonschema==4.26.0 markdown-it-py==4.2.0 defusedxml==0.7.1 pyyaml==6.0.2 playwright==1.57.0 beautifulsoup4==4.14.3
-          python -m pip install --no-deps -e .
+          python -m pip install --require-hashes --only-binary :all: -r tools/locks/browser.txt
+          python -m pip install --no-deps --no-build-isolation -e .
           echo "PLAYWRIGHT_VERSION=$(python -c 'import importlib.metadata as m; print(m.version("playwright"))')" >> "$GITHUB_ENV"
       - name: Cache the Playwright Chromium build (keyed on the installed playwright version)
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -167,8 +172,8 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install build tools, locked dependencies & uxui CLI (checkout side)
         run: |
-          python -m pip install build==1.2.2 setuptools==80.9.0 tinycss2==1.5.1 tree-sitter==0.27.0 tree-sitter-typescript==0.23.2 jsonschema==4.26.0 markdown-it-py==4.2.0 defusedxml==0.7.1 pyyaml==6.0.2
-          python -m pip install --no-deps -e .
+          python -m pip install --require-hashes --only-binary :all: -r tools/locks/ci.txt
+          python -m pip install --no-deps --no-build-isolation -e .
       - name: Build the Runtime payload, then the wheel
         run: |
           python tools/build_runtime_payload.py
@@ -179,6 +184,9 @@ jobs:
         run: |
           python -m venv "$RUNNER_TEMP/wheel-venv"
           if [ -x "$RUNNER_TEMP/wheel-venv/Scripts/python.exe" ]; then VPY="$RUNNER_TEMP/wheel-venv/Scripts/python.exe"; else VPY="$RUNNER_TEMP/wheel-venv/bin/python"; fi
-          "$VPY" -m pip install "$(ls "$RUNNER_TEMP"/wheel/*.whl)"
+          # What a user of a checked wheel does: hash-locked dependencies first, then the wheel alone.
+          "$VPY" -m pip install --require-hashes --only-binary :all: -r uxui_cli/frameworkdata/runtime-requirements.txt
+          "$VPY" -m pip install --no-deps --no-index "$(ls "$RUNNER_TEMP"/wheel/*.whl)"
+          "$VPY" -m pip check
       - name: wheel-smoke (three commands outside the checkout, release build refused, then without the payload)
         run: python tools/check_wheel.py smoke --venv "$RUNNER_TEMP/wheel-venv" --remove-payload

@@ -32,7 +32,7 @@ POST_ALPHA1_CODES = {"BROWSER_UNAVAILABLE": "1.4", "RELEASE_VERSION_MISMATCH": "
                     "WORKTREE_DIRTY": "1.8", "NOT_A_FRAMEWORK_CHECKOUT": "1.8", "AMBIGUOUS_MANAGED_BLOCK": "2.4",
                     "NON_UTF8_FILE": "2.4", "STALE_PLAN": "2.6a",
                     "POSTCONDITION_FAILED": "2.6b", "BACKUP_INTEGRITY_FAILED": "2.6b",
-                    "LOCK_SYSTEM_ERROR": "2.6c", "JS_SYNTAX_NOT_CHECKED": "3.1",
+                    "LOCK_SYSTEM_ERROR": "2.6c", "WRITE_FAILED": "alpha.8", "JS_SYNTAX_NOT_CHECKED": "3.1",
                     "UNSUPPORTED_SOURCE_FILE": "3.4a", "RULE_NOT_IN_RUNTIME": "3.4a",
                     "RUNTIME_OLDER_THAN_CLI": "3.6", "SOURCE_ADAPTER_MISSING": "5.3",
                     "TARGET_GITIGNORED": "5.6", "PROJECT_CONFIG_IGNORED": "5.7",

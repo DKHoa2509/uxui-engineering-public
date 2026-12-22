@@ -122,6 +122,12 @@ def _user_text(rel: str, data: bytes | None) -> str | None:
     return (text[:s] + text[e:]).strip()
 
 
+def same_user_text(rel: str, a: bytes, b: bytes) -> bool:
+    """Whether two versions of an instruction file hold the same user text (they may differ in the Managed block)."""
+    mine = _user_text(rel, a) if rel in INSTRUCTION_FILES else None
+    return mine is not None and mine == _user_text(rel, b)
+
+
 def restore_decision(rel: str, current: bytes | None, preimage: bytes, proof: OwnershipProof) -> bool:
     """Whether the preimage may be written at `rel` (False: keep the file as it is and list it in `kept`)."""
     if current == preimage or proof.internal(rel):

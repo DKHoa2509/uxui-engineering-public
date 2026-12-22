@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ...config import CSS_IN_JS_ROOTS, STYLE_FACTORY_FUNCTIONS, STYLE_TEMPLATE_TAGS
-from ..adapters import TSX_GRAMMAR, Position, SourceText, language, operands
+from ..adapters import TSX_GRAMMAR, Position, SourceText, callee, language, operands
 from ..source_limits import check_code_depth
 
 DYNAMIC = "dynamic"
@@ -24,7 +24,6 @@ _INERT = frozenset({"true", "false", "null", "undefined", "object", "array", "js
                     "regex", "number"})
 # Operators whose value is one of their operands (`color ?? '#fff'`), unlike `+` and the comparisons.
 _VALUE_OPERATORS = frozenset({"||", "??", "&&"})
-_ATTRS = "attrs"
 _STYLE_ATTR = "style"
 _CSS_CALL = "css"
 _COMMON = ("(string) @str (template_string) @tpl (binary_expression) @bin (pair) @pair (call_expression) @call"
@@ -145,30 +144,11 @@ def is_dynamic(node: Any, src: SourceText) -> bool:
                if part.type != "identifier" or src.text(part) != "undefined")
 
 
-def callee(function: Any, src: SourceText) -> tuple[str | None, list[str]]:
-    """(root identifier, member names on the way, outermost first) of a call's function."""
-    names: list[str] = []
-    node = function
-    while node is not None:
-        if node.type == "identifier":
-            return src.text(node), names
-        if node.type == "member_expression":
-            prop = node.child_by_field_name("property")
-            if prop is not None:
-                names.append(src.text(prop))
-            node = node.child_by_field_name("object")
-        elif node.type == "call_expression":
-            node = node.child_by_field_name("function")
-        else:
-            return None, names
-    return None, names
-
-
 def style_template_tag(function: Any, src: SourceText) -> bool:
     """The tag of a tagged template of condition (d): `styled.x`, `styled(X)`, `css`, `keyframes`, `createGlobalStyle`, any
     `*.attrs(…)` tag."""
-    root, names = callee(function, src)
-    return root in STYLE_TEMPLATE_TAGS or root in CSS_IN_JS_ROOTS or _ATTRS in names
+    found = callee(function, src)
+    return found.root in STYLE_TEMPLATE_TAGS or found.root in CSS_IN_JS_ROOTS or found.attrs
 
 
 @dataclass
@@ -192,12 +172,11 @@ def file_ranges(found: dict[str, list[Any]], src: SourceText) -> Ranges:
         function, args = call.child_by_field_name("function"), call.child_by_field_name("arguments")
         if function is None or args is None or args.type == "template_string":
             continue
-        root, names = callee(function, src)
-        last = names[0] if names else root
-        if last in STYLE_FACTORY_FUNCTIONS:
+        name = callee(function, src)
+        if (name.last or name.root) in STYLE_FACTORY_FUNCTIONS:
             ranges.factory.append((args.start_byte, args.end_byte))
-        if (function.type == "identifier" and root == _CSS_CALL) or (
-                function.type == "member_expression" and root in CSS_IN_JS_ROOTS and _ATTRS not in names):
+        if (function.type == "identifier" and name.root == _CSS_CALL) or (
+                function.type == "member_expression" and name.root in CSS_IN_JS_ROOTS and not name.attrs):
             ranges.adapter.append((args.start_byte, args.end_byte))
     for attr in found.get("attr", []):
         if attr_name(attr, src) == _STYLE_ATTR and len(attr.named_children) > 1:

@@ -73,7 +73,7 @@ def test_story_7_3a_low_pair_is_one_issue_per_token_combination(enterprise: Path
 
 def test_story_7_3a_full_role_bridge_evaluates_every_pair(enterprise: Path, tmp_path: Path) -> None:  # noqa: F811
     roles = {r for v in FULL_ROLE_TOKENS.values() for r in ([v] if isinstance(v, str) else v)}
-    assert required_roles(PAIRS) <= roles and len(PAIRS) == 91  # the roles are read from the file, not copied
+    assert required_roles(PAIRS) <= roles and len(PAIRS) == 103  # the roles are read from the file, not copied
     env, code = _verify(bridged_project(enterprise, tmp_path, FILES, full_bridge_doc()))
     assert (env["contrastPairsEvaluated"], env["contrastPairsNotEvaluated"]) == (2 * len(PAIRS), 0)
     assert env["contrastPairsEvaluated"] + env["contrastPairsNotEvaluated"] == len(PAIRS) * len(THEMES)
@@ -109,7 +109,7 @@ def _shadcn_project(enterprise: Path, tmp_path: Path) -> Path:
 
 def test_story_7_3a_shadcn_bridge_is_partial_with_unmapped_roles(enterprise: Path, tmp_path: Path) -> None:  # noqa: F811
     env, code = _verify(_shadcn_project(enterprise, tmp_path))
-    assert (env["contrastPairsEvaluated"], env["contrastPairsNotEvaluated"]) == (48, 134)
+    assert (env["contrastPairsEvaluated"], env["contrastPairsNotEvaluated"]) == (48, 158)
     (web,) = env["tokenContrast"]
     assert web["appScope"] == "web" and len(web["missingRoles"]) == 39
     assert set(web["missingRoles"]) == required_roles(PAIRS) - set(SHADCN_TABLE.values())

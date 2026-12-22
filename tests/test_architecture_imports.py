@@ -87,15 +87,15 @@ def test_ad1_alias_table_has_story_1_2a_entries() -> None:
 
 
 def test_ad1_collects_imports_inside_function_bodies(edges: list[Edge]) -> None:
-    # `check-update` imports `load_json` from kernel inside its function body (`main.py` until the `cli` split,
-    # now `cli/commands/lifecycle.py`). Story 2.1a removed the earlier example (context.py -> lifecycle).
+    # `tokens.css.build_outputs` imports `presets` inside its function body (the earlier example, `check_update_cmd`,
+    # lost its local import when its logic moved to `context.check_update`).
     import ast
 
-    rel = "uxui_cli/cli/commands/lifecycle.py"
+    rel = "uxui_cli/tokens/css.py"
     fn = next(n for n in ast.parse((ROOT / rel).read_text(encoding="utf-8")).body
-              if isinstance(n, ast.FunctionDef) and n.name == "check_update_cmd")
-    local = [n.lineno for n in ast.walk(fn) if isinstance(n, ast.ImportFrom) and n.module == "kernel"]
-    assert local and any(e.src == rel and e.tgt == "uxui_cli/kernel/__init__.py" and e.line in local for e in edges)
+              if isinstance(n, ast.FunctionDef) and n.name == "build_outputs")
+    local = [n.lineno for n in ast.walk(fn) if isinstance(n, ast.ImportFrom) and n.module == "presets"]
+    assert local and any(e.src == rel and e.tgt == "uxui_cli/tokens/presets.py" and e.line in local for e in edges)
 
 
 # --- checker behaviour on synthetic edges ---------------------------------------------------

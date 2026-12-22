@@ -3,7 +3,7 @@ name: uxui-help
 description: "List UXUI Engineering skills, workflows, CLI commands and capability boundaries for this project. Use when the user asks what UXUI Engineering can do or which skill fits a task. Do not use to design, code, verify or change the lifecycle; read-only."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.7"
+  version: "4.0.0-alpha.8"
   release: "alpha"
   mode: "read-only"
   defaultTaskHint: "help"
@@ -27,7 +27,7 @@ metadata:
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`)
 1. Run `uxui skills list --json` and `uxui status --json` to inspect installed capabilities and active project pin.
 2. Summarize relevant skills grouped by task (Discovery/Design, Build/Fix, Review/Audit/Verify, Specialized Domains).
-3. Clearly state supported vs unsupported adapters (`css-html` supported; JSX/TSX/Vue/Native require explicit external adapters).
+3. Clearly state what static verify reads: HTML and CSS (`css-html`), JSX/TSX/JS (`jsx`; a file with a dynamic class or style expression or a syntax error is `PARTIAL`). Vue, Svelte, Astro and MDX files are `UNSUPPORTED`, native code is not read: report both as not checked.
 
 ## Write Scope & Approval Policy
 - Read-only. Zero filesystem writes.

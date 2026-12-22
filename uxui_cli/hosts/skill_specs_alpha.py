@@ -13,7 +13,7 @@ ALPHA_SKILL_SPECS: list[dict] = [
         "non_triggers": "Routine UI coding, bug fixes, backend API changes, or read-only audits.",
         "steps": [
             "Run `uxui status --json` and `uxui init --dry-run --json` to inspect detected stack, profiles, and planned managed files without writing.",
-            "Present detected platform, profile, tier, hosts, and config diff to the user; flag any ambiguity (e.g., mixed marketing + ERP routes or unsupported JSX/TSX stack).",
+            "Present detected platform, profile, tier, hosts, and config diff to the user; flag any ambiguity (e.g., mixed marketing + ERP routes or a UI stack no static adapter reads, such as Vue, Svelte or native).",
             "Only after explicit user authorization, run `uxui init --apply` (with explicit `--agents`, `--profile`, `--tier`).",
             "Verify clean setup with `uxui doctor --json` and `uxui verify --scope full --json`.",
         ],
@@ -28,7 +28,7 @@ ALPHA_SKILL_SPECS: list[dict] = [
         "steps": [
             "Run `uxui skills list --json` and `uxui status --json` to inspect installed capabilities and active project pin.",
             "Summarize relevant skills grouped by task (Discovery/Design, Build/Fix, Review/Audit/Verify, Specialized Domains).",
-            "Clearly state supported vs unsupported adapters (`css-html` supported; JSX/TSX/Vue/Native require explicit external adapters).",
+            "Clearly state what static verify reads: HTML and CSS (`css-html`), JSX/TSX/JS (`jsx`; a file with a dynamic class or style expression or a syntax error is `PARTIAL`). Vue, Svelte, Astro and MDX files are `UNSUPPORTED`, native code is not read: report both as not checked.",
         ],
         "write_scope": "Read-only. Zero filesystem writes.",
         "pos_ex": "\"What UXUI skills are available in this repo?\"",

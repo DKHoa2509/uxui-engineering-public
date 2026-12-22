@@ -6,8 +6,8 @@ calls -> `class_token` facts, each resolved by the Tailwind resolver (`tailwind.
 - Class-merge calls (`cn`, `cva`, `clsx`, `twMerge` and the names `adapterOptions.jsx.classMergeFunctions` adds,
   matched on the callee as written, `tw.merge` included): a string or a template without substitution, the string
   branches of `cond && '…'`, `a || '…'`, `c ? '…' : '…'`, the static keys of an object (`{ 'text-[11px]': big }`, the
-  values are conditions), array items and nested class-merge calls are read; for `cva` the second argument is its
-  config, whose string values are classes at any depth (`variants.size.sm`). Any other argument (`base`,
+  values are conditions), array items and nested class-merge calls are read; a variants config (`cva`, `tv`) is read
+  by its values (`jsx_variants.py`). Any other argument (`base`,
   `getVariant()`, `...rest`, a computed key) is one `unanalyzed-expression`; `true`/`false`/`null`/`undefined` and
   numbers are skipped. A call inside a JSX attribute shares that element's `elementId`; elsewhere (a `.ts` file) the
   facts have none.
@@ -21,6 +21,7 @@ from typing import Any
 from ..facts import (CLASS_TOKEN, UNANALYZED_EXPRESSION, UNRESOLVED_CLASS, ClassTokenFact, Diagnostic, Fact)
 from ..snippet import snippet_text
 from ..source_limits import check_code_depth
+from .jsx_callee import dotted_name
 from .jsx_css import PLACEHOLDER
 from .jsx_operands import operands
 from .jsx_parse import Position, SourceText, char_positions
@@ -29,8 +30,6 @@ from .tailwind import UNRESOLVED_MESSAGE, resolve_class
 # Longest snippet of a diagnostic (an error node or an expression can span the whole file).
 DIAGNOSTIC_SNIPPET_MAX = 120
 UNANALYZED_MESSAGE = "Class or style expression not analyzable statically (partly checked)"
-# The class-merge function whose second argument is a variants config (`cva(base, { variants })`).
-CVA_FUNCTION = "cva"
 _SKIPPED = frozenset({"true", "false", "null", "undefined", "number", "comment"})
 _STRINGS = ("string", "template_string")
 _CONDITION_OPERATORS = frozenset({"&&"})
@@ -43,6 +42,7 @@ class ClassReader:
     def __init__(self, src: SourceText, file: str, merge_functions: Collection[str]) -> None:
         self.src, self.file = src, file
         self.merge_functions = frozenset(merge_functions)
+        self._name_parts = max((name.count(".") + 1 for name in self.merge_functions), default=0)
         self.facts: list[Fact] = []
         self.diagnostics: list[Diagnostic] = []
         self.attribute_owner: dict[int, int] = {}  # start byte of a JSX attribute -> `elementId` of its element
@@ -181,8 +181,7 @@ class ClassReader:
         """The class-merge function a call node calls, None when it is not one."""
         if node is None or node.type != "call_expression":
             return None
-        function = node.child_by_field_name("function")
-        name = "".join(self.src.text(function).split()) if function is not None else ""
+        name = dotted_name(node.child_by_field_name("function"), self.src, self._name_parts)
         return name if name in self.merge_functions else None
 
     def merge_value(self, node: Any) -> bool:
@@ -219,11 +218,12 @@ class ClassReader:
         check_code_depth(self._nested)
         args = [a for a in arguments.named_children if a.type != "comment"]
         for index, arg in enumerate(args):
-            if name == CVA_FUNCTION and index == 1 and arg.type == "object":
-                self._cva_config(arg, element_id)
-            else:
-                self._merge_arg(arg, element_id)
+            self.merge_arg(name, index, arg, element_id)
         self._nested -= 1
+
+    def merge_arg(self, name: str, index: int, node: Any, element_id: int | None) -> None:
+        """Class tokens of argument `index` of a call of `name` (a variants config: `VariantReader`)."""
+        self._merge_arg(node, element_id)
 
     def _merge_arg(self, node: Any, element_id: int | None) -> None:
         for part in operands(node, self._merge_parts):
@@ -251,27 +251,6 @@ class ClassReader:
                 self._token(self.src.text(key), self.src.start(key), element_id)
             else:
                 self.unanalyzed(entry)  # spread, shorthand, method or computed key
-
-    def _cva_config(self, obj: Any, element_id: int | None) -> None:
-        self._nested += 1
-        check_code_depth(self._nested)
-        for entry in obj.named_children:
-            if entry.type == "comment":
-                continue
-            value = entry.child_by_field_name("value") if entry.type == "pair" else None
-            if value is None:
-                self.unanalyzed(entry)
-            elif value.type == "object":
-                self._cva_config(value, element_id)
-            elif value.type == "array":
-                for item in value.named_children:
-                    if item.type == "object":
-                        self._cva_config(item, element_id)
-                    else:
-                        self._merge_arg(item, element_id)
-            else:
-                self._merge_arg(value, element_id)
-        self._nested -= 1
 
     def _operator(self, node: Any) -> str | None:
         operator = node.child_by_field_name("operator")

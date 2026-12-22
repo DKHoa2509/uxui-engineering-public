@@ -18,7 +18,7 @@ identical: `tests/test_cli_split_parity.py`). `uxui_cli/main.py` stays the thin 
 | File | Concern |
 |---|---|
 | `__init__.py` | Barrel: `main`, `build_parser`, `COMMAND_HANDLERS`, `command_key`, `emit`. |
-| `run.py` | `main(argv, *, trust_catalog=None)`: loads the bundled Trust catalog when none is given (Story 2.10b; tests pass an extended one) and hands it to handlers as `args.trust_catalog`; parse (`SystemExit` → its code), dispatch by `command_key`, map `UxuiError` / any other exception (`INTERNAL_ERROR`, exit 5). |
+| `run.py` | `main(argv, *, trust_catalog=None)`: loads the bundled Trust catalog when none is given (Story 2.10b; tests pass an extended one) and hands it to handlers as `args.trust_catalog`; parse (`SystemExit` → its code), dispatch by `command_key`, map `UxuiError` / any other exception (`INTERNAL_ERROR`, exit 5). A usage error with `--json` / `--format` prints an Envelope (`UsageExit`); output is UTF-8 whatever the console; `PROJECT_MUST_EXIST` commands refuse a missing `--project`. |
 | `parser.py` | `build_parser`: every command and flag. Service parameters default to `argparse.SUPPRESS` (AD-23): the request type holds the default. |
 | `output.py` | Story 3.7: `OUTPUT_FORMATS`, `emit_sarif` (`verify --format sarif`: the SARIF log of the Envelope, errors included). `emit` (Envelope on stdout), `emit_uxui_error`, `emit_internal_error` (diagnostic on stderr; traceback with `--verbose`, Story 3.4a). |
 | `commands/__init__.py` | `COMMAND_HANDLERS` (`"init"`, …, `"skills list"`, `"release build"`, `"mcp serve"` → handler), `command_key`. |

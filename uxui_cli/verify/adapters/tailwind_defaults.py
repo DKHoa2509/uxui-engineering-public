@@ -46,6 +46,8 @@ _V4_WIDTHS = {DEFAULT_KEY: "1px"}
 _OFFSETS = {"1": "1px", "2": "2px", "4": "4px", "8": "8px"}
 _CONTAINERS = {"xs": "20rem", "sm": "24rem", "md": "28rem", "lg": "32rem", "xl": "36rem", "2xl": "42rem",
                "3xl": "48rem", "4xl": "56rem", "5xl": "64rem", "6xl": "72rem", "7xl": "80rem"}
+# v3 `max-w-screen-md`.
+_V3_SCREENS = {"sm": "640px", "md": "768px", "lg": "1024px", "xl": "1280px", "2xl": "1536px"}
 _V3_SHADOW = {
     "sm": "0 1px 2px 0 rgb(0 0 0 / 0.05)", DEFAULT_KEY: "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
     "md": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
@@ -86,5 +88,7 @@ def default_scales(major: int) -> dict[str, Mapping[str, str]]:
         "textDecorationThickness": {} if v4 else dict(_OFFSETS),
         "textUnderlineOffset": {} if v4 else dict(_OFFSETS),
         "maxWidth": {**_CONTAINERS, **({"3xs": "16rem", "2xs": "18rem"} if v4 else {"prose": "65ch"})},
+        "screens": {} if v4 else dict(_V3_SCREENS),
+        "strokeWidth": {} if v4 else {"1": "1", "2": "2"},
         "boxShadow": dict(_V4_SHADOW if v4 else _V3_SHADOW),
     }

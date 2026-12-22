@@ -22,6 +22,8 @@ from .scope import ScopeSelection, nfc
 # Report keys the run reads: Envelope fields of a narrow run, and the inputs of its conformance gaps.
 NARROW_FIELDS = "narrowScope"
 UNCOVERED_UI = "uncoveredUiFiles"
+# Internal (not an Envelope field): the only changes of the Scope are ones the run cannot read (`ScopeSelection.unread`).
+ONLY_UNREAD = "onlyUnreadChanges"
 PARTIAL_SCOPE = "partial-scope"
 # Minimum `count` of a gap that has a source (AD-5): a Scope file that covers every File UI still left out
 # the File UI the run did not look for. `outcome` applies it after the union with the File UI the config leaves out.
@@ -40,10 +42,15 @@ class NarrowScan:
     fields: dict[str, Any] = field(default_factory=dict)
     not_run: list[str] = field(default_factory=list)
     swept: list[str] = field(default_factory=list)  # Story 6.9b: Scope files `raw-literal-sweep` reads
+    unread: bool = False  # something changed that this run cannot read: not "no changed files"
 
     @property
     def empty(self) -> bool:
         return not self.selected and not self.unsupported and not self.not_run and not self.swept
+
+    @property
+    def only_unread(self) -> bool:
+        return self.empty and self.unread
 
 
 def narrow_to_scope(selection: ScopeSelection, root: Path, run: RunSelection, disk_selected: Sequence[tuple[Path, str]],
@@ -76,7 +83,7 @@ def narrow_to_scope(selection: ScopeSelection, root: Path, run: RunSelection, di
     ui_files |= {nfc(rel) for rel in disk_unsupported}
     ui_files |= {nfc(rel) for rel in run.not_run if PurePosixPath(rel).suffix.lower() in UI_SUFFIXES}
     changed = sorted(in_scope)
-    narrow = NarrowScan(selected, unsupported, staged, not_run=not_run, swept=swept)
+    narrow = NarrowScan(selected, unsupported, staged, not_run=not_run, swept=swept, unread=bool(selection.unread))
     narrow.fields = {
         "base": selection.base,
         "baseRef": selection.base_ref,
@@ -84,6 +91,7 @@ def narrow_to_scope(selection: ScopeSelection, root: Path, run: RunSelection, di
         "changedFiles": changed,
         "changedFilesOutsideAppScope": outside,
         UNCOVERED_UI: len(ui_files - in_scope),
+        ONLY_UNREAD: narrow.only_unread,
     }
     return narrow
 

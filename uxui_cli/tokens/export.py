@@ -22,7 +22,7 @@ from ..frameworkdata import (
 from ..kernel import InvalidError, comment_marker_line, sha256_bytes
 from .export_set import RUNTIME_TOKEN_DIR, TokenSet, token_set_from_dir, token_set_from_runtime
 from .presets import preset_names
-from .tailwind import render_tailwind_v3, render_tailwind_v4
+from .tailwind import render_old_tailwind_v4, render_tailwind_v3, render_tailwind_v4
 from .ts_module import render_ts
 
 # Generator named in the marker line of a Consumer repo export (AD-15 marker wording).
@@ -32,6 +32,10 @@ _RENDERERS: dict[str, Callable[[TokenSet, str], str]] = {
     "tailwind-v4": render_tailwind_v4,
     "ts": render_ts,
 }
+# Formats an earlier release wrote differently: such a file is still the Framework's, and `rollback` gives it back as it
+# was. Its variant is named after the preset plus `OLD_FORM`.
+_OLD_RENDERERS: dict[str, Callable[[TokenSet, str], str]] = {"tailwind-v4": render_old_tailwind_v4}
+OLD_FORM = " (as written before 4.0.0-alpha.8)"
 
 
 def export_file_rel(fmt: str, out_dir: str) -> str:
@@ -50,15 +54,22 @@ def export_files(tokens: TokenSet, fmt: str, out_dir: str, *, generator: str = E
     return {rel: _RENDERERS[fmt](tokens, marker)}
 
 
+def _known_forms(tokens: TokenSet, fmt: str) -> dict[str, str]:
+    """Name suffix -> export text: as this CLI writes it, then as an earlier release did."""
+    marker = comment_marker_line(EXPORT_GENERATOR, PurePosixPath(TOKEN_EXPORT_FILE_NAMES[fmt]).suffix)
+    old = {OLD_FORM: _OLD_RENDERERS[fmt](tokens, marker)} if fmt in _OLD_RENDERERS else {}
+    return {"": _RENDERERS[fmt](tokens, marker), **old}
+
+
 def runtime_export_variants(runtime_dir: Path) -> dict[str, dict[str, str]]:
-    """format -> visual preset -> export text of the Runtime tree `runtime_dir` (the text is the same in any output
-    directory)."""
+    """format -> visual preset (and its `OLD_FORM`) -> export text of the Runtime tree `runtime_dir` (the text is the
+    same in any output directory)."""
     td = Path(runtime_dir) / RUNTIME_TOKEN_DIR
     out: dict[str, dict[str, str]] = {fmt: {} for fmt in TOKEN_EXPORT_FORMATS}
     for preset in preset_names(td):
         token_set = token_set_from_dir(td, preset=preset)
         for fmt in TOKEN_EXPORT_FORMATS:
-            ((_, out[fmt][preset]),) = export_files(token_set, fmt, ".").items()
+            out[fmt].update({preset + form: text for form, text in _known_forms(token_set, fmt).items()})
     return out
 
 
@@ -91,16 +102,15 @@ def is_framework_token_file(rel: str, data: bytes, runtime: OpenedRuntime, token
         return inner.startswith(f"{RUNTIME_TOKEN_DIR}/") and runtime.has(inner) and runtime.read_bytes(inner) == data
     for fmt, path in lock_tokens_exports(runtime.lock).items():
         if path == rel:
-            out_dir = str(PurePosixPath(rel).parent)
-            if tokens is not None:
-                built = export_files(tokens, fmt, out_dir)
-                if built.get(rel, "").encode("utf-8") == data:
-                    return True
+            if export_file_rel(fmt, str(PurePosixPath(rel).parent)) != rel:
+                return False
+            if tokens is not None and any(t.encode("utf-8") == data for t in _known_forms(tokens, fmt).values()):
+                return True
             with runtime.materialized() as root:
                 td = root / RUNTIME_TOKEN_DIR
                 for preset in preset_names(td):
-                    built = export_files(token_set_from_dir(td, preset=preset), fmt, out_dir)
-                    if built.get(rel, "").encode("utf-8") == data:
+                    forms = _known_forms(token_set_from_dir(td, preset=preset), fmt)
+                    if any(text.encode("utf-8") == data for text in forms.values()):
                         return True
             return False
     return False

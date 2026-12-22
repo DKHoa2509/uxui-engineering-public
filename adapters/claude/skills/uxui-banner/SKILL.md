@@ -3,7 +3,7 @@ name: uxui-banner
 description: "Design or implement marketing heroes, promotional/category banners and responsive art direction with HTML text overlays, focal points, contrast and LCP/CLS budgets. Use when the task is a hero or banner. Do not use for app UI, data screens or backend work."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.7"
+  version: "4.0.0-alpha.8"
   release: "beta"
   mode: "write"
   defaultTaskHint: "banner"

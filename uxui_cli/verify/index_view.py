@@ -10,7 +10,7 @@ found once per run, here, and every other index read of the run (`scope`, `proje
 """
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
@@ -18,10 +18,13 @@ from ..kernel import (InvalidError, UnavailableError, git_hook_index_file, git_i
                       source_inside)
 from .cache import CacheDir, CacheTally, cached_blob, keep_blob, open_cache
 from .scope import nfc, register_path
+from .source_text import source_text
 
 # Index modes read as file content (regular, executable), as `scope` reads Scope files.
 _REGULAR_MODES = frozenset({"100644", "100755"})
 NO_GIT = "NO_GIT"
+# Blobs asked of one `git cat-file --batch`: its whole output is held in memory and must fit the git timeout.
+BLOBS_PER_CALL = 500
 MISSING_PATH = "MISSING_PATH"
 # Text of `kernel.source_inside` for a path that does not exist (alpha.1 wording), so messages do not depend on scope.
 MISSING_PATH_MESSAGE = "Missing path: {path}"
@@ -59,6 +62,28 @@ class IndexView:
         self._read[oid] = data
         return data
 
+    def prefetch(self, rels: Iterable[str]) -> None:
+        """Read the listed files `rels` ahead, those the verify cache does not hold in few `git` calls: one process a
+        file is most of a run on a large project. A batch git cannot read is left to `read_blob`, which reports it."""
+        if not self._cache:
+            self._cache.append(open_cache())
+        cache, missing = self._cache[0], []
+        for oid in dict.fromkeys(self.entries[rel] for rel in rels if rel in self.entries):
+            if oid in self._read:
+                continue
+            data = cached_blob(cache, oid)
+            if data is None:
+                missing.append(oid)
+                continue
+            self.cache_tally.count(True if cache.on else None)
+            self._read[oid] = data
+        for start in range(0, len(missing), BLOBS_PER_CALL):
+            blobs = git_read_blobs(self.top, missing[start:start + BLOBS_PER_CALL], self.timeout)
+            for oid, data in (blobs or {}).items():
+                self.cache_tally.count(False if cache.on else None)
+                keep_blob(cache, oid, data)
+                self._read[oid] = data
+
     def rel(self, path: str | Path) -> str:
         """Project-relative POSIX NFC form of `path` (checked like every source path: no traversal, no symlink)."""
         return nfc(source_inside(self.root, path, exists=False).relative_to(self.root).as_posix())
@@ -92,7 +117,7 @@ class IndexView:
         data = self.read_blob(self.entries[rel])
         if data is None:
             raise UnavailableError("git could not read the index content", reason_code=NO_GIT)
-        return data.decode("utf-8", "replace")
+        return source_text(data, "replace")
 
 
 def index_view(project_root: Path, timeout: float) -> IndexView:

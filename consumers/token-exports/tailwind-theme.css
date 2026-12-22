@@ -68,10 +68,6 @@
   --color-text-muted: var(--ds-semantic-color-text-muted);
   --color-text-primary: var(--ds-semantic-color-text-primary);
   --color-text-secondary: var(--ds-semantic-color-text-secondary);
-  --duration-base: var(--ds-semantic-motion-base);
-  --duration-fast: var(--ds-semantic-motion-fast);
-  --duration-instant: var(--ds-semantic-motion-instant);
-  --duration-slow: var(--ds-semantic-motion-slow);
   --ease-ease-in-out: var(--ds-semantic-motion-ease-in-out);
   --ease-ease-out: var(--ds-semantic-motion-ease-out);
   --font-body: var(--ds-semantic-font-family-body);
@@ -135,6 +131,10 @@
   --text-helper: var(--ds-semantic-font-helper);
   --text-hero: var(--ds-semantic-font-hero);
   --text-lead: var(--ds-semantic-font-lead);
+  --transition-duration-base: var(--ds-semantic-motion-base);
+  --transition-duration-fast: var(--ds-semantic-motion-fast);
+  --transition-duration-instant: var(--ds-semantic-motion-instant);
+  --transition-duration-slow: var(--ds-semantic-motion-slow);
   --z-index-content: var(--ds-semantic-layer-content);
   --z-index-dropdown: var(--ds-semantic-layer-dropdown);
   --z-index-fab: var(--ds-semantic-layer-fab);

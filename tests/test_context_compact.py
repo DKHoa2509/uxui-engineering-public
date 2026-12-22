@@ -39,7 +39,8 @@ ALPHA1_FIELDS = ("projectRoot", "initialized", "pinStatus", "runtimeRoot", "runt
                  "config", "lock", "detectedStack", "applicableRulesSummary", "rules", "gaps")
 ALPHA1_SUMMARY_FIELDS = ("total", "matched", "mustIds", "shouldIds", "mayIds")
 ADDED_FIELDS = ("runtimeTrust", "appScopeProfiles", "ruleDetail", "rulesCommon", "fullRuleLookup",  # 4.4, 5.2, 9.4
-                "projectRules", "mandatoryFloorRuleCount")  # Story 5.5
+                "projectRules", "mandatoryFloorRuleCount",  # Story 5.5
+                "matchedKeywords")  # with a Task hint: the keywords it matched
 
 
 def _hints() -> list[str]:

@@ -23,7 +23,7 @@ def git_check_ignore(repo: Path, paths: list[str], timeout: float = GIT_CHECK_IG
     if not paths:
         return []
     try:
-        r = _call(repo, _CHECK_IGNORE_ARGS, timeout, stdin=b"\0".join(p.encode("utf-8") for p in paths))
+        r = _call(repo, _CHECK_IGNORE_ARGS, timeout, stdin=b"\0".join(p.encode("utf-8", errors="surrogateescape") for p in paths))
     except UnavailableError:  # git cannot start or times out: nothing to warn about
         return None
     return _z_list(r.stdout) if r.returncode in _CHECK_IGNORE_OK else None

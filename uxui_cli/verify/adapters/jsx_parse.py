@@ -98,6 +98,7 @@ class SourceText:
             starts.append(at + 1)
             at = self.bytes.find(b"\n", at + 1)
         self._line_starts = starts
+        self.callees: dict[int, Any] = {}  # node id -> its `jsx_callee.Callee`, for the one tree read from this text
 
     def text(self, node: Any) -> str:
         return self.bytes[node.start_byte:node.end_byte].decode("utf-8", "replace")

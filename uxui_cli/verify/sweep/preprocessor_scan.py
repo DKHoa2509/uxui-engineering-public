@@ -13,6 +13,7 @@ import re
 from dataclasses import dataclass, field
 
 from ...config import CSS_COLOR_FUNCTIONS
+from ..token_color import takes_colors_name
 
 BLOCK, END = "{", ";"  # how a statement ended: `{` opened its block, or anything else
 _INDENTED = frozenset({".sass", ".styl", ".stylus"})
@@ -35,6 +36,7 @@ class Piece:
     depth: int  # open parentheses around it
     key: tuple[int, int] | None  # span of the map key or argument name before its `:`
     dynamic: bool  # holds an interpolation
+    colors: bool = False  # inside a function that takes colours (`drop-shadow()`, a gradient): a colour name is one
 
 
 @dataclass(frozen=True)
@@ -51,6 +53,7 @@ class Statement:
 class _Paren:
     opaque: bool  # a colour function or `url(…)`: read as part of its piece
     url: bool = False
+    colors: bool = False  # in a function that takes colours
 
 
 @dataclass
@@ -89,7 +92,8 @@ class _Scanner:
     def _cut(self, end: int, resume: int) -> None:
         """End the piece at `end`; the next one begins at `resume`."""
         if self.dynamic or not (self.piece_at >= end or self.text[self.piece_at:end].isspace()):
-            self.pieces.append(Piece(self.piece_at, end, len(self.parens), self.key, self.dynamic))
+            self.pieces.append(Piece(self.piece_at, end, len(self.parens), self.key, self.dynamic,
+                                     bool(self.parens) and self.parens[-1].colors))
         self._piece(resume)
 
     def _finish(self, end: int, terminator: str) -> None:
@@ -195,7 +199,7 @@ class _Scanner:
             self.parens.append(_Paren(True, name == _URL))
         else:
             self._cut(start, end)
-            self.parens.append(_Paren(False))
+            self.parens.append(_Paren(False, colors=takes_colors_name(name) or (paren is not None and paren.colors)))
 
     def _close(self, start: int, end: int) -> None:
         if not self.parens:

@@ -14,6 +14,7 @@ commit marker, AD-7) and the preimages on disk:
   when they still hold the recorded hash, else kept. A set without a Lock preimage, or with another one, belongs to
   a Transaction whose Lock is on disk (committed): nothing is restored. Two such rollback sets are ambiguous:
   `INCOMPLETE_TRANSACTION`, nothing written.
+- No Lock on disk: nothing is restored or removed (`repair_unlocked`).
 - Then the damaged Journal is removed and the Transaction directory is swept.
 Every path restored or removed lies in the fixed Framework zone (`zone.framework_zone`).
 """
@@ -32,6 +33,7 @@ from ..recovery_policy import OwnershipProof, export_only, recorded_blocks, reco
 from ..zone import framework_zone
 from .repair_created import pinned_runtime, projection_created
 from .repair_snapshot import PreimageSet, RepairSnapshot
+from .repair_unlocked import SavedPreimage, lost_preimages, moved_away_runtimes, unlocked_report
 
 MODE_RECOVER, MODE_REBUILD = "recover", "rebuild"
 
@@ -47,11 +49,15 @@ class RepairPlan:
     keep_preimages: Mapping[str, bytes] = field(default_factory=dict)
     tx_id: str = ""
     runtime_consistent: bool = True
+    # Without a Lock (`repair_unlocked`): preimages saved for the user, and Runtime directories searched for user files.
+    saved: tuple[SavedPreimage, ...] = ()
+    moved_away: tuple[str, ...] = ()
 
     def fingerprint(self) -> tuple[Any, ...]:
         """What the apply would do; a different value under the lock is `STALE_PLAN`."""
         return (self.mode, self.runtime_source, tuple(sorted((r, sha256_bytes(b)) for r, b in self.restore.items())),
-                self.delete, tuple(sorted((r, sha256_bytes(b)) for r, b in self.keep_preimages.items())), self.envelope.get("repair"))
+                self.delete, tuple(sorted((r, sha256_bytes(b)) for r, b in self.keep_preimages.items())),
+                tuple((s.tx_id, s.rel, sha256_bytes(s.data)) for s in self.saved), self.moved_away, self.envelope.get("repair"))
 
 
 def _rollback_sets(snap: RepairSnapshot) -> list[PreimageSet]:
@@ -92,6 +98,20 @@ def _created_files(snap: RepairSnapshot, pre: PreimageSet) -> tuple[list[str], l
     return remove, keep
 
 
+def _proof(snap: RepairSnapshot) -> OwnershipProof:
+    trusted_skills = {rel: t for rel, t in snap.runtime_skills.items() if rel in snap.trusted_runtimes}
+    return OwnershipProof(recorded_manifest(snap.manifest), tuple(trusted_skills.values()),
+                          recorded_blocks(snap.manifest), snap.rendered_blocks, snap.export_hashes)
+
+
+def _plan_without_lock(snap: RepairSnapshot, base: Mapping[str, Any]) -> RepairPlan:
+    saved = lost_preimages(snap, _proof(snap))
+    repair = unlocked_report(saved, MODE_REBUILD, sorted({rel for s in snap.preimage_sets for rel in s.ignored}))
+    ops = {"create": [], "replace": [], "delete": [ACTIVE_TX_REL]}
+    return RepairPlan(MODE_REBUILD, {**base, "repair": repair, "planOperations": ops}, saved=saved,
+                      moved_away=moved_away_runtimes(snap))
+
+
 def plan_repair(snap: RepairSnapshot, *, apply: bool) -> RepairPlan:
     journal = {"present": snap.journal_present, "path": ACTIVE_TX_REL,
                "usable": snap.journal_present and snap.journal_problem is None, "problem": snap.journal_problem}
@@ -102,6 +122,8 @@ def plan_repair(snap: RepairSnapshot, *, apply: bool) -> RepairPlan:
         return RepairPlan(MODE_RECOVER, {**base, "repair": repair, "planOperations": ops},
                           runtime_consistent=snap.runtime_matches_pin)
 
+    if snap.lock is None:
+        return _plan_without_lock(snap, base)
     source = None
     if not snap.runtime_matches_pin:
         source = next((rel for rel, ok in sorted(snap.runtime_candidates.items()) if ok), None)
@@ -114,9 +136,7 @@ def plan_repair(snap: RepairSnapshot, *, apply: bool) -> RepairPlan:
     unrestored: dict[str, bytes] = {}
     remove: list[str] = []
     keep: list[str] = []
-    trusted_skills = {rel: t for rel, t in snap.runtime_skills.items() if rel in snap.trusted_runtimes}
-    proof = OwnershipProof(recorded_manifest(snap.manifest), tuple(trusted_skills.values()),
-                           recorded_blocks(snap.manifest), snap.rendered_blocks, snap.export_hashes)
+    proof = _proof(snap)
     for pre in sets:
         remove, keep = _created_files(snap, pre)
         for rel, state in sorted(pre.preimages.items()):

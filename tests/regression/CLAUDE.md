@@ -16,7 +16,7 @@ Tests using it: `tests/test_regression_catalog.py` (catalog, reconcile rules, la
 - The case catalog is `tools/regression-cases.json` (schema `tools/regression-cases.schema.json`),
   reconciled by `tools/regression_catalog.py`. It is the only source of the expected cases. Each
   suite declares `expectedCount`; a case list of another length fails the suite. The only pinned
-  numbers are the Story 1.4 baseline (112 browser, 52 negative; Story 6.6: 54 negative) in `tests/test_regression_catalog.py`.
+  numbers are the Story 1.4 baseline (112 browser, 52 negative; now 167 and 54) in `tests/test_regression_catalog.py`.
 - AD-25: CI job `browser-and-negative` is a PR gate. A story that changes a behavior a case asserts
   fixes that case and the catalog in the same change.
 - Every `needsBrowser: true` case runs only when Chromium launches; without it the case is

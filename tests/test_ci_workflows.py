@@ -24,6 +24,7 @@ TEMPLATE = ROOT / "templates/ci/uxui-verify.yml"
 MIN_TAGS = {"actions/checkout": "v7.0.1", "actions/setup-python": "v7.1.0"}
 # PYSEC-2026-1845 is fixed in pytest 9.0.3 (audit TP-12, PRD FR-18 note).
 PYTEST_MIN = (9, 0, 3)
+LOCK_REF_RE = re.compile(r"-r (tools/locks/[\w.-]+\.txt)")
 PYTEST_PIN_RE = re.compile(r"\bpytest==(\d+\.\d+\.\d+)\b")
 SHA_A, SHA_B = "a" * 40, "b" * 40
 
@@ -131,9 +132,12 @@ def test_pull_requests_run_every_os() -> None:
 
 
 def _pytest_pins() -> dict[str, list[str]]:
+    """pytest versions each workflow installs, written in the workflow or in a lock file it installs from."""
     pins = {}
     for path in workflow_files():
-        found = PYTEST_PIN_RE.findall(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        locks = "".join((ROOT / rel).read_text(encoding="utf-8") for rel in sorted(set(LOCK_REF_RE.findall(text))))
+        found = PYTEST_PIN_RE.findall(text + locks)
         if found:
             pins[_label(path)] = found
     return pins

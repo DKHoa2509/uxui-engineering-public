@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from common import *
 from browser_glass import PRESET_CSS, glass_checks
 from browser_mix import mix_checks
+from browser_reference import reference_checks
 from regression_catalog import reconcile
 from uxui_cli.kernel import exit_code
 from uxui_cli.tokens import resolved_bundle
@@ -70,11 +71,11 @@ def chromium():
         try:yield b,None
         finally:b.close()
 def scope_probe(page,bundle):
-    page.evaluate('''() => {const host=document.createElement('section');host.id='scope-probe';document.body.append(host);const make=(id,b,t,d,parent)=>{const s=document.createElement('section');s.id=id;Object.assign(s.dataset,{brand:b,theme:t,density:d});const el=document.createElement('button');el.className='primary';el.textContent='Scope';s.append(el);parent.append(s);return s;};const dark=make('probe-dark','emerald','dark','compact',host);make('probe-reset','default','light','touch',dark);make('probe-sibling','default','light','comfortable',host);make('probe-portal','emerald','dark','compact',document.body);}''')
+    page.evaluate('''() => {const host=document.createElement('section');host.id='scope-probe';document.body.append(host);const make=(id,b,t,d,parent)=>{const s=document.createElement('section');s.id=id;Object.assign(s.dataset,{brand:b,theme:t,density:d});const el=document.createElement('button');el.className='primary';el.textContent='Scope';const card=document.createElement('div');card.className='panel';card.append(document.createElement('p'));s.append(el,card);parent.append(s);return s;};const dark=make('probe-dark','emerald','dark','compact',host);make('probe-reset','default','light','touch',dark);make('probe-sibling','default','light','comfortable',host);make('probe-portal','emerald','dark','compact',document.body);}''')
     result=[]
     try:
         for id,key in [('probe-dark','emerald/dark/compact'),('probe-reset','default/light/touch'),('probe-sibling','default/light/comfortable'),('probe-portal','emerald/dark/compact')]:
-            mode=bundle['modes'][key];el='#'+id+' > button';expected=rgb(mode['component.button.primary.bg']);actual=computed(page,el,'background-color');height=page.locator(el).evaluate('e=>e.getBoundingClientRect().height');minimum=mode['component.button.height']['$value']['value'];cs=computed(page,'#'+id,'color-scheme');result.append({'id':id,'expected':expected,'observed':actual,'height':height,'minimum':minimum,'colorScheme':cs,'pass':actual==expected and height>=minimum and cs==key.split('/')[1]})
+            mode=bundle['modes'][key];el='#'+id+' > button';expected=rgb(mode['component.button.primary.bg']);actual=computed(page,el,'background-color');height=page.locator(el).evaluate('e=>e.getBoundingClientRect().height');minimum=mode['component.button.height']['$value']['value'];cs=computed(page,'#'+id,'color-scheme');text=[computed(page,'#'+id+' > .panel > p','color'),computed(page,'#'+id,'background-color')];wanted=[rgb(mode[k]) for k in ('semantic.color.text.primary','semantic.color.bg.page')];result.append({'id':id,'expected':expected,'observed':actual,'height':height,'minimum':minimum,'colorScheme':cs,'inheritedText':text,'expectedText':wanted,'pass':actual==expected and text==wanted and height>=minimum and cs==key.split('/')[1]})
     finally:page.evaluate("document.querySelector('#scope-probe').remove();document.querySelector('#probe-portal').remove()")
     return result
 
@@ -90,7 +91,7 @@ def run_browser(fixtures,out):
         if b is not None:
             env['browser']=b.version
             # A crash mid-run is recorded; reconcile() turns every case it left unexecuted into FAIL.
-            try:checks(b,fixtures,bundle,shots,check);glass_checks(b,fixtures['enterprise']/'vendor/rulebook/tokens',shots,check,open_fixture);mix_checks(b,check)
+            try:checks(b,fixtures,bundle,shots,check);glass_checks(b,fixtures['enterprise']/'vendor/rulebook/tokens',shots,check,open_fixture);mix_checks(b,check);reference_checks(b,fixtures,check,open_fixture)
             except Exception as e:error=type(e).__name__+': '+str(e);print('ERROR',error,flush=True)
     r=reconcile('browser',rows,why)
     result={'status':r['status'],'version':VERSION,'environment':env,'checks':r['cases'],'declared':r['declared'],'ran':r['ran'],'summary':r['summary'],'error':error,'limitations':['Headless Chromium only; parsed HTML with base64 resource attributes, exact CSS/JS/image bytes (not navigation/HTTP delivery). Root font-size resize approximation, not browser zoom/AT. No backend/field performance. Visual review separate.']};put(out/'browser-results.json',result);print('Browser:',result['summary'],f"ran {r['ran']}/{r['declared']} declared",flush=True);return result

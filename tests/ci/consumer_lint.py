@@ -11,6 +11,8 @@
 - TP-13: every `pip install` installs only a file under `$RUNNER_TEMP` (the downloaded, checked wheel), never the
   checked-out work tree (`.`, `-e`, a path of the pull request's head): the trust root (verifier code and its
   Trust catalog, Story 3.3) comes from the pinned wheel, never from the repository being verified;
+- TP-12: `pip install` resolves nothing by itself: either a requirements file under `$RUNNER_TEMP` with
+  `--require-hashes --only-binary :all:`, or the wheel with `--no-deps --no-index`;
 - every `uses:` line is pinned to a 40-char SHA with a tag comment, every checkout has
   `persist-credentials: false` and every job has `timeout-minutes` (Story 1.9a checks).
 """
@@ -27,7 +29,6 @@ RUNTIME_DIR = "vendor/rulebook"
 HASH_PIN_VAR = "UXUI_WHEEL_SHA256"
 VERIFY_RE = re.compile(r"(?<![\w/.-])uxui\s+verify\b[^\n]*--json")
 PIP_INSTALL_RE = re.compile(r"pip\s+install\b")
-REQUIREMENTS_RE = re.compile(r"pip\s+install\b[^\n]*(?:\s-r\b|\s--requirement\b)")
 # Review H-7: a command at command position (line start, after `;`, `&`, `|`, `(` or `$(`). `python` with its leading
 # options; a bare `pip`/`uxui` console script.
 _CMD_START = r"(?:^|[;&|(]|\$\()\s*"
@@ -41,6 +42,8 @@ NEUTRAL_DIR_MARK = "runner.temp"
 SHA256_RE = re.compile(r"hashlib\.sha256|sha256sum|shasum\s+-a\s*256")
 # TP-13: what `pip install` may install: the wheel the job downloaded into the runner's temp directory.
 PIP_INSTALL_ARGS_RE = re.compile(r"pip\s+install\b([^\n]*)")
+# TP-12: the only two forms, as the options before the one file argument.
+LOCKED_INSTALL_OPTIONS = (["--require-hashes", "--only-binary", ":all:", "-r"], ["--no-deps", "--no-index"])
 WHEEL_DIR_PREFIXES = ('"$RUNNER_TEMP/', "$RUNNER_TEMP/", '"${RUNNER_TEMP}/', "${RUNNER_TEMP}/")
 
 
@@ -66,6 +69,13 @@ def checkout_code_errors(job: dict[str, Any], step: dict[str, Any], where: str) 
     return errors
 
 
+def _split_install_args(args: str) -> tuple[list[str], list[str]]:
+    """(options, files) of one `pip install` line; `:all:` is the value of `--only-binary`."""
+    words = args.split()
+    options = [w for w in words if w.startswith("-") or w == ":all:"]
+    return options, [w for w in words if w not in options]
+
+
 def _first(steps: list[dict[str, Any]], match: Any) -> int | None:
     return next((i for i, s in enumerate(steps) if match(s)), None)
 
@@ -79,12 +89,14 @@ def consumer_template_errors(text: str, label: str = "templates/ci/uxui-verify.y
             body = _step_text(step)
             if RUNTIME_DIR in body:
                 errors.append(f"{label}: job {name} step {index} runs, installs or imports a path under {RUNTIME_DIR}/")
-            if REQUIREMENTS_RE.search(body):
-                errors.append(f"{label}: job {name} step {index} runs pip install -r")
             for args in PIP_INSTALL_ARGS_RE.findall(str(step.get("run") or "")):
-                if not args.split() or any(not a.startswith(WHEEL_DIR_PREFIXES) for a in args.split()):
+                options, files = _split_install_args(args)
+                if not files or any(not a.startswith(WHEEL_DIR_PREFIXES) for a in files):
                     errors.append(f"{label}: job {name} step {index} pip installs something other than the checked "
                                   "wheel under $RUNNER_TEMP (TP-13: never the repository being verified)")
+                if options not in LOCKED_INSTALL_OPTIONS or len(files) != 1:
+                    errors.append(f"{label}: job {name} step {index} pip install is not hash-locked (TP-12: "
+                                  "--require-hashes --only-binary :all: -r <file>, or --no-deps --no-index <wheel>)")
             errors += checkout_code_errors(job, step, f"{label}: job {name} step {index}")
         check = _first(steps, lambda s: HASH_PIN_VAR in str(s.get("run", "")) and SHA256_RE.search(str(s.get("run", ""))))
         install = _first(steps, lambda s: PIP_INSTALL_RE.search(str(s.get("run", ""))))

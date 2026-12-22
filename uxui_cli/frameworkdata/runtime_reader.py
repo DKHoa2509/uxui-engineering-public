@@ -39,7 +39,7 @@ from .artifact_manifest import DESCRIPTOR_NAME, artifact_manifest_from_legacy, c
 from .bundled import INSTALLER_BYTECODE_DIRS, missing_payload, bundled_artifact_manifest, bundled_runtime, bundled_runtime_digest
 from .journal_location import OPEN_JOURNAL_REL, has_open_journal
 from .lock import LOCK_REL
-from .lock_format import is_legacy_lock, lock_pin
+from .lock_format import is_legacy_lock, lock_pin, require_lock_object
 from .project_runtime import VENDOR_RUNTIME_REL
 from .trust import LOCK_TRUST_FIELD, LOCK_TRUST_OVERRIDDEN, TRUST_CLI_BUNDLED, UNTRUSTED_RUNTIME, TrustCatalog, runtime_trust
 
@@ -135,7 +135,7 @@ def open_runtime(project: Path, catalog: TrustCatalog) -> OpenedRuntime:
         before = _lock_bytes(lock_path)
         if before is None:
             return open_bundled_runtime()
-        opened = _open_locked(root, parse_json(before.decode("utf-8")), catalog)
+        opened = _open_locked(root, _parse_lock(before), catalog)
         if _lock_bytes(lock_path) == before:
             return opened
     raise UnavailableError(f"{LOCK_REL} changed while the Runtime was read", reason_code=RUNTIME_CHANGED_DURING_READ)
@@ -148,13 +148,22 @@ def _lock_bytes(path: Path) -> bytes | None:
         return None
 
 
+def _parse_lock(data: bytes) -> dict[str, Any]:
+    """The Lock from the bytes read; every error names the Lock file."""
+    try:
+        doc = parse_json(data.decode("utf-8"))
+    except UnicodeDecodeError as e:
+        raise InvalidError(f"{LOCK_REL}: not UTF-8 text", reason_code="INVALID_JSON", paths=[LOCK_REL]) from e
+    except InvalidError as e:
+        raise InvalidError(f"{LOCK_REL}: {e}", reason_code=e.reason_code, paths=[LOCK_REL]) from e
+    return require_lock_object(doc, LOCK_REL)
+
+
 def _pin_mismatch(message: str) -> ConflictError:
     return ConflictError(message, reason_code=PIN_MISMATCH)
 
 
-def _open_locked(root: Path, lock: Any, catalog: TrustCatalog) -> OpenedRuntime:
-    if not isinstance(lock, dict):
-        raise _pin_mismatch(f"{LOCK_REL} is not a JSON object")
+def _open_locked(root: Path, lock: dict[str, Any], catalog: TrustCatalog) -> OpenedRuntime:
     vendor = project_file(root, VENDOR_RUNTIME_REL)
     if not (vendor / DESCRIPTOR_NAME).is_file():
         raise _pin_mismatch("Installed vendor/rulebook or MANIFEST.json missing")

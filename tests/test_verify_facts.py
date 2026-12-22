@@ -46,7 +46,8 @@ DISK_NAMES = {"open", "read_text", "read_bytes", "Path", "pathlib", "os", "io", 
 
 def test_story_6_1_facts_schema_is_versioned_with_five_kinds() -> None:
     # Story 6.3: two diagnostic kinds of the JSX/TSX adapter; Story 6.4: `class_token.variants`, `unresolved-class`.
-    assert FACTS_SCHEMA_VERSION == 6  # un-nested declaration `context`, custom property names keep their case
+    # 7: more at-rules are read; classes outside a JSX attribute, variants configs, HTML class bindings.
+    assert FACTS_SCHEMA_VERSION == 7
     assert FACT_KINDS == ("declaration", "class_token", "element", "at_rule", "custom_property")
     assert FACTS_JSON_SCHEMA["properties"]["schemaVersion"] == {"const": FACTS_SCHEMA_VERSION}
     fact = FACTS_JSON_SCHEMA["$defs"]["fact"]

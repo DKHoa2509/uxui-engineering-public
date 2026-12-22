@@ -15,7 +15,8 @@ from dataclasses import dataclass
 import tinycss2
 
 from ...config import CSS_COLOR_PROPERTIES, CSS_PROPERTY_NAMES
-from ..adapters import COLUMN_BASE, CUSTOM_PROPERTY_PREFIX, LINE_BASE, PLACEHOLDER, Position, declared_name, value_tokens
+from ..adapters import (COLUMN_BASE, CUSTOM_PROPERTY_PREFIX, LINE_BASE, PLACEHOLDER, THEME_AT, Position, declared_name,
+                        theme_content, value_tokens)
 from ..css_literals import LengthKey
 from ..snippet import snippet_text
 from ..source_limits import blocks_contents, stylesheet
@@ -73,10 +74,14 @@ def declaration_hits(nodes: Iterable[object], start: Position, structural: froze
             value = tinycss2.serialize(getattr(d, "value")).strip()
             if PLACEHOLDER in name or PLACEHOLDER in value:
                 continue  # dynamic: counted once for its template
-            for lit in value_literals(value_tokens(getattr(d, "value")), structural, named=named_ok(name)):
+            for lit in value_literals(value_tokens(getattr(d, "value")), structural, named=named_ok(name),
+                                      in_functions=True):
                 out.append(hit(lit, start, name, rule, f"{name}: {value}"))
         elif kind in ("qualified-rule", "at-rule") and getattr(d, "content", None) is not None:
-            errors += declaration_hits(tinycss2.parse_blocks_contents(getattr(d, "content"), skip_whitespace=True,
+            content = getattr(d, "content")
+            if getattr(d, "lower_at_keyword", "") == THEME_AT:  # `--color-*: initial` is a name here (the CSS adapter's)
+                content = theme_content(content)
+            errors += declaration_hits(tinycss2.parse_blocks_contents(content, skip_whitespace=True,
                                                                       skip_comments=True), start, structural, rule, out)
         elif kind == "error":
             errors += 1

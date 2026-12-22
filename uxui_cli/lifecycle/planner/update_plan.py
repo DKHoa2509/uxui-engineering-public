@@ -17,7 +17,7 @@ from ...hosts import managed_instruction_body
 from ...kernel import semver_channel, sha256_bytes
 from ..layout import VENDOR_REL
 from ..ownership import SOURCE_RUNTIME, build_managed_manifest, managed_entry, seeded_paths
-from .blocks import guard_instruction_files, plan_dropped_blocks, plan_instruction_blocks
+from .blocks import guard_instruction_files, plan_dropped_blocks, plan_instruction_blocks, stray_block_warnings
 from .collisions import guard_foreign_runtime_files, guard_unmanaged_writes
 from .drift import guard_modified_managed, other_source_entries, runtime_entries
 from .export_trust import unproven_exports
@@ -133,6 +133,9 @@ def plan_update(snap: Snapshot, runtime: StagedRuntime, opts: UpdateOptions, sch
         "instructionFiles": cover.report(),  # Story 8.7 (FR-32)
         "directoriesToRemove": sorted(remove_dirs),  # Story 8.4: removed after the commit when still empty
     }
+    warnings = stray_block_warnings(snap, block_entries, block_writes)
+    if warnings:
+        envelope["warnings"] = warnings
     return with_operations(snap, WritePlan(
         tx_kind="update", envelope=envelope, staged_vendor=runtime.vendor_dir, file_writes=file_writes,
         file_deletes=file_deletes, new_lock=new_lock, new_managed=new_managed,

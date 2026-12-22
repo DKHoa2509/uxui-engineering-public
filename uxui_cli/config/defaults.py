@@ -101,8 +101,16 @@ SHADCN_MANIFEST_FILE = "components.json"
 # Directories stack detection never enters (cut while walking, audit MV-11): dependency, build and cache output.
 STACK_SCAN_SKIPPED_DIRS: frozenset[str] = frozenset({
     ".git", ".uxui", "node_modules", "vendor", "dist", "build", "out", ".next", ".nuxt", ".svelte-kit", ".turbo",
-    "coverage", "storybook-static", "__pycache__", ".venv", ".pytest_cache",
+    "coverage", "storybook-static", "__pycache__", ".venv", "venv", "site-packages", ".tox", ".nox", ".pytest_cache",
+    "Pods",
 })
+# A directory holding this file is a Python virtual environment whatever its name (`env`, `py311`); PEP 405.
+VIRTUAL_ENV_MARKER_FILE = "pyvenv.cfg"
+# `target` is build output next to one of these manifests (Rust, Maven); elsewhere it may be source (a "target" page).
+BUILD_OUTPUT_DIR_MANIFESTS: dict[str, frozenset[str]] = {"target": frozenset({"Cargo.toml", "pom.xml"})}
+# First-level directories that hold served assets, documents or tests: proposed as source roots of a package without
+# `src/` only when no other directory holds File UI.
+SECONDARY_SOURCE_DIRS: frozenset[str] = frozenset({"public", "static", "assets", "docs", "test", "tests", "e2e"})
 # Time stack detection may take on the target monorepo (Story 5.2: about 18,000 source files, under 10 s); the
 # benchmark test reads it here.
 STACK_DETECTION_BUDGET_SECONDS = 10

@@ -7,6 +7,9 @@
 - Base: `--base <rev>` -> the fork point of `<rev>` and `HEAD`; without it, `changed` takes the fork point with the
   upstream of the current branch when there is one, else `HEAD`; `staged` takes `HEAD`. No commit yet: every
   file of the index (and, for `changed`, every untracked file) is new.
+  An upstream with no commit in common with `HEAD` (a shallow clone) is an error, never a silent `HEAD`.
+- Submodules: `scope_submodules`. What changed but cannot be read (a submodule not checked out or, for `staged`, one
+  whose recorded commit changed; a file a sparse checkout left out) is in `ScopeSelection.unread`, never dropped.
 - Paths come back relative to the project root (`--project` may be a subdirectory of the git root), POSIX, NFC;
   paths outside the project and deleted paths are left out. Only File UI suffixes (`file_kinds.UI_SUFFIXES`) and
   (Story 6.9b) swept files (`file_kinds.is_swept`) are kept.
@@ -19,9 +22,10 @@ from __future__ import annotations
 import os
 import unicodedata
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 
+from ..config import SPARSE_CHECKOUT, SUBMODULE
 from ..kernel import (
     InvalidError,
     UnavailableError,
@@ -37,6 +41,7 @@ from ..kernel import (
     git_work_tree_root,
 )
 from .file_kinds import UI_SUFFIXES, is_swept
+from .scope_submodules import submodule_changes
 
 CHANGED_SCOPE = "changed"
 STAGED_SCOPE = "staged"
@@ -73,6 +78,8 @@ class ScopeSelection:
     base_ref: str
     files: tuple[ScopeFile, ...]
     index_blobs: Mapping[str, bytes] | None = None
+    # `SCOPE_EXCLUDED` detail code -> changed files or submodules this run cannot read (module text)
+    unread: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
 
     @property
     def paths(self) -> tuple[str, ...]:
@@ -154,6 +161,10 @@ def _base(top: Path, head: str | None, scope: str, base: str | None, timeout: fl
     if scope == CHANGED_SCOPE and head is not None:
         upstream = git_upstream(top, timeout)
         fork = git_merge_base(top, upstream, head, timeout) if upstream else None
+        if upstream and fork is None:
+            raise InvalidError(f"Upstream {upstream!r} has no known common ancestor with HEAD; in a shallow clone run "
+                               "`git fetch --unshallow` (or fetch more history), or name a base with --base",
+                               reason_code=BASE_NOT_FOUND)
         if upstream and fork:
             return fork, upstream
     return head, HEAD_REF
@@ -177,6 +188,11 @@ def _changed_names(top: Path, scope: str, base: str | None, timeout: float, inde
     return names
 
 
+def _project_rel(name: str, prefix: str) -> str | None:
+    """`name` (git-root relative) relative to the project at `prefix`, None outside it."""
+    return name if prefix == "." else (name[len(prefix) + 1:] if name.startswith(prefix + "/") else None)
+
+
 def resolve_scope(project_root: Path, scope: str, *, base: str | None = None, timeout: float,
                   index_file: Path | None = None) -> ScopeSelection:
     """The Scope file of a `changed` or `staged` run of the project at `project_root` (see the module text)."""
@@ -190,17 +206,26 @@ def resolve_scope(project_root: Path, scope: str, *, base: str | None = None, ti
     head = git_commit(top, HEAD_REF, timeout)
     base_commit, base_ref = _base(top, head, scope, base, timeout)
     names: dict[str, str] = {}
-    for name in _changed_names(top, scope, base_commit, timeout, index_file):
-        rel = name if prefix == "." else (name[len(prefix) + 1:] if name.startswith(prefix + "/") else None)
+    sparse: set[str] = set()
+    inside = submodule_changes(top, base_commit, timeout, staged=scope == STAGED_SCOPE, index_file=index_file)
+    for name in _changed_names(top, scope, base_commit, timeout, index_file) + inside.names:
+        rel = _project_rel(name, prefix)
         if rel is None or not (PurePosixPath(rel).suffix.lower() in UI_SUFFIXES or is_swept(rel)):  # Story 6.9b
             continue
-        if scope == CHANGED_SCOPE and not (os.path.lexists(root / rel) and not (root / rel).is_dir()):
+        if scope == CHANGED_SCOPE and not os.path.lexists(root / rel):
+            if base_commit is not None:  # `git diff` leaves deleted files out: this one was never written to disk
+                sparse.add(report_name(rel))
+            continue
+        if scope == CHANGED_SCOPE and (root / rel).is_dir():
             continue
         register_path(names, rel)
     selection = tuple(ScopeFile(p, names[p]) for p in sorted(names))
+    subs = {report_name(rel) for rel in (_project_rel(name, prefix) for name in inside.unread) if rel is not None}
+    unread = {code: tuple(sorted(found)) for code, found in ((SUBMODULE, subs), (SPARSE_CHECKOUT, sparse)) if found}
     if scope == CHANGED_SCOPE:
-        return ScopeSelection(scope, base_commit, base_ref, selection)
-    return _with_index_content(top, prefix, scope, base_commit, base_ref, selection, timeout, index_file)
+        return ScopeSelection(scope, base_commit, base_ref, selection, unread=unread)
+    staged = _with_index_content(top, prefix, scope, base_commit, base_ref, selection, timeout, index_file)
+    return replace(staged, unread=unread)
 
 
 def _with_index_content(top: Path, prefix: str, scope: str, base: str | None, base_ref: str,

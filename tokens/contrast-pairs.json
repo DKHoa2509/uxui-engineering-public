@@ -544,5 +544,77 @@
     "foreground": "semantic.color.action.danger.border",
     "minimum": 3,
     "purpose": "Destructive control boundary; explicit border, not fill"
+  },
+  {
+    "background": "semantic.color.bg.page",
+    "foreground": "semantic.color.status.success.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on page or row state"
+  },
+  {
+    "background": "semantic.color.bg.hover",
+    "foreground": "semantic.color.status.success.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on page or row state"
+  },
+  {
+    "background": "semantic.color.bg.active",
+    "foreground": "semantic.color.status.success.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on page or row state"
+  },
+  {
+    "background": "semantic.color.bg.page",
+    "foreground": "semantic.color.status.warning.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on page or row state"
+  },
+  {
+    "background": "semantic.color.bg.hover",
+    "foreground": "semantic.color.status.warning.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on page or row state"
+  },
+  {
+    "background": "semantic.color.bg.active",
+    "foreground": "semantic.color.status.warning.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on page or row state"
+  },
+  {
+    "background": "semantic.color.bg.page",
+    "foreground": "semantic.color.status.danger.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on page or row state"
+  },
+  {
+    "background": "semantic.color.bg.hover",
+    "foreground": "semantic.color.status.danger.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on page or row state"
+  },
+  {
+    "background": "semantic.color.bg.active",
+    "foreground": "semantic.color.status.danger.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on page or row state"
+  },
+  {
+    "background": "semantic.color.bg.page",
+    "foreground": "semantic.color.status.info.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on page or row state"
+  },
+  {
+    "background": "semantic.color.bg.hover",
+    "foreground": "semantic.color.status.info.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on page or row state"
+  },
+  {
+    "background": "semantic.color.bg.active",
+    "foreground": "semantic.color.status.info.fg",
+    "minimum": 4.5,
+    "purpose": "Status text on page or row state"
   }
 ]

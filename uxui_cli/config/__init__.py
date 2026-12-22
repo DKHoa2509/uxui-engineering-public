@@ -31,7 +31,7 @@ from .paths_settings import config_path, config_paths
 from .schema import config_errors, json_pointer
 from .scopes import AppScope, app_scopes, assign_app_scope, declared_scopes, normalize_root
 from .ui_selection import (OUT_OF_SCOPE_APP, EXCLUDE_GLOB, GENERATED_ROOT, OUTSIDE_SOURCE_ROOTS, Placement, Placer,
-                           RUNTIME_DIR_WITHOUT_LOCK, SUBMODULE, ScopeUiFiles, UiSelection, generated_roots,
+                           RUNTIME_DIR_WITHOUT_LOCK, SPARSE_CHECKOUT, SUBMODULE, UNRESOLVED_IMPORT, ScopeUiFiles, UiSelection, generated_roots,
                            is_ui_file, placement, select_ui_files)
 from .ui_selection import svg_asset_count  # Story 6.2 follow-up: Envelope `svgAssetCount`
 # Story 6.2 (FR-21, FR-22): Source adapter names, the import graph walk that makes imported test/story files File UI.
@@ -41,7 +41,8 @@ from .verify_settings import verify_workers
 # Story 5.2 (FR-24; AD-9): workspace listing and Profile detection, shared by `context` and `verify` (pure).
 from .defaults import (FRAMEWORK_PROFILES, PACKAGE_MANIFEST_FILE, PNPM_WORKSPACE_FILE, PROFILE_SIGNALS,
                        SHADCN_MANIFEST_FILE, SIGNAL_DEPENDENCY, SIGNAL_DIRECTORY, SIGNAL_ROOT_DEPENDENCY, SIGNAL_ROUTE,
-                       STACK_DETECTION_BUDGET_SECONDS, STACK_SCAN_SKIPPED_DIRS, ProfileSignal)
+                       STACK_DETECTION_BUDGET_SECONDS, STACK_SCAN_SKIPPED_DIRS, VIRTUAL_ENV_MARKER_FILE,
+                       BUILD_OUTPUT_DIR_MANIFESTS, SECONDARY_SOURCE_DIRS, ProfileSignal)
 from .globs import compile_glob, path_matches
 from .profile_detection import (DETECTION_NONE, DETECTION_SIGNALS, MatchedSignal, ProfileDetection, dependency_names,
                                 detect_profiles, profiles_by_app_scope, scope_manifest_dirs)
@@ -112,6 +113,9 @@ __all__ = [
     "SIGNAL_ROUTE",
     "STACK_DETECTION_BUDGET_SECONDS",
     "STACK_SCAN_SKIPPED_DIRS",
+    "VIRTUAL_ENV_MARKER_FILE",
+    "BUILD_OUTPUT_DIR_MANIFESTS",
+    "SECONDARY_SOURCE_DIRS",
     "Workspace",
     "compile_glob",
     "dependency_names",
@@ -159,7 +163,9 @@ __all__ = [
     "CSS_HTML_SOURCE_ADAPTER",
     "ImportGraph",
     "JSX_SOURCE_ADAPTER",
+    "SPARSE_CHECKOUT",
     "SUBMODULE",
+    "UNRESOLVED_IMPORT",
     "imported_framework_files",
     "in_framework_globs",
     "verify_workers",

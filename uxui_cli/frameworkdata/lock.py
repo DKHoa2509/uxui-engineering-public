@@ -22,7 +22,7 @@ from uxui_cli.kernel import (
 )
 
 from .install_source import framework_source_root
-from .lock_format import LOCK_SCHEMA_VERSION, lock_schema_version, validate_lock
+from .lock_format import LOCK_SCHEMA_VERSION, lock_schema_version, require_lock_object, validate_lock
 from .trust import LOCK_TRUST_FIELD
 
 # Project-relative location of the Lock.
@@ -46,9 +46,10 @@ def lock_file(project_root: Path) -> Path:
     return safe_inside(project_root, LOCK_REL)
 
 
-def read_lock(path: Path) -> dict[str, Any]:
-    """Parse the Lock at `path` (also a Backup slot copy); fail-closed JSON parse."""
-    return load_json(path)
+def read_lock(path: Path, *, rel: str | None = None) -> dict[str, Any]:
+    """Parse the Lock at `path` (also a Backup slot copy); fail-closed JSON parse. Not a JSON object: `PIN_MISMATCH`,
+    as `open_runtime` answers it. Errors name `rel` when given (the project's own Lock: `LOCK_REL`)."""
+    return require_lock_object(load_json(path, rel=rel), rel if rel is not None else str(path))
 
 
 def write_lock(path: Path, lock: dict[str, Any]) -> None:

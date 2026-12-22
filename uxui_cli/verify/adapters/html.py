@@ -6,25 +6,32 @@ start tag as written (whitespace runs as one space), its position the tag's line
 `class` attribute is one `class_token` fact with the same `elementId` as its element; `raw` and the position are the
 class as written in the source. Story 6.7: each class is resolved like a JSX `className` class (`tailwind.resolve_class`;
 an unresolved one is an `unresolved-class` diagnostic), then again under the App scope's Tailwind themes by the scan.
+The classes of a Vue or Alpine binding (`:class`) are read by `html_binding.py`.
 
 `ConsumerHtml` extends the `kernel` HTML ID helper of Story 1.2b, so `ids` stays the one ID reading of HTML.
 """
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 
 from ...kernel import HtmlIdCollector
 from ..facts import (CLASS_TOKEN, ELEMENT, FIRST_ELEMENT_ID, UNRESOLVED_CLASS, ClassTokenFact, Diagnostic, ElementFact,
                      Fact, SourceFacts)
 from ..snippet import snippet_text
+from .html_binding import CLASS_BINDINGS, binding_classes
+from .jsx_parse import Position
 from .tailwind import UNRESOLVED_MESSAGE, resolve_class
 
 # `html.parser` offsets are 0-based; fact columns are 1-based like tinycss2's.
 COLUMN_BASE = 1
 # Fact kinds this adapter emits.
 HTML_FACT_KINDS = frozenset({ELEMENT, CLASS_TOKEN})
-# The first `class` attribute of a start tag as written: double-quoted, single-quoted or unquoted value.
-_CLASS_ATTR = re.compile(r"""\sclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))""", re.IGNORECASE)
+_CLASS = "class"
+_TAG_NAME = re.compile(r"<[^\s/>]*+")
+# One attribute of a start tag as written: its name, then a double-quoted, single-quoted or unquoted value. Read in
+# order from the tag name, so text that looks like an attribute inside a value is never one.
+_ATTRIBUTE = re.compile(r"""[\s/]*+([^\s/>][^\s/=>]*+)(?:\s*+=\s*+(?:"([^"]*+)"|'([^']*+)'|([^\s>]*+)))?""")
 _CLASS_WORD = re.compile(r"\S+")
 
 
@@ -35,6 +42,14 @@ def _position(tag_line: int, tag_column: int, tag_text: str, offset: int) -> tup
     if not newlines:
         return tag_line, tag_column + offset
     return tag_line + newlines, offset - before.rfind("\n")
+
+
+def _attribute_values(tag_text: str) -> Iterator[tuple[str, str, int]]:
+    """(lower-case name, value as written, its offset) of each attribute of a start tag that has a value."""
+    head = _TAG_NAME.match(tag_text)
+    for m in _ATTRIBUTE.finditer(tag_text, head.end() if head is not None else 0):
+        if m.lastindex is not None and m.lastindex > 1:
+            yield m.group(1).lower(), m.group(m.lastindex), m.start(m.lastindex)
 
 
 class ConsumerHtml(HtmlIdCollector):
@@ -55,19 +70,30 @@ class ConsumerHtml(HtmlIdCollector):
         self._next_element_id += 1
         self.facts.append(ElementFact(ELEMENT, self.file, line, column, snippet_text(tag_text), tag, tuple(attrs),
                                       element_id))
-        match = _CLASS_ATTR.search(tag_text)
-        if match is not None:
-            group = next(g for g in (1, 2, 3) if match.group(g) is not None)
-            for word in _CLASS_WORD.finditer(match.group(group)):
-                at_line, at_column = _position(line, column, tag_text, match.start(group) + word.start())
-                resolved = resolve_class(word.group())
-                self.facts.append(ClassTokenFact(CLASS_TOKEN, self.file, at_line, at_column, word.group(),
-                                                 word.group(), resolved.declarations, resolved.alpha, element_id,
-                                                 resolved.variants))
-                if resolved.unresolved:
-                    self.diagnostics.append(Diagnostic(UNRESOLVED_CLASS, self.file, at_line, at_column, word.group(),
-                                                       UNRESOLVED_MESSAGE))
+        found: set[str] = set()
+        for name, value, start in _attribute_values(tag_text):
+            if name in found:
+                continue  # HTML keeps the first attribute of a name
+            found.add(name)
+            if name == _CLASS:
+                self._classes(value, start, (line, column, tag_text), element_id)
+            elif name in CLASS_BINDINGS:
+                at = Position(*_position(line, column, tag_text, start))
+                facts, diagnostics = binding_classes(value, self.file, at, element_id)
+                self.facts.extend(facts)
+                self.diagnostics.extend(diagnostics)
         super().handle_starttag(tag, attrs)
+
+    def _classes(self, value: str, start: int, tag: tuple[int, int, str], element_id: int) -> None:
+        """The classes of a `class` value that begins at `start` of the tag (line, column, text)."""
+        for word in _CLASS_WORD.finditer(value):
+            line, column = _position(*tag, start + word.start())
+            resolved = resolve_class(word.group())
+            self.facts.append(ClassTokenFact(CLASS_TOKEN, self.file, line, column, word.group(), word.group(),
+                                             resolved.declarations, resolved.alpha, element_id, resolved.variants))
+            if resolved.unresolved:
+                self.diagnostics.append(Diagnostic(UNRESOLVED_CLASS, self.file, line, column, word.group(),
+                                                   UNRESOLVED_MESSAGE))
 
     handle_startendtag = handle_starttag
 

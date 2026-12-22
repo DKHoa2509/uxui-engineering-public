@@ -54,6 +54,7 @@ from .instruction_cover import (
     plan_instruction_cover,
 )
 from .managed_block import (
+    BODY_TITLE,
     NO_UI_SENTENCE,
     SECTION_CLI,
     SECTION_NO_UI,

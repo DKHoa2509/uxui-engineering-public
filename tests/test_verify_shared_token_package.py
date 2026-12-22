@@ -2,7 +2,7 @@
 
 App scope `web` (`apps/web/src`) uses the CSS custom properties of App scope `pkg-ui` (`packages/pkg-ui/src`),
 as a pnpm monorepo does at runtime. With only root `tokenSources`, Story 7.2 leaves the shared file out of `web`: none
-of `web`'s 182 contrast pairs (91 per theme) is evaluated and the run is `PARTIAL`. Naming the file in
+of `web`'s 206 contrast pairs (103 per theme) is evaluated and the run is `PARTIAL`. Naming the file in
 `scopes[web].tokenSources` evaluates them all; the run is still `NO_NEW_ISSUES` with `TOKEN_BRIDGE_ACTIVE`, never
 `PASS`. This module's name starts with `test_verify`, so `exec_guard` blocks every process but `git`.
 """
@@ -17,7 +17,7 @@ from tests.test_verify_jsx_run import _project, _verify, enterprise  # noqa: F40
 from tests.token_bridge_fixtures import FULL_ROLE_TOKENS, TAILWIND_CONFIG, bridge_doc, tsx_each, write_bridge
 
 SHARED_CSS = "packages/pkg-ui/src/styles/index.css"
-PAIRS_PER_SCOPE = 91 * len(THEMES)
+PAIRS_PER_SCOPE = 103 * len(THEMES)
 APP_SCOPES = [{"name": "web", "sourceRoots": ["apps/web/src"]},
               {"name": "pkg-ui", "sourceRoots": ["packages/pkg-ui/src"]}]
 

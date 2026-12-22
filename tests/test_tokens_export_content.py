@@ -83,6 +83,17 @@ def test_story_6_8_ac2_v4_block_uses_theme_and_covers_every_semantic_token(pinne
     assert len({name for name, _ in decls}) == len(decls), "theme variable names are unique"
 
 
+def test_v4_theme_variables_use_namespaces_tailwind_turns_into_utilities(pinned: TokenSet) -> None:
+    # Theme variables outside these namespaces are valid CSS, but Tailwind CSS v4 creates no utility from them.
+    namespaces = ("color", "spacing", "radius", "backdrop-blur", "border-width", "text", "font", "font-weight", "leading",
+                  "z-index", "transition-duration", "ease", "shadow")
+    _, text = _one(export_files(pinned, "tailwind-v4", OUT))
+    names = re.findall(r"^  --([a-z0-9-]+): ", text, re.M)
+    assert [n for n in names if not n.startswith(tuple(f"{ns}-" for ns in namespaces))] == []
+    assert "  --transition-duration-fast: var(--ds-semantic-motion-fast);" in text
+    assert not re.search(r"^  --duration-", text, re.M)
+
+
 def test_story_6_8_ac2_ts_module_exports_typed_constants_of_every_token(pinned: TokenSet) -> None:
     _, text = _one(export_files(pinned, "ts", OUT))
     for decl in ("export const TOKEN_CSS_VARS = {", "export type SemanticToken = keyof typeof TOKEN_CSS_VARS;",

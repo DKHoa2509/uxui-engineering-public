@@ -23,7 +23,8 @@ NEGATIVE_FAMILIES = [f"V-{i:02}" for i in range(1, 21)]
 # story decision recorded in the catalog; lowering it needs the epic plan to change first.
 # Story 6.6 raises the negative count to 54 (V-04 unclosed bracket, media query width off the breakpoint tokens).
 # A6-V3 and A6-T2 raise the browser count to 157 (34 glass and preset cases, 11 `color-mix` cases).
-AC_CASE_COUNTS = {"browser": 157, "negative": 54}
+# The reference consumer cases (`tools/browser_reference.py`) raise it to 167.
+AC_CASE_COUNTS = {"browser": 167, "negative": 54}
 
 
 @pytest.fixture()
@@ -135,9 +136,12 @@ def test_tp08_doc04_ci_job_runs_both_suites_on_every_pr() -> None:
     assert "python tools/release.py" in runs
     assert 'python tools/run_suite.py --dist "$RUNNER_TEMP/dist/consumer"' in runs
     assert "python -m playwright install --with-deps --only-shell chromium" in runs
+    assert "python -m pip install --require-hashes --only-binary :all: -r tools/locks/browser.txt" in runs
+    locked = {line.split()[0] for line in (ROOT / "tools/locks/browser.txt").read_text(encoding="utf-8").splitlines()
+              if line and not line[0].isspace()}
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     for pin in pyproject["project"]["optional-dependencies"]["browser"]:
-        assert pin in runs, f"CI installs {pin} as pinned in pyproject.toml"
+        assert pin in locked, f"CI installs {pin} as pinned in pyproject.toml"
     cache = next(s for s in job["steps"] if str(s.get("uses", "")).startswith("actions/cache@"))
     assert "PLAYWRIGHT_VERSION" in cache["with"]["key"] and cache["with"]["path"] == "~/.cache/ms-playwright"
 

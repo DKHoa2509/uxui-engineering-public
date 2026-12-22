@@ -61,8 +61,8 @@ jobs:
           python-version: "3.13"
       - name: Install locked dependencies & uxui CLI
         run: |
-          python -m pip install tinycss2==1.5.1 jsonschema==4.26.0 markdown-it-py==4.2.0 defusedxml==0.7.1 pyyaml==6.0.2
-          python -m pip install --no-deps -e .
+          python -m pip install --require-hashes --only-binary :all: -r tools/locks/ci.txt
+          python -m pip install --no-deps --no-build-isolation -e .
       - name: Check the lockfile pins the workflow's Host CLI versions and hashes
         working-directory: .github/host-install
         run: |

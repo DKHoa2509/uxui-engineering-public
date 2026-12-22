@@ -24,6 +24,7 @@ from ..layout import VENDOR_REL
 from ..lock import project_lock
 from ..seeded_drafts import write_seeded_drafts
 from ..txdir import ensure_tx_ignore
+from ..write_errors import coded_write_errors
 from .fingerprint import stale_paths, writer_marker, writer_overlapped
 from .operations import is_noop
 from .snapshot import Snapshot
@@ -61,7 +62,7 @@ def run_write(root: Path, build: BuildPlan, *, apply: bool, inject_crash_stage: 
         return dry_run_envelope(*planned)
     if planned is not None and is_noop(*planned):
         return _unchanged_envelope(planned[1])  # Story 2.10a: nothing to change, so no lock and 0 bytes written
-    with project_lock(root):
+    with coded_write_errors(root), project_lock(root):
         ensure_tx_ignore(root)  # Story 2.8: git ignores the Transaction directory
         recovery = recover_incomplete_transaction(root, digests=digests, export_proof=export_proof)
         try:
@@ -74,6 +75,8 @@ def run_write(root: Path, build: BuildPlan, *, apply: bool, inject_crash_stage: 
                     raise ConflictError(
                         f"Plan is stale: {', '.join(changed)} changed between planning and taking the lock; run the command again",
                         reason_code="STALE_PLAN", paths=changed)
+            if planned[1].nothing_installed:
+                return _finished_uninstall(root, planned[1], recovery)
             return _commit(root, planned[1], recovery, inject_crash_stage)
         except UxuiError as e:
             if recovery is not None:  # it changed the repo, so a refusal reports it too (kept files, saved preimages)
@@ -88,6 +91,13 @@ def _unchanged_envelope(plan: WritePlan) -> dict[str, Any]:
         envelope["recovery"] = None
     envelope["transaction"] = None
     return envelope
+
+
+def _finished_uninstall(root: Path, plan: WritePlan, recovery: dict[str, Any] | None) -> dict[str, Any]:
+    """`uninstall` when recovering the open Journal left no Lock: an interrupted uninstall is now finished, or an
+    interrupted first `init` is undone. No Transaction: without a Lock nothing says what is the Framework's."""
+    return {**plan.envelope, "recovery": recovery, "transaction": None, "directoriesRemoved": [],
+            "backupSlotsRemoved": purge_backup_slots(root) if plan.purge_backups else []}
 
 
 def _commit(root: Path, plan: WritePlan, recovery: dict[str, Any] | None, inject_crash_stage: str | None) -> dict[str, Any]:

@@ -35,8 +35,8 @@ def test_a6_r2_update_planned_on_a_replaced_lock_is_stale(tmp_path: Path, monkey
     snapshot = sys.modules["uxui_cli.lifecycle.planner.snapshot"]
     real = snapshot.read_lock
 
-    def interleaved(path: Path) -> object:
-        lock = real(path)  # the Lock of R1 is parsed ...
+    def interleaved(path: Path, *, rel: str) -> object:
+        lock = real(path, rel=rel)  # the Lock of R1 is parsed ...
         monkeypatch.setattr(snapshot, "read_lock", real)
         _update(project, releases[R3])  # ... then the other update commits, before the Lock's bytes are captured
         return lock

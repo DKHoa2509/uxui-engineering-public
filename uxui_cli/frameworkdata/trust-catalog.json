@@ -27,6 +27,10 @@
     {
       "runtimeDigest": "678df4a9cdeda4e634b22bc111bc4a0eae54fbb50f4d3745b1468423c57a668e",
       "version": "4.0.0-alpha.7"
+    },
+    {
+      "runtimeDigest": "3879330860fbcde6fb45cd1d4ad48edfa5b6af81dbcc8decc5394f7290ee263d",
+      "version": "4.0.0-alpha.8"
     }
   ],
   "schemaVersion": 1

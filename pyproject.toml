@@ -25,6 +25,12 @@ dependencies = [
 browser = ["playwright==1.57.0", "beautifulsoup4==4.14.3"]
 dev = ["pytest==9.2.0"]  # Story 1.9a: 8.3.5 had PYSEC-2026-1845 (fixed in 9.0.3; audit TP-12)
 
+# PEP 735: tools of the release build. A dependency group never enters the wheel metadata (an extra would).
+# This file is the only place a version is chosen; `python tools/lock_dependencies.py` writes the hash-locked
+# files every workflow installs from (tests/test_dependency_locks.py compares them).
+[dependency-groups]
+release = ["build==1.2.2", "setuptools==80.9.0"]
+
 [project.scripts]
 uxui = "uxui_cli.main:main"
 
@@ -37,7 +43,9 @@ include = ["uxui_cli*"]
 # Story 1.6a (AD-22): the Artifact manifest JSON Schema ships with `frameworkdata`.
 [tool.setuptools.package-data]
 # Story 2.10b (AD-4): the Trust catalog ships with the package, outside the Runtime payload.
-"uxui_cli.frameworkdata" = ["*.schema.json", "trust-catalog.json"]
+# `runtime-requirements.txt`: the hash-locked dependencies of this CLI, so whoever checked the wheel's SHA-256 can
+# install its dependencies with `pip install --require-hashes`.
+"uxui_cli.frameworkdata" = ["*.schema.json", "trust-catalog.json", "runtime-requirements.txt"]
 # Story 2.3 (AD-22): JSON Schema of the Ownership manifest, owned by lifecycle.
 "uxui_cli.lifecycle" = ["*.schema.json"]
 # Story 9.1 (AD-22): JSON Schema of the Task hint keyword table, owned by rules.

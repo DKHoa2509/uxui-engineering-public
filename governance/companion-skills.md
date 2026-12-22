@@ -16,7 +16,7 @@ UXUI Engineering owns the **deterministic engineering contract** (tokens, access
 
 ## 2. Activating the Public `clarity` Visual Preset
 
-`clarity` is a clean-room visual preset shipped directly in `tokens/presets/clarity/` (verified across all 12 `brand × theme × density` mode combinations and 1,092 WCAG 2.2 AA contrast checks).
+`clarity` is a clean-room visual preset shipped directly in `tokens/presets/clarity/` (verified across all 12 `brand × theme × density` mode combinations and 1,236 WCAG 2.2 AA contrast checks).
 
 1. **Import CSS in order** (keeping the exact `[data-brand][data-theme][data-density]` scope tuple):
    ```html
@@ -42,6 +42,7 @@ UXUI Engineering owns the **deterministic engineering contract** (tokens, access
 4. **Opt-in translucent chrome (`[data-ds-glass]`)**:
    - Use only on floating navigation bars, secondary toolbars or decorative hero chrome — **default OFF** on ERP data tables, critical forms, POS checkout and error/confirmation dialogs.
    - Always pair with `var(--ds-semantic-color-surface-glass)`, `var(--ds-semantic-color-surface-glass-border)`, `backdrop-filter: blur(var(--ds-semantic-blur-glass))`, and the `data-ds-glass` attribute so `runtime.css` automatically falls back to an opaque elevated surface under `prefers-reduced-transparency: reduce` and `forced-colors: active`.
+   - Text and links on glass use `var(--ds-semantic-color-text-primary)` only; other text roles are not guaranteed 4.5:1 over scrolling content.
 
 ---
 

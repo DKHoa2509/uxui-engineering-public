@@ -28,7 +28,7 @@ from ...hosts import HOST_INSTRUCTION_READS, managed_instruction_body
 from ...kernel import VERSION, dump_json, sha256_bytes
 from ..ownership import SOURCE_RUNTIME, build_managed_manifest, managed_entry
 from ..preview import preview_json_diff
-from .blocks import plan_instruction_blocks
+from .blocks import plan_instruction_blocks, stray_block_warnings
 from .collisions import guard_foreign_runtime_files, guard_unmanaged_writes
 from .drift import guard_modified_managed
 from .formats import format_upgrades, framework_dirs, lock_on_disk, upgraded_entries
@@ -246,7 +246,8 @@ def plan_init(
         "skillProjection": dict(runtime.skill_projection),  # Story 8.4 (FR-31): directories, skipped, duplicates
         "instructionFiles": cover.report(),  # Story 8.7 (FR-32): files, skipped (with reason), duplicates
     }
-    warnings = [*cfg_plan.warnings, *gitignored_warnings(entries, ignored)]
+    warnings = [*cfg_plan.warnings, *gitignored_warnings(entries, ignored),
+                *stray_block_warnings(snap, block_entries, block_writes)]
     if warnings:
         envelope["warnings"] = warnings
     return with_operations(snap, WritePlan(

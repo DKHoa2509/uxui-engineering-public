@@ -2,7 +2,7 @@
 
 - `register.py`: `load_register` validates every entry against the opened Runtime's Rule index (`rules.mandatory_floor`:
   no exception for `SEC-*`, `A11Y-*` or a Rule with a WCAG mapping), the Check -> Rule map (`VERIFY_CHECKS`), the run
-  date (`EXCEPTION_MAX_DAYS` = 365, Rule EXC-002 / FR-25, both forms) and the File UI of each App scope (a `glob`
+  date (the UTC day, as the Envelope `timestamp`: an entry is in force to the end of its `expires` day, UTC; `EXCEPTION_MAX_DAYS` = 365, Rule EXC-002 / FR-25, both forms) and the File UI of each App scope (a `glob`
   matching all of one is refused). First broken condition: `EXCEPTION_INVALID` (ERROR, exit 2), Envelope
   `invalidException` `{id, condition}`. Never a written list of Rule IDs.
 - Forms: alpha.1 `{file, property, value}` (raw-length Issues of that declaration, `ticket` optional) and scoped

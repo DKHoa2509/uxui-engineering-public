@@ -22,7 +22,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from ...config import path_matches
-from ...kernel import InvalidError
+from ...kernel import InvalidError, same_person
 from ...rules import mandatory_floor
 from ..checks import CSS_CHECK_ID, SWEEP_CHECK_ID
 from ..css_literals import canonical_literal
@@ -137,7 +137,7 @@ def _entry(e: Any, ctx: RegisterContext, floor: frozenset[str], checked_rules: f
     form, fields = _form(e)
     _check_fields(e, form, fields)
     eid, rule = e["id"], e["ruleId"]
-    if e["owner"] == e["reviewer"]:
+    if same_person(e["owner"], e["reviewer"]):
         raise _invalid(eid, "reviewer-is-owner")
     if rule in floor:
         raise _invalid(eid, "rule-in-mandatory-floor")

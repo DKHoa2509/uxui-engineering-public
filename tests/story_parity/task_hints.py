@@ -4,7 +4,8 @@ Story 9.1 replaced the alpha.1 substring matching with the keyword table of `rul
 selects differ from every earlier commit on purpose. `mask_task_selection` checks the post side first (every
 Rule it returns is selected by `rules.match_task_hint` for the Envelope's own `filters.task`, and it returns at
 least one) and then puts `TASK_SELECTION_TOKEN` in place of the selection fields on both sides; every other field
-is still compared. Envelopes without a Task hint are returned unchanged.
+is still compared. Envelopes without a Task hint keep their selection fields.
+alpha.8 added two fields that say how the hint was read (`HINT_REPORT_KEYS`): checked, then taken off the post side.
 """
 from __future__ import annotations
 
@@ -17,6 +18,15 @@ TASK_SELECTION_TOKEN = "<TASK_HINT_SELECTION>"
 # Fields of `uxui context` / `uxui rules` (CLI and MCP) whose value follows from the Rules the Task hint selected.
 SELECTION_KEYS = frozenset({"rules", "applicableRulesSummary", "matchedCount", "excludedCount", "exclusionsSample",
                             "nextCursor"})
+HINT_REPORT_KEYS = ("matchedKeywords", "taskRulesInOtherProfiles")
+
+
+def without_hint_report(env: dict[str, Any], task: str | None) -> dict[str, Any]:
+    """Post side without the alpha.8 fields: keywords exactly for a hint, IDs the profile filter left out."""
+    keywords, others = (env.get(k) for k in HINT_REPORT_KEYS)
+    assert bool(keywords) is bool(task), env
+    assert not others or not set(others) & {r["id"] for r in env["rules"]}, env
+    return {k: v for k, v in env.items() if k not in HINT_REPORT_KEYS}
 
 
 def check_task_selection(env: dict[str, Any], task: str) -> None:
@@ -33,7 +43,11 @@ def mask_task_selection(env: dict[str, Any]) -> dict[str, Any]:
 
 def mask_context_env(env: Any, task: str | None, *, post: bool) -> Any:
     """Mask a `uxui context` / `uxui rules` Envelope run with `task` (`None`: unchanged)."""
-    if not task or not isinstance(env, dict):
+    if not isinstance(env, dict):
+        return env
+    if post and "rules" in env:
+        env = without_hint_report(env, task)
+    if not task:
         return env
     if post:
         check_task_selection(env, task)

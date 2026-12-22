@@ -9,6 +9,7 @@ reads it statically, without running it.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from ..kernel import InvalidError
@@ -25,7 +26,8 @@ class TailwindRole:
     strip: str | None = None
 
 
-# (token group, `$type`) -> role. Groups and types are those of `tokens/semantic.json`.
+# (token group, `$type`) -> role. Groups and types are those of `tokens/semantic.json`. Tailwind v4 creates utilities only
+# from the namespaces it knows: `duration-*` reads `--transition-duration-*`, not `--duration-*`.
 TAILWIND_ROLES: dict[tuple[str, str], TailwindRole] = {
     ("color", "color"): TailwindRole("colors", "color"),
     ("space", "dimension"): TailwindRole("spacing", "spacing"),
@@ -38,10 +40,12 @@ TAILWIND_ROLES: dict[tuple[str, str], TailwindRole] = {
     ("font", "fontWeight"): TailwindRole("fontWeight", "font-weight", "weight"),
     ("font", "number"): TailwindRole("lineHeight", "leading", "line-height"),
     ("layer", "number"): TailwindRole("zIndex", "z-index"),
-    ("motion", "duration"): TailwindRole("transitionDuration", "duration"),
+    ("motion", "duration"): TailwindRole("transitionDuration", "transition-duration"),
     ("motion", "cubicBezier"): TailwindRole("transitionTimingFunction", "ease"),
     ("shadow", "shadow"): TailwindRole("boxShadow", "shadow"),
 }
+# v4 namespaces as releases before 4.0.0-alpha.8 wrote them: only to recognise their files and give them back.
+_OLD_V4_NAMESPACES = {"transition-duration": "duration"}
 # A token no row covers keeps its whole path as key under this custom theme key / namespace.
 FALLBACK_ROLE = TailwindRole("uxui", "uxui")
 JS_INDENT = "  "
@@ -97,6 +101,16 @@ def render_tailwind_v3(tokens: TokenSet, marker_line: str) -> str:
 
 def render_tailwind_v4(tokens: TokenSet, marker_line: str) -> str:
     """`@theme inline { --<namespace>-<key>: var(--ds-…); }` with one theme variable per semantic token."""
-    decls = sorted((f"--{role.v4_namespace}-{key}", tokens.css_var(path)) for role, key, path in theme_entries(tokens))
+    return _v4_theme(tokens, marker_line, {})
+
+
+def render_old_tailwind_v4(tokens: TokenSet, marker_line: str) -> str:
+    """`render_tailwind_v4` of the releases before 4.0.0-alpha.8."""
+    return _v4_theme(tokens, marker_line, _OLD_V4_NAMESPACES)
+
+
+def _v4_theme(tokens: TokenSet, marker_line: str, renamed: Mapping[str, str]) -> str:
+    decls = sorted((f"--{renamed.get(role.v4_namespace, role.v4_namespace)}-{key}", tokens.css_var(path))
+                   for role, key, path in theme_entries(tokens))
     body = "".join(f"{JS_INDENT}{name}: {value};\n" for name, value in decls)
     return marker_line + "\n" + V4_HEADER + "@theme inline {\n" + body + "}\n"

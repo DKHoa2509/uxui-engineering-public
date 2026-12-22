@@ -102,6 +102,17 @@
           }
         }
       },
+      "danger": {
+        "700": {
+          "$description": "Clarity danger red step 700 (error text WCAG AA >= 4.5:1 on the light active surface).",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.690196078, 0.101960784, 0.101960784],
+            "hex": "#b01a1a"
+          }
+        }
+      },
       "neutral": {
         "50": {
           "$description": "Clarity cool light grouped surface.",

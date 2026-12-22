@@ -1,8 +1,8 @@
-# UXUI Engineering Framework v4 (`4.0.0-alpha.7`)
+# UXUI Engineering Framework v4 (`4.0.0-alpha.8`)
 
 Agent-native, deterministic UX/UI engineering framework upgraded directly from Universal UX/UI Rulebook `v3.0.0-rc.1`. Install once, initialize any repository without overwriting existing files, discover 18 portable skills across coding agents, verify deterministically without an AI model, and optionally connect via a strictly **read-only local MCP server** (per-repo or global).
 
-> **Status:** Public source, alpha pilot candidate. CLI and package version `4.0.0-alpha.7` (see [CHANGELOG.md](CHANGELOG.md)). This is a prerelease, not a production release or a claim of complete roadmap coverage. CI: `.github/workflows/verify.yml` (`ubuntu-latest`, `macos-latest`, `windows-latest` × Python `3.11` & `3.13` on pull requests and `main`).
+> **Status:** Public source, alpha pilot candidate. CLI and package version `4.0.0-alpha.8` (see [CHANGELOG.md](CHANGELOG.md)). This is a prerelease, not a production release or a claim of complete roadmap coverage. CI: `.github/workflows/verify.yml` (`ubuntu-latest`, `macos-latest`, `windows-latest` × Python `3.11` & `3.13` on pull requests and `main`).
 
 ---
 
@@ -78,6 +78,25 @@ $UXUI verify --project /path/to/your-repo --scope full --json
 $UXUI verify --project /path/to/your-repo --scope full --release --json
 ```
 
+### What the result means
+
+`verify` prints one `status` and exits with one code. A CI job or hook needs only the exit code; a report must name the
+status, because exit 0 is not always `PASS`.
+
+| `status` | Meaning | Exit | Exit with `--release` |
+|---|---|---|---|
+| `PASS` | Everything selected was checked and nothing is wrong or waived | 0 | 0 |
+| `NO_NEW_ISSUES` | Nothing new, but something keeps it from being `PASS`; `conformanceGaps` lists it: a partial or excluded scope, a disabled Check, a Token bridge, a Baseline, an active exception, an external config | 0 | 1 (0 when active exceptions are the only gap) |
+| `N/A` | `--scope changed` or `staged` found no UI change to check | 0 | 0 |
+| `PARTIAL` | Some files or Checks could not be checked; `partialFiles`, `notRunFiles` and `unsupportedFiles` name the files | 0 | 3 |
+| `FAIL` | Issues found, or an exception has expired | 1 | 1 |
+| `ERROR` | Wrong input, such as an invalid config, Token bridge or exception (2), or an internal error (5) | 2 or 5 | 2 or 5 |
+| `NOT_RUN` | Nothing could be checked: no supported file, a timeout, git missing | 3 | 3 |
+| `BLOCKED` | Refused for safety: changed or untrusted Runtime, pin mismatch, unfinished transaction | 4 | 4 |
+
+`reasonCode` says why. Static checks cover part of the Rules; `rulesNotStaticallyChecked` counts the rest, which still
+need a person or a browser test.
+
 ### Read-only verify with a config outside the repository
 
 `verify` writes nothing to the checked repository, so you can evaluate the Framework on a repo you have not installed
@@ -130,16 +149,13 @@ uxui verify --scope staged
 
 ### Safe Lifecycle Operations (`update`, `rollback`, `uninstall`)
 
-**Existing user?** Start with the step-by-step upgrade guide `docs/upgrade-alpha4.md`
-in the source repo. Upgrade the CLI first: older CLIs do not trust a newer Runtime. Use one trusted bundle: verify the wheel and
-consumer ZIP against the intended release checksums before installing. The ZIP is not the CLI.
-For a built bundle, skip the maintainer build below and point `--artifact` at that ZIP.
-For example, inside an isolated Python environment install the verified wheel with
-`python -m pip install ./uxui_engineering-4.0.0a4-py3-none-any.whl` and set `UXUI` to its
-executable. Export `UXUI_BIN="$UXUI"` in the Host environment. A stable-only project refuses this
-prerelease. Use only with an approved preview channel.
-Use a clean working tree or backup and preview the diff. If status already reports the target pin
-with no managed drift, skip reapplying: an explicit update can rotate the rollback slot.
+**Installing or updating?** Follow the step-by-step guide `docs/upgrade.md` in the source repository. In short: upgrade
+the CLI first (an older CLI does not trust a newer Runtime), check the wheel and the consumer ZIP against the
+`SHA256SUMS.txt` of the same release, then update each project from a clean work tree. The ZIP is not the CLI. If
+`status` already reports the target version with no managed drift, skip the update: applying it again can rotate the
+rollback backups.
+
+**Maintainers: build a release bundle.** Users of a published release skip this block.
 
 ```bash
 # Build reproducible release artifacts (source, thin consumer <1 MiB, adapters, SBOM, SHA256SUMS).
@@ -151,9 +167,8 @@ with no managed drift, skip reapplying: an explicit update can rotate the rollba
 # (exit 3, NOT_A_FRAMEWORK_CHECKOUT).
 # The release wheel is built from the git export of HEAD, never from the checkout (needs build==1.2.2,
 # setuptools==80.9.0); `--wheel` checks every wheel file against the commit and adds it to SHA256SUMS.txt.
-WHEEL="$(python tools/build_release_wheel.py --version 4.0.0-alpha.7 --out dist/wheel-4.0.0-alpha.7)"
-$UXUI release build --version 4.0.0-alpha.7 --wheel "$WHEEL" --out dist/v4.0.0-alpha.7 --json
-
+WHEEL="$(python tools/build_release_wheel.py --version 4.0.0-alpha.8 --out dist/wheel-4.0.0-alpha.8)"
+$UXUI release build --version 4.0.0-alpha.8 --wheel "$WHEEL" --out dist/v4.0.0-alpha.8 --json
 ```
 
 **Inspect and preview.** Stop on drift, a checksum error, or an unexpected plan.
@@ -162,16 +177,16 @@ $UXUI release build --version 4.0.0-alpha.7 --wheel "$WHEEL" --out dist/v4.0.0-a
 # Inspect current pin; set SHA256 to the expected consumer ZIP hash from the verified release.
 $UXUI status --project /path/to/your-repo --json
 # Dry-run first. Review managed changes before running the separate --apply command.
-$UXUI update --project /path/to/your-repo --to 4.0.0-alpha.7 \
-  --artifact dist/v4.0.0-alpha.7/uxui-engineering-4.0.0-alpha.7-consumer.zip \
+$UXUI update --project /path/to/your-repo --to 4.0.0-alpha.8 \
+  --artifact /path/to/uxui-engineering-4.0.0-alpha.8-consumer.zip \
   --sha256 "${SHA256:?set the verified consumer ZIP hash}" --dry-run --json
 ```
 
 **Apply only after review.** Check the new pin and audit context.
 
 ```bash
-$UXUI update --project /path/to/your-repo --to 4.0.0-alpha.7 \
-  --artifact dist/v4.0.0-alpha.7/uxui-engineering-4.0.0-alpha.7-consumer.zip \
+$UXUI update --project /path/to/your-repo --to 4.0.0-alpha.8 \
+  --artifact /path/to/uxui-engineering-4.0.0-alpha.8-consumer.zip \
   --sha256 "${SHA256:?set the verified consumer ZIP hash}" --apply --json
 
 $UXUI status --project /path/to/your-repo --json
@@ -184,7 +199,7 @@ or uninstall is intended, review its plan separately before applying.
 
 ```bash
 # Optional recovery only: roll back to a retained prior release (refuses to overwrite newer customer config edits)
-$UXUI rollback --project /path/to/your-repo --to 4.0.0-alpha.3 --dry-run --json
+$UXUI rollback --project /path/to/your-repo --to "${PRIOR:?set the version installed before the update}" --dry-run --json
 # After review, replace --dry-run with --apply for recovery.
 
 # Uninstall cleanly (removes only unchanged managed files/blocks; keeps design.config.json & modified files)
@@ -213,7 +228,7 @@ covers five manual SHOULD rules, evidence, alternatives and staged adoption. It 
 tree. `uxui context --task "frontend architecture" --json` retrieves the rules, not an import analysis.
 An older project pin keeps its previous Rulebook until you explicitly update it.
 
-1. **Canonical Standards, Tokens & Visual Presets:** [RULEBOOK.md](RULEBOOK.md) (133 rules, 371 base tokens, 12 mode tuples, 1,092 contrast checks per preset, 55-criterion WCAG 2.2 worksheet), plus verified visual presets (`clarity`, see [tokens/README.md](tokens/README.md)) and optional companion skill integration ([governance/companion-skills.md](governance/companion-skills.md)).
+1. **Canonical Standards, Tokens & Visual Presets:** [RULEBOOK.md](RULEBOOK.md) (133 rules, 371 base tokens, 12 mode tuples, 1,236 contrast checks per preset, 55-criterion WCAG 2.2 worksheet), plus verified visual presets (`clarity`, see [tokens/README.md](tokens/README.md)) and optional companion skill integration ([governance/companion-skills.md](governance/companion-skills.md)).
 2. **Portable Agent Skills & Workflows:** 18 canonical `skills/<name>/SKILL.md` skills (9 Alpha + 9 Beta) + [workflows/workflow-contracts.json](workflows/workflow-contracts.json), validated by `tools/validate_skills.py`.
 3. **Generated Native Host Adapters:** `adapters/claude/`, `adapters/codex/`, `adapters/gemini/` (byte-identical skill projections; Antigravity has no adapter and reads the `.agents/skills` Projection), plus optional read-only MCP adapter (`adapters/mcp/README.md`). See `adapters/README.md` in the source repository; adapters ship as per-host release packages, not in the consumer Runtime.
 4. **CLI, Transactional Lifecycle & Deterministic Verifier:** `uxui_cli/` (`init`, `install`, `status`, `doctor`, `context`, `check-update`, `update`, `rollback`, `uninstall`, `verify`, `rules`, `skills list`, `release build`, `mcp serve`).

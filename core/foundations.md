@@ -1,6 +1,6 @@
 # Foundations · Màu, chữ, spacing, motion
 
-Áp dụng cho mọi sản phẩm. Giá trị mặc định là thiết kế khởi đầu, không phải số liệu pháp lý hoặc chuẩn bắt buộc cho mọi UI. Đọc [Tokens](../tokens/README.md) trước khi đổi brand.
+Áp dụng cho mọi sản phẩm. Giá trị mặc định là thiết kế khởi đầu, không phải số liệu pháp lý hoặc chuẩn bắt buộc cho mọi UI. Đọc [Tokens](../tokens/README.md) trước khi đổi brand; repo đã có token riêng đọc [Token bridge](../governance/token-bridge.md).
 
 ### FND-001 — MUST — Token và nguồn chuẩn
 

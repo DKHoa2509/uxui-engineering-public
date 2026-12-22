@@ -9,7 +9,8 @@ install's own payload (`open_bundled_runtime`), never with a table the project d
 `match_task_hint` is the only matcher: whole words, multi-word keywords only as adjacent words in order,
 an unaccented hint word also matches the accented keyword word (`bang du lieu` ~ `bảng dữ liệu`). Story 9.3: the
 longest keyword wins, so a keyword whose every occurrence lies inside a longer matched keyword does not count
-(`design tokens` selects the `tokens` group, not `design`; `biến thiết kế` not `thiết kế`).
+(`design tokens` selects the `tokens` group, not `design`; `biến thiết kế` not `thiết kế`). English `in an` and
+Vietnamese `ai` (who) are not the keywords `in ấn` and `ai` (`hint_homographs`).
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ from jsonschema import Draft202012Validator
 
 from ..frameworkdata import OpenedRuntime, open_bundled_runtime
 from ..kernel import InvalidError, parse_json
+from .hint_homographs import is_other_word
 from .hint_text import HintWord, normalize_task_hint
 
 TASK_HINTS_SCHEMA_VERSION = 1
@@ -119,7 +121,7 @@ def _spans(hint: tuple[HintWord, ...], keyword: tuple[HintWord, ...]) -> list[ra
     n = len(keyword)
     return [
         range(i, i + n) for i in range(len(hint) - n + 1)
-        if all(_word_matches(hint[i + j], keyword[j]) for j in range(n))
+        if all(_word_matches(hint[i + j], keyword[j]) for j in range(n)) and not is_other_word(hint, range(i, i + n))
     ]
 
 

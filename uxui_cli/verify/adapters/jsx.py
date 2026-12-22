@@ -8,7 +8,8 @@ A pure function of the file text: it never reads the disk and never runs the cod
   (`...`, its source).
 - `class_token`: each class of the static parts of a `className`/`class` value (string, template, `+` of strings)
   and of each class-merge call (`cn()`, `cva()` ...; Story 6.4, `jsx_class.py`), sharing the element's `elementId`,
-  resolved by the Tailwind resolver (`tailwind.py`).
+  resolved by the Tailwind resolver (`tailwind.py`); and of `createElement`/`.attrs()` props, `el.className = …` and
+  `classList.add(…)` (`jsx_props.py`, no `elementId`).
 - `declaration` / `custom_property`: each literal entry of a `style` object (a bare number is pixels, as React reads
   it) or `style` string, each literal `fill`/`stroke`/`color` prop, each declaration of a CSS-in-JS template
   (`styled.*`, `styled(…)`, `css`, `keyframes`, `createGlobalStyle`, with or without type arguments:
@@ -37,17 +38,16 @@ from ..a11y_elements import SPREAD_PROP, Verdict, click_access
 from ..facts import (CLASS_TOKEN, CUSTOM_PROPERTY, DECLARATION, ELEMENT, FIRST_ELEMENT_ID, RECOVERED_PARSE_ERROR,
                      UNANALYZED_EXPRESSION, ElementFact, SourceFacts)
 from ..snippet import snippet_text
-from .jsx_class import ClassReader
+from .jsx_callee import callee
 from .jsx_css import PLACEHOLDER, css_property, declaration, declaration_list_facts, number_value, template_facts
 from .jsx_parse import (Position, SourceText, grammar_for, has_real_syntax_error, is_ts_export_type_star_error,
                         parse_tree, walk)
+from .jsx_props import ASSIGNMENTS, PropsReader
 from .jsx_type_arguments import OPENING_NODES, TEMPLATE, typed_templates
 
 # Fact kinds this adapter emits.
 JSX_FACT_KINDS = frozenset({DECLARATION, CUSTOM_PROPERTY, CLASS_TOKEN, ELEMENT})
 STYLE_PROP = "style"
-# The `styled-components` method whose arguments are props, not styles.
-ATTRS_METHOD = "attrs"
 # The emotion call whose object arguments are styles.
 CSS_CALL = "css"
 RECOVERED_MESSAGE = "Syntax the grammar could not parse; the rest of the file was read (partly checked)"
@@ -55,7 +55,7 @@ A11Y_UNANALYZED_MESSAGE = "Accessibility prop value not analyzable statically; i
 _TAGS = ("jsx_opening_element", "jsx_self_closing_element")
 
 
-class _Reader(ClassReader):
+class _Reader(PropsReader):
     """Facts and diagnostics of one file, in the order the tree is walked."""
 
     def __init__(self, src: SourceText, file: str, merge_functions: Collection[str]) -> None:
@@ -98,7 +98,7 @@ class _Reader(ClassReader):
             return name, None
         text = self.src.inner(value)[0] if value.type == "string" else self.src.text(value)
         if name in READ_CLASS_PROPS:
-            if not self.merge_value(_expression(value)) and self.class_prop_tokens(_expression(value), element_id):
+            if self.class_value(_expression(value), element_id):
                 self.unanalyzed(value)
         elif name in CLASS_PROP_NAMES or name.endswith(CLASS_PROP_SUFFIX):
             self.unanalyzed(value)
@@ -171,12 +171,13 @@ class _Reader(ClassReader):
         function, arguments = node.child_by_field_name("function"), node.child_by_field_name("arguments")
         if function is None or arguments is None:
             return
-        root, methods = _callee(function, self.src)
+        self.props_call(function, arguments)
+        found = callee(function, self.src)
         if arguments.type == "template_string":
             if self.style_tag(function):
                 self._template(arguments)
-        elif (function.type == "identifier" and root == CSS_CALL) or (
-                function.type == "member_expression" and root in CSS_IN_JS_ROOTS and ATTRS_METHOD not in methods):
+        elif (function.type == "identifier" and found.root == CSS_CALL) or (
+                function.type == "member_expression" and found.root in CSS_IN_JS_ROOTS and not found.attrs):
             for arg in arguments.named_children:
                 if arg.type == "object":
                     self.style_object(arg)
@@ -184,8 +185,8 @@ class _Reader(ClassReader):
                     self.unanalyzed(arg)
 
     def style_tag(self, tag: Any) -> bool:
-        root, methods = _callee(tag, self.src)
-        return root in CSS_IN_JS_ROOTS or ATTRS_METHOD in methods
+        found = callee(tag, self.src)
+        return found.root in CSS_IN_JS_ROOTS or found.attrs
 
     def typed_templates(self, opening: list[Any], templates: list[Any], grammar: str) -> None:
         """The CSS-in-JS templates whose tag has type arguments, which the grammar does not read as such."""
@@ -211,26 +212,6 @@ def _expression(value: Any) -> Any:
     return value
 
 
-def _callee(function: Any, src: SourceText) -> tuple[str | None, set[str]]:
-    """(root identifier, names of the methods on the way) of a call's function: `styled.div.attrs(…)` ->
-    (`styled`, {`div`, `attrs`})."""
-    methods: set[str] = set()
-    node = function
-    while node is not None:
-        if node.type == "identifier":
-            return src.text(node), methods
-        if node.type == "member_expression":
-            prop = node.child_by_field_name("property")
-            if prop is not None:
-                methods.add(src.text(prop))
-            node = node.child_by_field_name("object")
-        elif node.type == "call_expression":
-            node = node.child_by_field_name("function")
-        else:
-            return None, methods
-    return None, methods
-
-
 def jsx_facts(text: str, file: str,
               class_merge_functions: Collection[str] = DEFAULT_CLASS_MERGE_FUNCTIONS) -> SourceFacts:
     """Facts of one JS/TS file (`file`: its project-relative path, whose suffix picks the grammar;
@@ -254,6 +235,8 @@ def jsx_facts(text: str, file: str,
             if node.start_byte >= merge_end and reader.merge_name(node) is not None:
                 merge_end = node.end_byte
                 reader.merge_call(node, reader.element_of(node))
+        elif node.type in ASSIGNMENTS:
+            reader.class_assignment(node)
         elif node.type == "jsx_attribute":
             reader.enter_attribute(node)
         elif node.type in OPENING_NODES:

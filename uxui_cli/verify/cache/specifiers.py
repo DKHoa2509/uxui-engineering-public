@@ -24,11 +24,11 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass, field
-from importlib import metadata
 from pathlib import Path
 from typing import Any
 
 from ...kernel import VERSION
+from .parser_versions import JS_PARSER_PACKAGES, parser_versions
 from .sealed import seal, unseal
 from .store import CacheDir
 from .tally import CacheTally
@@ -39,22 +39,13 @@ BUNDLE_PREFIX = "import-specifiers-"
 MAX_BUNDLE_BYTES = 128 * 1024 * 1024
 # Coarsest file time granularity in common use (FAT: 2 s): a file written this close to the save keeps no signature.
 RACY_WINDOW_NS = 2_000_000_000
-# Packages whose parse results the bundle holds (`adapters.jsx_parse`); their versions are part of the bundle name.
-PARSER_PACKAGES = ("tree-sitter", "tree-sitter-typescript")
 StatSig = tuple[int, int, int, int, int]  # st_dev, st_ino, st_size, st_mtime_ns, st_ctime_ns
 
 
-def _parser_versions() -> list[str] | None:
-    try:
-        return [metadata.version(p) for p in PARSER_PACKAGES]
-    except metadata.PackageNotFoundError:
-        return None  # versions unknown: the store is not kept on disk (a parser upgrade must never reuse entries)
-
-
 def bundle_name(root: Path, source: str) -> str | None:
-    versions = _parser_versions()
+    versions = parser_versions(JS_PARSER_PACKAGES)
     if versions is None:
-        return None
+        return None  # not kept on disk
     parts = [VERSION, SPECIFIERS_SCHEMA_VERSION, versions, source, str(root)]
     return BUNDLE_PREFIX + hashlib.sha256(json.dumps(parts).encode("utf-8")).hexdigest()
 

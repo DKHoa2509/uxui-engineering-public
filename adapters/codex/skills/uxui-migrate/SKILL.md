@@ -4,7 +4,7 @@ description: "Plan and execute controlled legacy UI or rulebook migrations (v1/v
 disable-model-invocation: true
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.7"
+  version: "4.0.0-alpha.8"
   release: "beta"
   mode: "explicit-write"
   defaultTaskHint: "migrate"
@@ -26,7 +26,7 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
-1. Run `uxui status --json` and dry-run migration preview (`uxui update --to <ver> --dry-run --json` or `uxui init --dry-run --json`).
+1. Run `uxui status --json`, then preview: `uxui update --to <version> --artifact <consumer-zip> --sha256 <hash> --dry-run --json` for an installed repo, or `uxui init --dry-run --json` for a new one. Take the hash from the verified `SHA256SUMS.txt` of the intended release, never from the ZIP you are about to install.
 2. Inventory legacy tokens, exceptions, custom brands, and active routes; preserve `vendor/rulebook/tokens/tokens.css` compatibility paths.
 3. Apply migration only after explicit authorization; verify zero broken imports, run `uxui verify --scope full --json`, and confirm rollback readiness.
 

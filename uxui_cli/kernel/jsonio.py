@@ -72,8 +72,17 @@ def parse_json(text: str) -> Any:
         raise InvalidError(f"Malformed JSON: {e}", reason_code="INVALID_JSON") from e
 
 
-def load_json(path: Path) -> Any:
-    return parse_json(read_text(path))
+def load_json(path: Path, *, rel: str | None = None) -> Any:
+    """Parse the JSON file at `path`; an error names the file: `rel` (project-relative, also in the error's `paths`)
+    when the caller knows it, else `path`."""
+    name, paths = (rel, [rel]) if rel is not None else (str(path), None)
+    try:
+        return parse_json(read_text(path))
+    except UnicodeDecodeError as e:
+        raise InvalidError(f"{name}: not UTF-8 text ({e.reason} at byte {e.start})", reason_code="INVALID_JSON",
+                           paths=paths) from e
+    except InvalidError as e:
+        raise InvalidError(f"{name}: {e}", reason_code=e.reason_code, paths=paths) from e
 
 
 def dump_json(obj: Any) -> str:

@@ -46,7 +46,9 @@ from dataclasses import dataclass, field
 # 4: Story 6.6 adds `at_rule.preludeTokens`.
 # 5: Story 7.2 adds `declaration.context` / `custom_property.context`.
 # 6: custom property names keep their case; CSS nesting is read, `context` holds the un-nested selector.
-FACTS_SCHEMA_VERSION = 6
+# 7: same fields; class facts of element factories, `.attrs()`, the DOM, variants configs and HTML class bindings; more
+# at-rules are `supported` and give the facts of their block (`@counter-style`, `@page` margin boxes ...).
+FACTS_SCHEMA_VERSION = 7
 
 DECLARATION = "declaration"
 CLASS_TOKEN = "class_token"

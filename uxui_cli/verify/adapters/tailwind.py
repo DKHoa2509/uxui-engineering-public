@@ -20,12 +20,14 @@ the color name is not resolved). Then:
 - with a theme: the value of the theme (`bg-primary` -> `var(--primary)`, `p-4` -> `1rem` from the defaults: raw),
   else unresolved (`TAILWIND_CLASS_UNRESOLVED`: the Check needing it does not run on the file; never guessed);
   `theme_kinds` says which theme sections (`color`, `length`) the class was looked up in;
+- `theme(…)`, `--theme(…)`, `--spacing(…)` in a bracket or a theme value: the value of the theme (`tailwind_functions`),
+  else unresolved; v4 `bg-(--brand)` is `bg-[var(--brand)]`; v3 `bg-opacity-50` sets nothing of its own;
 - a class of no known family (`flex`, `grid-cols-[1fr_2fr]`, `content-['']`, a custom class): nothing.
 """
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import tinycss2
 import tinycss2.color3
@@ -34,11 +36,12 @@ from ..facts import CssValueToken
 from ..source_limits import component_values
 from .css_tokens import value_tokens
 from .tailwind_defaults import V4
+from .tailwind_functions import expand
 from .tailwind_palette import TAILWIND_KEYWORD_COLORS, TAILWIND_PALETTE, TAILWIND_SINGLE_COLORS
 from .tailwind_theme import COLOR_KIND, LENGTH_KIND, TailwindTheme, theme_color, theme_length
 from .tailwind_utilities import (COLOR_HINTS, COLOR_UTILITIES, KEYWORD_PREFIXES, KEYWORD_VALUES, LENGTH_HINTS,
                                  LENGTH_KEYWORDS, LENGTH_UTILITIES, NEGATABLE, NON_DESIGN_PREFIXES,
-                                 NON_DESIGN_UTILITIES, OTHER_HINTS, V3_STYLE_ONLY)
+                                 NON_DESIGN_UTILITIES, OTHER_HINTS, V3_OPACITY, V3_OPACITY_UTILITIES, V3_STYLE_ONLY)
 
 # Diagnostic message of a class the resolver cannot give (JSX `className`, CSS `@apply`).
 UNRESOLVED_MESSAGE = "Tailwind class value not resolved; the Check needing it did not decide it"
@@ -58,6 +61,8 @@ _COLOR_FUNCTIONS = frozenset({"rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch",
 _LENGTH_FUNCTIONS = frozenset({"calc", "min", "max", "clamp"})
 _COLOR, _LENGTH, _VAR, _OTHER = "color", "length", "var", "other"
 CUSTOM_PROPERTY_PREFIX = "--"
+# v4 `bg-(--brand)`, `text-(length:--size)`: the custom property named, as `[var(--brand)]`.
+_PARENTHESES = re.compile(r"^\((?:([a-z-]+):)?(--[A-Za-z0-9_-]+)\)$")
 
 
 @dataclass(frozen=True)
@@ -180,7 +185,10 @@ def resolve_class(raw: str, theme: TailwindTheme | None = None) -> ResolvedClass
     if match:
         prop = match.group(1)
         prop = prop if prop.startswith(CUSTOM_PROPERTY_PREFIX) else prop.lower()
-        return ResolvedClass(raw, tuple(variants), ((prop, _arbitrary("[" + match.group(2) + "]")),))
+        shown, kinds = expand(_arbitrary("[" + match.group(2) + "]"), theme)
+        if shown is None:
+            return ResolvedClass(raw, tuple(variants), unresolved=True, theme_kinds=kinds)
+        return ResolvedClass(raw, tuple(variants), ((prop, shown),), theme_kinds=kinds)
     if utility.startswith("[") and utility.endswith("]"):
         return unresolved  # a bracket class that is no `[property:value]`
     negative = utility.startswith(NEGATIVE)
@@ -197,10 +205,20 @@ def resolve_class(raw: str, theme: TailwindTheme | None = None) -> ResolvedClass
         if len(pieces) == 2 and not _FRACTION.match(value):
             value, alpha = pieces[0], _alpha(pieces[1])
     if value.startswith("[") and value.endswith("]"):
-        return _arbitrary_value(done, _arbitrary(value), color_prop, length_prop, alpha, negative)
+        shown, kinds = expand(_arbitrary(value), theme)
+        if shown is None:
+            return ResolvedClass(raw, done.variants, None, alpha, unresolved=True, theme_kinds=kinds)
+        found_value = _arbitrary_value(done, shown, color_prop, length_prop, alpha, negative)
+        return replace(found_value, theme_kinds=kinds) if kinds else found_value
+    named = _PARENTHESES.match(value)
+    if named and (theme is None or theme.major >= V4):
+        hint = f"{named.group(1)}:" if named.group(1) else ""
+        return _arbitrary_value(done, f"{hint}var({named.group(2)})", color_prop, length_prop, alpha, negative)
     if value in KEYWORD_VALUES.get(prefix, frozenset()) or _STOP_POSITION.match(value):
         return done
     if length_prop is not None and (value in LENGTH_KEYWORDS or _FRACTION.match(value)):
+        return done
+    if theme is not None and theme.major < V4 and prefix in V3_OPACITY_UTILITIES and value.startswith(V3_OPACITY):
         return done
     if not value and prefix in V3_STYLE_ONLY and (theme is None or theme.major < V4):
         return done  # v3 bare `outline` sets the outline style
@@ -222,13 +240,17 @@ def _theme_value(done: ResolvedClass, theme: TailwindTheme, prefix: str, value: 
         kinds.add(COLOR_KIND)
         color = theme_color(theme, prefix, value, alpha)
         if color is not None:
-            return ResolvedClass(done.raw, done.variants, ((color_prop, color),), alpha, theme_kinds=frozenset(kinds))
+            color, used = expand(color, theme)  # a theme value may name another one: `theme('colors.red.500')`
+            return ResolvedClass(done.raw, done.variants, ((color_prop, color),) if color is not None else None, alpha,
+                                 unresolved=color is None, theme_kinds=used | kinds)
     if length_prop is not None:
         kinds.add(LENGTH_KIND)
         length = theme_length(theme, prefix, value)
         if length is not None:
+            length, used = expand(length, theme)
             shown = f"calc({length} * -1)" if negative else length
-            return ResolvedClass(done.raw, done.variants, ((length_prop, shown),), theme_kinds=frozenset({LENGTH_KIND}))
+            return ResolvedClass(done.raw, done.variants, ((length_prop, shown or ""),) if length is not None else None,
+                                 unresolved=length is None, theme_kinds=used | {LENGTH_KIND})
     return ResolvedClass(done.raw, done.variants, None, alpha, unresolved=True, theme_kinds=frozenset(kinds))
 
 

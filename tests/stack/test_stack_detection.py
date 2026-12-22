@@ -64,7 +64,8 @@ def test_story_5_2_skipped_dirs_are_cut_while_walking_and_never_opened(monorepo:
 
     def spy(real: Any) -> Any:
         def spy_open(file: Any, *args: Any, **kwargs: Any) -> Any:
-            opened.append(os.fspath(file) if isinstance(file, (str, os.PathLike)) else repr(file))
+            if not isinstance(file, int):  # a pipe of the `git check-ignore` process, no file
+                opened.append(os.fspath(file))
             return real(file, *args, **kwargs)
         return spy_open
 

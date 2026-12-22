@@ -27,6 +27,7 @@ from ..file_results import UNANALYZED_CLASS_EXPRESSIONS
 from ..fingerprint import SNIPPET_FIELD
 from ..safe_read import SafeRead, read_project_file, too_large_reason
 from ..scope import NAME_NOT_UTF8_REASON, is_utf8_name
+from ..source_text import source_text
 from .scan import SWEEP_MAX_FILE_BYTES, TokenFile, long_line_reason, sweep_file
 
 SWEPT_FILE_COUNT = "sweptFileCount"
@@ -175,7 +176,7 @@ def plan_sweep(inputs: SweepInputs, checks: Sequence[CheckDecl]) -> SweepRun:
         if data is None or (inputs.token_file is not None and inputs.token_file(rel, data)):
             continue  # deleted, or a Framework token file of the pinned Runtime (Story 6.8)
         try:
-            text = data.decode("utf-8")
+            text = source_text(data)
         except UnicodeDecodeError:
             out.not_text[rel] = NOT_TEXT_REASON  # `scan_work.work_items`: refused, or bad input of a Source adapter
             continue

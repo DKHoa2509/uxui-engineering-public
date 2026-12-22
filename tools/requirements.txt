@@ -1,7 +1,0 @@
-# Direct requirements tested with Python 3.13.5 on Linux; transitive lock pending.
-tinycss2==1.5.1
-tree-sitter==0.27.0
-tree-sitter-typescript==0.23.2
-jsonschema==4.26.0
-markdown-it-py==4.2.0
-defusedxml==0.7.1

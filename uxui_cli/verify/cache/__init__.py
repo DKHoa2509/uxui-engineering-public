@@ -7,6 +7,7 @@ from __future__ import annotations
 from .blobs import BLOB_MAX_BYTES, BLOB_PREFIX, cached_blob, keep_blob
 from .codec import CacheEntryInvalid, decode_facts, encode_facts
 from .graph_memo import GraphMemo, graph_key, open_graph_memo
+from .parser_versions import FACTS_PARSER_PACKAGES, facts_parser_versions
 from .sealed import HASH_LEN, seal, unseal
 from .specifiers import RACY_WINDOW_NS, SpecifierStore, open_specifiers
 from .store import CACHE_DIR_PREFIX, MAX_ENTRY_BYTES, PRIVATE_MODE, WARN_PREFIX, CacheDir, open_cache
@@ -24,6 +25,7 @@ __all__ = [
     "CACHE_DIR_PREFIX",
     "CacheDir",
     "CacheEntryInvalid",
+    "FACTS_PARSER_PACKAGES",
     "GraphMemo",
     "MAX_ENTRY_BYTES",
     "PRIVATE_MODE",
@@ -33,6 +35,7 @@ __all__ = [
     "cached_blob",
     "decode_facts",
     "encode_facts",
+    "facts_parser_versions",
     "graph_key",
     "keep_blob",
     "open_cache",

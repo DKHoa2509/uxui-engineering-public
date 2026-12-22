@@ -5,7 +5,7 @@ $('theme').addEventListener('change', e => document.documentElement.dataset.them
 $('density').addEventListener('change', e => document.documentElement.dataset.density=e.target.value);
 let operations=0;
 $('primary-demo').addEventListener('click', ()=>$('button-result').textContent=`Lần ${++operations}: Đã chạy thao tác mẫu (không lưu dữ liệu thật).`);
-function validateEmail(){const ok=$('email').validity.valid;$('email-error').hidden=ok;$('email').setAttribute('aria-invalid',String(!ok));return ok;}
+function validateEmail(){const ok=$('email').validity.valid;$('email-error').hidden=ok;$('email').setAttribute('aria-invalid',String(!ok));$('email').setAttribute('aria-describedby',ok?'email-help':'email-help email-error');return ok;}
 $('email').addEventListener('blur',()=>{if($('email').value)validateEmail();});
 $('email').addEventListener('input',()=>{if($('email').getAttribute('aria-invalid')==='true')validateEmail();});
 $('form').addEventListener('submit',e=>{e.preventDefault();if(!validateEmail()){$('form-status').textContent='Kiểm tra trường email.';$('email').focus();return;}$('form-status').textContent='Email hợp lệ trong demo; chưa gửi dữ liệu.';});
@@ -35,8 +35,11 @@ $('modal').addEventListener('close', () => {
   else $('main').focus();
   trigger=null; confirmAction=null;
 });
-const initial=$('draft').value;$('draft-reset').addEventListener('click',()=>{$('draft').value=initial;$('draft-status').textContent='Đã đặt lại nội dung mẫu.';});
-$('approve-open').addEventListener('click',e=>{if(!$('draft').value.trim()){$('draft-status').textContent='Bản nháp đang trống.';$('draft').focus();return;}openModal(e.currentTarget,'Duyệt bản nháp?','Nội dung sẽ chỉ được đánh dấu duyệt trong demo, không gửi khách hàng.',()=>$('draft-status').textContent='Đã duyệt bản nháp mẫu. Chưa gửi.');});
+const initial=$('draft').value;let approved=false;
+// An approval covers the approved text only: any edit withdraws it.
+$('draft').addEventListener('input',()=>{if(approved){approved=false;$('draft-status').textContent='Nội dung đã đổi, cần duyệt lại. Chưa gửi.';}});
+$('draft-reset').addEventListener('click',()=>{$('draft').value=initial;approved=false;$('draft-status').textContent='Đã đặt lại nội dung mẫu.';});
+$('approve-open').addEventListener('click',e=>{if(!$('draft').value.trim()){$('draft-status').textContent='Bản nháp đang trống.';$('draft').focus();return;}openModal(e.currentTarget,'Duyệt bản nháp?','Nội dung sẽ chỉ được đánh dấu duyệt trong demo, không gửi khách hàng.',()=>{approved=true;$('draft-status').textContent='Đã duyệt bản nháp mẫu. Chưa gửi.';});});
 $('option').addEventListener('change',()=>{const fmt=new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND'});$('option-price').textContent=fmt.format(Number($('option').value));$('total').value=fmt.format(500000+Number($('option').value));$('quote-status').textContent='';});
 $('quote').addEventListener('click',()=>$('quote-status').textContent='Giá dự kiến trong demo; chưa xác nhận từ server.');
 

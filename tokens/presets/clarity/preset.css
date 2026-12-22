@@ -12,6 +12,7 @@
   --ds-primitive-color-brand-800: #003f82;
   --ds-primitive-color-brand-900: #002c5c;
   --ds-primitive-color-brand-950: #001c3d;
+  --ds-primitive-color-danger-700: #b01a1a;
   --ds-primitive-color-neutral-100: #ebebf0;
   --ds-primitive-color-neutral-200: #d2d2d7;
   --ds-primitive-color-neutral-50: #f5f5f7;
@@ -39,6 +40,7 @@
   --ds-primitive-color-brand-800: #003f82;
   --ds-primitive-color-brand-900: #002c5c;
   --ds-primitive-color-brand-950: #001c3d;
+  --ds-primitive-color-danger-700: #b01a1a;
   --ds-primitive-color-neutral-100: #ebebf0;
   --ds-primitive-color-neutral-200: #d2d2d7;
   --ds-primitive-color-neutral-50: #f5f5f7;
@@ -49,6 +51,7 @@
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.42, 0, 0.58, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ds-semantic-blur-glass: var(--ds-primitive-blur-glass-lg);
+  --ds-semantic-color-text-secondary: var(--ds-primitive-color-neutral-100);
   --ds-semantic-radius-badge: var(--ds-primitive-radius-8);
   --ds-semantic-radius-card: var(--ds-primitive-radius-14);
   --ds-semantic-radius-control: var(--ds-primitive-radius-10);
@@ -66,6 +69,7 @@
   --ds-primitive-color-brand-800: #003f82;
   --ds-primitive-color-brand-900: #002c5c;
   --ds-primitive-color-brand-950: #001c3d;
+  --ds-primitive-color-danger-700: #b01a1a;
   --ds-primitive-color-neutral-100: #ebebf0;
   --ds-primitive-color-neutral-200: #d2d2d7;
   --ds-primitive-color-neutral-50: #f5f5f7;
@@ -76,6 +80,7 @@
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.42, 0, 0.58, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ds-semantic-blur-glass: var(--ds-primitive-blur-glass-lg);
+  --ds-semantic-color-text-secondary: var(--ds-primitive-color-neutral-100);
   --ds-semantic-radius-badge: var(--ds-primitive-radius-8);
   --ds-semantic-radius-card: var(--ds-primitive-radius-14);
   --ds-semantic-radius-control: var(--ds-primitive-radius-10);
@@ -93,6 +98,7 @@
   --ds-primitive-color-brand-800: #003f82;
   --ds-primitive-color-brand-900: #002c5c;
   --ds-primitive-color-brand-950: #001c3d;
+  --ds-primitive-color-danger-700: #b01a1a;
   --ds-primitive-color-neutral-100: #ebebf0;
   --ds-primitive-color-neutral-200: #d2d2d7;
   --ds-primitive-color-neutral-50: #f5f5f7;
@@ -103,6 +109,7 @@
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.42, 0, 0.58, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ds-semantic-blur-glass: var(--ds-primitive-blur-glass-lg);
+  --ds-semantic-color-text-secondary: var(--ds-primitive-color-neutral-100);
   --ds-semantic-radius-badge: var(--ds-primitive-radius-8);
   --ds-semantic-radius-card: var(--ds-primitive-radius-14);
   --ds-semantic-radius-control: var(--ds-primitive-radius-10);
@@ -120,6 +127,7 @@
   --ds-primitive-color-brand-800: #003f82;
   --ds-primitive-color-brand-900: #002c5c;
   --ds-primitive-color-brand-950: #001c3d;
+  --ds-primitive-color-danger-700: #b01a1a;
   --ds-primitive-color-neutral-100: #ebebf0;
   --ds-primitive-color-neutral-200: #d2d2d7;
   --ds-primitive-color-neutral-50: #f5f5f7;
@@ -147,6 +155,7 @@
   --ds-primitive-color-brand-800: #003f82;
   --ds-primitive-color-brand-900: #002c5c;
   --ds-primitive-color-brand-950: #001c3d;
+  --ds-primitive-color-danger-700: #b01a1a;
   --ds-primitive-color-neutral-100: #ebebf0;
   --ds-primitive-color-neutral-200: #d2d2d7;
   --ds-primitive-color-neutral-50: #f5f5f7;
@@ -174,6 +183,7 @@
   --ds-primitive-color-brand-800: #003f82;
   --ds-primitive-color-brand-900: #002c5c;
   --ds-primitive-color-brand-950: #001c3d;
+  --ds-primitive-color-danger-700: #b01a1a;
   --ds-primitive-color-neutral-100: #ebebf0;
   --ds-primitive-color-neutral-200: #d2d2d7;
   --ds-primitive-color-neutral-50: #f5f5f7;
@@ -190,6 +200,7 @@
   --ds-semantic-radius-dialog: var(--ds-primitive-radius-22);
 }
 [data-brand="emerald"][data-theme="dark"][data-density="comfortable"] {
+  --ds-primitive-color-danger-700: #b01a1a;
   --ds-primitive-color-neutral-100: #ebebf0;
   --ds-primitive-color-neutral-200: #d2d2d7;
   --ds-primitive-color-neutral-50: #f5f5f7;
@@ -200,12 +211,14 @@
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.42, 0, 0.58, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ds-semantic-blur-glass: var(--ds-primitive-blur-glass-lg);
+  --ds-semantic-color-text-secondary: var(--ds-primitive-color-neutral-100);
   --ds-semantic-radius-badge: var(--ds-primitive-radius-8);
   --ds-semantic-radius-card: var(--ds-primitive-radius-14);
   --ds-semantic-radius-control: var(--ds-primitive-radius-10);
   --ds-semantic-radius-dialog: var(--ds-primitive-radius-22);
 }
 [data-brand="emerald"][data-theme="dark"][data-density="compact"] {
+  --ds-primitive-color-danger-700: #b01a1a;
   --ds-primitive-color-neutral-100: #ebebf0;
   --ds-primitive-color-neutral-200: #d2d2d7;
   --ds-primitive-color-neutral-50: #f5f5f7;
@@ -216,12 +229,14 @@
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.42, 0, 0.58, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ds-semantic-blur-glass: var(--ds-primitive-blur-glass-lg);
+  --ds-semantic-color-text-secondary: var(--ds-primitive-color-neutral-100);
   --ds-semantic-radius-badge: var(--ds-primitive-radius-8);
   --ds-semantic-radius-card: var(--ds-primitive-radius-14);
   --ds-semantic-radius-control: var(--ds-primitive-radius-10);
   --ds-semantic-radius-dialog: var(--ds-primitive-radius-22);
 }
 [data-brand="emerald"][data-theme="dark"][data-density="touch"] {
+  --ds-primitive-color-danger-700: #b01a1a;
   --ds-primitive-color-neutral-100: #ebebf0;
   --ds-primitive-color-neutral-200: #d2d2d7;
   --ds-primitive-color-neutral-50: #f5f5f7;
@@ -232,12 +247,14 @@
   --ds-primitive-motion-easing-in-out: cubic-bezier(0.42, 0, 0.58, 1);
   --ds-primitive-motion-easing-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ds-semantic-blur-glass: var(--ds-primitive-blur-glass-lg);
+  --ds-semantic-color-text-secondary: var(--ds-primitive-color-neutral-100);
   --ds-semantic-radius-badge: var(--ds-primitive-radius-8);
   --ds-semantic-radius-card: var(--ds-primitive-radius-14);
   --ds-semantic-radius-control: var(--ds-primitive-radius-10);
   --ds-semantic-radius-dialog: var(--ds-primitive-radius-22);
 }
 [data-brand="emerald"][data-theme="light"][data-density="comfortable"] {
+  --ds-primitive-color-danger-700: #b01a1a;
   --ds-primitive-color-neutral-100: #ebebf0;
   --ds-primitive-color-neutral-200: #d2d2d7;
   --ds-primitive-color-neutral-50: #f5f5f7;
@@ -254,6 +271,7 @@
   --ds-semantic-radius-dialog: var(--ds-primitive-radius-22);
 }
 [data-brand="emerald"][data-theme="light"][data-density="compact"] {
+  --ds-primitive-color-danger-700: #b01a1a;
   --ds-primitive-color-neutral-100: #ebebf0;
   --ds-primitive-color-neutral-200: #d2d2d7;
   --ds-primitive-color-neutral-50: #f5f5f7;
@@ -270,6 +288,7 @@
   --ds-semantic-radius-dialog: var(--ds-primitive-radius-22);
 }
 [data-brand="emerald"][data-theme="light"][data-density="touch"] {
+  --ds-primitive-color-danger-700: #b01a1a;
   --ds-primitive-color-neutral-100: #ebebf0;
   --ds-primitive-color-neutral-200: #d2d2d7;
   --ds-primitive-color-neutral-50: #f5f5f7;

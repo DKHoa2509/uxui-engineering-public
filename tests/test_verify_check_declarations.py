@@ -49,6 +49,9 @@ STORY_7_3B_RULES = {"A11Y-001"}
 MOVED_MESSAGE = "Missing image alt"
 # Story 6.6: a local `@import` is read (no Issue); the sample's `@import url("theme.css")` Issue is gone, nothing else.
 LOCAL_IMPORT_SNIPPET = '@import url("theme.css")'
+# Audit 2026-12-22 item 29: an at-rule that is not read is named; only an `@import` keeps the message about imports.
+UNSUPPORTED_AT_RULE_MESSAGE = "Unsupported at-rule in CSS adapter; @import must be a local HTML link"
+UNSUPPORTED_AT_RULE_NAMED = "Unsupported at-rule {} in CSS adapter; its content was not checked"
 # Story 6.9 (audit CT-20): structural lengths (`1px`, `-1px`; `0` and `100%` never were Issues) are no raw-length Issue.
 RAW_LENGTH_MESSAGE = "Raw design length; token or reviewed structural exception required"
 STRUCTURAL_LITERALS = ("1px", "-1px")
@@ -203,7 +206,7 @@ def test_story_6_1_reference_consumer_issues_identical_to_before(
     _code, env = _verify(capsys, repo)
     before = BEFORE[f"{consumer}/{variant}"]
     keys = ("ruleId", "checkId", "file", "line", "column", "message", "snippet", "fingerprint")
-    expected = _after_story_6_5(_after_story_6_9(_after_story_6_6(before["issues"]), repo))
+    expected = _after_story_6_5(_after_story_6_9(_after_item_29(_after_story_6_6(before["issues"])), repo))
     specialized = [i for i in env["issues"] if i["checkId"] != SWEEP_CHECK]
     assert [{k: i.get(k) for k in keys} for i in specialized] == expected
     # Story 6.9b: the sweep reads what no Source adapter reads (the `<style>` element, the HTML `style` attribute)
@@ -216,6 +219,15 @@ def test_story_6_1_reference_consumer_issues_identical_to_before(
 def _after_story_6_6(issues: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The recorded Issues without the local `@import` one (Story 6.6 reads it); fingerprints are recomputed after."""
     return [i for i in issues if i["snippet"] != LOCAL_IMPORT_SNIPPET]
+
+
+def _after_item_29(issues: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The recorded Issues with the at-rule named in the message (the snippet, so the fingerprint, stays)."""
+    def renamed(i: dict[str, Any]) -> dict[str, Any]:
+        if i["message"] != UNSUPPORTED_AT_RULE_MESSAGE or i["snippet"].startswith("@import"):
+            return i
+        return {**i, "message": UNSUPPORTED_AT_RULE_NAMED.format(i["snippet"].split()[0])}
+    return [renamed(i) for i in issues]
 
 
 def _after_story_6_9(issues: list[dict[str, Any]], repo: Path) -> list[dict[str, Any]]:

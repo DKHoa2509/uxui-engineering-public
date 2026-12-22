@@ -385,6 +385,10 @@
       "generator": "tools/build_tokens.py",
       "marker": "comment-first-line"
     },
+    "docs/upgrade.md": {
+      "generator": "tools/stamp_version.py",
+      "marker": "none-stamped"
+    },
     "governance/rule-baseline.json": {
       "generator": "tools/stamp_version.py",
       "marker": "none-stamped"

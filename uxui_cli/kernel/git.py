@@ -12,6 +12,7 @@ import subprocess
 from pathlib import Path
 
 from .errors import InvalidError, UnavailableError
+from .git_programs import EMPTY_VARIABLE, LIST_KEYS_ARGS, programs_off
 
 # Timeouts kept from alpha.1 call sites: `git status` in verify (15 s), `git rev-parse` (5 s).
 GIT_STATUS_TIMEOUT_SEC = 15
@@ -20,11 +21,14 @@ GIT_REV_PARSE_TIMEOUT_SEC = 5
 GIT_EXPORT_TIMEOUT_SEC = 120
 
 # `core.fsmonitor` of a repository names a program that `status`, `diff` and `ls-files` start: reading a project must not.
-_GIT = ("git", "-c", "core.fsmonitor=false")
-_STATUS_ARGS = ("status", "--porcelain")
+# So does a hook: `status` and `diff` run `post-index-change` when they write a refreshed index (`git_programs`: the rest).
+_GIT = ("git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null")
+# Else git starts `git status` inside each submodule, with the filters the config of that submodule names.
+_NO_SUBMODULE_STATUS = "--ignore-submodules=dirty"
+_STATUS_ARGS = ("status", "--porcelain", _NO_SUBMODULE_STATUS)
 _HEAD_ARGS = ("rev-parse", "HEAD")
 # Story 1.8 (FR-16): every change a release build must see, untracked files included; ignored files are not changes.
-_WORKTREE_STATUS_ARGS = ("status", "--porcelain=v1", "-z", "--untracked-files=all")
+_WORKTREE_STATUS_ARGS = ("status", "--porcelain=v1", "-z", "--untracked-files=all", _NO_SUBMODULE_STATUS)
 _LS_FILES_ARGS = ("ls-files", "-z")
 _TOPLEVEL_ARGS = ("rev-parse", "--show-toplevel")
 
@@ -34,6 +38,7 @@ INDEX_FILE_VARIABLE = "GIT_INDEX_FILE"
 
 def _git_env(index_file: Path | None = None) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+    env[EMPTY_VARIABLE] = ""
     return env if index_file is None else {**env, INDEX_FILE_VARIABLE: str(index_file)}
 
 
@@ -75,9 +80,16 @@ def _z_list(raw: bytes) -> list[str]:
     return [x.decode("utf-8", errors="surrogateescape") for x in raw.split(b"\0") if x]
 
 
+def _programs_off(repo: Path, timeout: float) -> tuple[str, ...] | None:
+    """Options for a call that compares the work tree (`git_programs`), None when git fails: do not make the call."""
+    keys = _run_bytes(repo, LIST_KEYS_ARGS, timeout=timeout)
+    return None if keys is None else programs_off(keys)
+
+
 def git_status_porcelain(repo: Path) -> str | None:
     """stdout of `git status --porcelain`, or None when git is missing or fails."""
-    r = _run(repo, _STATUS_ARGS, GIT_STATUS_TIMEOUT_SEC)
+    off = _programs_off(repo, GIT_STATUS_TIMEOUT_SEC)
+    r = None if off is None else _run(repo, (*off, *_STATUS_ARGS), GIT_STATUS_TIMEOUT_SEC)
     if r is None or r.returncode != 0:
         return None
     return r.stdout
@@ -117,7 +129,8 @@ def git_worktree_changes(repo: Path) -> list[str] | None:
 
     Empty list = clean work tree; None = git missing or failed.
     """
-    raw = _run_bytes(repo, _WORKTREE_STATUS_ARGS)
+    off = _programs_off(repo, GIT_EXPORT_TIMEOUT_SEC)
+    raw = None if off is None else _run_bytes(repo, (*off, *_WORKTREE_STATUS_ARGS))
     return None if raw is None else _pair_renames(_z_list(raw))
 
 
@@ -185,13 +198,13 @@ _VERSION_PATTERN = re.compile(r"git version (\d+)\.(\d+)")
 _UNTRACKED_ARGS = ("ls-files", "-z", "--others", "--exclude-per-directory=.gitignore")
 _INDEX_ARGS = ("ls-files", "-s", "-z")
 # Names only, renames split into delete + add, deleted paths left out: a Scope file holds paths that still exist.
-_DIFF_NAMES_ARGS = ("diff", "--name-only", "-z", "--no-renames", "--diff-filter=d")
+_DIFF_NAMES_ARGS = ("diff", "--name-only", "-z", "--no-renames", "--diff-filter=d", _NO_SUBMODULE_STATUS)
 
 
 def _call(cwd: Path, args: tuple[str, ...], timeout: float, stdin: bytes = b"",
-          index_file: Path | None = None) -> subprocess.CompletedProcess[bytes]:
+          index_file: Path | None = None, options: tuple[str, ...] = ()) -> subprocess.CompletedProcess[bytes]:
     try:
-        return subprocess.run([*_GIT, *args], cwd=str(cwd), input=stdin, capture_output=True, timeout=timeout,
+        return subprocess.run([*_GIT, *options, *args], cwd=str(cwd), input=stdin, capture_output=True, timeout=timeout,
                               env=_git_env(index_file), shell=False)
     except subprocess.TimeoutExpired as e:
         raise UnavailableError(f"git {args[0]} did not finish within {timeout} s (verify.gitTimeoutSeconds)",
@@ -200,8 +213,9 @@ def _call(cwd: Path, args: tuple[str, ...], timeout: float, stdin: bytes = b"",
         raise UnavailableError(f"git could not be started: {e}", reason_code="NO_GIT") from e
 
 
-def _stdout(cwd: Path, args: tuple[str, ...], timeout: float, index_file: Path | None = None) -> bytes | None:
-    r = _call(cwd, args, timeout, index_file=index_file)
+def _stdout(cwd: Path, args: tuple[str, ...], timeout: float, index_file: Path | None = None,
+            options: tuple[str, ...] = ()) -> bytes | None:
+    r = _call(cwd, args, timeout, index_file=index_file, options=options)
     return r.stdout if r.returncode == 0 else None
 
 
@@ -241,8 +255,14 @@ def git_merge_base(repo: Path, a: str, b: str, timeout: float) -> str | None:
 
 def git_diff_names(repo: Path, base: str, *, cached: bool, timeout: float,
                    index_file: Path | None = None) -> list[str] | None:
-    """Paths (git-root relative) that differ from commit `base`: the work tree, or the index when `cached`."""
-    out = _stdout(repo, (*_DIFF_NAMES_ARGS, *(("--cached",) if cached else ()), base, "--"), timeout, index_file)
+    """Paths (git-root relative) that differ from commit `base`: the work tree, or the index when `cached`.
+
+    An unchanged file with a clean filter may be among them (`git_programs`), a changed one is never left out."""
+    keys = _stdout(repo, LIST_KEYS_ARGS, timeout)
+    off = None if keys is None else programs_off(keys)
+    if off is None:
+        return None
+    out = _stdout(repo, (*_DIFF_NAMES_ARGS, *(("--cached",) if cached else ()), base, "--"), timeout, index_file, off)
     return None if out is None else _z_list(out)
 
 

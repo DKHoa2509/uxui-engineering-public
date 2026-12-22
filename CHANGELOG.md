@@ -32,7 +32,7 @@ with `uxui verify --scope full` before updating CI.
 - Fixed: color names inside `drop-shadow()` and gradients are raw colors in every property. A relative color that only
   changes the alpha of a token is a token use.
 - Changed: 12 status text pairs join the contrast contract (103 pairs), also evaluated for Token bridges
-  ([ADR 0001](docs/adr/0001-status-text-on-page-and-rows.md)).
+  ([ADR 0001](https://github.com/DKHoa2509/uxui-engineering-public/blob/v4.0.0-alpha.8/docs/adr/0001-status-text-on-page-and-rows.md)).
 
 ### Verify: runs and exceptions
 
@@ -72,8 +72,8 @@ with `uxui verify --scope full` before updating CI.
 - Added: runtime, CI and browser dependencies are locked by hash and the wheel carries its runtime list. Release files get
   a GitHub build provenance attestation. The SBOM lists every locked runtime package with hashes and licenses.
 - Changed: the consumer CI template installs only hash-locked dependencies and needs this release or newer.
-- Added: guides for [upgrading](docs/upgrade.md), the [Token bridge](governance/token-bridge.md) and
-  [exceptions](governance/exceptions.md), and a [security policy](SECURITY.md).
+- Added: guides for [upgrading](https://github.com/DKHoa2509/uxui-engineering-public/blob/v4.0.0-alpha.8/docs/upgrade.md), the [Token bridge](governance/token-bridge.md) and
+  [exceptions](governance/exceptions.md), and a [security policy](https://github.com/DKHoa2509/uxui-engineering-public/blob/v4.0.0-alpha.8/SECURITY.md).
 
 - **Upgrade:** Install the matching CLI, preview the consumer update, then run `uxui verify --scope full` and review new
   Issues before changing CI. Give shallow CI clones enough history for `--scope changed`. The first run rebuilds the verify

@@ -27,7 +27,11 @@ adapters, and never makes a file File UI. Lists come from `config` (`sweep_defau
   a parser that cannot load `ADAPTER_DEPENDENCY_MISSING`; Issues of shared files carry `appScope: null`.
 - Every file is read through `verify.safe_read.read_project_file` (staged: the index blob, same cap
   `SWEEP_MAX_FILE_BYTES`): a symlink, a path outside the root, a non-regular file or one over the cap is never read;
-  it is `NOT_RUN` / `SOURCE_FILE_REFUSED` (`notRunFiles`) and no Source adapter reads it either.
+  it is `NOT_RUN` / `SOURCE_FILE_REFUSED` (`notRunFiles`) and no Source adapter reads it either. So is a file whose
+  name is not UTF-8, one nested past `source_limits`, and one only the sweep reads whose content is not UTF-8 (a Source
+  adapter's file that is not UTF-8 stops the run: `INVALID_INPUT`, exit 2, the file named).
+- A chain of operands (`+`, `?:`, `||`) is walked with a loop (`adapters.operands`) and climbed through
+  `js_values.Parents`, never `node.parent` once per operand (tree-sitter finds it from the root: quadratic).
 - Regexes of the lexers must run in linear time (no group a later `\s*`/`;?` can backtrack over; trailing `;` cut in
   Python; possessive quantifiers). A CSS preprocessor or markup file with a line over `SWEEP_MAX_LINE_CHARS` is
   refused the same way (`scan.long_line_reason`). Test: `tests/test_verify_raw_literal_sweep_redos.py`.

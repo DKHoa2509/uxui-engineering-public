@@ -34,6 +34,25 @@ These fixes can raise new Issues in a repo that passes today: preview with `uxui
   default. The two reference consumers replace `vw`, `vh` and `ch` lengths with token steps per breakpoint; above 1440px the
   marketing hero is lower than before.
 
+- Fixed: one unusual source file no longer stops the whole run. CSS brackets, or class and style code, nested more than
+  100 levels deep, a file name that is not UTF-8, and a non-UTF-8 file only the raw-literal sweep reads are reported as
+  `SOURCE_FILE_REFUSED` by name, and the other files keep their results. The error for any other source file that is not
+  UTF-8 names the file.
+- Fixed: long `+`, ternary and logical chains in class names and style values are read in full, in linear time.
+- Fixed: a token source nested too deep leaves its tokens unresolved, with the file and reason. Out-of-range `oklch()`
+  lightness and chroma are clamped; non-finite channels are no color.
+
+### MCP, status and release
+
+- Changed: MCP `--project` is the boundary for every tool, resource and prompt, including the repository root found from
+  a path. A subdirectory without its own configuration is refused with `PATH_BOUNDARY_DENIED`: set `--project` to the
+  repository root. A relative `projectPath` starts at `--project`.
+- Fixed: MCP `prompts/get` returns an error instead of an empty prompt when the project is refused.
+- Fixed: `status`, `context`, `doctor` and MCP do not read a config, Lock, Token bridge, installed Runtime or package
+  manifest whose real location is outside the project. Symlinks inside the project keep working.
+- Fixed: release wheel checks compare the package metadata with `pyproject.toml`, require the exact `.dist-info` file list
+  and a complete, correct `RECORD`, and refuse unsafe or duplicate archive members.
+
 ### Context
 
 - Changed: the Task hint table covers more everyday UI wording in Vietnamese and English. Unknown hints are still refused.

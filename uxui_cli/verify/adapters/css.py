@@ -37,6 +37,7 @@ from ..facts import (
 )
 from ..media_query import MEDIA_AT_RULES, media_widths
 from ..snippet import snippet_text
+from ..source_limits import stylesheet
 from .css_at_rules import (ALLOWED_AT, APPLY_AT, DECLARATION_BLOCK_AT, KEYFRAMES_AT, THEME_AT, apply_classes,
                            at_rule_supported, theme_content, theme_functions, unanalyzed_function)
 from .css_nesting import (INVALID_NESTED_RULE_MESSAGE, NESTING_TOO_DEEP_MESSAGE, Scope, block_nodes,
@@ -142,5 +143,5 @@ def css_facts(text: str, file: str) -> SourceFacts:
         else:
             rules(tinycss2.parse_rule_list(content, skip_whitespace=True, skip_comments=True), inner)
 
-    rules(tinycss2.parse_stylesheet(text, skip_comments=True, skip_whitespace=True), Scope())
+    rules(stylesheet(text), Scope())
     return SourceFacts(file, tuple(facts), tuple(diagnostics))

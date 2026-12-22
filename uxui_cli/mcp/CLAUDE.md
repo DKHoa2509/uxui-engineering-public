@@ -17,7 +17,7 @@ A thin transport: every tool calls a domain service; no business logic, no param
 | File | Concern |
 |---|---|
 | `__init__.py` | Barrel: `UxuiMcpServer`, the published specs, the version table, `TOOL_HANDLERS`. |
-| `server.py` | `UxuiMcpServer`: project root per call (relative to `--project`; boundary check `PATH_BOUNDARY_DENIED`, `MISSING_PATH`), JSON-RPC method table, error mapping (`CALL_ARGUMENT_CODES` → `isError`), `initialize`-first lifecycle. |
+| `server.py` | `UxuiMcpServer`: project root per call (relative to `--project`; `boundary_root` = `--project` resolved, checked for the path asked and for the repo root found from it; `PATH_BOUNDARY_DENIED`, `MISSING_PATH`), JSON-RPC method table, error mapping (`CALL_ARGUMENT_CODES` → `isError`), `initialize`-first lifecycle. |
 | `startup.py` | Story 8.6 (AD-2): `refuse_inside_project`: a CLI whose real path lies inside the project or its git root serves nothing (`CLI_NOT_RESOLVABLE` on stderr, exit 3, empty stdout). |
 | `jsonrpc.py` | Error codes, `error_response`, `parse_message`: frame check (-32600) and request vs notification. |
 | `stdio.py` | `serve_lines`: bytes read in chunks of at most `--max-line-bytes` + 1 (default `MAX_LINE_BYTES` 4 MiB), -32700/-32600 per bad line, diagnostics on stderr, stdout only JSON-RPC; `tool_text` (whole JSON, never cut since Story 4.4). |
@@ -66,7 +66,7 @@ A thin transport: every tool calls a domain service; no business logic, no param
   bad argument (JSON Pointer; an unknown argument is named). Protocol errors -32602: unknown tool, `tools/call`
   without a string `name`, non-object `params` of `tools/call`/`resources/read`/`prompts/get`, unknown prompt.
   `initialize` keeps its alpha.1 answer to non-object `params`.
-- Story 4.4 (MV-08, MV-16, MV-17): a relative `projectPath` is joined to the `--project` root, then resolved
+- Story 4.4 (MV-08, MV-16, MV-17): a relative `projectPath` is joined to `--project`, then resolved
   (`..`, symlinks) and boundary checked; the process cwd never counts. Resources take `?projectPath=` (percent-decoded,
   `+` kept; any other or repeated parameter -32602) through the same check; a refused resource stays -32000. A tool
   call refused with `PATH_BOUNDARY_DENIED`, `MISSING_PATH` or `INVALID_ARGUMENTS` (bad Rule cursor) is an `isError`
@@ -75,6 +75,8 @@ A thin transport: every tool calls a domain service; no business logic, no param
   `SKILLS_LIST_MCP_FIELDS`). An open Journal makes `open_runtime` raise `INCOMPLETE_TRANSACTION`; `_tools_call` turns
   it (`RUNTIME_REFUSED_CODES`) into an `isError` result. `PIN_MISMATCH` of `uxui_context` and every refusal inside
   `prompts/get` stay -32000.
+- Audit 2026-12-22 items 60, 61: `find_repo_root` may not climb above `--project` either (default project included);
+  `uxui://config` goes through `kernel.project_file`.
 - Story 3.3: the server holds the Trust catalog `cli` passes (`trust_catalog`, never loaded here) and hands it to
   every service; tools and resources read Runtime data only through `frameworkdata.open_runtime`, so an open
   Journal is `INCOMPLETE_TRANSACTION` and `uxui_verify` results carry `runtimeTrust`.
@@ -89,5 +91,5 @@ A thin transport: every tool calls a domain service; no business logic, no param
 Tests: `tests/test_mcp_package.py`, `tests/test_mcp_cli_parity.py`, `tests/test_mcp_replay_parity.py`,
 `tests/test_v4_mcp.py`, `tests/test_mcp_jsonrpc_baseline.py` (baseline-cli), `tests/test_mcp_jsonrpc_lines.py`,
 `tests/test_mcp_arguments_baseline.py` (baseline-cli), `tests/test_mcp_arguments.py`, `tests/test_mcp_schema_parity.py`,
-`tests/test_mcp_project_baseline.py` (baseline-cli), `tests/test_mcp_project_scope.py`, `tests/test_task_hint_no_match.py`.
+`tests/test_mcp_project_baseline.py` (baseline-cli), `tests/test_mcp_project_scope.py`, `tests/test_mcp_project_boundary.py`, `tests/test_task_hint_no_match.py`.
 `tests/test_fnd001_token_bridge_text.py` (Story 7.1b: `initialize` `instructions` say `NO_NEW_ISSUES` / `PARTIAL` are not `PASS` and a Token bridge never gets `PASS`).

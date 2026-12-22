@@ -36,6 +36,7 @@ from ..facts import (AT_RULE, CLASS_TOKEN, CUSTOM_PROPERTY, DECLARATION, PARSE_E
                      CssValueToken, DeclarationFact, Diagnostic, Fact)
 from ..fingerprint import CHECK_ID_FIELD, SNIPPET_FIELD
 from ..media_query import MEDIA_AT_RULES, matches_breakpoint, media_widths
+from ..source_limits import component_values
 from .declaration import DEFAULT_STRUCTURAL_KEYS, CheckContext, CheckDecl
 from ..token_color import token_color_function
 
@@ -132,7 +133,7 @@ def _media_issues(fact: AtRuleFact, breakpoints: frozenset[float], add: AddIssue
 
 def _class_declaration(fact: ClassTokenFact, prop: str, value: str) -> DeclarationFact:
     """One resolved declaration of a class as a declaration fact whose value tokens sit at the class's position."""
-    tokens = tuple(_placed(t, fact.line, fact.column) for t in value_tokens(tinycss2.parse_component_value_list(value)))
+    tokens = tuple(_placed(t, fact.line, fact.column) for t in value_tokens(component_values(value)))
     return DeclarationFact(DECLARATION, fact.file, fact.line, fact.column, fact.snippet, prop, value, False, tokens)
 
 

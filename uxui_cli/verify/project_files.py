@@ -18,7 +18,7 @@ from pathlib import Path
 from ..config import NO_GIT_SKIPPED_DIRS
 from ..frameworkdata import lock_file
 from ..kernel import UnavailableError, git_marker_root, git_project_files
-from .scope import nfc, register_path
+from .scope import register_path, report_name
 
 NO_GIT = "NO_GIT"
 
@@ -74,7 +74,7 @@ def project_listing(root: Path, timeout: float, *, staged: bool = False, index_f
             continue
         # Git lists the deleted index name AND an untracked replacement for an unstaged rename.
         # Only disambiguate the work tree, never the index, a nested repo or two live entries.
-        key = nfc(rel)
+        key = report_name(rel)
         old = names.get(key)
         if not staged and old is not None and old != rel and key not in repos:
             state = (_regular_or_missing(root / old), _regular_or_missing(root / rel))

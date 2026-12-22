@@ -85,6 +85,7 @@ class WorkItem:
 class FileWork:
     rel: str
     adapter_missing: bool = False  # the Source adapter's parser could not be loaded: file `NOT_RUN`
+    refused: bool = False  # past the limits of `source_limits`: file `NOT_RUN` (`SOURCE_FILE_REFUSED`), nothing else kept
     issues: list[dict[str, Any]] = field(default_factory=list)  # raw Issues (adapter Checks + sweep), unfiltered
     partial: dict[str, Any] | None = None
     unresolved: dict[str, Any] | None = None

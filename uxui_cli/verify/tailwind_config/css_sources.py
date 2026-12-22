@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 import tinycss2
 from tinycss2.ast import AtRule, FunctionBlock, Node, StringToken, URLToken, WhitespaceToken, Comment
 
+from ..source_limits import stylesheet
+
 TAILWIND_PACKAGE = "tailwindcss"
 CONFIG_AT, THEME_AT, IMPORT_AT = "config", "theme", "import"
 PREFIX_FUNCTION = "prefix"
@@ -52,7 +54,7 @@ def _read_import(out: CssTailwind, tokens: list[Node]) -> None:
 def css_tailwind(text: str, file: str) -> CssTailwind:
     """What the CSS file `file` (project-relative) declares for Tailwind."""
     out = CssTailwind(file)
-    for rule in tinycss2.parse_stylesheet(text, skip_comments=True, skip_whitespace=True):
+    for rule in stylesheet(text):
         if not isinstance(rule, AtRule):
             continue
         tokens = _tokens(rule.prelude)

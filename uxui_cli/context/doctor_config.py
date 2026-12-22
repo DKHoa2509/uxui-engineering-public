@@ -14,7 +14,8 @@ as given, else relative to the project root), converted in memory; None when abs
 Read-only: the config is the only file opened here, and (Story 7.1a) the Token bridge `token_bridge_digest` reads.
 - `tokenBridgeDigest` (Story 7.1a; AD-14): the content digest of the Token bridge at `paths.tokenBridge` (next to an
   external config, as verify reads it), computed by `tokens.bridge_digest` as verify computes it, for the reviewer to
-  copy into `approvedDigest`; None when there is no config, no file, or the file is not a JSON object.
+  copy into `approvedDigest`. With the project config a Token bridge outside the project is refused (`kernel.project_file`),
+  never read; None when there is no config, no file, or the file is not a JSON object.
 - `tokenRolesUnmapped` (Story 7.3a; FR-57): per App scope in scope using the Token bridge, the roles of the Runtime's
   contrast pairs its effective mapping leaves out (the document as written; verify validates it).
 """
@@ -28,7 +29,7 @@ from ..config import PROJECT_CONFIG_FILE, SOURCE_ADAPTER_SUFFIXES, config_hosts,
 from ..config import app_scopes  # Story 7.3a
 from ..hosts import HOST_COMMANDS
 from ..tokens import ContrastPair, bridge_digest, document_mapping, missing_roles
-from ..kernel import InvalidError, load_json
+from ..kernel import InvalidError, load_json, project_file
 
 ADAPTER_UNUSABLE = "ADAPTER_UNUSABLE"
 HOST_NOT_AVAILABLE = "HOST_NOT_AVAILABLE"
@@ -95,7 +96,7 @@ def _bridge_doc(root: Path, cfg: Mapping[str, Any] | None, config_arg: str) -> A
     rel = Path(config_path(cfg, "tokenBridge"))
     source = config_file(root, config_arg).resolve()
     external = source != (Path(root) / PROJECT_CONFIG_FILE).resolve()  # as `verify.resolve_config_source`
-    path = rel if rel.is_absolute() else (source.parent if external else Path(root)) / rel
+    path = source.parent / rel if external else project_file(root, rel)  # an absolute `rel` replaces the base
     if not path.is_file():
         return None
     try:

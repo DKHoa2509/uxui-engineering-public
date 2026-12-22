@@ -9,7 +9,8 @@ from .lexer_js import js_sweep
 from .lexer_markup import markup_sweep
 from .run import (SWEPT_FILE_COUNT, SweepInputs, SweepRun, SweptSummary, disabled_scopes, merge_issues, merge_partial,
                   plan_sweep, summarize)
-from .scan import SWEEP_MAX_FILE_BYTES, SWEEP_MAX_LINE_CHARS, SweptFile, TokenFile, holds_jsx, sweep_file
+from .scan import (SWEEP_MAX_FILE_BYTES, SWEEP_MAX_LINE_CHARS, SweptFile, TokenFile, holds_jsx, lexer_of,
+                   sweep_file)
 
 __all__ = [
     "APP_SCOPE_GROUP",
@@ -34,6 +35,7 @@ __all__ = [
     "disabled_scopes",
     "holds_jsx",
     "js_sweep",
+    "lexer_of",
     "markup_sweep",
     "merge_issues",
     "merge_partial",

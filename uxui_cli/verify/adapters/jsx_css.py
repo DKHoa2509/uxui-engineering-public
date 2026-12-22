@@ -16,6 +16,7 @@ import tinycss2
 
 from ..facts import CUSTOM_PROPERTY, DECLARATION, CssValueToken, DeclarationFact, Fact
 from ..snippet import snippet_text
+from ..source_limits import blocks_contents, component_values, declaration_list
 from .css import CUSTOM_PROPERTY_PREFIX, declared_name, value_tokens
 from .css_nesting import Scope
 from .jsx_parse import COLUMN_BASE, LINE_BASE, Position
@@ -76,7 +77,7 @@ def declaration(file: str, prop: str, value: str, at: Position, value_at: Positi
     """One declaration at `at` (the key or prop), its value parsed from text that begins at `value_at`."""
     value = value.strip()
     kind = CUSTOM_PROPERTY if prop.startswith(CUSTOM_PROPERTY_PREFIX) else DECLARATION
-    tokens = value_tokens(tinycss2.parse_component_value_list(value))
+    tokens = value_tokens(component_values(value))
     return DeclarationFact(kind, file, at.line, at.column, snippet_text(f"{prop}: {value}"), prop, value, False,
                            tuple(_shift(t, value_at) for t in tokens))
 
@@ -113,7 +114,7 @@ def _declaration_facts(nodes: Iterable[Any], file: str, start: Position, facts: 
 def declaration_list_facts(text: str, file: str, start: Position) -> tuple[list[Fact], int]:
     """Facts of a `style="…"` string; (facts, number of parse errors)."""
     facts: list[Fact] = []
-    unread = _declaration_facts(tinycss2.parse_declaration_list(text, skip_whitespace=True, skip_comments=True),
+    unread = _declaration_facts(declaration_list(text),
                                 file, start, facts)
     return facts, unread
 
@@ -123,6 +124,6 @@ def template_facts(text: str, file: str, start: Position) -> tuple[list[Fact], i
     by `PLACEHOLDER` code points. (facts, number of parse errors). Their `context` begins with the template's position,
     so two templates of one file are two rules."""
     facts: list[Fact] = []
-    unread = _declaration_facts(tinycss2.parse_blocks_contents(text, skip_whitespace=True, skip_comments=True),
+    unread = _declaration_facts(blocks_contents(text),
                                 file, start, facts, Scope((f"template {start.line}:{start.column}",)))
     return facts, unread

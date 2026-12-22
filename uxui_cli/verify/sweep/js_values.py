@@ -9,12 +9,13 @@ JSX/TSX Source adapter already counts as unanalyzed (`style`, `css()`/`styled.*(
 from __future__ import annotations
 
 import functools
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
 from ...config import CSS_IN_JS_ROOTS, STYLE_FACTORY_FUNCTIONS, STYLE_TEMPLATE_TAGS
-from ..adapters import TSX_GRAMMAR, Position, SourceText, language
+from ..adapters import TSX_GRAMMAR, Position, SourceText, language, operands
+from ..source_limits import check_code_depth
 
 DYNAMIC = "dynamic"
 _WRAPPERS = frozenset({"parenthesized_expression", "as_expression", "satisfies_expression", "non_null_expression"})
@@ -27,7 +28,9 @@ _ATTRS = "attrs"
 _STYLE_ATTR = "style"
 _CSS_CALL = "css"
 _COMMON = ("(string) @str (template_string) @tpl (binary_expression) @bin (pair) @pair (call_expression) @call"
-           " (instantiation_expression) @inst")
+           " (instantiation_expression) @inst (ternary_expression) @link (parenthesized_expression) @link"
+           " (as_expression) @link (satisfies_expression) @link (non_null_expression) @link"
+           " (arguments) @link (array) @link (template_substitution) @link")
 _JSX = " (jsx_attribute) @attr (jsx_element) @el (jsx_self_closing_element) @self"
 
 
@@ -44,18 +47,35 @@ def captures(root: Any, grammar: str) -> dict[str, list[Any]]:
 
 
 def unwrap(node: Any) -> Any:
+    depth = 0
     while node is not None and node.type in _WRAPPERS:
-        inner = [c for c in node.named_children if c.type != "comment"]
-        node = inner[0] if inner else None
+        node = _content(node)
+        depth += 1
+        check_code_depth(depth)
     return node
 
 
-def outer(node: Any) -> Any:
-    """The node standing for `node`'s value in its parent: up through parentheses and `as`/`satisfies`."""
-    parent = node.parent  # asked once a step: tree-sitter finds it from the root
-    while parent is not None and parent.type in _WRAPPERS:
-        node, parent = parent, parent.parent
-    return node
+def _content(wrapper: Any) -> Any:
+    return next((c for c in wrapper.named_children if c.type != "comment"), None)
+
+
+class Parents:
+    """The parent of a node. `node.parent` is found from the root of the tree, one step per level, so asking it for
+    every operand of a long chain is quadratic: the children of the nodes that hold values are listed once."""
+
+    def __init__(self, found: Mapping[str, Sequence[Any]]) -> None:
+        self._of = {child.id: node for key in ("bin", "link", "pair") for node in found.get(key, ())
+                    for child in node.named_children}
+
+    def of(self, node: Any) -> Any:
+        return self._of.get(node.id) or node.parent
+
+    def outer(self, node: Any) -> Any:
+        """The node standing for `node`'s value in its parent: up through parentheses and `as`/`satisfies`."""
+        parent = self.of(node)
+        while parent is not None and parent.type in _WRAPPERS:
+            node, parent = parent, self.of(parent)
+        return node
 
 
 def is_choice(node: Any, src: SourceText) -> bool:
@@ -66,9 +86,22 @@ def is_choice(node: Any, src: SourceText) -> bool:
     return operator is not None and src.text(operator) in _VALUE_OPERATORS
 
 
-def static_value(node: Any, src: SourceText) -> tuple[str, Position] | str | None:
+def _sum_parts(node: Any, src: SourceText) -> list[Any] | None:
+    if node.type in _WRAPPERS:
+        inner = _content(node)
+        return [inner] if inner is not None else None
+    if node.type == "binary_expression":
+        operator = node.child_by_field_name("operator")
+        left, right = node.child_by_field_name("left"), node.child_by_field_name("right")
+        if operator is not None and src.text(operator) == "+" and left is not None and right is not None:
+            return [left, right]
+    return None
+
+
+def static_value(node: Any, src: SourceText, depth: int = 0) -> tuple[str, Position] | str | None:
     """(text, position of its first code point) of a static string value; `DYNAMIC` for an expression whose value is
-    not proved; None for a value that is no string (number, object ...)."""
+    not proved; None for a value that is no string (number, object ...). `depth`: the templates it is inside."""
+    check_code_depth(depth)
     node = unwrap(node)
     if node is None:
         return None
@@ -79,7 +112,7 @@ def static_value(node: Any, src: SourceText) -> tuple[str, Position] | str | Non
         for c in node.named_children:
             if c.type == "template_substitution":
                 inner = [x for x in c.named_children if x.type != "comment"]
-                value = static_value(inner[0], src) if len(inner) == 1 else DYNAMIC
+                value = static_value(inner[0], src, depth + 1) if len(inner) == 1 else DYNAMIC
                 if not isinstance(value, tuple):
                     return DYNAMIC
                 parts.append(value[0])
@@ -87,28 +120,29 @@ def static_value(node: Any, src: SourceText) -> tuple[str, Position] | str | Non
                 parts.append(src.text(c))
         return "".join(parts), src.inner(node)[1]
     if node.type == "binary_expression":
-        op = node.child_by_field_name("operator")
-        left, right = node.child_by_field_name("left"), node.child_by_field_name("right")
-        if op is None or src.text(op) != "+" or left is None or right is None:
+        if _sum_parts(node, src) is None:
             return DYNAMIC
-        a, b = static_value(left, src), static_value(right, src)
-        if isinstance(a, tuple) and isinstance(b, tuple):
-            return a[0] + b[0], a[1]
-        return DYNAMIC
+        texts: list[tuple[str, Position]] = []
+        for part in operands(node, lambda n: _sum_parts(n, src)):  # `+` chain: every operand a static string
+            value = static_value(part, src, depth) if part.type != "binary_expression" else DYNAMIC
+            if not isinstance(value, tuple):
+                return DYNAMIC
+            texts.append(value)
+        return "".join(text for text, _ in texts), texts[0][1]
     if node.type in _INERT or node.type == "unary_expression":
         return None
     return DYNAMIC
 
 
-def is_dynamic(node: Any, src: SourceText) -> bool:
-    node = unwrap(node)
-    if node is None:
-        return False
+def _branches(node: Any) -> list[Any] | None:
     if node.type == "ternary_expression":
-        return any(is_dynamic(node.child_by_field_name(f), src) for f in ("consequence", "alternative"))
-    if node.type == "identifier" and src.text(node) == "undefined":
-        return False
-    return static_value(node, src) == DYNAMIC
+        return [node.child_by_field_name(f) for f in ("consequence", "alternative")]
+    return [_content(node)] if node.type in _WRAPPERS else None
+
+
+def is_dynamic(node: Any, src: SourceText) -> bool:
+    return any(static_value(part, src) == DYNAMIC for part in operands(node, _branches)
+               if part.type != "identifier" or src.text(part) != "undefined")
 
 
 def callee(function: Any, src: SourceText) -> tuple[str | None, list[str]]:

@@ -19,6 +19,7 @@ from .jsx_parse import (ADAPTER_DEPENDENCY_MISSING, TSX_GRAMMAR, TYPESCRIPT_GRAM
 # Story 6.9b: what the `raw-literal-sweep` lexer shares with the JSX/TSX and CSS adapters (positions, parsing).
 from .css import CUSTOM_PROPERTY_PREFIX, declared_name
 from .jsx_css import PLACEHOLDER, css_property
+from .jsx_operands import operands
 from .jsx_type_arguments import typed_templates
 from .jsx_parse import (COLUMN_BASE, LINE_BASE, Position, SourceText, has_real_syntax_error,
                         is_ts_export_type_star_error, language, parse_tree)
@@ -44,6 +45,7 @@ __all__ = [
     "PLACEHOLDER",
     "Position",
     "SourceText",
+    "operands",
     "typed_templates",
     "css_property",
     "declared_name",

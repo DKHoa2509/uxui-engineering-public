@@ -3,7 +3,8 @@
 
   python tools/check_wheel.py contents --wheel <file.whl>
       The wheel holds only `uxui_cli` (plus its dist-info), every source module of `uxui_cli`, and a
-      `_data/runtime` that matches its Artifact manifest and the checkout's payload.
+      `_data/runtime` that matches its Artifact manifest and the checkout's payload. Archive members and
+      dist-info pass the checks of `uxui release build --wheel` (`release.dist_info_problems`).
   python tools/check_wheel.py smoke --venv <venv with the wheel installed> [--remove-payload]
       From an empty temporary directory, without PYTHONPATH: the module is loaded from the venv, not
       from this checkout; `uxui verify --package`, `init --dry-run` and `skills list` exit 0, Verify gói
@@ -29,7 +30,7 @@ from pathlib import Path
 from common import ROOT, VERSION, Invalid
 from uxui_cli import frameworkdata as fd
 from uxui_cli.kernel import UxuiError
-from uxui_cli.release import build_runtime_tree, verify_package
+from uxui_cli.release import build_runtime_tree, dist_info_dir, dist_info_problems, read_wheel, verify_package
 
 EXIT_OK, EXIT_FAILED, EXIT_UNUSABLE = 0, 1, 2
 # Exit code and Reason code of a command run without its payload (Story 1.6b).
@@ -37,7 +38,6 @@ EXIT_UNAVAILABLE = 3
 # `uxui release build` outside a git checkout of the Framework (Story 1.8): NOT_RUN, exit 3.
 NOT_A_CHECKOUT_CODE = "NOT_A_FRAMEWORK_CHECKOUT"
 PACKAGE = fd.DATA_PACKAGE.split(".")[0]
-DIST_INFO_SUFFIX = ".dist-info"
 # Files in `uxui_cli/` that are maintainer notes, not shipped (no package-data pattern names them).
 UNSHIPPED_SUFFIXES = (".md", ".pyc")
 CACHE_DIR = "__pycache__"
@@ -59,23 +59,23 @@ def source_modules(repo: Path = ROOT) -> list[str]:
     return out
 
 
-def _payload_problems(zf: zipfile.ZipFile, names: list[str]) -> list[str]:
+def _payload_problems(files: dict[str, bytes]) -> list[str]:
     prefix = fd.DATA_DIR_REL + "/"
     manifest_name = prefix + fd.ARTIFACT_MANIFEST_NAME
-    if manifest_name not in names:
+    if manifest_name not in files:
         return [f"missing {manifest_name}"]
-    manifest = fd.load_artifact_manifest(zf.read(manifest_name).decode("utf-8"))
+    manifest = fd.load_artifact_manifest(files[manifest_name].decode("utf-8"))
     problems = []
     if fd.runtime_digest(manifest) != fd.runtime_digest(fd.bundled_artifact_manifest()):
         problems.append("bundled Artifact manifest differs from the checkout payload")
     runtime_prefix = prefix + fd.RUNTIME_DIR_NAME + "/"
     with tempfile.TemporaryDirectory(prefix="uxui-wheel-") as tmp:
         runtime = Path(tmp) / fd.RUNTIME_DIR_NAME
-        for name in names:
-            if name.startswith(runtime_prefix) and not name.endswith("/"):
+        for name, data in files.items():
+            if name.startswith(runtime_prefix):
                 target = runtime / name[len(runtime_prefix):]
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(zf.read(name))
+                target.write_bytes(data)
         try:
             fd.check_runtime_tree(runtime, manifest)
         except (UxuiError, OSError) as e:
@@ -85,12 +85,12 @@ def _payload_problems(zf: zipfile.ZipFile, names: list[str]) -> list[str]:
 
 def wheel_problems(wheel: Path, repo: Path = ROOT) -> list[str]:
     """Everything wrong with the contents of `wheel` (empty list = complete)."""
-    with zipfile.ZipFile(wheel) as zf:
-        names = zf.namelist()
-        problems = [f"file outside {PACKAGE}: {n}" for n in names if n.split("/")[0] != PACKAGE and not n.split("/")[0].endswith(DIST_INFO_SUFFIX)]
-        shipped = set(names)
-        problems += [f"missing module {PACKAGE}/{rel}" for rel in source_modules(repo) if f"{PACKAGE}/{rel}" not in shipped]
-        problems += _payload_problems(zf, names)
+    files, problems = read_wheel(wheel)
+    own = (f"{PACKAGE}/", dist_info_dir(VERSION))
+    problems += [f"file outside {PACKAGE}: {n}" for n in files if not n.startswith(own)]
+    problems += [f"missing module {PACKAGE}/{rel}" for rel in source_modules(repo) if f"{PACKAGE}/{rel}" not in files]
+    problems += _payload_problems(files)
+    problems += dist_info_problems(files, repo, VERSION)
     return problems
 
 

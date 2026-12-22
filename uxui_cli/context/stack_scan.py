@@ -2,7 +2,8 @@
 
 `os.walk` top-down; the directories of `config.STACK_SCAN_SKIPPED_DIRS` are cut from the walk before it enters them
 (never listed, no file under them opened). No file count cap: the result does not depend on how many files exist.
-Only `package.json` files and the root `pnpm-workspace.yaml` are opened, through `read_text_file`.
+Only `package.json` files and the root `pnpm-workspace.yaml` are opened, through `read_text_file`;
+one that is a symlink to a place outside the project is not read (`manifest_errors`).
 """
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from ..config import PACKAGE_MANIFEST_FILE, PNPM_WORKSPACE_FILE, STACK_SCAN_SKIPPED_DIRS
+from ..kernel import UxuiError, project_file
 
 ROOT_DIR = "."
 MANIFEST_ENCODING = "utf-8"
@@ -38,11 +40,11 @@ def _rel(root: str, path: str) -> str:
     return ROOT_DIR if rel in ("", ".") else rel
 
 
-def _read_manifest(scan: ProjectScan, path: Path, rel_dir: str) -> None:
+def _read_manifest(scan: ProjectScan, root: str, rel_dir: str) -> None:
     rel = PACKAGE_MANIFEST_FILE if rel_dir == ROOT_DIR else f"{rel_dir}/{PACKAGE_MANIFEST_FILE}"
     try:
-        doc = json.loads(read_text_file(path))
-    except (OSError, UnicodeDecodeError, ValueError) as e:  # reported in `manifestErrors`, the walk goes on
+        doc = json.loads(read_text_file(project_file(Path(root), rel)))
+    except (UxuiError, OSError, UnicodeDecodeError, ValueError) as e:  # reported in `manifestErrors`, the walk goes on
         scan.manifest_errors.append(f"{rel}: {e}")
         return
     if isinstance(doc, dict):
@@ -61,11 +63,11 @@ def scan_project(project_root: Path) -> ProjectScan:
         for name in filenames:
             scan.files.append(name if rel_dir == ROOT_DIR else f"{rel_dir}/{name}")
         if PACKAGE_MANIFEST_FILE in filenames:
-            _read_manifest(scan, Path(current) / PACKAGE_MANIFEST_FILE, rel_dir)
+            _read_manifest(scan, root, rel_dir)
         if rel_dir == ROOT_DIR and PNPM_WORKSPACE_FILE in filenames:
             try:
-                scan.pnpm_workspace_text = read_text_file(Path(current) / PNPM_WORKSPACE_FILE)
-            except (OSError, UnicodeDecodeError) as e:
+                scan.pnpm_workspace_text = read_text_file(project_file(Path(root), PNPM_WORKSPACE_FILE))
+            except (UxuiError, OSError, UnicodeDecodeError) as e:
                 scan.manifest_errors.append(f"{PNPM_WORKSPACE_FILE}: {e}")
     scan.files.sort()
     return scan

@@ -23,6 +23,7 @@ Place a project-scoped MCP config inside your target repository (e.g. `.mcp.json
 
 - Automatically reads that repo's own `design.config.json`, `.uxui/lock.json`, and pinned `vendor/rulebook/`.
 - Enforces strict path containment (`PATH_BOUNDARY_DENIED` for any path outside `--project`).
+- `--project` must be the repository root, the directory that holds `design.config.json`. The server never looks above `--project`: started in a subdirectory whose configuration sits higher up (`--project /path/to/monorepo/apps/web` with one `design.config.json` at the monorepo root), it refuses calls with `PATH_BOUNDARY_DENIED`. Point `--project` at the monorepo root, or give the app its own `design.config.json`.
 
 ## 2. Global Installation (Shared Across Multiple Repos)
 
@@ -40,7 +41,7 @@ Register once in your host's global MCP config pointing `--project` at your work
 }
 ```
 
-- When calling tools (`uxui_status`, `uxui_context`, `uxui_verify`, etc.), pass `"projectPath": "/path/to/specific-repo"` — each repo still resolves its own pinned config and runtime independently.
+- When calling tools (`uxui_status`, `uxui_context`, `uxui_verify`, etc.), pass `"projectPath": "/path/to/specific-repo"` — each repo still resolves its own pinned config and runtime independently. A relative `projectPath` starts at `--project`.
 
 ### Quick CLI Registration Examples
 
@@ -56,7 +57,7 @@ codex mcp add uxui-engineering -- /path/to/uxui-engineering/.venv/bin/uxui mcp s
 
 1. **Strictly Read-Only:** Never modifies project files, `design.config.json`, `.uxui/lock.json`, or `vendor/rulebook/`. `uxui_verify` runs the verify engine of the installed CLI in its own process and reads `vendor/rulebook/` as data only: no file of the checked repository is executed or imported (audit `MV-01`, closed).
 2. **Zero Network / Zero Telemetry:** All tools run offline against local pinned artifacts.
-3. **Strict Path Containment & Input Validation:** Rejects paths outside `--project` (unless `--allow-external-paths`) and rejects invalid/traversal `skillName` values.
+3. **Strict Path Containment & Input Validation:** Rejects paths outside `--project` (unless `--allow-external-paths`), also when `..`, a symlink or the search for the repository root leads there. A `design.config.json`, `.uxui/lock.json`, Token bridge or `vendor/rulebook/` that is a symlink to a place outside its repository is never read. Rejects invalid/traversal `skillName` values.
 4. **No Arbitrary Shell Execution:** Starts no process except `git` (fixed argv list, never through a shell) for `--scope changed`.
 
 ## 4. Exposed Tools (8), Resources (4), Prompts (4)

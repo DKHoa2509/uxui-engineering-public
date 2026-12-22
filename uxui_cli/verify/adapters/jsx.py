@@ -70,12 +70,12 @@ class _Reader(ClassReader):
             return  # a fragment `<>` has no tag and no prop
         element_id = self._next_element_id
         self._next_element_id += 1
-        self.element_ids[(node.start_byte, node.end_byte)] = element_id
         at = self.src.start(node)
         attributes: list[tuple[str, str | None]] = []
         nodes: dict[str, Any] = {}
         for attr in node.children_by_field_name("attribute"):
             if attr.type == "jsx_attribute":
+                self.attribute_owner[attr.start_byte] = element_id
                 attributes.append(self._attribute(attr, element_id))
                 nodes[attributes[-1][0]] = attr
             else:  # `{...props}`
@@ -242,6 +242,7 @@ def jsx_facts(text: str, file: str,
     reader = _Reader(src, file, class_merge_functions)
     opening: list[Any] = []
     templates: list[Any] = []
+    merge_end = 0  # end byte of the last class-merge call read
     for node in walk(tree.root_node):
         if node.is_missing or (node.type == "ERROR" and not is_ts_export_type_star_error(node, src, file)):
             reader.note(RECOVERED_PARSE_ERROR, node, RECOVERED_MESSAGE)
@@ -249,8 +250,12 @@ def jsx_facts(text: str, file: str,
             reader.element(node)
         elif node.type == "call_expression":
             reader.call(node)
-            if reader.merge_name(node) is not None and not reader.nested_in_merge(node):
+            # A call inside another class-merge call is read with that one (the walk goes in source order).
+            if node.start_byte >= merge_end and reader.merge_name(node) is not None:
+                merge_end = node.end_byte
                 reader.merge_call(node, reader.element_of(node))
+        elif node.type == "jsx_attribute":
+            reader.enter_attribute(node)
         elif node.type in OPENING_NODES:
             opening.append(node)
         elif node.type == TEMPLATE:

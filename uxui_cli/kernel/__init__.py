@@ -45,7 +45,7 @@ from .jsonio import (
     write_json,
     write_text,
 )
-from .paths import FRAMEWORK_ROOT, IGNORED_DIRS, find_repo_root, list_files, safe_inside, source_inside
+from .paths import FRAMEWORK_ROOT, IGNORED_DIRS, find_repo_root, list_files, project_file, safe_inside, source_inside
 from .reason_codes import CONFORMANCE_GAP_CODES, RUN_CODE_EXITS, STATUS_FOR_RUN_EXIT, FileStatus, Level, ReasonCode, Status, is_reason_code, reason
 from .request_args import (
     TRANSPORT_CLI_ONLY_FLAGS,
@@ -160,6 +160,7 @@ __all__ = [
     "reason",
     "request_arg",
     "require",
+    "project_file",
     "safe_inside",
     "semver_channel",
     "source_inside",

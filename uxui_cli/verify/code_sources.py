@@ -4,7 +4,8 @@ Envelope `fileReasonCodeSources`: for each file-level code the run cites on a fi
 `unsupportedFiles`), `{files, bySource}`. `files` is the number of files carrying the code; `bySource` counts them per
 source: a Source adapter (`css`, `html`, `jsx`, as in `filesByAdapter`), a lexer of `raw-literal-sweep`
 (`raw-literal-sweep:css`, `raw-literal-sweep:markup`, `raw-literal-sweep:js`), the sweep's safe reader
-(`raw-literal-sweep:safe-read`, `SOURCE_FILE_REFUSED`), the import graph whose parser could not be loaded
+(`raw-literal-sweep:safe-read`, `SOURCE_FILE_REFUSED`; a file nested past `source_limits` is counted under the Source
+adapter or lexer that refused it), the import graph whose parser could not be loaded
 (`import-graph`, a Framework test/story file left unchecked) or the file selection (`file-selection`, a File UI no
 enabled Source adapter reads). A file whose code two sources emitted counts once in `files` and once under each source,
 so the sum of `bySource` is at least `files`. A measurement only: it never changes a status or a code.
@@ -31,10 +32,10 @@ class _Work(Protocol):
 
 
 def _sources(rel: str, code: str, works: Mapping[str, _Work]) -> list[str]:
-    if code == _REFUSED:
-        return [SAFE_READ_SOURCE]  # refused before any lexer or Source adapter read the file
     work = works.get(rel)
     found = work.code_sources.get(code) if work is not None else None
+    if code == _REFUSED and not found:
+        return [SAFE_READ_SOURCE]  # refused before any lexer or Source adapter read the file
     # Not analysed at all: a Framework test/story file kept unchecked because the import graph is not known.
     return list(found) if found else [GRAPH_SOURCE]
 

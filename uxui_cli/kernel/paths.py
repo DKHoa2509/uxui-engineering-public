@@ -1,6 +1,7 @@
 """Framework root, repo-root discovery and the safe in-root path resolver."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from .errors import ConflictError, InvalidError
@@ -57,6 +58,26 @@ def safe_inside(root: Path, rel: str | Path, *, must_exist: bool = False) -> Pat
     if must_exist and not resolved.exists():
         raise InvalidError(f"Missing required path: {rel}", reason_code="MISSING_PATH")
     return resolved
+
+
+def project_file(root: Path, rel: str | Path) -> Path:
+    """`root / rel` for a read-only service, once its real path is known to lie inside `root` (audit 2026-12-22 item 61).
+
+    A symlink to another place inside the project is followed (`status`, `context` and `doctor` always did; what a
+    command writes or verifies goes through the stricter `safe_inside`). A real path outside `root` is refused, and the
+    message names only `rel`, never where it leads. The file need not exist.
+    """
+    root_res = Path(root).resolve()
+    path = root_res / rel
+    try:
+        real = path.resolve()
+    except (OSError, RuntimeError) as e:  # a symlink loop
+        raise ConflictError(f"Symlink cannot be resolved: {rel}", reason_code="SYMLINK_FORBIDDEN") from e
+    if real.is_relative_to(root_res):
+        return Path(root) / rel
+    if Path(os.path.normpath(path)).is_relative_to(root_res):
+        raise ConflictError(f"Symlink leads outside the project root: {rel}", reason_code="SYMLINK_FORBIDDEN")
+    raise ConflictError(f"Path escapes project root: {rel}", reason_code="PATH_TRAVERSAL")
 
 
 def source_inside(root: Path, path: str | Path, *, exists: bool = True) -> Path:

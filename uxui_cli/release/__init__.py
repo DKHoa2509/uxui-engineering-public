@@ -18,7 +18,8 @@ from .distribution import (
     runtime_code_files,
 )
 from .git_build import DEV_CHANNEL, DIRTY_SUFFIX, build_release_from_git, export_commit, export_wheel_source, require_framework_checkout
-from .wheel import WHEEL_DIST_NAME, check_wheel_name, wheel_file_name, wheel_problems
+from .wheel import check_wheel_name, wheel_file_name, wheel_problems
+from .wheel_metadata import WHEEL_DIST_NAME, dist_info_dir, dist_info_problems, read_wheel, requirement_key
 from .docs_check import check_docs, check_link, md_parts, slug
 from .payload import PAYLOAD_GENERATOR, RUNTIME_KIND, build_runtime_payload, build_runtime_tree, check_payload_current, generated_runtime_digest
 from .package_verify import package_report, printable, run_package_verify, verify_package
@@ -55,6 +56,8 @@ __all__ = [
     "check_release_version",
     "check_svg",
     "check_wheel_name",
+    "dist_info_dir",
+    "dist_info_problems",
     "export_commit",
     "export_wheel_source",
     "generated_runtime_digest",
@@ -63,7 +66,9 @@ __all__ = [
     "package_report",
     "populate_distribution",
     "printable",
+    "read_wheel",
     "require_framework_checkout",
+    "requirement_key",
     "run_package_verify",
     "runtime_code_files",
     "slug",

@@ -51,11 +51,13 @@ MAX_RESOLVE_STEPS = 10_000
 
 @dataclass(frozen=True)
 class TokenSourceFacts:
-    """The `custom_property` facts of one `tokenSources` file; `app_scope`: the App scope owning it, None for none."""
+    """The `custom_property` facts of one `tokenSources` file; `app_scope`: the App scope owning it, None for none;
+    `refused`: why the file could not be read (its facts are not known)."""
 
     file: str
     app_scope: str | None
     facts: tuple[CustomPropertyFact, ...]
+    refused: str | None = None
 
 
 @dataclass(frozen=True)
@@ -84,7 +86,8 @@ class UndeclaredSelector:
     tokens: tuple[str, ...]
 
 
-def _ordered(bridge: TokenBridge, sources: Iterable[TokenSourceFacts], app_scope: str) -> list[CustomPropertyFact]:
+def _ordered(bridge: TokenBridge, sources: Iterable[TokenSourceFacts], app_scope: str) -> list[TokenSourceFacts]:
+    """The files `app_scope` reads, the winning one last."""
     entries = bridge.sources_of(app_scope)
 
     def entry(source: TokenSourceFacts) -> int:
@@ -95,18 +98,20 @@ def _ordered(bridge: TokenBridge, sources: Iterable[TokenSourceFacts], app_scope
                                        or bridge.scope_reads(app_scope, source.file))
     kept = [s for s in sources if read(s)]
     kept.sort(key=lambda s: (s.app_scope == app_scope, entry(s), s.file))
-    return [f for s in kept for f in s.facts]
+    return kept
 
 
 @dataclass(frozen=True)
 class ScopeTokens:
-    """The resolved tokens of one App scope (module text)."""
+    """The resolved tokens of one App scope (module text); `refused`: why a file it reads could not be read, so that no
+    token is resolved from the files left."""
 
     app_scope: str
     themes: Mapping[str, str]
     density: Mapping[str, str]
     facts: tuple[CustomPropertyFact, ...]
     undeclared: tuple[UndeclaredSelector, ...]
+    refused: str | None = None
 
     def _table(self, theme: str, density: str) -> tuple[dict[str, CustomPropertyFact], dict[str, str]]:
         """(token -> its declaration, token -> why its declaration is not known) of one slot."""
@@ -126,6 +131,8 @@ class ScopeTokens:
                 {name: reason for name, (_, reason) in won.items() if reason is not None})
 
     def value(self, name: str, theme: str = DEFAULT_THEME, density: str = DEFAULT_DENSITY) -> ResolvedToken:
+        if self.refused is not None:
+            return ResolvedToken(name, None, self.refused)
         return _Resolver(*self._table(theme, density)).resolve(name, ())
 
 
@@ -259,7 +266,9 @@ def _undeclared(bridge: TokenBridge, facts: Iterable[CustomPropertyFact], mapped
 
 def resolve_scope_tokens(bridge: TokenBridge, sources: Iterable[TokenSourceFacts], app_scope: str) -> ScopeTokens:
     """The tokens of `app_scope` (module text); themes default to `{"default": ":root"}`."""
-    facts = _ordered(bridge, sources, app_scope)
+    read = _ordered(bridge, sources, app_scope)
+    facts = [f for s in read for f in s.facts]
+    refused = next((f"{s.file}: {s.refused}" for s in read if s.refused is not None), None)
     themes = dict(bridge.themes) or {DEFAULT_THEME: ROOT_SELECTOR}
     return ScopeTokens(app_scope, themes, {DEFAULT_DENSITY: "", **bridge.density}, tuple(facts),
-                       _undeclared(bridge, facts, bridge.effective(app_scope)))
+                       _undeclared(bridge, facts, bridge.effective(app_scope)), refused)

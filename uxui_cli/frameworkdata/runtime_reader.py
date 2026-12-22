@@ -10,6 +10,7 @@ use only the returned `OpenedRuntime`; none of them opens a file under `vendor/r
   project's `vendor/rulebook/` are data the checked repo declares itself, so they are never read (AD-4).
 - Open Journal (exists check only): `INCOMPLETE_TRANSACTION`. Lock written with `--allow-untrusted-runtime` or a
   digest neither in the catalog nor the payload's: `UNTRUSTED_RUNTIME`. Tree or Pin mismatch: `PIN_MISMATCH`.
+  A Lock or Runtime tree whose real path lies outside the project is never read: `SYMLINK_FORBIDDEN`.
   A Runtime older than `kernel.MIN_SUPPORTED_RUNTIME`: `RUNTIME_UNSUPPORTED`. All `BLOCKED`, exit 4.
 """
 from __future__ import annotations
@@ -30,6 +31,7 @@ from uxui_cli.kernel import (
     UxuiError,
     compare_semver,
     parse_json,
+    project_file,
     sha256_bytes,
 )
 
@@ -128,7 +130,7 @@ def open_runtime(project: Path, catalog: TrustCatalog) -> OpenedRuntime:
         raise ConflictError(
             f"Open Journal at {OPEN_JOURNAL_REL}: a Transaction has not committed; run `uxui repair` or the command "
             "again before reading the Runtime", reason_code=INCOMPLETE_TRANSACTION)
-    lock_path = root / LOCK_REL
+    lock_path = project_file(root, LOCK_REL)
     for _ in range(LOCK_READ_ATTEMPTS):
         before = _lock_bytes(lock_path)
         if before is None:
@@ -153,7 +155,7 @@ def _pin_mismatch(message: str) -> ConflictError:
 def _open_locked(root: Path, lock: Any, catalog: TrustCatalog) -> OpenedRuntime:
     if not isinstance(lock, dict):
         raise _pin_mismatch(f"{LOCK_REL} is not a JSON object")
-    vendor = root / VENDOR_RUNTIME_REL
+    vendor = project_file(root, VENDOR_RUNTIME_REL)
     if not (vendor / DESCRIPTOR_NAME).is_file():
         raise _pin_mismatch("Installed vendor/rulebook or MANIFEST.json missing")
     files = tree_bytes(vendor)  # no skip list (AD-20)

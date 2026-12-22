@@ -106,6 +106,14 @@ Confirm the `installedVersion`, the matching pin, no managed drift and the expec
 Issues the old one missed: read the [changelog](../CHANGELOG.md) and review them before you update CI. Compare the diff
 with your backup, including custom text, config and token exports. A package check does not certify a project or a Host.
 
+**Windows clones.** Git for Windows usually converts line endings (`core.autocrlf=true`). The Runtime is pinned by its
+bytes, so in such a clone `verify` stops with `PIN_MISMATCH`. Commit this line in the project's `.gitattributes`, then
+clone again:
+
+```gitattributes
+vendor/rulebook/** -text
+```
+
 ## Recovery only
 
 Keep the new CLI. The prior version must be the `version` in a retained `.uxui/transactions/backups/<slot>/meta.json`

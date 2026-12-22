@@ -26,9 +26,11 @@ from ..css_literals import LengthKey
 from ..file_results import UNANALYZED_CLASS_EXPRESSIONS
 from ..fingerprint import SNIPPET_FIELD
 from ..safe_read import SafeRead, read_project_file, too_large_reason
+from ..scope import NAME_NOT_UTF8_REASON, is_utf8_name
 from .scan import SWEEP_MAX_FILE_BYTES, TokenFile, long_line_reason, sweep_file
 
 SWEPT_FILE_COUNT = "sweptFileCount"
+NOT_TEXT_REASON = "refused: the content is not UTF-8 text"
 _PARSE = ReasonCode.PARSE_ERROR_RECOVERED.code
 _UNANALYZED = ReasonCode.CLASS_EXPRESSION_UNANALYZED.code
 
@@ -92,7 +94,8 @@ class SweepRun:
     texts: dict[str, tuple[str, str | None]] = field(default_factory=dict)  # file -> (text, App scope or None)
     files: dict[str, SweptSummary] = field(default_factory=dict)
     count: dict[str, int] = field(default_factory=dict)
-    refused: dict[str, str] = field(default_factory=dict)  # file -> why the safe reader refused it
+    refused: dict[str, str] = field(default_factory=dict)  # file -> why it is refused (safe reader, line length, name)
+    not_text: dict[str, str] = field(default_factory=dict)  # file -> why its content is no text (not UTF-8)
 
     @property
     def ran(self) -> bool:
@@ -161,6 +164,9 @@ def plan_sweep(inputs: SweepInputs, checks: Sequence[CheckDecl]) -> SweepRun:
     for rel, owner in inputs.targets.items():
         if (owner in inputs.disabled_in) or (owner is None and every_off):
             continue  # Story 5.5: `checks.raw-literal-sweep.enabled: false` (gap `CHECKS_DISABLED`)
+        if not is_utf8_name(inputs.disk_name(rel)):
+            out.refused[rel] = NAME_NOT_UTF8_REASON  # `rel` is not its real name: listed under it, never read
+            continue
         got = _read(inputs, rel)
         if got.refused is not None:
             out.refused[rel] = got.refused
@@ -171,7 +177,8 @@ def plan_sweep(inputs: SweepInputs, checks: Sequence[CheckDecl]) -> SweepRun:
         try:
             text = data.decode("utf-8")
         except UnicodeDecodeError:
-            continue  # not a text file
+            out.not_text[rel] = NOT_TEXT_REASON  # `scan_work.work_items`: refused, or bad input of a Source adapter
+            continue
         too_long = long_line_reason(text, PurePosixPath(rel).suffix.lower())
         if too_long is not None:
             out.refused[rel] = too_long  # security review: never lexed, `NOT_RUN`

@@ -17,12 +17,11 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
-import tinycss2
-
 from ..config import CSS_COLOR_FUNCTIONS, CSS_NAMED_COLORS
 from ..tokens import Rgba
 from .adapters import value_tokens
 from .facts import CssValueToken
+from .source_limits import component_values
 
 OPAQUE = 1.0
 PERCENT = 100.0
@@ -148,7 +147,7 @@ def _is_raw(t: CssValueToken) -> bool:
 
 def _read_keywords(value: str, background: bool, shorthand: bool) -> ColorRead:
     """A value without `var()`: a raw color, no background, or the cause a keyword gives."""
-    tokens = value_tokens(tinycss2.parse_component_value_list(value))
+    tokens = value_tokens(component_values(value))
     if any(_is_raw(t) for t in tokens):
         return ColorRead(raw=True)
     words = {str(t.value).lower() for t in tokens if t.type == "ident"}

@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 
 from ..adapters.tailwind_defaults import V3, V4
 from ..adapters.tailwind_theme import TailwindTheme, default_theme
+from ..source_limits import SourceRefused
 from .budget import BudgetExceeded
 from .css_sources import CONFIG_KEY_PATH, NOT_STATIC_REASON, CssTailwind, css_tailwind
 from .js_values import Unread
@@ -104,7 +105,11 @@ def scope_tailwind(source_roots: Sequence[str], scope_css: Sequence[str], files:
     css: list[CssTailwind] = []
     for rel in scope_css:
         text = reader.read(rel)
-        info = css_tailwind(text, rel) if text is not None else CssTailwind(rel)
+        try:
+            info = css_tailwind(text, rel) if text is not None else CssTailwind(rel)
+        except SourceRefused as exc:  # what it declares for Tailwind is not known: an unread part, never ignored
+            info = CssTailwind(rel)
+            found.unresolved.append(UnresolvedPart(rel, "", str(exc)))
         if text is None and rel in reader.refused:
             found.unresolved.append(UnresolvedPart(rel, "", reader.refused[rel]))
         css.append(info)

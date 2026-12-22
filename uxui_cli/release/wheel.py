@@ -3,12 +3,12 @@
 `uxui release build` launches no external tool (AD-18): the CI build step builds the wheel from an export
 of the commit (`tools/build_release_wheel.py`) and passes it with `--wheel`. The build then checks that
 every file of the wheel is the export's (code of `uxui_cli` byte for byte, `_data/runtime` equal to the
-Runtime tree it lays out from the same export) before the wheel enters `release-manifest.json` and
+Runtime tree it lays out from the same export, `.dist-info` as `pyproject.toml` of the export says:
+`wheel_metadata`) before the wheel enters `release-manifest.json` and
 `SHA256SUMS.txt`. A wheel built from another commit, a dirty tree or another version never gets in.
 """
 from __future__ import annotations
 
-import zipfile
 from pathlib import Path
 
 from uxui_cli.frameworkdata import (
@@ -23,11 +23,8 @@ from uxui_cli.frameworkdata import (
 )
 from uxui_cli.kernel import ConflictError, InvalidError, pep440_version
 
-# Distribution name as it appears in wheel file names (PEP 427 escapes `-` of `uxui-engineering`).
-WHEEL_DIST_NAME = "uxui_engineering"
-# The wheel is pure Python for every supported interpreter.
-WHEEL_TAG = "py3-none-any"
-PACKAGE_DIR = "uxui_cli"
+from .wheel_metadata import PACKAGE_DIR, WHEEL_DIST_NAME, WHEEL_TAG, dist_info_dir, dist_info_problems, read_wheel
+
 # Maintainer notes inside `uxui_cli/` that no package-data pattern ships.
 UNSHIPPED_SUFFIXES = (".md",)
 # How many differing paths the MANIFEST_MISMATCH message names.
@@ -64,14 +61,13 @@ def _expected_code(source_root: Path) -> dict[str, bytes]:
 
 def wheel_problems(wheel: Path, source_root: Path, runtime_tree: Path, version: str) -> list[str]:
     """Every difference between the wheel and what the export `source_root` would put in it."""
-    dist_info = f"{WHEEL_DIST_NAME}-{pep440_version(version)}.dist-info/"
+    dist_info = dist_info_dir(version)
     manifest_name = f"{DATA_DIR_REL}/{ARTIFACT_MANIFEST_NAME}"
     runtime_prefix = f"{DATA_DIR_REL}/{RUNTIME_DIR_NAME}/"
     expected = _expected_code(source_root)
     expected.update({runtime_prefix + rel: data for rel, data in tree_bytes(runtime_tree).items()})
-    with zipfile.ZipFile(wheel) as zf:
-        actual = {n: zf.read(n) for n in zf.namelist() if not n.endswith("/")}
-    problems = [f"missing {n}" for n in sorted(set(expected) - set(actual))]
+    actual, problems = read_wheel(wheel)
+    problems += [f"missing {n}" for n in sorted(set(expected) - set(actual))]
     for name in sorted(actual):
         if name.startswith(dist_info) or name == manifest_name:
             continue
@@ -79,9 +75,7 @@ def wheel_problems(wheel: Path, source_root: Path, runtime_tree: Path, version: 
             problems.append(f"not in the commit {name}")
         elif actual[name] != expected[name]:
             problems.append(f"differs from the commit {name}")
-    metadata = actual.get(dist_info + "METADATA", b"").decode("utf-8", errors="replace").splitlines()
-    if f"Version: {pep440_version(version)}" not in metadata:
-        problems.append(f"{dist_info}METADATA does not carry Version: {pep440_version(version)}")
+    problems += dist_info_problems(actual, source_root, version)
     if manifest_name not in actual:
         problems.append(f"missing {manifest_name}")
     elif runtime_digest(load_artifact_manifest(actual[manifest_name].decode("utf-8"))) != tree_digest(runtime_tree, version=version):

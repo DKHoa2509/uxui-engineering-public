@@ -10,9 +10,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from ..config import convert_config, ensure_config_object
+from ..config import PROJECT_CONFIG_FILE, convert_config, ensure_config_object
 from ..frameworkdata import RUNTIME_TRUST_FIELD, OpenedRuntime, TrustCatalog, lock_file, open_bundled_runtime, open_runtime, read_lock
-from ..kernel import RUNTIME_API_VERSION, SUPPORTED_API_RANGE, ConflictError, InvalidError, UxuiError, find_repo_root, load_json
+from ..kernel import RUNTIME_API_VERSION, SUPPORTED_API_RANGE, ConflictError, InvalidError, UxuiError, find_repo_root, load_json, project_file
 from .precedence import FLOOR_COUNT_FIELD, POLICY_PRECEDENCE, PROJECT_RULES_FIELD, project_rules, ranked_rules
 from .rule_query import query_rules
 from .scope_trim import trim_app_scopes
@@ -28,7 +28,7 @@ def resolve_context(project_root: Path, *, task: str | None = None, strict_pin: 
     """Story 9.4: `full=False` (the `uxui context` default) cuts `config` / `detectedStack` per App scope
     (`scope_trim.trim_app_scopes`); `full=True` keeps them whole."""
     root = find_repo_root(project_root)
-    cfg_path = root / "design.config.json"
+    cfg_path = project_file(root, PROJECT_CONFIG_FILE)
     lock_path = lock_file(root)
 
     cfg = ensure_config_object(load_json(cfg_path)) if cfg_path.is_file() else None

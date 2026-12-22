@@ -32,7 +32,7 @@ from .exceptions import (Register, apply_exceptions, check_rules,
                          exception_report, expired_issues, run_register)
 from .disabled_checks import CHECKS_RAN, DISABLED_CHECKS, ran_in_registry_order, selected_disabled
 from .file_kinds import CSS_EXT, HTM_EXT, HTML_EXT, JSX_EXT, TS_EXT, UNSUPPORTED_EXT  # noqa: F401  (re-exported by the barrel)
-from .file_results import file_result_fields, not_run_entry, refused_entry
+from .file_results import file_result_fields, not_run_entry, refused_entries
 from .fingerprint import CHECK_ID_FIELD, SNIPPET_FIELD, fingerprint_issues
 from .index_view import IndexView
 from .media_query import breakpoint_px
@@ -164,7 +164,7 @@ def scan_consumer(root: Path | str, config_path: str = PROJECT_CONFIG_FILE, rele
         register = run_register(exceptions, rule_index, run, exception_file_ok(root, cfg, view), candidates.groups())
         tailwind = tailwind_setup(root, cfg, paths, [s for s in run.scopes if s.name in run.selected_scopes],
                                   run.checking_scope, run.owner, view)
-        bridge = bridge_scan(root, cfg, config_path, view, fw / "tokens", paths)  # Story 7.1a: TOKEN_BRIDGE_INVALID
+        bridge = bridge_scan(root, cfg, config_path, view, fw / "tokens", paths, listing.disk_name)  # Story 7.1a
         # Story 7.4: BASELINE_INVALID before any Check runs; Story 7.5a: then the report goes through it.
         baseline = read_baseline(root, config_path, cfg, view, graph.cache) if baseline_filter else None
         report = _scan_selected(root, fw, cfg, (register, rule_index), run, declared, selection, view, tailwind,
@@ -210,7 +210,6 @@ def _scan_selected(root: Path, fw: Path, cfg: dict[str, Any], rules: tuple[Regis
     sweep = plan_sweep(SweepInputs(root, {r: o for r, o in targets.items() if narrow is None or r in narrow.swept},
                                    staged, swept[1], disabled_scopes(declared[DISABLED_CHECKS]),
                                    run.selected_scopes, disk_name=run.disk_name), runnable)
-    files_not_run.extend(refused_entry(rel) for rel in sorted(sweep.refused))  # Story 6.9b: never read as clean
     # Story 6.10a (AD-24): every file is analysed once, in `verify.workers` processes; results come back in file order.
     items = work_items(selected, sweep, staged)
     job = scan_job(cfg, runtime_digest, staged is not None, root=root, adapters=adapters, runnable=runnable,
@@ -220,11 +219,12 @@ def _scan_selected(root: Path, fw: Path, cfg: dict[str, Any], rules: tuple[Regis
                    **bridge.job_fields(items, run.owner, run.selected_scopes, known))  # Stories 7.1a, 7.3b
     works = {w.rel: w for w in run_items(job, items, verify_workers(cfg))}
     bridge.add_skips(w.contrast_skips for w in works.values())  # Story 7.3b: places the workers did not evaluate
+    files_not_run.extend(refused_entries(sweep.refused, works.values()))  # Story 6.9b: never read as clean
     sweep.collect({rel: w.swept for rel, w in works.items()})
     gathering = tuple(c for c in runnable if c.gathers)
     ran: set[str] = set()  # Story 5.5: IDs of the Checks that ran on at least one file
     prefiltered = 0  # Story 6.10a: `.ts` files the class-string step skipped (no class-merge function name)
-    for item in (i for i in items if i.adapter):
+    for item in (i for i in items if i.adapter and not works[i.rel].refused):
         rel, w, suffix = item.rel, works[item.rel], item.path.suffix.lower()
         if w.adapter_missing:
             files_not_run.append(not_run_entry(rel))  # Story 6.3: the file is NOT_RUN, the other files are still checked

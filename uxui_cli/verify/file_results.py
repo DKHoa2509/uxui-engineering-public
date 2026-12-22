@@ -8,9 +8,9 @@ checked file with its codes to the engine, so such a run is never `PASS`.
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from pathlib import PurePosixPath
-from typing import Any
+from typing import Any, Protocol
 
 from ..kernel import ReasonCode, Status
 from .engine import FileOutcome
@@ -41,9 +41,16 @@ def not_run_entry(rel: str) -> dict[str, Any]:
     return {"file": rel, "status": Status.NOT_RUN.value, "reasonCode": ReasonCode.ADAPTER_DEPENDENCY_MISSING.code}
 
 
-def refused_entry(rel: str) -> dict[str, Any]:
-    """Story 6.9b: `notRunFiles` item of a file the safe reader refused (symlink, outside, not regular, too large)."""
-    return {"file": rel, "status": Status.NOT_RUN.value, "reasonCode": ReasonCode.SOURCE_FILE_REFUSED.code}
+class _Work(Protocol):
+    rel: str
+    refused: bool
+
+
+def refused_entries(refused: Iterable[str], works: Iterable[_Work]) -> list[dict[str, Any]]:
+    """Story 6.9b: `notRunFiles` items of the files refused before any reader (`SweepRun.refused`: symlink, outside,
+    not regular, too large, a name or content that is not UTF-8) or by one (`source_limits`: nested too deeply)."""
+    return [{"file": rel, "status": Status.NOT_RUN.value, "reasonCode": ReasonCode.SOURCE_FILE_REFUSED.code}
+            for rel in sorted({*refused, *(w.rel for w in works if w.refused)})]
 
 
 def file_result_fields(partial: Sequence[dict[str, Any]], not_run: Sequence[dict[str, Any]],

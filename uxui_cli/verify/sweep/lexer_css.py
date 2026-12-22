@@ -16,6 +16,7 @@ import tinycss2
 
 from ..adapters import Position
 from ..css_literals import LengthKey
+from ..source_limits import stylesheet
 from .hits import MATCH_CSS, SweepHit, declaration_hits
 from .preprocessor import preprocessor_hits
 from .string_hits import b_hits
@@ -49,7 +50,7 @@ def _apply_hits(rules: list[object], structural: frozenset[LengthKey], out: list
 
 def _tinycss(text: str, structural: frozenset[LengthKey]) -> CssSweep:
     out = CssSweep()
-    rules = tinycss2.parse_stylesheet(text, skip_whitespace=True, skip_comments=True)
+    rules = stylesheet(text)
     errors = declaration_hits(rules, Position(1, 1), structural, MATCH_CSS, out.hits)
     _apply_hits(list(rules), structural, out.hits)
     out.recovered = errors > 0

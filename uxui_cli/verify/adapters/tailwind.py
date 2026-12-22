@@ -31,6 +31,7 @@ import tinycss2
 import tinycss2.color3
 
 from ..facts import CssValueToken
+from ..source_limits import component_values
 from .css_tokens import value_tokens
 from .tailwind_defaults import V4
 from .tailwind_palette import TAILWIND_KEYWORD_COLORS, TAILWIND_PALETTE, TAILWIND_SINGLE_COLORS
@@ -114,7 +115,7 @@ def _alpha(modifier: str) -> float | None:
 def _value_kind(value: str) -> str:
     if value.startswith(CUSTOM_PROPERTY_PREFIX):
         return _VAR  # `bg-[--brand]`: Tailwind reads it as `var(--brand)`
-    tokens: tuple[CssValueToken, ...] = value_tokens(tinycss2.parse_component_value_list(value))
+    tokens: tuple[CssValueToken, ...] = value_tokens(component_values(value))
     if not tokens:
         return _OTHER
     first = tokens[0]

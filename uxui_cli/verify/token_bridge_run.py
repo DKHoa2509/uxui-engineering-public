@@ -17,7 +17,7 @@ bridge never gets `PASS` (owner decision 2026-12-12). Not approved adds `TOKEN_B
 from __future__ import annotations
 
 import re
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -165,7 +165,7 @@ def _uses(fact: Fact, names: frozenset[str], definitions: bool) -> int:
 
 
 def bridge_scan(root: Path, cfg: Mapping[str, Any], config_rel: str, view: IndexView | None, token_dir: Path,
-                project_paths: Collection[str]) -> BridgeScan:
+                project_paths: Collection[str], disk_name: Callable[[str], str] = str) -> BridgeScan:
     """Read and load the run's Token bridge and resolve its token values (`TOKEN_BRIDGE_INVALID` on any entry in
     error, a type mismatch included)."""
     doc = read_token_bridge(root, cfg, config_rel, view)
@@ -176,7 +176,8 @@ def bridge_scan(root: Path, cfg: Mapping[str, Any], config_rel: str, view: Index
     bridge = load_token_bridge(doc, roles=roles, app_scopes=[s.name for s in app_scopes(cfg)],
                                project_paths=project_paths)
     # Story 7.2: resolve the repo token values (a role/value type mismatch is TOKEN_BRIDGE_INVALID).
-    return BridgeScan(bridge, values=resolve_bridge_values(root, cfg, bridge, view, project_paths, roles), uses=uses)
+    values = resolve_bridge_values(root, cfg, bridge, view, project_paths, roles, disk_name)
+    return BridgeScan(bridge, values=values, uses=uses)
 
 
 def bridge_gaps(raw: Mapping[str, Any]) -> list[GapInput]:

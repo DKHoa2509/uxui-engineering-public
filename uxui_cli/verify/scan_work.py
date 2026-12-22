@@ -19,6 +19,7 @@ from ..kernel import VERSION, InvalidError, read_text
 from .cache import open_cache
 from .checks import CheckContext, CheckDecl, run_checks
 from .facts import FACTS_SCHEMA_VERSION
+from .scope import NAME_NOT_UTF8_REASON, is_utf8_name
 from .sweep import SweepRun
 from .workers import FileWork, ScanJob, WorkItem
 
@@ -29,12 +30,12 @@ TS_PREFILTER = True
 
 
 def _source_text(f: Path, staged: Mapping[str, bytes] | None, rel: str) -> str:
-    # A source file that is not UTF-8 is bad input (exit 2), not a defect of verify; message as alpha.1.
+    # A source file that is not UTF-8 is bad input (exit 2), not a defect of verify; message as alpha.1, after the path.
     # Story 3.5: a `staged` run reads the content of the index, never the file on disk.
     try:
         return read_text(f) if staged is None else staged[rel].decode("utf-8")
     except UnicodeDecodeError as e:
-        raise InvalidError(str(e), reason_code=INVALID_INPUT) from e
+        raise InvalidError(f"{rel}: {e}", reason_code=INVALID_INPUT) from e
 
 
 def work_items(selected: Sequence[tuple[Path, str]], sweep: SweepRun,
@@ -45,10 +46,15 @@ def work_items(selected: Sequence[tuple[Path, str]], sweep: SweepRun,
     for f, rel in selected:
         if rel in sweep.refused:
             continue  # refused by the safe reader: `NOT_RUN`, no Source adapter reads it either
+        if not is_utf8_name(sweep.inputs.disk_name(rel)):
+            sweep.refused[rel] = NAME_NOT_UTF8_REASON  # a file the sweep does not read (Check disabled)
+            continue
         text = _source_text(f, staged, rel)
         swept = sweep.texts.get(rel)
         sweep_text = None if swept is None else (text if swept[0] == text else swept[0])  # one copy when equal
         items.append(WorkItem(rel, f, text, True, sweep_text, swept[1] if swept else None))
+    # A Source adapter's file that is not UTF-8 stopped the run above; one only the sweep reads is refused by name.
+    sweep.refused.update(sweep.not_text)
     done = {item.rel for item in items}
     for rel, (text, owner) in sweep.texts.items():
         if rel not in done:

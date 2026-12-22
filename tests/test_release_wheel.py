@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import re
-import zipfile
 from pathlib import Path
 
 import pytest
@@ -16,9 +15,10 @@ import pytest
 from tests.ci import RELEASE_WORKFLOW, load_workflow, run_text
 from tests.generated.workspace import copy_tracked
 from tests.ledger.cli import clone_framework
+from tests.wheel_fixtures import dist_info_files, with_record, write_wheel
 from uxui_cli.frameworkdata import ARTIFACT_MANIFEST_NAME, DATA_DIR_REL, RUNTIME_DIR_NAME, artifact_manifest_from_tree, tree_bytes
-from uxui_cli.kernel import VERSION, ConflictError, InvalidError, dump_json, pep440_version
-from uxui_cli.release import WHEEL_DIST_NAME, build_release_bundle, build_runtime_tree, export_wheel_source, wheel_file_name
+from uxui_cli.kernel import VERSION, ConflictError, InvalidError, dump_json
+from uxui_cli.release import build_release_bundle, build_runtime_tree, export_wheel_source, wheel_file_name
 
 WHEEL_LINE_RE = re.compile(r"^[0-9a-f]{64}  uxui_engineering-\S+-py3-none-any\.whl$", re.MULTILINE)
 
@@ -28,24 +28,21 @@ def tree(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return copy_tracked(tmp_path_factory.mktemp("framework-tree"))
 
 
-def _stand_in_wheel(tree: Path, dest_dir: Path, *, version: str = VERSION, edit: dict[str, bytes] | None = None) -> Path:
-    """A wheel laid out like setuptools does from `tree`: code, `_data` payload, dist-info."""
+def stand_in_files(tree: Path, runtime: Path, version: str) -> dict[str, bytes]:
+    """Members of a wheel laid out like setuptools does from `tree`: code, `_data` payload, dist-info (no `RECORD`)."""
     files: dict[str, bytes] = {}
     for p in sorted((tree / "uxui_cli").rglob("*")):
         rel = p.relative_to(tree).as_posix()
         if p.is_file() and not p.name.endswith(".md") and "__pycache__" not in p.parts and not rel.startswith(DATA_DIR_REL + "/" + RUNTIME_DIR_NAME):
             files[rel] = p.read_bytes()
-    runtime = build_runtime_tree(tree, dest_dir / "runtime-src", version=version)
     files.update({f"{DATA_DIR_REL}/{RUNTIME_DIR_NAME}/{rel}": data for rel, data in tree_bytes(runtime).items()})
     files[f"{DATA_DIR_REL}/{ARTIFACT_MANIFEST_NAME}"] = dump_json(artifact_manifest_from_tree(runtime, version=version)).encode("utf-8")
-    dist_info = f"{WHEEL_DIST_NAME}-{pep440_version(version)}.dist-info"
-    files[f"{dist_info}/METADATA"] = f"Metadata-Version: 2.4\nName: uxui-engineering\nVersion: {pep440_version(version)}\n".encode()
-    files.update(edit or {})
-    wheel = dest_dir / wheel_file_name(version)
-    with zipfile.ZipFile(wheel, "w") as zf:
-        for name, data in sorted(files.items()):
-            zf.writestr(name, data)
-    return wheel
+    return {**files, **dist_info_files(tree, version)}
+
+
+def _stand_in_wheel(tree: Path, dest_dir: Path, *, version: str = VERSION, edit: dict[str, bytes] | None = None) -> Path:
+    files = stand_in_files(tree, build_runtime_tree(tree, dest_dir / "runtime-src", version=version), version)
+    return write_wheel(dest_dir / wheel_file_name(version), sorted(with_record({**files, **(edit or {})}, version).items()))
 
 
 def test_tp11_wheel_and_zips_come_from_the_git_export_and_sha256sums_lists_the_wheel() -> None:

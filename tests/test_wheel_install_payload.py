@@ -8,7 +8,6 @@ import importlib
 import json
 import shutil
 import tomllib
-import zipfile
 from pathlib import Path
 from types import ModuleType
 
@@ -17,6 +16,7 @@ import pytest
 from tests.ledger.cli import PACKAGE_DIR_NAME, install_copy, package_tree_digest, run_cli
 from tests.ledger.constants import finding_marker
 from tests.ledger.proof import judge
+from tests.wheel_fixtures import dist_info_files, with_record, write_wheel
 from uxui_cli import frameworkdata as fd
 from uxui_cli.kernel import FRAMEWORK_ROOT, VERSION, dump_json
 from uxui_cli.release import package_report, run_package_verify
@@ -89,10 +89,7 @@ def test_pyproject_ships_payload_as_package_data() -> None:
 
 
 def _fake_wheel(path: Path, names: dict[str, bytes]) -> Path:
-    with zipfile.ZipFile(path, "w") as zf:
-        for name, data in names.items():
-            zf.writestr(name, data)
-    return path
+    return write_wheel(path, with_record(names, VERSION).items())
 
 
 def _good_entries(check_wheel: ModuleType) -> dict[str, bytes]:
@@ -103,8 +100,7 @@ def _good_entries(check_wheel: ModuleType) -> dict[str, bytes]:
             names[f"{fd.DATA_DIR_REL}/{fd.RUNTIME_DIR_NAME}/{p.relative_to(runtime).as_posix()}"] = p.read_bytes()
     manifest = dump_json(fd.bundled_artifact_manifest()).encode("utf-8")
     names[f"{fd.DATA_DIR_REL}/{fd.ARTIFACT_MANIFEST_NAME}"] = manifest
-    names["uxui_engineering-0.dist-info/METADATA"] = b"Name: uxui-engineering\n"
-    return names
+    return {**names, **dist_info_files(REPO, VERSION)}
 
 
 def test_wheel_contents_check_accepts_complete_wheel_and_rejects_gaps(tmp_path: Path, check_wheel: ModuleType) -> None:

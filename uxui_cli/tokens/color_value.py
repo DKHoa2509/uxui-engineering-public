@@ -53,7 +53,10 @@ def _clip(x: float) -> float:
     return round(min(1.0, max(0.0, x)), CHANNEL_DIGITS)
 
 
-def _rgba(r: float, g: float, b: float, a: float) -> Rgba:
+def _rgba(r: float, g: float, b: float, a: float) -> Rgba | None:
+    """None when a channel is not a finite number (the numbers written are too large to compute with)."""
+    if not all(math.isfinite(c) for c in (r, g, b, a)):
+        return None
     return Rgba(_clip(r), _clip(g), _clip(b), _clip(a))
 
 
@@ -128,8 +131,11 @@ def _oklch(channels: list[Any], alpha: Any | None) -> Rgba | None:
         return None
     if channels[1].type == "percentage":
         chroma /= PERCENT
+    if not math.isfinite(h):
+        return None
+    light, chroma = min(1.0, max(0.0, light)), max(0.0, chroma)  # CSS Color 4: clamped when the value is parsed
     lab = (light, chroma * math.cos(math.radians(h)), chroma * math.sin(math.radians(h)))
-    lms = [sum(m * v for m, v in zip(row, lab)) ** 3 for row in _OKLAB_TO_LMS]
+    lms = [v * v * v for v in (sum(m * c for m, c in zip(row, lab)) for row in _OKLAB_TO_LMS)]  # `**` raises when huge
     r, g, b = (_to_srgb(sum(m * v for m, v in zip(row, lms))) for row in _LMS_TO_SRGB)
     return _rgba(r, g, b, a)
 

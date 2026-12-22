@@ -11,13 +11,12 @@ from __future__ import annotations
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
-import tinycss2
-
 from ...config import (CSS_COLOR_FUNCTIONS, CSS_LENGTH_UNITS, CSS_NAMED_COLORS, CSS_VALUE_KEYWORDS,
                        HEX_COLOR_LENGTHS, NOT_COLOR_KEYWORDS)
 from ..adapters import value_tokens
 from ..css_literals import LengthKey, length_key, literal_text
 from ..facts import CssValueToken
+from ..source_limits import component_values
 
 COLOR = "color"
 LENGTH = "length"
@@ -45,7 +44,7 @@ class Literal:
 
 
 def parse_value(text: str) -> tuple[CssValueToken, ...]:
-    return value_tokens(tinycss2.parse_component_value_list(text))
+    return value_tokens(component_values(text))
 
 
 def is_hex_color(t: CssValueToken) -> bool:

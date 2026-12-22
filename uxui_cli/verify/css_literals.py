@@ -9,11 +9,10 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-import tinycss2
-
 from ..config import CSS_LENGTH_UNITS
 from .adapters import value_tokens
 from .facts import CssValueToken
+from .source_limits import component_values
 
 LengthKey = tuple[str, float, str]
 _ZERO: LengthKey = ("zero", 0.0, "")
@@ -41,7 +40,7 @@ def literal_text(t: CssValueToken) -> str:
 
 def canonical_literal(text: str) -> str:
     """`text` (an exception register `value`) in the form `literal_text` gives a token of the same value."""
-    return " ".join(literal_text(t) for t in value_tokens(tinycss2.parse_component_value_list(text)))
+    return " ".join(literal_text(t) for t in value_tokens(component_values(text)))
 
 
 def length_key(t: CssValueToken) -> LengthKey | None:
@@ -61,7 +60,7 @@ def structural_keys(values: Iterable[str]) -> frozenset[LengthKey]:
     """Length keys of structural value strings (`"0"`, `"1px"` ...); a string that is no one length is skipped."""
     keys: set[LengthKey] = set()
     for text in values:
-        tokens = value_tokens(tinycss2.parse_component_value_list(text))
+        tokens = value_tokens(component_values(text))
         key = length_key(tokens[0]) if len(tokens) == 1 else None
         if key is not None:
             keys.add(key)

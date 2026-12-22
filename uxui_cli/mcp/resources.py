@@ -17,7 +17,7 @@ from urllib.parse import unquote, urlsplit
 from ..context import rules_runtime
 from ..frameworkdata import RULE_INDEX_FILE, TrustCatalog, framework_text
 from ..hosts import SkillsListRequest, run_skills_list
-from ..kernel import UxuiError, read_text
+from ..kernel import UxuiError, project_file, read_text
 
 RULEBOOK_FILE = "RULEBOOK.md"
 CONFIG_FILE = "design.config.json"
@@ -76,6 +76,6 @@ def read_resource(uri: str, base: str, root: Path, trust_catalog: TrustCatalog |
     if base == "uxui://skills":
         skills = run_skills_list(SkillsListRequest(project=root), trust_catalog=trust_catalog)["skills"]
         return {"uri": uri, "mimeType": MIME_JSON, "text": json.dumps(skills, ensure_ascii=False, indent=2)}
-    cfg_p = root / CONFIG_FILE  # `uxui://config`: `parse_resource_uri` let only known URIs through
+    cfg_p = project_file(root, CONFIG_FILE)  # `uxui://config`: `parse_resource_uri` let only known URIs through
     txt = read_text(cfg_p) if cfg_p.is_file() else json.dumps({"initialized": False})
     return {"uri": uri, "mimeType": MIME_JSON, "text": txt}

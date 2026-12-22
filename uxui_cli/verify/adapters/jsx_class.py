@@ -20,7 +20,9 @@ from typing import Any
 
 from ..facts import (CLASS_TOKEN, UNANALYZED_EXPRESSION, UNRESOLVED_CLASS, ClassTokenFact, Diagnostic, Fact)
 from ..snippet import snippet_text
+from ..source_limits import check_code_depth
 from .jsx_css import PLACEHOLDER
+from .jsx_operands import operands
 from .jsx_parse import Position, SourceText, char_positions
 from .tailwind import UNRESOLVED_MESSAGE, resolve_class
 
@@ -33,7 +35,6 @@ _SKIPPED = frozenset({"true", "false", "null", "undefined", "number", "comment"}
 _STRINGS = ("string", "template_string")
 _CONDITION_OPERATORS = frozenset({"&&"})
 _VALUE_OPERATORS = frozenset({"||", "??"})
-_ATTRIBUTE_HOSTS = frozenset({"jsx_opening_element", "jsx_self_closing_element"})
 
 
 class ClassReader:
@@ -44,7 +45,9 @@ class ClassReader:
         self.merge_functions = frozenset(merge_functions)
         self.facts: list[Fact] = []
         self.diagnostics: list[Diagnostic] = []
-        self.element_ids: dict[tuple[int, int], int] = {}  # (start, end byte) of a tag -> its `elementId`
+        self.attribute_owner: dict[int, int] = {}  # start byte of a JSX attribute -> `elementId` of its element
+        self._attributes: list[tuple[int, int | None]] = []  # (end byte, `elementId`) of those around the walk
+        self._nested = 0  # class-merge calls and `cva` config objects being read, one inside the other
 
     def note(self, kind: str, node: Any, message: str) -> None:
         at = self.src.start(node)
@@ -84,33 +87,45 @@ class ClassReader:
     def class_prop_tokens(self, node: Any, element_id: int | None) -> bool:
         """Static class tokens of a `className`/`class` prop (strings, templates, `+`, `?:`, `&&`, `||`, `??`,
         and `[...].filter(Boolean).join(' ')` / `[...].join(' ')`); True when any branch/part is dynamic."""
-        if node is None:
-            return False
+        dynamic = False
+        for part in operands(node, self._class_parts):
+            if part.type in _SKIPPED:
+                continue
+            if part.type in _STRINGS or (part.type == "binary_expression" and self._operator(part) == "+"):
+                dynamic = self.class_chars_tokens(part, element_id) or dynamic
+            else:
+                dynamic = True
+        return dynamic
+
+    def _value_parts(self, node: Any) -> list[Any] | None:
+        """The values a node can take: both branches of `?:`, both sides of `||`/`??`, the right side of `&&` (the
+        left one is the condition), the content of parentheses; None for any other node."""
         kind = node.type
-        if kind in _SKIPPED:
-            return False
-        if kind in _STRINGS or (kind == "binary_expression" and self._operator(node) == "+"):
-            return self.class_chars_tokens(node, element_id)
         if kind == "parenthesized_expression" and node.named_child_count == 1:
-            return self.class_prop_tokens(node.named_children[0], element_id)
+            return [node.named_children[0]]
         if kind == "ternary_expression":
-            c = self.class_prop_tokens(node.child_by_field_name("consequence"), element_id)
-            a = self.class_prop_tokens(node.child_by_field_name("alternative"), element_id)
-            return c or a
-        if kind == "binary_expression" and self._operator(node) in _CONDITION_OPERATORS:
-            return self.class_prop_tokens(node.child_by_field_name("right"), element_id)
-        if kind == "binary_expression" and self._operator(node) in _VALUE_OPERATORS:
-            left = self.class_prop_tokens(node.child_by_field_name("left"), element_id)
-            right = self.class_prop_tokens(node.child_by_field_name("right"), element_id)
-            return left or right
-        arr = self._array_join_source(node)
-        if arr is not None:
-            bad = False
-            for i in arr.named_children:
-                if i.type != "comment":
-                    bad = (i.type == "spread_element" or self.class_prop_tokens(i, element_id)) or bad
-            return bad
-        return True
+            return [node.child_by_field_name("consequence"), node.child_by_field_name("alternative")]
+        operator = self._operator(node) if kind == "binary_expression" else None
+        if operator in _CONDITION_OPERATORS:
+            return [node.child_by_field_name("right")]
+        if operator in _VALUE_OPERATORS:
+            return [node.child_by_field_name("left"), node.child_by_field_name("right")]
+        return None
+
+    def _class_parts(self, node: Any) -> list[Any] | None:
+        parts = self._value_parts(node)
+        array = self._array_join_source(node) if parts is None else None
+        return list(array.named_children) if array is not None else parts
+
+    def _merge_parts(self, node: Any) -> list[Any] | None:
+        return list(node.named_children) if node.type == "array" else self._value_parts(node)
+
+    def _sum_parts(self, node: Any) -> list[Any] | None:
+        if node.type == "parenthesized_expression" and node.named_child_count == 1:
+            return [node.named_children[0]]
+        if node.type == "binary_expression" and self._operator(node) == "+":
+            return [node.child_by_field_name("left"), node.child_by_field_name("right")]
+        return None
 
     def _array_join_source(self, node: Any) -> Any | None:
         """Return the `array` node of `[...].join(' ')` or `[...].filter(Boolean).join(' ')`, else None."""
@@ -138,20 +153,16 @@ class ClassReader:
 
     def _class_chars(self, node: Any, out: list[tuple[str, Position | None]]) -> bool:
         """Append the characters of a class expression (a dynamic part as one `PLACEHOLDER`); True when dynamic."""
-        if node is None:
-            return False
-        if node.type in _STRINGS:
-            text, at = self.template_text(node) if node.type == "template_string" else self.src.inner(node)
-            out.extend(zip(text, char_positions(text, at)))
-            return PLACEHOLDER in text
-        if node.type == "parenthesized_expression" and node.named_child_count == 1:
-            return self._class_chars(node.named_children[0], out)
-        operator = node.child_by_field_name("operator")
-        if node.type == "binary_expression" and operator is not None and self.src.text(operator) == "+":
-            left = self._class_chars(node.child_by_field_name("left"), out)
-            return self._class_chars(node.child_by_field_name("right"), out) or left
-        out.append((PLACEHOLDER, None))
-        return True
+        dynamic = False
+        for part in operands(node, self._sum_parts):
+            if part.type in _STRINGS:
+                text, at = self.template_text(part) if part.type == "template_string" else self.src.inner(part)
+                out.extend(zip(text, char_positions(text, at)))
+                dynamic = dynamic or PLACEHOLDER in text
+            else:
+                out.append((PLACEHOLDER, None))
+                dynamic = True
+        return dynamic
 
     def template_text(self, node: Any) -> tuple[str, Position]:
         """Inner text of a template with each substitution's code points replaced by `PLACEHOLDER` (newlines kept)."""
@@ -184,26 +195,15 @@ class ClassReader:
         function = node.child_by_field_name("function")
         return self.merge_name(function) is not None
 
-    def nested_in_merge(self, node: Any) -> bool:
-        """`node` is inside the arguments of a class-merge call (read with that call)."""
-        parent = node.parent
-        while parent is not None:
-            if self.merge_name(parent) is not None:
-                return True
-            parent = parent.parent
-        return False
+    def enter_attribute(self, attr: Any) -> None:
+        """The walk reached a JSX attribute: what it visits up to the attribute's end is inside it."""
+        self._attributes.append((attr.end_byte, self.attribute_owner.get(attr.start_byte)))
 
     def element_of(self, node: Any) -> int | None:
-        """`elementId` of the JSX element whose attribute holds `node`, None outside any attribute."""
-        parent = node.parent
-        while parent is not None:
-            if parent.type == "jsx_attribute":
-                host = parent.parent
-                if host is not None and host.type in _ATTRIBUTE_HOSTS:
-                    return self.element_ids.get((host.start_byte, host.end_byte))
-                return None
-            parent = parent.parent
-        return None
+        """`elementId` of the JSX element whose attribute holds `node`, the node the walk is at; None outside any."""
+        while self._attributes and self._attributes[-1][0] <= node.start_byte:
+            self._attributes.pop()
+        return self._attributes[-1][1] if self._attributes else None
 
     def merge_call(self, node: Any, element_id: int | None) -> None:
         """Class tokens of one class-merge call (see the module text)."""
@@ -215,44 +215,29 @@ class ClassReader:
             if self.class_chars_tokens(arguments, element_id):
                 self.unanalyzed(arguments)
             return
+        self._nested += 1
+        check_code_depth(self._nested)
         args = [a for a in arguments.named_children if a.type != "comment"]
         for index, arg in enumerate(args):
             if name == CVA_FUNCTION and index == 1 and arg.type == "object":
                 self._cva_config(arg, element_id)
             else:
                 self._merge_arg(arg, element_id)
+        self._nested -= 1
 
     def _merge_arg(self, node: Any, element_id: int | None) -> None:
-        kind = node.type
-        if kind in _SKIPPED:
-            return
-        if kind in _STRINGS or (kind == "binary_expression" and self._operator(node) == "+"):
-            if self.class_chars_tokens(node, element_id):
-                self.unanalyzed(node)
-        elif kind == "parenthesized_expression" and node.named_child_count == 1:
-            self._merge_arg(node.named_children[0], element_id)
-        elif kind == "binary_expression" and self._operator(node) in _CONDITION_OPERATORS:
-            right = node.child_by_field_name("right")
-            if right is not None:
-                self._merge_arg(right, element_id)  # the left side is the condition
-        elif kind == "binary_expression" and self._operator(node) in _VALUE_OPERATORS:
-            for side in (node.child_by_field_name("left"), node.child_by_field_name("right")):
-                if side is not None:
-                    self._merge_arg(side, element_id)
-        elif kind == "ternary_expression":
-            for field in ("consequence", "alternative"):
-                branch = node.child_by_field_name(field)
-                if branch is not None:
-                    self._merge_arg(branch, element_id)
-        elif kind == "array":
-            for item in node.named_children:
-                self._merge_arg(item, element_id)
-        elif kind == "object":
-            self._object_keys(node, element_id)
-        elif self.merge_name(node) is not None:
-            self.merge_call(node, element_id)
-        else:
-            self.unanalyzed(node)  # identifier, other call, member, spread ...
+        for part in operands(node, self._merge_parts):
+            if part.type in _SKIPPED:
+                continue
+            if part.type in _STRINGS or (part.type == "binary_expression" and self._operator(part) == "+"):
+                if self.class_chars_tokens(part, element_id):
+                    self.unanalyzed(part)
+            elif part.type == "object":
+                self._object_keys(part, element_id)
+            elif self.merge_name(part) is not None:
+                self.merge_call(part, element_id)
+            else:
+                self.unanalyzed(part)  # identifier, other call, member, spread ...
 
     def _object_keys(self, obj: Any, element_id: int | None) -> None:
         for entry in obj.named_children:
@@ -268,6 +253,8 @@ class ClassReader:
                 self.unanalyzed(entry)  # spread, shorthand, method or computed key
 
     def _cva_config(self, obj: Any, element_id: int | None) -> None:
+        self._nested += 1
+        check_code_depth(self._nested)
         for entry in obj.named_children:
             if entry.type == "comment":
                 continue
@@ -284,6 +271,7 @@ class ClassReader:
                         self._merge_arg(item, element_id)
             else:
                 self._merge_arg(value, element_id)
+        self._nested -= 1
 
     def _operator(self, node: Any) -> str | None:
         operator = node.child_by_field_name("operator")

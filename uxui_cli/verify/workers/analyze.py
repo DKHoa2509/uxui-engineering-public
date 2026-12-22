@@ -25,7 +25,8 @@ from ..disabled_checks import file_checks
 from ..facts import SourceFacts
 from ..file_kinds import JSX_EXT, TS_EXT
 from ..file_results import partial_entry
-from ..sweep import SweptSummary, merge_issues, merge_partial, summarize
+from ..source_limits import SourceRefused
+from ..sweep import SweptSummary, lexer_of, merge_issues, merge_partial, summarize
 from ..token_bridge_run import count_bridged_uses
 from .job import FileWork, ScanJob, WorkItem
 
@@ -77,7 +78,22 @@ def _prefiltered(job: ScanJob, item: WorkItem, suffix: str) -> bool:
     return job.ts_prefilter and suffix in TS_EXT and not any(name in item.text for name in job.merge_functions)
 
 
+def _refuser(item: WorkItem, suffix: str) -> str:
+    """The reader a refused file is counted under (`fileReasonCodeSources`): its Source adapter, else its sweep lexer."""
+    return ADAPTER_BY_SUFFIX.get(suffix, suffix) if item.adapter else lexer_of(suffix)
+
+
 def analyze(job: ScanJob, item: WorkItem) -> FileWork:
+    """`FileWork` of one file; one no reader may read (`source_limits.SourceRefused`) is refused by name, whole: what
+    was read of it is dropped (never clean, never cached) and the run goes on with the other files."""
+    try:
+        return _analyze(job, item)
+    except SourceRefused:
+        source = _refuser(item, PurePosixPath(item.rel).suffix.lower())
+        return FileWork(item.rel, refused=True, code_sources={ReasonCode.SOURCE_FILE_REFUSED.code: [source]})
+
+
+def _analyze(job: ScanJob, item: WorkItem) -> FileWork:
     suffix = PurePosixPath(item.rel).suffix.lower()
     out = FileWork(item.rel, swept=_sweep(job, item, suffix))
     out.code_sources = {code: list(found) for code, found in (out.swept.sources if out.swept else {}).items()}
@@ -96,9 +112,11 @@ def analyze(job: ScanJob, item: WorkItem) -> FileWork:
         return out
     out.ran = [c.check_id for c in enabled]
     before = len(job.tailwind.not_run)
-    facts = job.tailwind.apply(item.rel, facts, enabled, ADAPTER_BY_SUFFIX.get(suffix))
-    out.tailwind_not_run = job.tailwind.not_run[before:]
-    del job.tailwind.not_run[before:]  # handed back through `FileWork`, also when run in the main process
+    try:
+        facts = job.tailwind.apply(item.rel, facts, enabled, ADAPTER_BY_SUFFIX.get(suffix))
+    finally:  # handed back through `FileWork`, also when run in the main process (a refused file: dropped)
+        out.tailwind_not_run = job.tailwind.not_run[before:]
+        del job.tailwind.not_run[before:]
     own = partial_entry(item.rel, facts)
     for code in own["reasonCodes"] if own is not None else ():
         _emitted(out, code, adapter)  # Story 7.6a: the Source adapter's own file codes
@@ -110,9 +128,11 @@ def analyze(job: ScanJob, item: WorkItem) -> FileWork:
     ctx = job.context(item.path, item.rel, owner)
     skips = ctx.contrast.skips.places if ctx.contrast is not None else []
     skipped = len(skips)
-    out.issues = merge_issues(out.swept, run_checks(facts, FACT_KINDS_BY_SUFFIX[suffix], local, ctx))
-    out.contrast_skips = skips[skipped:]
-    del skips[skipped:]  # Story 7.3b: handed back through `FileWork`, also when run in the main process
+    try:
+        out.issues = merge_issues(out.swept, run_checks(facts, FACT_KINDS_BY_SUFFIX[suffix], local, ctx))
+    finally:  # Story 7.3b: handed back through `FileWork`, also when run in the main process (a refused file: dropped)
+        out.contrast_skips = skips[skipped:]
+        del skips[skipped:]
     kinds = frozenset().union(*(c.gathers for c in enabled))
     if kinds:
         out.gathered = SourceFacts(item.rel, facts.of_kinds(kinds), facts.diagnostics)

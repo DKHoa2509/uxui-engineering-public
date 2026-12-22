@@ -2,7 +2,7 @@
 
 Security invariants (alpha.1):
 - Strictly READ-ONLY: zero project file writes, zero network calls, zero arbitrary shell execution.
-- Strict path containment: `projectPath` arguments validated; Skill names validated against the allowlist (`hosts`).
+- Strict path containment: `--project` is the boundary of every `projectPath` and of the repo root found from it; Skill names validated against the allowlist (`hosts`).
 - Stdout reserved exclusively for JSON-RPC 2.0 messages; diagnostics written only to stderr (`stdio`).
 
 A thin transport: tools call the domain services (`tools`), the handshake reads the version table (`versions`).
@@ -10,7 +10,7 @@ Story 4.2 (MV-03, MV-04, MV-18): the frame is checked first (`jsonrpc`), notific
 until `initialize` has been answered every request except `initialize` and `ping` gets -32600.
 Story 4.3 (MV-05): `params` of a method that reads them must be an object and `tools/call` must name a published
 tool, else -32602; tool arguments are checked against the tool's schema before anything runs (`arguments`).
-Story 4.4 (MV-16, MV-17): a relative `projectPath` is resolved against the server's `--project` root, never the
+Story 4.4 (MV-16, MV-17): a relative `projectPath` is resolved against the server's `--project`, never the
 process `cwd`; resources take `?projectPath=` with the same rules. A tool call whose project or arguments are
 refused (`CALL_ARGUMENT_CODES`) is an `isError` tool result carrying the Reason code, no longer a -32000 error;
 so is a tool whose Runtime read `frameworkdata.open_runtime` refuses for an open Journal (`RUNTIME_REFUSED_CODES`).
@@ -57,6 +57,8 @@ CALL_ARGUMENT_CODES = frozenset({"PATH_BOUNDARY_DENIED", "MISSING_PATH", INVALID
 # of `uxui_context` keeps its Story 4.1b -32000 error; `prompts/get` keeps -32000 for both.
 RUNTIME_REFUSED_CODES = frozenset({INCOMPLETE_TRANSACTION})
 
+ROOT_MARKERS = "design.config.json, .uxui/lock.json or .git"  # what `kernel.find_repo_root` looks for
+
 
 class InvalidParams(Exception):
     """The request's `params` are wrong for its method: answered with -32602, never with a tool result.
@@ -69,30 +71,49 @@ class InvalidParams(Exception):
 class UxuiMcpServer:
     def __init__(self, default_project_root: Path, *, allow_external_paths: bool = False, package_verify: PackageVerify | None = None,
                  trust_catalog: TrustCatalog | None = None):
-        self.default_root, self.allow_external_paths = find_repo_root(default_project_root), allow_external_paths
+        start = Path(default_project_root).resolve()
+        # Audit 2026-12-22 item 60: `--project` itself is the boundary; the repo root found from it may lie above it.
+        self.boundary_root, self.allow_external_paths = start.parent if start.is_file() else start, allow_external_paths
+        self.default_root = find_repo_root(self.boundary_root)
         self.package_verify = package_verify  # Verify gói from `release`, injected by `cli` (AD-1: mcp never imports release)
         # Story 3.3 (AD-4): the Trust catalog the console entry point loaded; None trusts no catalog entry.
         self.trust_catalog = trust_catalog
         self.initialized = False  # one server serves one session: set once `initialize` has been answered
 
     def _resolve_target_root(self, project_path: str | None) -> Path:
+        """Root of the project one call is about. Without `--allow-external-paths` neither `projectPath` nor the repo
+        root found from it leaves `--project`, so no service (each looks for the repo root again) can climb out."""
         if not project_path:
-            return self.default_root
-        # MV-16: relative to the server root, never the process cwd; `resolve` follows `..` and symlinks first.
-        candidate = (self.default_root / project_path).resolve()
-        if not self.allow_external_paths and not candidate.is_relative_to(self.default_root):
+            return self._inside_boundary(self.default_root, "--project")
+        # MV-16: relative to `--project`, never the process cwd; `resolve` follows `..` and symlinks first.
+        candidate = (self.boundary_root / project_path).resolve()
+        if not self._allowed(candidate):
             raise UxuiError(f"Path outside allowed server project boundary: {project_path}", reason_code="PATH_BOUNDARY_DENIED")
         if not candidate.is_dir():
             raise UxuiError(f"Project directory does not exist: {project_path}", reason_code="MISSING_PATH")
-        return find_repo_root(candidate)
+        return self._inside_boundary(find_repo_root(candidate), project_path)
+
+    def _allowed(self, path: Path) -> bool:
+        return self.allow_external_paths or path.is_relative_to(self.boundary_root)
+
+    def _inside_boundary(self, root: Path, asked: str) -> Path:
+        if self._allowed(root):
+            return root
+        raise UxuiError(f"{asked} has no {ROOT_MARKERS} of its own and its repository root lies above the server's "
+                        "--project directory, which is the boundary. Start the server with --project set to the "
+                        "repository root, or pass projectPath of a repository inside --project",
+                        reason_code="PATH_BOUNDARY_DENIED")
+
+    def _run_tool(self, name: str, args: dict[str, Any]) -> tuple[dict[str, Any], bool]:
+        root = self._resolve_target_root(args.get("projectPath"))
+        return call_tool(name, ToolCall(root=root, args=args, package_verify=self.package_verify, trust_catalog=self.trust_catalog))
 
     def _call_tool(self, name: str, args: Any) -> tuple[dict[str, Any], bool]:
         errors = argument_errors(name, args)
         if errors:  # MV-05: nothing is coerced or dropped, and no service runs
             return invalid_arguments_result(name, errors), True
         try:
-            root = self._resolve_target_root(args.get("projectPath"))
-            return call_tool(name, ToolCall(root=root, args=args, package_verify=self.package_verify, trust_catalog=self.trust_catalog))
+            return self._run_tool(name, args)
         except UxuiError as e:
             if e.reason_code not in CALL_ARGUMENT_CODES:
                 raise
@@ -133,7 +154,7 @@ class UxuiMcpServer:
         pname = str(params.get("name", ""))
         if pname not in PROMPTS_SPEC:
             raise InvalidParams(f"Unknown prompt: {pname}")
-        skill_payload, _ = self._call_tool(SKILL_READ_TOOL, {"skillName": pname})
+        skill_payload, _ = self._run_tool(SKILL_READ_TOOL, {"skillName": pname})  # a refusal is -32000, never an empty prompt
         return prompt_result(pname, params.get("arguments") or {}, skill_payload.get("content", ""))
 
     def _methods(self) -> dict[str, Callable[[Any], Any]]:

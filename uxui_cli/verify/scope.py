@@ -46,6 +46,9 @@ MIN_GIT_VERSION = (2, 30)
 HEAD_REF = "HEAD"
 # Index modes read as file content (regular, executable). Gitlinks and symlinks in the index are not read.
 _REGULAR_MODES = frozenset({"100644", "100755"})
+# `surrogateescape` (PEP 383): the byte 0xNN of a name that is not UTF-8 is the code point U+DCNN.
+_ESCAPE_BASE, _ESCAPED_FIRST, _ESCAPED_LAST = 0xDC00, "\udc80", "\udcff"
+NAME_NOT_UTF8_REASON = "refused: the file name is not UTF-8"
 NO_GIT = "NO_GIT"
 GIT_VERSION_UNSUPPORTED = "GIT_VERSION_UNSUPPORTED"
 BASE_NOT_FOUND = "BASE_NOT_FOUND"
@@ -80,13 +83,27 @@ def nfc(path: str) -> str:
     return unicodedata.normalize("NFC", path)
 
 
+def is_utf8_name(disk: str) -> bool:
+    """Whether a name as git or the disk gives it is UTF-8 text (`surrogateescape` keeps the bytes that are not)."""
+    return not any(_ESCAPED_FIRST <= ch <= _ESCAPED_LAST for ch in disk)
+
+
+def report_name(disk: str) -> str:
+    """The path a report writes for the name `disk`: NFC, each byte that is not UTF-8 as `%XX` (JSON, hashes and the
+    terminal take only text). Such a file is refused under this name (`sweep.plan_sweep`, `scan_work.work_items`)."""
+    if is_utf8_name(disk):
+        return nfc(disk)
+    return nfc("".join(f"%{ord(ch) - _ESCAPE_BASE:02X}" if _ESCAPED_FIRST <= ch <= _ESCAPED_LAST else ch
+                       for ch in disk))
+
+
 def register_path(names: dict[str, str], disk: str) -> str:
     """Keep the exact spelling for I/O and a single NFC identity for reports and caches.
 
     Git may list the same entry more than once. Two *distinct* spellings cannot share a report key:
     silently picking either would let the other file go unchecked.
     """
-    key = nfc(disk)
+    key = report_name(disk)
     previous = names.setdefault(key, disk)
     if previous != disk:
         raise InvalidError(f"Project paths collide after NFC normalization: {ascii(previous)} and {ascii(disk)}")

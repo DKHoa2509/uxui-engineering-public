@@ -1,4 +1,4 @@
-# Release status — v4.0.0-alpha.6
+# Release status — v4.0.0-alpha.7
 
 **Opt-in public prerelease for controlled pilots.** Review the [changelog](CHANGELOG.md) and the [upgrade instructions](README.md) before updating a consumer pin. Verify the wheel and consumer archive against the release checksums. Retain your previous backup until the upgrade has been checked.
 

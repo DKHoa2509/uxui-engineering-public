@@ -48,7 +48,7 @@ def stale_paths(snap: Snapshot) -> list[str]:
         if vendor.is_dir() != snap.runtime_present:
             changed.add(VENDOR_REL)
         now_tree = read_runtime_tree(vendor)
-        changed.update(_changed_tree(VENDOR_REL, dict(snap.runtime_files), dict(now_tree.files)))
+        changed.update(_changed_tree(VENDOR_REL, dict(snap.runtime_tree.files), dict(now_tree.files)))
         changed.update(f"{VENDOR_REL}/{rel}".rstrip("/") for rel in {*now_tree.others} ^ {*snap.runtime_tree.others})
     if snap.slots_captured:
         backups = safe_inside(root, BACKUPS_DIR_REL)

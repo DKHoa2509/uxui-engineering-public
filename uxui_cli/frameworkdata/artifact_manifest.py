@@ -117,6 +117,21 @@ def tree_digest(root: Traversable, *, version: str, skip_dirs: frozenset[str] = 
     return runtime_digest(build_artifact_manifest(version, files))
 
 
+def as_recorded(data: Mapping[str, bytes], manifest: Mapping[str, Any]) -> dict[str, bytes]:
+    """`data` of a Runtime installed in a project, with git's line endings undone (`core.autocrlf` on Windows checks
+    text out with CRLF): a file whose LF form has the recorded hash is given in that form, so a reader gets the exact
+    bytes the Pin names. Binary data (a NUL byte, git's own test) stays exact. Any other difference stays for
+    `check_tree_bytes` to refuse. Never for a Release artifact."""
+    recorded = manifest["files"]
+    out = dict(data)
+    for rel, found in data.items():
+        if b"\r\n" in found and b"\0" not in found and rel in recorded and sha256_bytes(found) != recorded[rel]:
+            lf = found.replace(b"\r\n", b"\n")
+            if sha256_bytes(lf) == recorded[rel]:
+                out[rel] = lf
+    return out
+
+
 def check_runtime_tree(root: Traversable, manifest: Mapping[str, Any], *, skip_dirs: frozenset[str] = frozenset()) -> None:
     """Every file under `root` is in `manifest` with its hash, and the root descriptor agrees with it."""
     check_tree_bytes(tree_bytes(root, skip_dirs=skip_dirs), manifest)

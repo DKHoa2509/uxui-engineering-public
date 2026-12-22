@@ -19,7 +19,7 @@ from jsonschema import Draft202012Validator
 from uxui_cli.kernel import SUPPORTED_API_RANGE, ConflictError, UxuiError, load_json, parse_json
 
 from .artifact_manifest import DESCRIPTOR_NAME, artifact_manifest_from_legacy, runtime_digest
-from .installed_runtime import verify_installed_runtime_integrity
+from .installed_runtime import descriptor_sha256, verify_installed_runtime_integrity
 
 # `schemaVersion` of the Lock this CLI writes, and of the alpha.1 Lock it still reads.
 LOCK_SCHEMA_VERSION = 2
@@ -109,6 +109,19 @@ def verify_locked_runtime(vendor_dir: Path, lock: Mapping[str, Any]) -> tuple[bo
     return verify_installed_runtime_integrity(vendor_dir, None)
 
 
+def pinned_descriptor_sha256(runtime_dir: Path, lock: Mapping[str, Any]) -> str | None:
+    """`descriptor_sha256` of the tree's `MANIFEST.json` for the alpha.1 Pin of `lock` (None: missing, a symlink or
+    unreadable)."""
+    path = runtime_dir / DESCRIPTOR_NAME
+    if path.is_symlink() or not path.is_file():
+        return None
+    try:
+        return descriptor_sha256(path.read_bytes(), lock.get("manifestSha256"))
+    except OSError:
+        return None
+
+
 def legacy_pin_holds(lock: Mapping[str, Any], descriptor_sha256: str | None) -> bool:
-    """An alpha.1 Pin is accepted only when it equals the SHA-256 of the installed `MANIFEST.json` bytes (Story 2.3)."""
+    """An alpha.1 Pin is accepted only when it equals the SHA-256 of the installed `MANIFEST.json` (Story 2.3;
+    `pinned_descriptor_sha256`)."""
     return descriptor_sha256 is not None and lock.get("manifestSha256") == descriptor_sha256

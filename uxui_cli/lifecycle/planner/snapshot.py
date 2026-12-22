@@ -16,7 +16,7 @@ from ..backup import slot_versions
 from ..filestate import FileState, file_state_of, read_file_state, read_presence_state, tree_file_hashes
 from ..layout import ACTIVE_TX_REL, BACKUPS_DIR_REL, TX_IGNORE_REL, TX_LOCK_REL, VENDOR_REL
 from ..relpath import is_safe_rel
-from ..runtime_files import RuntimeTree, read_runtime_tree
+from ..runtime_files import RuntimeTree, pinned_file_hashes, read_runtime_tree
 from ..ownership import MANAGED_MANIFEST_REL, empty_managed_manifest, load_managed_manifest
 from .manifest_guard import require_valid_manifest
 from .instruction_links import INSTRUCTION_FILE_RELS, read_instruction_link
@@ -148,8 +148,8 @@ def with_runtime_presence(snap: Snapshot) -> Snapshot:
     vendor = safe_inside(snap.root, VENDOR_REL)
     tree = read_runtime_tree(vendor)
     snap = with_dirs(snap, [VENDOR_REL])
-    return replace(snap, runtime_present=vendor.is_dir(), runtime_files=tree.files, runtime_tree=tree,
-                   runtime_captured=True)
+    return replace(snap, runtime_present=vendor.is_dir(), runtime_tree=tree, runtime_captured=True,
+                   runtime_files=pinned_file_hashes(vendor, tree.files, snap.lock))
 
 
 def with_backup_slots(snap: Snapshot) -> Snapshot:

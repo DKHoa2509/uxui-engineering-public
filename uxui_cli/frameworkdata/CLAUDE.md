@@ -12,13 +12,13 @@ Story 1.6a, 1.6b, 1.7, 2.1a, 2.3 (FR-3, FR-4, FR-7, FR-19; AD-3, AD-4, AD-20, AD
 | File | Concern |
 |---|---|
 | `__init__.py` | Barrel. Import only from here: `from uxui_cli.frameworkdata import ...`. |
-| `artifact_manifest.py` | Artifact manifest (build, schema check, alpha.1 `MANIFEST.json` → in-memory manifest), Runtime digest, tree digest, `check_runtime_tree`. |
+| `artifact_manifest.py` | Artifact manifest (build, schema check, alpha.1 `MANIFEST.json` → in-memory manifest), Runtime digest, tree digest, `check_runtime_tree`; `as_recorded`: the bytes of an installed Runtime with git's CRLF line endings undone (`core.autocrlf`). |
 | `artifact-manifest.schema.json` | JSON Schema (draft 2020-12) of the Artifact manifest, `schemaVersion` 1. Shipped as package data. |
 | `bundled.py` | The only reader of `uxui_cli/_data` (via `importlib.resources`): bundled Runtime, Artifact manifest, digest, payload check; `bundled_runtime_dir` / `framework_file` (Framework data for every CLI command, Story 1.6b); `payload_output_dir` for the generator; `is_built_payload_path`. |
 | `install_source.py` | `stage_bundled_runtime` (`init` without `--artifact` copies and checks the payload, byte-code left out; another `--version` → `VERSION_MISMATCH`), `framework_source_root` (directory above `uxui_cli`: generator, release build). |
 | `checkout.py` | Story 1.7: `source_checkout_root()` (Framework checkout or None for a wheel install; markers `pyproject.toml` + generator script), `is_source_checkout`. Verify gói and the missing-payload hint use it. |
 | `lock.py` | Story 2.1a: the project Lock `.uxui/lock.json` (`LOCK_REL`, `lock_file`, `read_lock`, `write_lock`, `delete_lock`), `build_init_lock` / `build_update_lock` (alpha.1 fields and order; Story 2.2: `build_init_lock(..., commit_sha=)` lets the pure `lifecycle` planner pass the SHA it read beforehand), `current_commit_sha` (HEAD of the CLI's checkout or `UNKNOWN_COMMIT_SHA`), `framework_commit_sha` (that SHA for the CLI's own checkout); Story 2.12: `lock_with_hosts` (`adapters` from the config's Hosts, for `rollback`). |
-| `lock_format.py` | Story 2.3: Lock `schemaVersion` 2 JSON Schema (`lock_schema`, `lock_errors`, `validate_lock`), `lock_schema_version`/`is_legacy_lock`, `lock_pin` (either format), `installed_runtime_digest` (AD-20 digest from `MANIFEST.json`), `legacy_pin_holds`, `verify_locked_runtime` (the one Runtime-vs-Lock check of status, context, verify). `require_lock_object`, `lock_api_problem` (the one check of `runtimeApiVersion`). |
+| `lock_format.py` | Story 2.3: Lock `schemaVersion` 2 JSON Schema (`lock_schema`, `lock_errors`, `validate_lock`), `lock_schema_version`/`is_legacy_lock`, `lock_pin` (either format), `installed_runtime_digest` (AD-20 digest from `MANIFEST.json`), `legacy_pin_holds` with `pinned_descriptor_sha256`, `verify_locked_runtime` (the one Runtime-vs-Lock check of status, context, verify). `require_lock_object`, `lock_api_problem` (the one check of `runtimeApiVersion`). |
 | `journal_location.py` | Story 2.7 (AD-21, AD-22): `OPEN_JOURNAL_REL` (`.uxui/transactions/active.json`, alpha.1 place), `open_journal_file` (through `kernel.safe_inside`: a symlinked Journal or parent is `SYMLINK_FORBIDDEN`, full review H-2), `has_open_journal` (exists check only, a symlink there counts as open; the Journal's schema and content belong to `lifecycle`). |
 | `lock.schema.json` | JSON Schema (draft 2020-12) of the Lock, `schemaVersion` 2. Shipped as package data. |
 | `runtime-requirements.txt` | Audit 2026-12-22 item 78: the hash-locked runtime dependencies, written by `tools/lock_dependencies.py` from `pyproject.toml` (never by hand). Shipped as package data so an installer of a checked wheel can use `pip install --require-hashes`; `release` builds the SBOM from it. |
@@ -52,6 +52,10 @@ Story 1.6a, 1.6b, 1.7, 2.1a, 2.3 (FR-3, FR-4, FR-7, FR-19; AD-3, AD-4, AD-20, AD
 
 ## Rules
 
+- A project cloned with `core.autocrlf=true` has CRLF in `vendor/rulebook/`. Only checks of an **installed** Runtime or a
+  Backup slot (`open_runtime`, `verify_installed_runtime_integrity`) use `as_recorded` / `descriptor_sha256`: a file
+  whose LF form has the recorded hash is that file. A Release artifact, the bundled payload and `check_tree_bytes`
+  itself stay byte-exact (`tests/test_windows_clone_crlf.py`).
 - No module outside this package reads `_data` (imports `uxui_cli._data` or names a `_data` path);
   `tests/test_frameworkdata_manifest.py` scans `uxui_cli/` and `tools/` for it.
 - `_data` is build output of `python tools/build_runtime_payload.py`; only `_data/__init__.py` is tracked.

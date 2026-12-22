@@ -106,9 +106,10 @@ Confirm the `installedVersion`, the matching pin, no managed drift and the expec
 Issues the old one missed: read the [changelog](../CHANGELOG.md) and review them before you update CI. Compare the diff
 with your backup, including custom text, config and token exports. A package check does not certify a project or a Host.
 
-**Windows clones.** Git for Windows usually converts line endings (`core.autocrlf=true`). The Runtime is pinned by its
-bytes, so in such a clone `verify` stops with `PIN_MISMATCH`. Commit this line in the project's `.gitattributes`, then
-clone again:
+**Windows clones.** Git for Windows usually converts line endings (`core.autocrlf=true`). A CLI newer than
+4.0.0-alpha.8 accepts such a clone as it is. The Runtime is pinned by its bytes, so with 4.0.0-alpha.8 or older `verify`
+stops there with `PIN_MISMATCH`. If someone on the project still uses such a CLI, commit this line in the project's
+`.gitattributes`, then clone again:
 
 ```gitattributes
 vendor/rulebook/** -text

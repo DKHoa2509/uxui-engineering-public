@@ -22,6 +22,7 @@ from ..frameworkdata import (
     DESCRIPTOR_NAME,
     is_legacy_lock,
     legacy_pin_holds,
+    pinned_descriptor_sha256,
     verify_installed_runtime_integrity,
     verify_locked_runtime,
     write_lock,
@@ -128,22 +129,12 @@ def slot_runtime_problem(vendor_dir: Path, lock: dict[str, Any]) -> str | None:
 
     Reads only. `schemaVersion` 2 Lock: `verify_locked_runtime`, the one Runtime-vs-Lock check (AD-20 digest, then
     every file). alpha.1 Lock: the tree check, then its Pin `manifestSha256` must be the SHA-256 of the slot's
-    `MANIFEST.json` bytes (`legacy_pin_holds`; Epic 2 review MEDIUM 4, Story 2.6b AC3).
+    `MANIFEST.json` (`legacy_pin_holds`; Epic 2 review MEDIUM 4, Story 2.6b AC3).
     """
     if is_legacy_lock(lock):
         ok, why = verify_installed_runtime_integrity(vendor_dir, None)
-        if ok and not legacy_pin_holds(lock, _file_sha256(vendor_dir / DESCRIPTOR_NAME)):
+        if ok and not legacy_pin_holds(lock, pinned_descriptor_sha256(vendor_dir, lock)):
             ok, why = False, f"alpha.1 Pin {lock.get('manifestSha256')!r} is not the SHA-256 of {DESCRIPTOR_NAME}"
     else:
         ok, why = verify_locked_runtime(vendor_dir, lock)
     return None if ok else (why or "Runtime does not match the slot's Lock")
-
-
-def _file_sha256(path: Path) -> str | None:
-    """SHA-256 of a regular file's bytes (None: missing, a symlink or unreadable)."""
-    if path.is_symlink() or not path.is_file():
-        return None
-    try:
-        return sha256_bytes(path.read_bytes())
-    except OSError:
-        return None

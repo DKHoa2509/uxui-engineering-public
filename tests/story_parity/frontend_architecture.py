@@ -11,6 +11,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from uxui_cli.rules import floor_first
+
 from .mcp_session import CALLS, URIS
 from .versions import code_version, mask_versions
 
@@ -31,6 +33,8 @@ OLD_DESCRIPTION = (
 )
 RULEBOOK_ROW = ("| [Frontend architecture](core/frontend-architecture.md) | Cấu trúc, chiều import, "
                 "ranh giới module và nguồn UI dùng chung |\n")
+# alpha.8 (docs/adr/0001-status-text-on-page-and-rows.md): 12 more status text pairs.
+OLD_PAIR_COUNT, PAIR_COUNT = 91, 103
 # alpha.8: step 3 tells an application repository apart from the Framework's own source.
 OLD_THEME_STEP = ("3. Thay brand/theme qua [tokens](tokens/README.md), chạy build/verify; "
                   "không sửa generated CSS.\n")
@@ -81,6 +85,13 @@ def previous_total(env: dict[str, Any]) -> dict[str, Any]:
     return {**env, "totalRules": OLD_COUNT}
 
 
+def previous_order(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Rows of `previous_rows`, floor first as before alpha.8: a WCAG mapping puts a Rule in the floor."""
+    canonical = json.loads((ROOT / "rule-index.json").read_text(encoding="utf-8"))["rules"]
+    at = {r["id"]: i for i, r in enumerate(canonical)}
+    return [dict(r) for r in floor_first(sorted(rows, key=lambda r: at[r["id"]]))]
+
+
 def previous_context(env: dict[str, Any]) -> dict[str, Any]:
     """Full, unfiltered context on each Reference consumer. IDs, counts and ordering still matter."""
     rows = env["rules"]
@@ -88,10 +99,18 @@ def previous_context(env: dict[str, Any]) -> dict[str, Any]:
     assert summary["total"] == OLD_COUNT + len(ARC_IDS)
     assert summary["matched"] == len(rows)
     assert summary["shouldIds"] == [r["id"] for r in rows if r["level"] == "SHOULD"]
-    old = previous_rows(rows)
+    assert summary["mustIds"] == [r["id"] for r in rows if r["level"] == "MUST"]
+    old = previous_order(previous_rows(rows))
     summary = {**summary, "total": OLD_COUNT, "matched": len(old),
-               "shouldIds": [i for i in summary["shouldIds"] if i not in ARC_IDS]}
+               "mustIds": [r["id"] for r in old if r["level"] == "MUST"],
+               "shouldIds": [r["id"] for r in old if r["level"] == "SHOULD"]}
     return {**env, "rules": old, "applicableRulesSummary": summary}
+
+
+def previous_tokens(env: dict[str, Any]) -> dict[str, Any]:
+    """`uxui_tokens` with the pair count of the contrast contract before alpha.8."""
+    assert env["contrastPairCount"] == PAIR_COUNT
+    return {**env, "contrastPairCount": OLD_PAIR_COUNT}
 
 
 def previous_book(text: str) -> str:
@@ -134,6 +153,8 @@ def project_mcp_delta(messages: dict[Any, Any]) -> None:
 
     query = call("uxui_rules")
     query["parsedText"] = previous_total(query["parsedText"])
+    tokens = call("uxui_tokens")
+    tokens["parsedText"] = previous_tokens(tokens["parsedText"])
     idx = resource("uxui://rule-index")["text"]["parsedText"]
     idx["rules"] = previous_rows(idx["rules"])
     book = resource("uxui://rulebook")

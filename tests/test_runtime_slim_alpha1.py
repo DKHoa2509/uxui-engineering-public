@@ -25,6 +25,7 @@ from tests.generated.workspace import is_git_checkout
 from tests.ledger.cli import run_cli
 from tests.ledger.constants import BASELINE_COMMIT
 from tests.story_parity import code_root_at
+from tests.story_parity.frontend_architecture import previous_tokens
 
 ROOT = Path(__file__).resolve().parents[1]
 AGENTS = "claude,codex,gemini,antigravity"
@@ -112,6 +113,7 @@ def test_uxui_tokens_equals_alpha1_without_the_bundle_file(
     assert story.pop(RUNTIME_TRUST_KEY) == _expected_trust(tmp_path / "story" / consumer, installed)
     assert RUNTIME_TRUST_KEY not in results["alpha1"]
     assert story["bundleKeys"] == EXPECTED_BUNDLE_KEYS
+    results["story"] = previous_tokens(story)  # alpha.8: more pairs in the contrast contract
     rest = {side: {k: v for k, v in r.items() if k != RUNTIME_ROOT_KEY} for side, r in results.items()}
     assert _digest(rest["story"]) == _digest(rest["alpha1"]), rest
 

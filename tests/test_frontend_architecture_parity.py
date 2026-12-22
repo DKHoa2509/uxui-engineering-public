@@ -16,7 +16,7 @@ import pytest
 
 from tests.story_parity import code_version, mask_versions
 from tests.story_parity.frontend_architecture import (
-    ARC_IDS, OLD_COUNT, check_levels, previous_context, previous_metadata, previous_rows, project_mcp_delta,
+    ARC_IDS, OLD_COUNT, WCAG_ADDED, check_levels, previous_context, previous_metadata, previous_rows, project_mcp_delta,
 )
 from tests.story_parity.mcp_session import replay
 from tests.test_context_parity import _run
@@ -72,7 +72,10 @@ def test_cli_context_delta_preserves_existing_counts_and_order(tmp_path: Path) -
     current_ids = [r["id"] for r in env["rules"]]
     assert old["applicableRulesSummary"]["total"] == OLD_COUNT
     assert old["applicableRulesSummary"]["matched"] == len(current_ids) - len(ARC_IDS)
-    assert [r["id"] for r in old["rules"]] == [k for k in current_ids if k not in ARC_IDS]
+    old_ids = [r["id"] for r in old["rules"]]
+    assert sorted(old_ids) == sorted(k for k in current_ids if k not in ARC_IDS)
+    moved = {*ARC_IDS, *WCAG_ADDED}  # alpha.8: four Rules joined the floor, every other one keeps its place
+    assert [k for k in old_ids if k not in moved] == [k for k in current_ids if k not in moved]
     for field in ("total", "matched", "shouldIds"):
         bad = deepcopy(env)
         bad["applicableRulesSummary"][field] = None

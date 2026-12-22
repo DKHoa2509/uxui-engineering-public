@@ -1265,18 +1265,23 @@
         "tests/test_ci_workflows.py::test_tp10_pin_check_accepts_sha_with_tag_comment",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_installs_the_checked_wheel_then_runs_uxui_verify",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[credentials]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[lock-from-checkout]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[lock-without-hashes]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[no-hash-check]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[no-uxui-verify]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[pip-from-checkout]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[python-not-isolated]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[requirements]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[source-builds-allowed]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[timeout]",
-        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[uxui-from-checkout]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[uses-no-tag-comment]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[uses-tag]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[uxui-from-checkout]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[vendor-import]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[vendor-requirements]",
-        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[vendor-script]"
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[vendor-script]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[wheel-may-use-the-index]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[wheel-resolves-dependencies]"
       ],
       "title": "CI chưa cứng hoá supply chain"
     },
@@ -1326,7 +1331,8 @@
       "severity": "medium",
       "status": "open",
       "tests": [
-        "tests/test_ci_workflows.py::test_tp12_pytest_pinned_at_or_above_9_0_3_in_pyproject_and_every_ci_install"
+        "tests/test_ci_workflows.py::test_tp12_pytest_pinned_at_or_above_9_0_3_in_pyproject_and_every_ci_install",
+        "tests/test_consumer_ci_template.py::test_tp12_wheel_without_locked_dependencies_stops_before_any_install"
       ],
       "title": "Pin dependency lặp ở 5 nơi, không lockfile hay hash, có CVE"
     },
@@ -1340,23 +1346,28 @@
       "severity": "medium",
       "status": "closed",
       "tests": [
+        "tests/test_consumer_ci_template.py::test_tp13_consumer_template_lint_fails_when_the_cli_comes_from_the_work_tree[editable]",
+        "tests/test_consumer_ci_template.py::test_tp13_consumer_template_lint_fails_when_the_cli_comes_from_the_work_tree[repo-path]",
+        "tests/test_consumer_ci_template.py::test_tp13_consumer_template_lint_fails_when_the_cli_comes_from_the_work_tree[wheel-and-work-tree]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_installs_the_checked_wheel_then_runs_uxui_verify",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[credentials]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[lock-from-checkout]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[lock-without-hashes]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[no-hash-check]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[no-uxui-verify]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[pip-from-checkout]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[python-not-isolated]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[requirements]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[source-builds-allowed]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[timeout]",
-        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[uxui-from-checkout]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[uses-no-tag-comment]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[uses-tag]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[uxui-from-checkout]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[vendor-import]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[vendor-requirements]",
         "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[vendor-script]",
-        "tests/test_consumer_ci_template.py::test_tp13_consumer_template_lint_fails_when_the_cli_comes_from_the_work_tree[editable]",
-        "tests/test_consumer_ci_template.py::test_tp13_consumer_template_lint_fails_when_the_cli_comes_from_the_work_tree[repo-path]",
-        "tests/test_consumer_ci_template.py::test_tp13_consumer_template_lint_fails_when_the_cli_comes_from_the_work_tree[wheel-and-work-tree]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[wheel-may-use-the-index]",
+        "tests/test_consumer_ci_template.py::test_tp13_tp10_consumer_template_lint_fails_on_each_missing_guard[wheel-resolves-dependencies]",
         "tests/test_runtime_trust_cli.py::test_tp13_pr_rewriting_runtime_manifest_lock_and_config_pin_is_untrusted_and_leaves_no_file"
       ],
       "title": "Template CI consumer chạy được nhưng tự kiểm chính nó"

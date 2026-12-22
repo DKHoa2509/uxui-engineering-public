@@ -41,7 +41,8 @@ from .verify_settings import verify_workers
 # Story 5.2 (FR-24; AD-9): workspace listing and Profile detection, shared by `context` and `verify` (pure).
 from .defaults import (FRAMEWORK_PROFILES, PACKAGE_MANIFEST_FILE, PNPM_WORKSPACE_FILE, PROFILE_SIGNALS,
                        SHADCN_MANIFEST_FILE, SIGNAL_DEPENDENCY, SIGNAL_DIRECTORY, SIGNAL_ROOT_DEPENDENCY, SIGNAL_ROUTE,
-                       STACK_DETECTION_BUDGET_SECONDS, STACK_SCAN_SKIPPED_DIRS, ProfileSignal)
+                       STACK_DETECTION_BUDGET_SECONDS, STACK_SCAN_SKIPPED_DIRS, VIRTUAL_ENV_MARKER_FILE,
+                       BUILD_OUTPUT_DIR_MANIFESTS, SECONDARY_SOURCE_DIRS, ProfileSignal)
 from .globs import compile_glob, path_matches
 from .profile_detection import (DETECTION_NONE, DETECTION_SIGNALS, MatchedSignal, ProfileDetection, dependency_names,
                                 detect_profiles, profiles_by_app_scope, scope_manifest_dirs)
@@ -112,6 +113,9 @@ __all__ = [
     "SIGNAL_ROUTE",
     "STACK_DETECTION_BUDGET_SECONDS",
     "STACK_SCAN_SKIPPED_DIRS",
+    "VIRTUAL_ENV_MARKER_FILE",
+    "BUILD_OUTPUT_DIR_MANIFESTS",
+    "SECONDARY_SOURCE_DIRS",
     "Workspace",
     "compile_glob",
     "dependency_names",

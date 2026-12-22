@@ -31,6 +31,16 @@ def find_repo_root(start: Path) -> Path:
     return cur
 
 
+def require_existing_project(start: Path, shown: str | None = None) -> Path:
+    """`start` when it exists, else `MISSING_PATH`. `find_repo_root` climbs from a missing path to a repository above
+    it, so a mistyped `--project` would report on another project; entry points call this first. `shown`: the path as
+    the message may name it."""
+    if not Path(start).exists():
+        raise InvalidError(f"Project directory does not exist: {shown if shown is not None else start}",
+                           reason_code="MISSING_PATH")
+    return Path(start)
+
+
 def _rooted(raw: Path) -> bool:
     """Absolute, or anchored without being absolute: on Windows `/etc/passwd` (root, no drive) and `C:x` (drive,
     no root) are not `is_absolute()` yet name a place outside any project root."""

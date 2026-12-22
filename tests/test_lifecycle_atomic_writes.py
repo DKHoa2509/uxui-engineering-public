@@ -130,7 +130,7 @@ def test_commit_still_refuses_a_read_only_file(tmp_path: Path, releases: dict[st
     project = _repo(tmp_path)
     (project / INSTRUCTION_REL).chmod(0o444)
     proc = init(project, releases[R1])
-    assert proc.returncode != 0 and "PermissionError" in proc.stdout, proc.stdout
+    assert proc.returncode != 0 and "WRITE_FAILED" in proc.stdout, proc.stdout
     assert (project / INSTRUCTION_REL).read_bytes() == USER_TEXT
     left = {p.relative_to(project).parts[0] for p in project.rglob("*") if p.is_file()}
     assert left == {INSTRUCTION_REL, ".uxui"} and _temp_files(project) == []

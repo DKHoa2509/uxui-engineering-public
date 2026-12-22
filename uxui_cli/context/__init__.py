@@ -16,6 +16,7 @@ from .service import doctor_is_healthy, rules_runtime, run_context, run_doctor, 
 from .stack import detect_stack
 from .config_seed import seed_config  # Story 5.3: the stack-derived config `cli` passes to `init_project`
 from .status import project_status
+from .update_check import check_update
 
 __all__ = [
     "NEXT_CURSOR",
@@ -26,6 +27,7 @@ __all__ = [
     "RulesRequest",
     "StatusRequest",
     "TASK_HINT_NO_MATCH",
+    "check_update",
     "detect_stack",
     "seed_config",
     "doctor_is_healthy",

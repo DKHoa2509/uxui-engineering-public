@@ -7,7 +7,7 @@ are compared in the same form. Each word carries a secondary key without Vietnam
 from __future__ import annotations
 
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 # Unicode general categories that belong to a word: letters, marks, numbers. Every other character
 # (space, punctuation, symbol, `_`) is a word boundary.
@@ -24,6 +24,8 @@ class HintWord:
 
     text: str
     folded: str
+    # The word as typed (NFC): capitals tell the abbreviation `AI` from the Vietnamese `ai` (who).
+    written: str = field(default="", compare=False)
 
     @property
     def unaccented(self) -> bool:
@@ -54,5 +56,6 @@ def _words(text: str) -> list[str]:
 
 def normalize_task_hint(text: str) -> tuple[HintWord, ...]:
     """Words of `text` after NFC and lower case, split at Unicode word boundaries, each with its unaccented key."""
-    nfc = unicodedata.normalize("NFC", unicodedata.normalize("NFC", text).lower())
-    return tuple(HintWord(w, fold_diacritics(w)) for w in _words(nfc))
+    written = _words(unicodedata.normalize("NFC", text))
+    lowered = [unicodedata.normalize("NFC", w.lower()) for w in written]
+    return tuple(HintWord(low, fold_diacritics(low), w) for low, w in zip(lowered, written))

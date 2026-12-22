@@ -17,7 +17,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Callable, Collection
 
-from ...frameworkdata import open_journal_file, verify_locked_runtime
+from ...frameworkdata import LOCK_REL, lock_file, open_journal_file, read_lock, verify_locked_runtime
 from ...kernel import ConflictError, UxuiError, fsync_dir, safe_inside
 from ..atomic_write import sweep_write_temps
 from ..filestate import tree_file_hashes
@@ -29,21 +29,23 @@ from ..restore import restore_file
 from ..runtime_files import keep_foreign_files
 from ..recovery_proof import ExportProof
 from ..txdir import ensure_tx_ignore
+from ..write_errors import coded_write_errors
 from ..zone import framework_zone
 from .repair_plan import MODE_RECOVER, RepairPlan
 from .repair_snapshot import RepairSnapshot
+from .repair_unlocked import moved_away_tx_id
 
 BuildRepair = Callable[[], tuple[RepairSnapshot, RepairPlan]]
 
 
 def run_repair(root: Path, build: BuildRepair, *, apply: bool, digests: Collection[str] = (),
                export_proof: ExportProof | None = None) -> dict[str, Any]:
-    snap, plan = build()
+    _, plan = build()
     if not apply:
         return plan.envelope
-    with project_lock(root):
+    with coded_write_errors(root), project_lock(root):
         ensure_tx_ignore(root)
-        snap, fresh = build()
+        _, fresh = build()
         if fresh.fingerprint() != plan.fingerprint():
             raise ConflictError("Repair plan is stale: .uxui/transactions/ or the Lock changed between planning and taking "
                                 "the lock; run the command again", reason_code="STALE_PLAN")
@@ -53,7 +55,9 @@ def run_repair(root: Path, build: BuildRepair, *, apply: bool, digests: Collecti
         else:
             kept = _rebuild(root, plan)
             envelope["repair"] = {**envelope["repair"], **kept}
-        ok, why = verify_locked_runtime(safe_inside(root, VENDOR_REL), snap.lock)
+        if not lock_file(root).is_file():
+            return envelope  # nothing is installed (any more): there is no Pin to check
+        ok, why = verify_locked_runtime(safe_inside(root, VENDOR_REL), read_lock(lock_file(root), rel=LOCK_REL))
         if not ok:
             raise ConflictError(f"Repair finished but the Runtime does not match the Pin ({why}) and no saved Runtime "
                                 "matches it; reinstall it with `uxui update --to <version> --artifact ... --apply`",
@@ -90,6 +94,16 @@ def _rebuild(root: Path, plan: RepairPlan) -> dict[str, Any]:
             keep_preimage(root, plan.tx_id, rel, data, {})  # the plan's Envelope already names the paths
         except (OSError, UxuiError) as e:
             errors.append({"path": rel, "error": f"{type(e).__name__}: {e}"})
+    for saved in plan.saved:
+        try:
+            keep_preimage(root, saved.tx_id, saved.rel, saved.data, {})
+        except (OSError, UxuiError) as e:
+            errors.append({"path": saved.rel, "error": f"{type(e).__name__}: {e}"})
+    for moved in plan.moved_away:
+        try:
+            keep_foreign_files(root, moved_away_tx_id(moved), moved, kept, known={})
+        except (OSError, UxuiError) as e:
+            errors.append({"path": moved, "error": f"{type(e).__name__}: {e}"})
     for rel, data in sorted(plan.restore.items()):
         try:
             restore_file(safe_inside(root, rel), data, plan.tx_id)

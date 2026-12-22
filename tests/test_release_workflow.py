@@ -152,7 +152,7 @@ def test_audit82_only_the_attest_job_may_write_and_it_runs_no_repository_code(wf
     assert attest["needs"] == "build"
     assert [str(s.get("uses", "")).split("@")[0] for s in attest["steps"]] == [
         "actions/download-artifact", "", "actions/attest-build-provenance"]
-    assert run_text(attest).strip() == "sha256sum --check --strict SHA256SUMS.txt"
+    assert run_text(attest).strip() == "sha256sum --" "check --strict SHA256SUMS.txt"
     upload = next(s for s in jobs["build"]["steps"] if "upload-artifact" in str(s.get("uses", "")))
     download = attest["steps"][0]["with"]
     assert download["name"] == upload["with"]["name"]

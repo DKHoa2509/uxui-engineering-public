@@ -15,7 +15,7 @@ from typing import Any, Collection, Mapping
 
 from jsonschema import Draft202012Validator
 
-from ..kernel import UxuiError, load_json, parse_json, safe_inside, sha256_bytes, write_json
+from ..kernel import ConflictError, UxuiError, load_json, parse_json, safe_inside, sha256_bytes, write_json
 from .line_endings import same_text
 from .ownership_class import MODIFIED_MANAGED, classify
 from .filestate import FileState, read_file_state
@@ -85,7 +85,11 @@ def load_managed_manifest(project_root: Path) -> dict[str, Any]:
     p = safe_inside(project_root, MANAGED_MANIFEST_REL)
     if not p.is_file():
         return empty_managed_manifest()
-    return load_json(p)
+    manifest = load_json(p, rel=MANAGED_MANIFEST_REL)
+    if not (isinstance(manifest, dict) and all(isinstance(manifest.get(k, {}), dict) for k in ("files", "managedBlocks"))):
+        raise ConflictError(f"{MANAGED_MANIFEST_REL} is not an Ownership manifest: a JSON object with objects `files` and "
+                            "`managedBlocks`", reason_code="MALFORMED_MANIFEST", paths=[MANAGED_MANIFEST_REL])
+    return manifest
 
 
 def save_managed_manifest(project_root: Path, manifest: dict[str, Any]) -> None:

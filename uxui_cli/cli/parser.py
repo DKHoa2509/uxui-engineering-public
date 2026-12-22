@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from typing import NoReturn
 
 from ..context import RULE_LEVELS
 from ..frameworkdata import TOKEN_EXPORT_FORMATS
@@ -32,8 +33,26 @@ APP_SCOPE_VERIFY_HELP = ("Run the Checks of this App scope only (File UI the rep
 APP_SCOPE_CONTEXT_HELP = "Rules for this App scope: its detected Profiles, its declared profiles and Profile `all`"
 
 
+class UsageExit(SystemExit):
+    """argparse's exit for a usage error (usage text already on stderr), with the message for the JSON Envelope."""
+
+    def __init__(self, code: int | str | None, message: str) -> None:
+        super().__init__(code)
+        self.message = message
+
+
+class UxuiArgumentParser(argparse.ArgumentParser):
+    """Sub-command parsers get this class too (argparse makes them with the class of their parent)."""
+
+    def error(self, message: str) -> NoReturn:
+        try:
+            super().error(message)
+        except SystemExit as e:
+            raise UsageExit(e.code, message) from None
+
+
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="uxui", description=f"UXUI Engineering Framework CLI v{VERSION}")
+    ap = UxuiArgumentParser(prog="uxui", description=f"UXUI Engineering Framework CLI v{VERSION}")
     ap.add_argument("--version", action="version", version=f"uxui {VERSION}")
     # Story 3.4a: common flag; a detailed diagnostic (traceback) of an internal error goes to stderr.
     ap.add_argument("--verbose", action="store_true", help=VERBOSE_HELP)
@@ -94,7 +113,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_chk = sub.add_parser("check-update", help="Explicit read-only release catalog check")
     p_chk.add_argument("--project", type=Path, default=Path("."))
     p_chk.add_argument("--channel", choices=("stable", "preview", "dev"), default="stable")
-    p_chk.add_argument("--catalog", type=Path, default=None, help="Offline release-manifest.json path")
+    p_chk.add_argument("--catalog", type=Path, default=None, help="release-manifest.json of a Release (offline check)")
     p_chk.add_argument("--json", action="store_true")
 
     # update

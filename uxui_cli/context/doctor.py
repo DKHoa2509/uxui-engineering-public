@@ -19,7 +19,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from ..frameworkdata import LOCK_REL, TrustCatalog, open_bundled_runtime, open_runtime, read_lock
+from ..frameworkdata import LOCK_REL, TrustCatalog, lock_api_problem, open_bundled_runtime, open_runtime, read_lock
 from ..tokens import CONTRAST_PAIRS_REL, ContrastPair, contrast_pairs
 from ..hosts import HOST_DISPLAY_NAMES, HOST_SKILL_READ_DIRS, duplicate_skill_sources
 from ..kernel import SUPPORTED_API_RANGE, VERSION, UxuiError, env_info, find_repo_root, now_utc
@@ -33,6 +33,10 @@ from .stack import detect_stack
 from .stack_scan import ProjectScan, scan_project
 from .status import project_status
 from .user_skill_check import user_duplicate_findings
+
+
+# No command rewrites a damaged config, Lock or Ownership manifest: their content is the user's to restore.
+UNREADABLE_FILE_ADVICE = "correct the file or restore it from version control"
 
 
 def _skills_in(project_root: Path, rel_dir: str) -> list[str] | None:
@@ -67,25 +71,32 @@ def _contrast_pairs(root: Path) -> tuple[ContrastPair, ...]:
 def project_doctor(project_root: Path, config_arg: str = PROJECT_CONFIG_FILE) -> dict[str, Any]:
     """`config_arg` (Story 5.8): the config the App scope, Source adapter and Host findings read (`--config`)."""
     root = find_repo_root(project_root)
-    st = project_status(root)
-    findings: list[dict[str, Any]] = []
+    problems: list[UxuiError] = []
+    st = project_status(root, problems=problems)
+    # A config, Lock or Ownership manifest that cannot be read is one finding each; the other checks still run.
+    findings: list[dict[str, Any]] = [
+        {"severity": "P0", "code": e.reason_code, "message": f"{e}; {UNREADABLE_FILE_ADVICE}",
+         **({"paths": e.paths} if e.paths else {})} for e in problems]
 
     damaged = journal_problem(root) if st["incompleteTransaction"] else None
     if damaged is not None:  # Story 2.8 (FR-5, LC-09): write commands cannot recover it; `repair` can
         findings.append({"severity": "P0", "code": "INCOMPLETE_TRANSACTION", "command": REPAIR_COMMAND,
                          "message": f"Transaction Journal is damaged: {damaged}. Write commands cannot recover it; run `{REPAIR_COMMAND}`"})
     elif st["incompleteTransaction"]:
-        findings.append({"severity": "P0", "code": "INCOMPLETE_TRANSACTION", "message": "Incomplete transaction journal found; run a write command or recovery to roll back cleanly"})
+        findings.append({"severity": "P0", "code": "INCOMPLETE_TRANSACTION", "command": REPAIR_COMMAND,
+                         "message": f"Incomplete transaction journal found; run `{REPAIR_COMMAND}` to finish or undo it cleanly"})
 
-    if not st["initialized"]:
-        findings.append({"severity": "P1", "code": "UNINITIALIZED", "message": "Project is not initialized; run `uxui init --apply`"})
-    else:
+    if not st["initialized"] and not problems:  # an unreadable file is not a missing one: `init` cannot fix it
+        findings.append({"severity": "P1", "code": "UNINITIALIZED", "message": (
+            "Project is not initialized; run `uxui init --apply`" if not st["incompleteTransaction"] else
+            f"There is no Lock: an interrupted Transaction is open. Run `{REPAIR_COMMAND}` first, then `uxui init --apply` "
+            "to install UXUI")})
+    elif st["lockManifestSha256"] is not None or st["initialized"]:
         if not st["pinMatch"]:
             findings.append({"severity": "P0", "code": "PIN_MISMATCH", "message": st.get("runtimeIntegrityError") or "vendor/rulebook integrity check failed against .uxui/lock.json"})
-        lock = read_lock(root / LOCK_REL)
-        api_ver = lock.get("runtimeApiVersion")
-        if api_ver is None or not (SUPPORTED_API_RANGE[0] <= int(api_ver) <= SUPPORTED_API_RANGE[1]):
-            findings.append({"severity": "P0", "code": "API_INCOMPATIBLE", "message": f"Project runtimeApiVersion={api_ver} incompatible with CLI range {SUPPORTED_API_RANGE}"})
+        api_problem = lock_api_problem(read_lock(root / LOCK_REL, rel=LOCK_REL))
+        if api_problem is not None:
+            findings.append({"severity": "P0", "code": "API_INCOMPATIBLE", "message": api_problem})
 
     if st["managedDrift"]["modified"]:
         findings.append({"severity": "P1", "code": "MANAGED_MODIFIED", "message": f"Managed files locally modified: {st['managedDrift']['modified']}"})

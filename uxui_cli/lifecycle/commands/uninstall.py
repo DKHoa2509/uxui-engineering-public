@@ -34,7 +34,7 @@ def uninstall_project(project_root: Path, *, apply: bool = False, purge_backups:
                       export_proof: ExportProof | None = None) -> dict[str, Any]:
     """Remove ONLY unchanged managed files/blocks and vendor runtime; preserve customer config, modified files & evidence (L-13).
     `trust_catalog` (AD-4, from the console entry point): Runtimes recovery counts as proof (`recovery_proof`)."""
-    root = require_installed_root(project_root, "uninstall")
+    root = require_installed_root(project_root, "uninstall", open_journal=True)
     digests = trust_catalog.digests if trust_catalog else ()
 
     def build() -> tuple[Snapshot, WritePlan]:

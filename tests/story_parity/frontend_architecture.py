@@ -17,6 +17,11 @@ from .versions import code_version, mask_versions
 ROOT = Path(__file__).resolve().parents[2]
 ARC_IDS = tuple(f"ARC-{n:03d}" for n in range(1, 7))
 OLD_COUNT = 127
+# alpha.8: four Rules name the WCAG criteria they already asked for (all four had none), nothing else in them changed.
+WCAG_ADDED = {
+    "CMP-003": ["1.4.1"], "CMP-004": ["3.3.2", "4.1.2"], "FND-003": ["1.4.11"],
+    "FRM-001": ["1.4.1", "3.3.1", "3.3.2", "3.3.3"],
+}
 ARC_FILE = "core/frontend-architecture.md"
 OLD_TRIGGER = "- **Activate when:** Request to audit existing UI quality, accessibility, tokens, or UX consistency."
 OLD_DESCRIPTION = (
@@ -26,6 +31,10 @@ OLD_DESCRIPTION = (
 )
 RULEBOOK_ROW = ("| [Frontend architecture](core/frontend-architecture.md) | Cấu trúc, chiều import, "
                 "ranh giới module và nguồn UI dùng chung |\n")
+# alpha.8: step 3 tells an application repository apart from the Framework's own source.
+OLD_THEME_STEP = ("3. Thay brand/theme qua [tokens](tokens/README.md), chạy build/verify; "
+                  "không sửa generated CSS.\n")
+THEME_STEP_START = "3. Repo ứng dụng dùng [tokens](tokens/README.md) có sẵn"
 
 
 def check_levels(historical: dict[str, str], rows: list[dict[str, Any]]) -> None:
@@ -36,6 +45,14 @@ def check_levels(historical: dict[str, str], rows: list[dict[str, Any]]) -> None
     assert [(r["id"], r["level"]) for r in rows if r["id"] in ARC_IDS] == [(i, "SHOULD") for i in ARC_IDS]
 
 
+def without_added_wcag(rule_id: str, row: dict[str, Any]) -> dict[str, Any]:
+    """`row` before alpha.8 mapped the Rule to WCAG; the mapping must be exactly the declared one."""
+    if rule_id not in WCAG_ADDED:
+        return row
+    assert row["wcag"] == WCAG_ADDED[rule_id]
+    return {**row, "wcag": []}
+
+
 def previous_metadata(data: dict[str, Any]) -> dict[str, Any]:
     """Keep the old FND-001 text mapping aligned; no other metadata entry may disappear."""
     assert len(data) == OLD_COUNT + len(ARC_IDS)
@@ -43,7 +60,7 @@ def previous_metadata(data: dict[str, Any]) -> dict[str, Any]:
     for rule_id in ARC_IDS:
         row = result.pop(rule_id)
         assert row["method"] == "manual" and row["wcag"] == []
-    return result
+    return {rule_id: without_added_wcag(rule_id, row) for rule_id, row in result.items()}
 
 
 def previous_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -55,7 +72,7 @@ def previous_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         assert (r["level"], r["file"], r["method"]) == ("SHOULD", ARC_FILE, "manual")
         assert (r["profiles"], r["platforms"], r["wcag"]) == (["all"], ["web"], [])
     assert [r for r in rows if r["id"] in ARC_IDS] == additions
-    return [r for r in rows if r["id"] not in ARC_IDS]
+    return [without_added_wcag(r["id"], r) for r in rows if r["id"] not in ARC_IDS]
 
 
 def previous_total(env: dict[str, Any]) -> dict[str, Any]:
@@ -79,7 +96,8 @@ def previous_context(env: dict[str, Any]) -> dict[str, Any]:
 
 def previous_book(text: str) -> str:
     assert text.count(RULEBOOK_ROW) == 1
-    return text.replace(RULEBOOK_ROW, "")
+    step, = [line for line in text.splitlines(keepends=True) if line.startswith(THEME_STEP_START)]
+    return text.replace(RULEBOOK_ROW, "").replace(step, OLD_THEME_STEP)
 
 
 def previous_audit(text: str) -> str:

@@ -67,3 +67,5 @@ class WritePlan:
     # Story 5.6 (FR-55; AD-7, AD-8): seeded files `init` drafts at a repo-declared path (outside the Framework zone):
     # created by the committer after the commit, under the lock, only where nothing exists; never in a Journal.
     seeded_drafts: Mapping[str, bytes] = field(default_factory=dict)
+    # `uninstall` of a repo that has no Lock once its open Journal is recovered: there is nothing left to commit.
+    nothing_installed: bool = False

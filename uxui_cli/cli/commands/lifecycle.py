@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import argparse
 
-from ...context import StatusRequest, detect_stack, run_status, seed_config
+from ...context import check_update, detect_stack, seed_config
 from ...frameworkdata import TrustCatalog
-from ...kernel import Status, exit_code, now_utc
+from ...kernel import Status, exit_code
 from ...lifecycle import init_project, repair_project, rollback_project, uninstall_project, update_project
 from ...tokens import runtime_export_hashes, runtime_export_variants, seed_token_bridge
 from ..output import emit
@@ -77,29 +77,7 @@ def install_cmd(args: argparse.Namespace, as_json: bool) -> int:
 
 
 def check_update_cmd(args: argparse.Namespace, as_json: bool) -> int:
-    st = run_status(StatusRequest(project=args.project))
-    if args.catalog and args.catalog.is_file():
-        from ...kernel import load_json
-
-        cat = load_json(args.catalog)
-        res = {
-            "installedVersion": st["installedVersion"],
-            "channel": args.channel,
-            "availableVersion": cat.get("version"),
-            "catalogChannel": cat.get("channel"),
-            "networkUsed": False,
-            "timestamp": now_utc(),
-        }
-    else:
-        res = {
-            "installedVersion": st["installedVersion"],
-            "channel": args.channel,
-            "status": "OFFLINE_NO_CATALOG",
-            "message": "Provide --catalog <release-manifest.json> for offline check; no remote GitHub release configured yet",
-            "networkUsed": False,
-            "timestamp": now_utc(),
-        }
-    emit(res, as_json=as_json)
+    emit(check_update(args.project, channel=args.channel, catalog=args.catalog), as_json=as_json)
     return exit_code(Status.PASS)
 
 

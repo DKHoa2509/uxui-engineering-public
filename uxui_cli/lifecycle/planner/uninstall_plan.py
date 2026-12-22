@@ -68,9 +68,28 @@ def _empty_after(snap: Snapshot, gone: set[str]) -> list[str]:
     return removable
 
 
+def _nothing_installed(snap: Snapshot, *, apply: bool, purge_backups: bool) -> WritePlan:
+    """The plan without a Lock (an interrupted Transaction is open, or was just recovered): nothing records what the
+    Framework installed, so nothing is planned for removal. The apply recovers first, then plans again."""
+    slots = sorted(snap.backup_slots) if purge_backups else []
+    envelope: dict[str, Any] = {
+        "action": "uninstall", "applied": apply, "projectRoot": str(snap.root), "managedFilesToRemove": [],
+        "managedBlocksToStrip": [], "vendorRemoved": False, "retainedModifiedFiles": [],
+        "retainedCustomerData": [rel for rel in RETAINED_CUSTOMER_PATHS if snap.file(rel).exists],
+        "directoriesToRemove": [], "backupSlotsToRemove": slots,
+        "planOperations": {"create": [], "replace": [], "delete": [f for s in slots for f in sorted(snap.backup_slots[s])]},
+        "note": ("There is no Lock: an interrupted Transaction is recovered first. If that brings the installation back, "
+                 "it is then uninstalled; otherwise nothing is installed any more"),
+    }
+    return WritePlan(tx_kind="uninstall", envelope=envelope, staged_vendor=None, file_writes={}, file_deletes=[],
+                     new_lock=None, new_managed=None, purge_backups=purge_backups, nothing_installed=True)
+
+
 def plan_uninstall(snap: Snapshot, *, seeded: Collection[str], apply: bool, purge_backups: bool = False,
                    payload_files: Mapping[str, str] | None = None) -> WritePlan:
     """`payload_files`: files of the CLI's own Runtime, which name the Framework's when the installed descriptor cannot."""
+    if snap.lock is None and not snap.file(LOCK_REL).exists:
+        return _nothing_installed(snap, apply=apply, purge_backups=purge_backups)
     managed = snap.manifest
     # Story 2.4: an instruction file that is not UTF-8 or has ambiguous markers stops uninstall; no block is
     # removed in part.

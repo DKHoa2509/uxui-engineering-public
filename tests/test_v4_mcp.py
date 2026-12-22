@@ -80,7 +80,7 @@ def test_mcp_stdio_end_to_end_and_security(tmp_path: Path, two_releases: dict) -
     ver_data = json.loads(by_id[12]["result"]["content"][0]["text"])
     assert ver_data["status"] == "PASS"
     tok_data = json.loads(by_id[13]["result"]["content"][0]["text"])
-    assert tok_data["contrastPairCount"] == 91
+    assert tok_data["contrastPairCount"] == 103
     assert "uxui-audit" in by_id[15]["result"]["messages"][0]["content"]["text"]
 
     # Check security rejections

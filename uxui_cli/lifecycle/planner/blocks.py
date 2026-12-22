@@ -10,8 +10,9 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Mapping
 
+from ...kernel import warning_entry
 from ..managed_block import (MARKER_ID_DEFAULT, decode_instruction_file, locate_managed_block, merge_managed_block,
-                             remove_managed_block)
+                             remove_managed_block, stray_block_text)
 from .snapshot import Snapshot
 
 
@@ -64,6 +65,16 @@ def plan_instruction_blocks(
             writes[rel] = merged_bytes
         entries[rel] = {"blockSha256": block_sha, "markerId": MARKER_ID_DEFAULT}
     return writes, entries
+
+
+def stray_block_warnings(snap: Snapshot, entries: Mapping[str, Any], writes: Mapping[str, bytes]) -> list[dict[str, Any]]:
+    """One warning per instruction file of `entries` that will hold block text outside the markers: its own markers
+    were removed and the text changed since, so nothing proves it is the Framework's and it stays."""
+    planned = {rel: writes.get(rel, snap.file(rel).data) for rel in sorted(entries)}
+    return [{**warning_entry("MODIFIED_MANAGED_BLOCK", 1), "path": rel,
+             "message": (f"{rel} holds the text of an earlier Managed block without its markers. It was changed, so it "
+                         "is kept; agents read the instructions twice until you remove that text")}
+            for rel, data in planned.items() if data is not None and stray_block_text(data, rel)]
 
 
 def plan_dropped_blocks(snap: Snapshot, kept_files: Iterable[str]) -> tuple[dict[str, bytes], list[str], dict[str, Any]]:

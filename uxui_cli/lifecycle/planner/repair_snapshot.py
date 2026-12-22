@@ -49,7 +49,7 @@ class PreimageSet:
 @dataclass(frozen=True)
 class RepairSnapshot:
     root: Path
-    lock: dict[str, Any]
+    lock: dict[str, Any] | None  # None: an open Journal and no Lock (`installed_root`)
     lock_state: FileState
     journal_present: bool
     journal_problem: str | None
@@ -130,11 +130,11 @@ def _manifest(root: Path) -> tuple[dict[str, Any], dict[str, FileState]]:
 
 def take_repair_snapshot(root: Path, digests: Collection[str] = (),
                          export_proof: ExportProof | None = None) -> RepairSnapshot:
-    """Read everything `plan_repair` needs. The caller has checked that the Lock exists."""
+    """Read everything `plan_repair` needs. The caller has checked that a Lock or an open Journal exists."""
     lock_path = lock_file(root)
-    lock = read_lock(lock_path)
+    lock = read_lock(lock_path, rel=LOCK_REL) if lock_path.is_file() else None
     vendor = safe_inside(root, VENDOR_REL)
-    ok, why = verify_locked_runtime(vendor, lock)
+    ok, why = verify_locked_runtime(vendor, lock) if lock is not None else (True, None)  # no Pin to differ from
     candidates: dict[str, bool] = {}
     sets: list[PreimageSet] = []
     for entry in _tx_children(root):
@@ -142,7 +142,7 @@ def take_repair_snapshot(root: Path, digests: Collection[str] = (),
             continue
         rel = f"{TX_DIR_REL}/{entry.name}"
         if entry.name.startswith(RUNTIME_DIR_PREFIXES):
-            candidates[rel] = verify_locked_runtime(Path(entry.path), lock)[0]
+            candidates[rel] = lock is not None and verify_locked_runtime(Path(entry.path), lock)[0]
         elif entry.name.startswith(PREIMAGE_DIR_PREFIX):
             sets.append(_preimage_set(root, rel))
     manifest, manifest_files = _manifest(root)

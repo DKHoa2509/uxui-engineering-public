@@ -125,6 +125,9 @@ class ReasonCode(Enum):
     # Windows an errno of `msvcrt.locking` other than EACCES/EDEADLK). No retry; the Envelope names the errno.
     # Not `CONCURRENT_LOCK`: no other process holds the lock.
     LOCK_SYSTEM_ERROR = ("LOCK_SYSTEM_ERROR", _RUN, _E, EXIT_INTERNAL)
+    # A write command could not write a project path (no permission, read-only or full disk). Not a CLI defect: the
+    # Envelope names the path, and what the command had changed was rolled back.
+    WRITE_FAILED = ("WRITE_FAILED", _RUN, _B, EXIT_CONFLICT)
     # Story 2.7 (FR-5, AD-7, LC-05): the open Journal fails its JSON Schema, lists a path outside the Framework zone
     # (AD-8, derived without reading the Journal or the Transaction directory), or claims saved preimages without the
     # `pre-<txId>/.complete` marker (or with preimages that do not match it). Recovery touches nothing.

@@ -16,7 +16,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-from uxui_cli.kernel import UxuiError, load_json, parse_json
+from uxui_cli.kernel import SUPPORTED_API_RANGE, ConflictError, UxuiError, load_json, parse_json
 
 from .artifact_manifest import DESCRIPTOR_NAME, artifact_manifest_from_legacy, runtime_digest
 from .installed_runtime import verify_installed_runtime_integrity
@@ -48,6 +48,23 @@ def validate_lock(obj: Any) -> dict[str, Any]:
         raise UxuiError("Lock does not match its schema: " + "; ".join(errors))
     out: dict[str, Any] = obj
     return out
+
+
+def require_lock_object(obj: Any, name: str) -> dict[str, Any]:
+    """`obj`, the parsed Lock, when it is a JSON object; else `PIN_MISMATCH` (it pins no Runtime)."""
+    if not isinstance(obj, dict):
+        raise ConflictError(f"{name} is not a JSON object", reason_code="PIN_MISMATCH", paths=[name])
+    return obj
+
+
+def lock_api_problem(lock: Mapping[str, Any]) -> str | None:
+    """Why the Lock's `runtimeApiVersion` does not fit this CLI (`API_INCOMPATIBLE`); None when it does. The one check
+    of `context` and `doctor`: a value that is not a whole number never fits."""
+    value = lock.get("runtimeApiVersion")
+    low, high = SUPPORTED_API_RANGE
+    if isinstance(value, int) and not isinstance(value, bool) and low <= value <= high:
+        return None
+    return f"Lock runtimeApiVersion={value!r} outside supported range {SUPPORTED_API_RANGE}"
 
 
 def lock_schema_version(lock: Mapping[str, Any]) -> int:

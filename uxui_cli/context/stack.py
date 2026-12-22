@@ -9,7 +9,7 @@ example a vendored sample with its own `package.json`) is never proposed as `sou
 The alpha.1 fields (`hasUi`, `suggestedProfile`, `frameworks`, `uiExtensions`, ...) stay; the 500-file cap and its
 `filesScanned` / `boundedScanCapped` fields are gone. `cli` passes the result to `lifecycle.init_project` (AD-6).
 Story 5.3 (E2E-03): each App scope adds `uiExtensions` / `unsupportedExtensions` (File UI suffixes under its source
-root, and those no installed Source adapter reads); the top-level `unsupportedExtensions` maps App scope -> them.
+roots, and those no installed Source adapter reads); the top-level `unsupportedExtensions` maps App scope -> them.
 `suggestedGeneratedRoots`: the `config.SEEDED_GENERATED_ROOTS` that are real directories of the repo (not symlinks),
 so `init` never seeds a generated root verify would refuse as `MISSING_PATH`.
 """
@@ -19,8 +19,8 @@ from collections import Counter
 from pathlib import Path, PurePosixPath
 from typing import Any, Mapping, Sequence
 
-from ..config import (FRAMEWORK_PROFILES, IMPLICIT_APP_SCOPE_NAME, SEEDED_GENERATED_ROOTS, SHADCN_MANIFEST_FILE,
-                      Workspace, dependency_names, detect_profiles, is_ui_file, list_workspaces, unsupported_suffixes,
+from ..config import (FRAMEWORK_PROFILES, IMPLICIT_APP_SCOPE_NAME, SECONDARY_SOURCE_DIRS, SEEDED_GENERATED_ROOTS,
+                      SHADCN_MANIFEST_FILE, Workspace, dependency_names, detect_profiles, is_ui_file, list_workspaces, unsupported_suffixes,
                       workspace_patterns)
 from ..kernel import InvalidError
 from .stack_scan import ROOT_DIR, ProjectScan, scan_project
@@ -46,6 +46,7 @@ COMPONENT_LIBRARY_DEPENDENCIES: dict[str, tuple[str, ...]] = {
 SHADCN_LIBRARY = "shadcn"
 TAILWIND_DEPENDENCY = "tailwindcss"
 SOURCE_DIR = "src"
+OUTSIDE_ROOTS_FIELD = "uiFilesOutsideSourceRoots"  # File UI of the workspace outside the proposed `sourceRoots`
 # alpha.1 detection kept for the top-level fields.
 BACKEND_MARKERS = ("pyproject.toml", "go.mod", "Cargo.toml", "pom.xml", "requirements.txt")
 COUNTED_EXTENSIONS = (".html", ".css", ".scss", ".js", ".mjs", ".ts", ".jsx", ".tsx", ".vue", ".svelte")
@@ -94,23 +95,38 @@ def _scope_name(ws: Workspace, taken: set[str]) -> str:
     return name
 
 
+def _source_roots(ws: Workspace, ui_files: Sequence[str], dirs: set[str]) -> list[str]:
+    """`src` when it holds the File UI (or there is none yet), else the workspace. The project root itself is never a
+    good source root (it holds the Runtime and `generatedRoots`), so a project without `src/` (Next.js with `app/`,
+    `components/`) gets its first-level directories that hold File UI; `.` only when all File UI lie at the root."""
+    src = SOURCE_DIR if ws.path == ROOT_DIR else f"{ws.path}/{SOURCE_DIR}"
+    if src in dirs and (not ui_files or any(_holds(src, f) for f in ui_files)):
+        return [src]
+    if ws.path != ROOT_DIR:
+        return [ws.path]
+    first_level = {f.split("/", 1)[0] for f in ui_files if "/" in f}
+    visible = {d for d in first_level if not d.startswith(".") and d not in SEEDED_GENERATED_ROOTS}
+    return sorted(visible - SECONDARY_SOURCE_DIRS or visible) or [ROOT_DIR]
+
+
 def _app_scope(ws: Workspace, ws_files: list[str], scan: ProjectScan, workspaces: Sequence[Workspace],
                taken: set[str], all_files: set[str]) -> dict[str, Any] | None:
     manifest = scan.manifests.get(ws.path)
     deps = dependency_names(manifest)
     if not (set(deps) & UI_FRAMEWORK_DEPENDENCIES or any(is_ui_file(f) for f in ws_files)):
         return None
-    src = SOURCE_DIR if ws.path == ROOT_DIR else f"{ws.path}/{SOURCE_DIR}"
-    source_root = src if src in scan.dirs else ws.path
+    ui_files = [f for f in ws_files if is_ui_file(f)]
+    source_roots = _source_roots(ws, ui_files, scan.dirs)
     tailwind = _versions(manifest).get(TAILWIND_DEPENDENCY) or _versions(scan.manifests.get(ROOT_DIR)).get(TAILWIND_DEPENDENCY)
-    scope_files = [f for f in ws_files if _holds(source_root, f)]
-    detection = detect_profiles([source_root], scope_files, workspaces=workspaces, manifests=scan.manifests)
+    scope_files = [f for f in ws_files if any(_holds(r, f) for r in source_roots)]
+    detection = detect_profiles(source_roots, scope_files, workspaces=workspaces, manifests=scan.manifests)
     # Story 5.3 (E2E-03): File UI suffixes under the source root, and those no installed Source adapter reads.
     ui_exts = Counter(PurePosixPath(f).suffix.lower() for f in scope_files if is_ui_file(f))
-    return {"name": _scope_name(ws, taken), "package": ws.name, "path": ws.path, "sourceRoots": [source_root],
+    return {"name": _scope_name(ws, taken), "package": ws.name, "path": ws.path, "sourceRoots": source_roots,
             "frameworks": _frameworks(deps, ws_files, ws.path), "tailwindVersion": tailwind,
             "componentLibraries": _component_libraries(deps, ws.path, all_files), **detection.as_json(),
-            "uiExtensions": {e: ui_exts[e] for e in sorted(ui_exts)}, "unsupportedExtensions": unsupported_suffixes(ui_exts)}
+            "uiExtensions": {e: ui_exts[e] for e in sorted(ui_exts)}, "unsupportedExtensions": unsupported_suffixes(ui_exts),
+            OUTSIDE_ROOTS_FIELD: len(ui_files) - sum(ui_exts.values())}
 
 
 def project_workspaces(scan: ProjectScan) -> tuple[tuple[Workspace, ...], list[str]]:

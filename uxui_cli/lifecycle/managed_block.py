@@ -7,6 +7,8 @@ than 0 or 1 -> `AMBIGUOUS_MANAGED_BLOCK`); merging into a block the Ownership ma
 whose bytes differ from the block to write, is `UNMANAGED_COLLISION`.
 Story 8.7 (owner decision 2026-12-13): a block that differs from the recorded or the new block only in line endings
 (`line_endings.same_text`) is neither modified nor a collision.
+A block whose marker lines are gone is found again by its recorded hash (`unmarked_block`): replaced in place, or
+removed; text that no longer matches stays, and `stray_block_text` lets the plan warn about it.
 """
 from __future__ import annotations
 
@@ -14,6 +16,7 @@ import re
 
 from ..kernel import ConflictError, sha256_bytes
 from .line_endings import same_text
+from .unmarked_block import find_unmarked_block, has_stray_title
 
 MARKER_ID_DEFAULT = "uxui-core"
 
@@ -73,7 +76,8 @@ def locate_managed_block(text: str, rel: str, marker_id: str = MARKER_ID_DEFAULT
         return extract_managed_block(text, marker_id)
     raise ConflictError(
         f"{rel} has {starts} start and {ends} end markers of Managed block '{marker_id}' (expected one pair, "
-        "start before end); keep one pair or remove every marker, then run the command again",
+        "start before end); keep one pair, or remove every marker together with the text between them, then run the "
+        "command again",
         reason_code="AMBIGUOUS_MANAGED_BLOCK",
         paths=[rel],
     )
@@ -107,6 +111,9 @@ def merge_managed_block(
 
     found = locate_managed_block(text, rel, marker_id)
     if found is None:
+        unmarked = find_unmarked_block(text, _marker_pair(marker_id), {new_sha, expected_prev_block_sha or new_sha})
+        if unmarked is not None:
+            return (text[:unmarked[0]] + new_block + text[unmarked[1]:]).encode("utf-8"), new_sha
         sep = "" if (not text or text.endswith(nl + nl)) else (nl if text.endswith(nl) else nl + nl)
         updated = text + sep + new_block + nl
         return updated.encode("utf-8"), new_sha
@@ -130,6 +137,13 @@ def merge_managed_block(
     return updated.encode("utf-8"), new_sha
 
 
+def stray_block_text(data: bytes, rel: str, marker_id: str = MARKER_ID_DEFAULT) -> bool:
+    """Whether instruction file `rel` holds the title of a Managed block outside the marked one."""
+    text = decode_instruction_file(data, rel)
+    found = locate_managed_block(text, rel, marker_id)
+    return has_stray_title(text, None if found is None else found[:2])
+
+
 def remove_managed_block(
     existing_bytes: bytes,
     *,
@@ -147,10 +161,14 @@ def remove_managed_block(
     text = decode_instruction_file(existing_bytes, rel)
     found = locate_managed_block(text, rel, marker_id)
     if found is None:
-        return existing_bytes, False
-    s, e, old_block = found
-    if expected_block_sha and not same_text(old_block.encode("utf-8"), expected_block_sha):  # Story 8.7
-        return existing_bytes, False
+        unmarked = find_unmarked_block(text, _marker_pair(marker_id), {expected_block_sha} if expected_block_sha else ())
+        if unmarked is None:
+            return existing_bytes, False
+        s, e = unmarked
+    else:
+        s, e, old_block = found
+        if expected_block_sha and not same_text(old_block.encode("utf-8"), expected_block_sha):  # Story 8.7
+            return existing_bytes, False
 
     before = text[:s]
     after = text[e:]

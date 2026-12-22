@@ -28,6 +28,7 @@ NESTING_TOO_DEEP_MESSAGE = f"CSS nested deeper than {MAX_NESTING_DEPTH} blocks w
 INVALID_NESTED_RULE_MESSAGE = "Invalid nested rule: its text before {} is no selector (a missing ';' before it?)"
 
 _PARENT, _LIST, _PSEUDO = "&", ",", ":"
+_JOIN = ", "  # between the members of a written selector list
 _COMBINATORS = frozenset(">+~")
 _SKIPPED = ("whitespace", "comment")
 _BLOCK = "{} block"
@@ -36,12 +37,14 @@ _COMPOUND_START = ".#[:"  # what a compound selector may start with to be writte
 
 @dataclass(frozen=True)
 class Scope:
-    """The blocks around a declaration. `parts`: the members of the selector list `selector` shows."""
+    """The blocks around a declaration. `parts`: the members of the selector list `selector` shows, `size`: their
+    length as a list."""
 
     at_rules: tuple[str, ...] = ()
     selector: str | None = None
     parts: tuple[str, ...] = ()
     depth: int = 0
+    size: int = 0
 
     @property
     def context(self) -> tuple[str, ...]:
@@ -53,7 +56,7 @@ class Scope:
 
     def at_rule(self, header: str, *, keep_selector: bool = True) -> Scope:
         inner = replace(self, at_rules=(*self.at_rules, header), depth=self.depth + 1)
-        return inner if keep_selector else replace(inner, selector=None, parts=())
+        return inner if keep_selector else replace(inner, selector=None, parts=(), size=0)
 
     def rule(self, node: Any) -> Scope:
         """The scope of the block of the qualified rule `node`."""
@@ -61,11 +64,12 @@ class Scope:
         if self.selector is None:
             selector, parts = snippet_text(tinycss2.serialize(node.prelude)), tuple(_text(g) for g in groups)
         else:
-            nested = _multiplied(self.parts, groups)
+            # Every nested member holds every parent once at least: refused here, not again for each of many rules.
+            nested = _multiplied(self.parts, groups) if len(groups) * self.size <= MAX_NESTED_SELECTOR_LENGTH else None
             parts = nested if nested is not None else (
                 f"(nested in {node.source_line}:{node.source_column}) {snippet_text(tinycss2.serialize(node.prelude))}",)
-            selector = ", ".join(parts)
-        return Scope(self.at_rules, selector, parts, self.depth + 1)
+            selector = _JOIN.join(parts)
+        return Scope(self.at_rules, selector, parts, self.depth + 1, sum(len(p) + len(_JOIN) for p in parts))
 
 
 def block_nodes(content: Sequence[Any]) -> list[Any]:
@@ -119,7 +123,7 @@ def _multiplied(parents: Sequence[str], groups: Sequence[Sequence[Any]]) -> tupl
             relative = not named or (first is not None and first.type == "literal"
                                                     and first.value in _COMBINATORS)
             out.append(snippet_text((f"{parent} " if relative else "") + _written(group, parent, not relative)))
-            size += len(out[-1])
+            size += len(out[-1]) + len(_JOIN)  # an empty member (`a,,b`) counts too
             if size > MAX_NESTED_SELECTOR_LENGTH:
                 return None
     return tuple(out)

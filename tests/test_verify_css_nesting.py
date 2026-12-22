@@ -2,6 +2,7 @@
 nested rule stands for (`verify/adapters/css_nesting.py`)."""
 from __future__ import annotations
 
+import time
 import tracemalloc
 from pathlib import Path
 
@@ -100,3 +101,23 @@ def test_many_parent_marks_of_a_long_parent_are_not_multiplied_out() -> None:
         tracemalloc.stop()
     assert [d[1] for d in _decls(source)] == ["#123456"]
     assert peak < len(parent) * marks
+
+
+def test_empty_members_of_selector_lists_are_not_multiplied_out() -> None:
+    commas = 1500  # 2.25 million empty selectors if every pair were written out
+    tracemalloc.start()
+    try:
+        source = css_facts("," * commas + "{" + "," * commas + "{color:#123456}}", "a.css")
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert [d[1] for d in _decls(source)] == ["#123456"]
+    assert peak < commas * commas
+
+
+def test_many_rules_in_a_long_selector_list_take_linear_time() -> None:
+    rules, bound = 20_000, 6.0  # CPU seconds: a fraction of one when linear, far more when each rule walks the list
+    start = time.process_time()
+    source = css_facts("a," * rules + "b{" + "&{color:red}" * rules + "}", "a.css")
+    assert time.process_time() - start < bound
+    assert len(_decls(source)) == rules

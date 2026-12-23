@@ -1,6 +1,8 @@
 # Changelog
 
-## 4.0.0-alpha.9 — Windows clones and git programs
+## 4.0.0-alpha.10 — Windows clones and git programs
+
+The number 4.0.0-alpha.9 was not released.
 
 ### Windows clones
 

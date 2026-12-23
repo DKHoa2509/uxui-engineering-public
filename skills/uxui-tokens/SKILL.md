@@ -4,7 +4,7 @@ description: "Design, audit or update 3-layer DTCG design tokens (primitive -> s
 disable-model-invocation: true
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.9"
+  version: "4.0.0-alpha.10"
   release: "beta"
   mode: "explicit-write"
   defaultTaskHint: "tokens"

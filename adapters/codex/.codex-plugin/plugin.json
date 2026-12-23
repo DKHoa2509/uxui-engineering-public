@@ -5,5 +5,5 @@
   "description": "Portable UX/UI Engineering skills for Codex CLI (local marketplace)",
   "name": "uxui-engineering",
   "skills": "./skills/",
-  "version": "4.0.0-alpha.9"
+  "version": "4.0.0-alpha.10"
 }

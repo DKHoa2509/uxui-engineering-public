@@ -175,5 +175,5 @@ def test_story_3_1_no_js_syntax_issue_or_node_check_left_in_code_and_tests() -> 
 
 
 def test_story_3_1_changelog_records_the_removal() -> None:
-    head = read_text(ROOT / "CHANGELOG.md").split("\n## 4.0.0-alpha.1", 1)[0]
+    head = read_text(ROOT / "CHANGELOG.md").split("\n## 4.0.0-alpha.1 ", 1)[0]
     assert REMOVED_NEEDLES[0] in head and CODE in head and "NOT_RUN" in head

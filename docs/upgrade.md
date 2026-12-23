@@ -1,11 +1,11 @@
-# Install or update UXUI Engineering 4.0.0-alpha.9
+# Install or update UXUI Engineering 4.0.0-alpha.10
 
 Install the **CLI** once. Then initialize **new** projects or update the pinned **Runtime** of each **existing**
 project separately. You do not need a source checkout, a release build or a new Baseline.
 
 ## 1. Install the matching CLI first
 
-Use the [official v4.0.0-alpha.9 prerelease](https://github.com/DKHoa2509/uxui-engineering-public/releases/tag/v4.0.0-alpha.9).
+Use the [official v4.0.0-alpha.10 prerelease](https://github.com/DKHoa2509/uxui-engineering-public/releases/tag/v4.0.0-alpha.10).
 Download the wheel (`uxui_engineering-*.whl`), the consumer ZIP and `SHA256SUMS.txt` from **that same release** into an
 empty directory. Do not use GitHub's automatic source ZIP. A checksum file from an untrusted mirror is not proof of
 origin.
@@ -15,7 +15,7 @@ shell open. Use a new environment outside the project.
 
 ```bash
 set -e
-TARGET=4.0.0-alpha.9
+TARGET=4.0.0-alpha.10
 WHEEL="$(ls uxui_engineering-*-py3-none-any.whl)"
 ZIP="uxui-engineering-$TARGET-consumer.zip"
 SHA256="$(python3 - "$WHEEL" "$ZIP" <<'PY'
@@ -106,8 +106,8 @@ Confirm the `installedVersion`, the matching pin, no managed drift and the expec
 Issues the old one missed: read the [changelog](../CHANGELOG.md) and review them before you update CI. Compare the diff
 with your backup, including custom text, config and token exports. A package check does not certify a project or a Host.
 
-**Windows clones.** Git for Windows usually converts line endings (`core.autocrlf=true`). A CLI newer than
-4.0.0-alpha.9 accepts such a clone as it is. The Runtime is pinned by its bytes, so with 4.0.0-alpha.9 or older `verify`
+**Windows clones.** Git for Windows usually converts line endings (`core.autocrlf=true`). This CLI
+accepts such a clone as it is. The Runtime is pinned by its bytes, so with the alpha.8 CLI or an older one `verify`
 stops there with `PIN_MISMATCH`. If someone on the project still uses such a CLI, commit this line in the project's
 `.gitattributes`, then clone again:
 

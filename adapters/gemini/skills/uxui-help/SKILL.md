@@ -3,7 +3,7 @@ name: uxui-help
 description: "List UXUI Engineering skills, workflows, CLI commands and capability boundaries for this project. Use when the user asks what UXUI Engineering can do or which skill fits a task. Do not use to design, code, verify or change the lifecycle; read-only."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.9"
+  version: "4.0.0-alpha.10"
   release: "alpha"
   mode: "read-only"
   defaultTaskHint: "help"

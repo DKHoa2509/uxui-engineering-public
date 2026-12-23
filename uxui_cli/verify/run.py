@@ -225,7 +225,8 @@ def _run_verify(
         finished, report = run_with_deadline(
             lambda: verify_consumer(root, config_rel, release, framework_root=snapshot, selection=selection,
                                    git_timeout=git_timeout, view=view, app_scope=app_scope,
-                                   token_file=lambda rel, data: is_framework_token_file(rel, data, runtime),
+                                   token_file=lambda rel, data: is_framework_token_file(  # git may check out CRLF
+                                       rel, data.replace(b"\r\n", b"\n"), runtime),
                                    runtime_digest=runtime.digest, baseline_filter=baseline_filter),
             timeout)
     if not finished or report is None:

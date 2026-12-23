@@ -13,9 +13,13 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from uxui_cli.kernel import IGNORED_DIRS, ConflictError, UxuiError, list_files, load_json, load_source_json, require, sha256_file
+from uxui_cli.kernel import (
+    IGNORED_DIRS, ConflictError, UxuiError, list_files, load_json, load_source_json, require, sha256_bytes, sha256_file,
+)
 
-from .artifact_manifest import DESCRIPTOR_NAME, artifact_manifest_from_legacy, check_runtime_tree
+from .artifact_manifest import (
+    DESCRIPTOR_NAME, artifact_manifest_from_legacy, as_recorded, check_runtime_tree, check_tree_bytes, tree_bytes,
+)
 
 # Distribution kind a project Runtime must declare in its descriptor (alpha.1 thin consumer).
 CONSUMER_KIND = "consumer"
@@ -26,27 +30,42 @@ def manifest_sha256(runtime_dir: Path) -> str:
     return sha256_file(runtime_dir / DESCRIPTOR_NAME)
 
 
+def descriptor_sha256(data: bytes, pin: Any) -> str:
+    """SHA-256 of an installed `MANIFEST.json` as the alpha.1 Pin `pin` names it: that of its LF form when it equals the
+    Pin (git checked the file out with CRLF line endings), else that of the bytes."""
+    lf = sha256_bytes(data.replace(b"\r\n", b"\n"))
+    return lf if lf == pin else sha256_bytes(data)
+
+
 def verify_package_manifest(pkg_root: Path, manifest: dict[str, Any]) -> None:
     """Raise `ConflictError` unless `manifest` is a consumer descriptor listing exactly the tree's files (no skip list)."""
+    _check_consumer_package(pkg_root, manifest)
+    check_runtime_tree(pkg_root, artifact_manifest_from_legacy(manifest))
+
+
+def _check_consumer_package(pkg_root: Path, manifest: dict[str, Any]) -> None:
     require(isinstance(manifest, dict) and "version" in manifest and "files" in manifest, "Malformed MANIFEST.json", exc_cls=ConflictError, reason_code="MALFORMED_MANIFEST")
     require(manifest.get("kind") == CONSUMER_KIND, f"Expected thin consumer distribution, got kind={manifest.get('kind')!r}", exc_cls=ConflictError, reason_code="WRONG_DISTRIBUTION_KIND")
     for p in sorted(pkg_root.rglob("*")):
         if p.is_symlink():
             raise ConflictError(f"Symlink forbidden inside package: {p.relative_to(pkg_root)}", reason_code="SYMLINK_FORBIDDEN")
-    check_runtime_tree(pkg_root, artifact_manifest_from_legacy(manifest))
 
 
 def verify_installed_runtime_integrity(vendor_dir: Path, expected_manifest_sha: str | None) -> tuple[bool, str | None]:
-    """Deep-verify BOTH MANIFEST.json SHA-256 and every file hash inside vendor/rulebook (tamper detection)."""
+    """Deep-verify BOTH MANIFEST.json SHA-256 and every file hash inside vendor/rulebook (tamper detection).
+
+    A file git checked out with CRLF line endings is no difference (`descriptor_sha256`, `as_recorded`)."""
     m_path = vendor_dir / DESCRIPTOR_NAME
     if not vendor_dir.is_dir() or not m_path.is_file():
         return False, "Installed vendor/rulebook or MANIFEST.json missing"
-    actual_m_sha = sha256_file(m_path)
+    actual_m_sha = descriptor_sha256(m_path.read_bytes(), expected_manifest_sha)
     if expected_manifest_sha and actual_m_sha != expected_manifest_sha:
         return False, f"MANIFEST.json digest mismatch: lock={expected_manifest_sha}, actual={actual_m_sha}"
     try:
         manifest = load_json(m_path)
-        verify_package_manifest(vendor_dir, manifest)
+        _check_consumer_package(vendor_dir, manifest)
+        recorded = artifact_manifest_from_legacy(manifest)
+        check_tree_bytes(as_recorded(tree_bytes(vendor_dir), recorded), recorded)
     except UxuiError as e:
         return False, str(e)
     return True, None

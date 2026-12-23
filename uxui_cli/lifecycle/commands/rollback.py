@@ -21,6 +21,7 @@ from ..filestate import tree_file_hashes
 from ..ownership import manifest_paths
 from ..ownership_class import recorded_hash
 from ..recovery_proof import ExportProof
+from ..runtime_files import pinned_file_hashes
 from ..planner import (
     CONFIG_REL,
     BackupSlot,
@@ -74,7 +75,8 @@ def rollback_project(
         problem = "; ".join(docs.problems) or slot_runtime_problem(slot_vendor, docs.lock)
         bad_descriptor = descriptor_errors(read_descriptor(slot_dir))
         slot = BackupSlot(lock=docs.lock, config=docs.config, vendor_dir=slot_vendor,
-                          vendor_files=tree_file_hashes(slot_vendor), runtime_problem=problem,
+                          runtime_problem=problem,
+                          vendor_files=pinned_file_hashes(slot_vendor, tree_file_hashes(slot_vendor), docs.lock),
                           runtime_digest="" if problem else installed_runtime_digest(slot_vendor),
                           descriptor_problem="; ".join(bad_descriptor[:5]) or None,
                           skill_catalog=read_runtime_skill_catalog(slot_vendor))  # Story 8.7

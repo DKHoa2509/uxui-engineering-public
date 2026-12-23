@@ -83,7 +83,7 @@ def test_tp11_release_build_refuses_a_wheel_not_built_from_the_commit(tree: Path
 
 
 def test_tp11_release_build_refuses_a_wheel_of_another_version(tree: Path, tmp_path: Path) -> None:
-    other = _stand_in_wheel(tree, tmp_path, version="4.0.0-alpha.9")
+    other = _stand_in_wheel(tree, tmp_path, version="4.0.0-alpha.99")
     with pytest.raises(InvalidError) as e:
         build_release_bundle(tree, tmp_path / "out", wheel=other)
     assert e.value.reason_code == "RELEASE_VERSION_MISMATCH" and not (tmp_path / "out").exists()

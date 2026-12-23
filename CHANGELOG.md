@@ -1,5 +1,33 @@
 # Changelog
 
+## 4.0.0-alpha.9 — Windows clones and git programs
+
+### Windows clones
+
+- Fixed: a project that Git for Windows checked out with CRLF line endings (`core.autocrlf=true`) no longer stops with
+  `PIN_MISMATCH`. `verify`, `doctor`, `status`, `context`, `update`, `rollback`, `repair` and `uninstall` accept a Runtime
+  file that differs from the recorded one only in those line endings, also with an alpha.1 Lock and in Backup slots. Any
+  other change is still refused, and Release artifacts are still checked byte for byte. The `.gitattributes` line in the
+  upgrade guide is needed only for 4.0.0-alpha.8 and older.
+- Fixed: a recorded token export with CRLF line endings is no longer reported as raw values (`FND-001`), refused by
+  `rollback` and `tokens export`, or left behind by `uninstall`.
+- Fixed: `init` without a Lock accepts an intact Runtime directory with CRLF line endings.
+
+### Git
+
+- Fixed: `uxui verify` and the release build no longer start clean filters or hooks that a git config names, in the
+  repository or its submodules. With Git LFS or another clean filter, an unchanged file whose timestamp differs from the
+  git index may be listed as changed; a changed file is never left out. A filter name that is not UTF-8, or that contains
+  `=` with git older than 2.31, stops the call with `NO_GIT`.
+
+### Install
+
+- Fixed: the hash-locked install in the upgrade guide works with Python 3.14 and 3.15. The locked PyYAML 6.0.2 had no
+  wheel for them and stopped it; it is now 6.0.5.
+
+- **Upgrade:** Install the matching CLI, preview the consumer update, then run `uxui verify --scope full`. The rules and
+  tokens are those of 4.0.0-alpha.8. Existing projects keep their current pin until explicitly updated.
+
 ## 4.0.0-alpha.8 — Wider verify coverage, recovery without a Lock and a hash-locked release
 
 These fixes can raise new Issues or change a `PASS` to `PARTIAL` or `NO_NEW_ISSUES` in a repo that passes today: preview

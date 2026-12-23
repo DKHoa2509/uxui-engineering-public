@@ -10,6 +10,8 @@ use only the returned `OpenedRuntime`; none of them opens a file under `vendor/r
   project's `vendor/rulebook/` are data the checked repo declares itself, so they are never read (AD-4).
 - Open Journal (exists check only): `INCOMPLETE_TRANSACTION`. Lock written with `--allow-untrusted-runtime` or a
   digest neither in the catalog nor the payload's: `UNTRUSTED_RUNTIME`. Tree or Pin mismatch: `PIN_MISMATCH`.
+  A text file that differs only in git's CRLF line endings is read as the recorded LF bytes (`as_recorded`,
+  `descriptor_sha256`).
   A Lock or Runtime tree whose real path lies outside the project is never read: `SYMLINK_FORBIDDEN`.
   A Runtime older than `kernel.MIN_SUPPORTED_RUNTIME`: `RUNTIME_UNSUPPORTED`. All `BLOCKED`, exit 4.
 """
@@ -32,11 +34,13 @@ from uxui_cli.kernel import (
     compare_semver,
     parse_json,
     project_file,
-    sha256_bytes,
 )
 
-from .artifact_manifest import DESCRIPTOR_NAME, artifact_manifest_from_legacy, check_tree_bytes, runtime_digest, tree_bytes
+from .artifact_manifest import (
+    DESCRIPTOR_NAME, artifact_manifest_from_legacy, as_recorded, check_tree_bytes, runtime_digest, tree_bytes,
+)
 from .bundled import INSTALLER_BYTECODE_DIRS, missing_payload, bundled_artifact_manifest, bundled_runtime, bundled_runtime_digest
+from .installed_runtime import descriptor_sha256
 from .journal_location import OPEN_JOURNAL_REL, has_open_journal
 from .lock import LOCK_REL
 from .lock_format import is_legacy_lock, lock_pin, require_lock_object
@@ -170,12 +174,13 @@ def _open_locked(root: Path, lock: dict[str, Any], catalog: TrustCatalog) -> Ope
     files = tree_bytes(vendor)  # no skip list (AD-20)
     try:
         manifest = artifact_manifest_from_legacy(parse_json(files[DESCRIPTOR_NAME].decode("utf-8")))
+        files = as_recorded(files, manifest)
         check_tree_bytes(files, manifest)
     except (UxuiError, KeyError, TypeError, ValueError) as e:
         raise _pin_mismatch(TREE_MISMATCH_MESSAGE) from e
     digest = runtime_digest(manifest)
     pin = lock_pin(lock)
-    actual = sha256_bytes(files[DESCRIPTOR_NAME]) if is_legacy_lock(lock) else digest
+    actual = descriptor_sha256(files[DESCRIPTOR_NAME], pin) if is_legacy_lock(lock) else digest
     if pin is None or pin != actual:
         what = f"{DESCRIPTOR_NAME} digest" if is_legacy_lock(lock) else "Runtime digest"  # alpha.1 / Story 2.3 text
         raise _pin_mismatch(f"{what} mismatch: lock={pin}, actual={actual}")

@@ -13,7 +13,9 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Collection, Iterable
 
+from ...kernel import sha256_bytes
 from ..backup import SLOT_VENDOR_DIR, slot_versions
+from ..line_endings import line_ending_variants
 from ..layout import BACKUPS_DIR_REL, VENDOR_REL
 from ..recovery_policy import export_only
 from ..recovery_proof import ExportProof, export_hashes, read_runtime_trees
@@ -34,5 +36,10 @@ def with_export_hashes(snap: Snapshot, *, digests: Collection[str] = (),
 
 
 def unproven_exports(snap: Snapshot, rels: Iterable[str]) -> list[str]:
-    """Paths among `rels` the zone admits by name alone whose bytes on disk are no trusted rebuilt export."""
-    return sorted(rel for rel in rels if export_only(rel) and snap.file(rel).sha256 not in snap.export_hashes)
+    """Paths among `rels` the zone admits by name alone whose bytes on disk are no trusted rebuilt export, up to line
+    endings (git `core.autocrlf`)."""
+    return sorted(rel for rel in rels if export_only(rel) and not _proven(snap.file(rel).data, snap.export_hashes))
+
+
+def _proven(data: bytes | None, hashes: Collection[str]) -> bool:
+    return data is not None and any(sha256_bytes(v) in hashes for v in line_ending_variants(data))

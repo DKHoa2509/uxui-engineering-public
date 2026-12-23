@@ -155,7 +155,7 @@ jobs:
       fail-fast: false
       matrix:
         os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.os != 'all' && format('["{0}-latest"]', inputs.os) || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
-        python-version: ["3.11", "3.13"]
+        python-version: ["3.11", "3.13", "3.15"]  # 3.15: the locked dependencies must have wheels for the newest Python
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     defaults:

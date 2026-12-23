@@ -4,7 +4,8 @@
 descriptor (`MANIFEST.json`, kind `consumer`) says which files belong to it. `foreign_files` (pure) names the others:
 - `installed` (a Lock pins the tree): a file the descriptor does not list. A listed file with other bytes is a damaged
   Runtime, which reinstalling repairs. Without a usable descriptor, `known` paths belong to the Runtime.
-- no Lock: also a listed file with other bytes. Only an intact distribution, or bytes equal to `known`, may go.
+- no Lock: also a listed file with other bytes (git's CRLF line endings are no difference). Only an intact
+  distribution, or bytes equal to `known`, may go.
 Symlinks and special files are always foreign; byproducts of the system and of Python (`_byproduct`) never are.
 Write commands refuse (`planner/collisions.guard_foreign_runtime_files`); recovery and `repair`, which must finish,
 move the files out first (`keep_foreign_files`).
@@ -16,7 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Mapping
 
-from ..frameworkdata import CONSUMER_KIND, DESCRIPTOR_NAME
+from ..frameworkdata import CONSUMER_KIND, DESCRIPTOR_NAME, as_recorded, is_legacy_lock, pinned_descriptor_sha256
 from ..kernel import UxuiError, load_json, safe_inside
 from .filestate import tree_file_hashes
 from .layout import VENDOR_REL, kept_preimage_rel
@@ -30,11 +31,13 @@ _BYTECODE_DIR, _BYTECODE_SUFFIX = "__pycache__", ".pyc"
 @dataclass(frozen=True)
 class RuntimeTree:
     """A Runtime directory as read: `others` are entries that are neither a regular file nor a directory ("" is the
-    path itself); `listed` the descriptor's files (None: no usable descriptor)."""
+    path itself); `listed` the descriptor's files (None: no usable descriptor); `crlf` the files that differ from it only
+    in git's CRLF line endings."""
 
     files: Mapping[str, str] = field(default_factory=dict)
     others: tuple[str, ...] = ()
     listed: Mapping[str, str] | None = None
+    crlf: frozenset[str] = frozenset()
 
 
 def _listed(directory: Path) -> dict[str, str] | None:
@@ -54,7 +57,19 @@ def read_runtime_tree(directory: Path) -> RuntimeTree:
         return RuntimeTree(others=("",) if os.path.lexists(directory) else ())
     others = tuple(sorted(p.relative_to(directory).as_posix() for p in directory.rglob("*")
                           if p.is_symlink() or not (p.is_file() or p.is_dir())))
-    return RuntimeTree(tree_file_hashes(directory), others, _listed(directory))
+    files, listed = tree_file_hashes(directory), _listed(directory)
+    return RuntimeTree(files, others, listed, _crlf_files(directory, files, listed or {}))
+
+
+def _crlf_files(directory: Path, files: Mapping[str, str], listed: Mapping[str, str]) -> frozenset[str]:
+    found = {rel: (directory / rel).read_bytes() for rel, sha in files.items() if listed.get(rel, sha) != sha}
+    return frozenset(rel for rel, data in as_recorded(found, {"files": listed}).items() if data != found[rel])
+
+
+def pinned_file_hashes(directory: Path, files: Mapping[str, str], lock: Mapping[str, Any] | None) -> Mapping[str, str]:
+    """`files` (the hashes of the Runtime tree `directory`) with `MANIFEST.json` as an alpha.1 `lock` pins it."""
+    sha = pinned_descriptor_sha256(directory, lock) if lock is not None and is_legacy_lock(lock) else None
+    return files if sha is None else {**files, DESCRIPTOR_NAME: sha}
 
 
 def _byproduct(rel: str) -> bool:
@@ -69,7 +84,7 @@ def foreign_files(tree: RuntimeTree, *, installed: bool, known: Mapping[str, str
             return True
         if tree.listed is None:
             return known.get(rel) == sha or (installed and rel in known)
-        return rel in tree.listed and (installed or tree.listed[rel] == sha)
+        return rel in tree.listed and (installed or tree.listed[rel] == sha or rel in tree.crlf)
 
     return sorted([*tree.others, *(rel for rel, sha in tree.files.items() if not ours(rel, sha) and not _byproduct(rel))])
 

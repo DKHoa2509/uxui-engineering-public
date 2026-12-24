@@ -27,7 +27,9 @@ WCAG_ADDED = {
 # alpha.11 (feedback on alpha.10): eight new Rules; seven older ones say more, and CNT-002 after it. The file
 # has their text before.
 ALPHA11_RULES = {"CMP-008": "SHOULD", "CNT-005": "SHOULD", "FND-008": "SHOULD", "FND-009": "SHOULD", "NAV-004": "SHOULD",
-                 "RSP-006": "MUST", "RSP-007": "SHOULD", "RSP-008": "SHOULD"}
+                 "RSP-006": "MUST", "RSP-007": "SHOULD", "RSP-008": "SHOULD",
+                 # after alpha.11: room of rows, grids, sidebars and empty regions (`RSP-001` says more too)
+                 **dict.fromkeys(("FDB-004", "FND-010", "NAV-005", "RSP-009", "RSP-010", "RSP-011"), "SHOULD")}
 BEFORE_ALPHA11 = json.loads((Path(__file__).parent / "rules-before-alpha11.json").read_text(encoding="utf-8"))
 ADDED_IDS = (*ARC_IDS, *ALPHA11_RULES)
 ARC_FILE = "core/frontend-architecture.md"

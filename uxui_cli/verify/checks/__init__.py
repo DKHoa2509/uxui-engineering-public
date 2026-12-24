@@ -19,7 +19,7 @@ from ..facts import SourceFacts
 from . import click_non_interactive, css_design_values, html_document, img_alt
 from . import raw_literal_sweep
 from . import class_contrast, declaration_contrast  # Story 7.3b
-from . import control_name, hover_action, select_appearance, viewport_height  # feedback on alpha.10
+from . import control_name, hidden_text_room, hover_action, select_appearance, viewport_height  # feedback on alpha.10
 from .class_contrast import CLASS_CONTRAST_CHECK_ID
 from .click_non_interactive import CLICK_CHECK_ID
 from .css_design_values import (CSS_CHECK_ID, DESIGN_RULE_ID, LITERAL_FIELD, css_design_value_issues, css_issues,
@@ -48,6 +48,7 @@ VERIFY_CHECKS: tuple[CheckDecl, ...] = (
     select_appearance.CHECK,  # a styled `select` without `appearance: none` (CMP-004)
     control_name.CHECK,  # a button or link without a name (A11Y-005)
     hover_action.CHECK,  # an action shown only on hover (A11Y-002)
+    hidden_text_room.CHECK,  # visually hidden text that still takes its width (RSP-001)
 )
 # Story 7.3b: the per-use contrast Checks (`UseContrast` gives them the token colors of each App scope).
 USE_CONTRAST_CHECK_IDS = (CLASS_CONTRAST_CHECK_ID, DECLARATION_CONTRAST_CHECK_ID)

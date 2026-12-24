@@ -96,6 +96,12 @@ class Compound:
 Member = tuple[Compound, ...]
 
 
+def reaches(rule: Member, member: Member) -> bool:
+    """Whether the rule `rule` applies to what `member` matches: its subject covers it, its ancestors are among them."""
+    return (rule[-1].covers(member[-1]) and not rule[-1].states - member[-1].states
+            and all(any(r.covers(m) for m in member[:-1]) for r in rule[:-1]))
+
+
 def _plain(nodes: Sequence[Any], after: str) -> Compound:
     tag, states, pseudo = None, set(), False
     previous = [None, None, *nodes]

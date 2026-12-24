@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Layout: where a row breaks and what an empty box pushes away
+
+- Added: the Check `hidden-text-room` (`RSP-001`): text hidden with `position: absolute; clip-path: inset(50%)` and without a
+  width or `overflow: hidden`; it still makes its container scroll sideways. It can turn a `PASS` into a `FAIL`.
+- Added: `[data-ds-visually-hidden]` in `runtime.css`, one way to hide text from sight only.
+- Added: `testing/layout-probe.md`, a script for Chromium and WebKit: rows of actions that wrap beside empty room, a last row of
+  cards with a gap, empty status regions that take room or are not rendered. `browserChecks` lists `RSP-009`, `RSP-010` and
+  `FDB-004` as `NOT_RUN`.
+- Added, as SHOULD: `NAV-005` (sidebar that collapses), `FND-010` (one place to pause motion; WCAG 2.2.2 still asks for one),
+  `RSP-009` (actions on one row), `RSP-010` (last row of cards), `RSP-011` (what gives way first), `FDB-004` (empty status region).
+
+### Content
+
 - Changed: `CNT-002` (SHOULD) lets common icons (close, menu, search, reload, light and dark) drop their visible text in a
   narrow bar when they keep an accessible name, and asks that no close button on a touch screen is labelled with a key such
   as "Esc". The hints component, overlay and responsive select it.

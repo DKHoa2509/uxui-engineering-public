@@ -20,6 +20,12 @@ Skeleton tương ứng layout, giữ dữ liệu cũ khi refresh nếu không g�
 
 **Verify:** Test nhanh/chậm, layout shift, live region, focus và multiple messages.
 
+### FDB-004 — SHOULD — Vùng báo trạng thái rỗng
+
+Vùng báo trạng thái (`role="status"`, `aria-live`) chưa có chữ không tạo khoảng trống thấy được, kể cả khoảng cách của lưới hoặc flex chứa nó. Vùng vẫn nằm trong trang và không bị `display: none`, để trình đọc màn hình nhận lần báo đầu; ví dụ `[role="status"]:empty { position: absolute; }`.
+
+**Verify:** Đo `emptyStatus` và `unheardStatus` bằng `testing/layout-probe.md` khi chưa có thông báo; nghe lần báo đầu bằng trình đọc màn hình.
+
 
 
 [Quay về Rulebook](../RULEBOOK.md)

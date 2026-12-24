@@ -3,7 +3,7 @@ html { scroll-padding-top: calc(var(--ds-semantic-size-control-large) * 2); }
 body { margin: 0; font-family: var(--ds-semantic-font-family-body); font-size: var(--ds-semantic-font-body); line-height: var(--ds-semantic-font-line-height-body); background: var(--ds-semantic-color-bg-page); color: var(--ds-semantic-color-text-primary); }
 h1, h2, h3, p, ul, ol { margin: 0; }
 a { color: var(--ds-semantic-color-text-link); }
-.skip:not(:focus) { position: absolute; clip-path: inset(50%); }
+.skip:not(:focus) { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); }
 .skip:focus { display: inline-block; padding: var(--ds-semantic-space-inline-gap); }
 [data-ds-glass] { background-color: var(--ds-semantic-color-surface-glass); border: var(--ds-semantic-border-control-width) solid var(--ds-semantic-color-surface-glass-border); -webkit-backdrop-filter: blur(var(--ds-semantic-blur-glass)); backdrop-filter: blur(var(--ds-semantic-blur-glass)); }
 .bar { position: sticky; top: 0; z-index: var(--ds-semantic-layer-sticky); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-semantic-space-inline-gap) var(--ds-semantic-space-nav-gap); padding: var(--ds-semantic-space-inline-gap) var(--ds-semantic-space-page-padding); border-inline-style: none; border-block-start-style: none; }

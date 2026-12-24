@@ -4,9 +4,9 @@
 
 ### RSP-001 — MUST — Reflow có kiểm soát
 
-Không có page-level horizontal overflow ngoài nội dung thực sự cần hai chiều theo WCAG. Với bảng/chart/map, vùng cuộn cục bộ có tên/hướng dẫn, focus và cách tiếp cận thông tin; không cắt dữ liệu.
+Không có page-level horizontal overflow ngoài nội dung thực sự cần hai chiều theo WCAG. Với bảng/chart/map, vùng cuộn cục bộ có tên/hướng dẫn, focus và cách tiếp cận thông tin; không cắt dữ liệu. Chữ ẩn khỏi mắt vẫn chiếm bề rộng của nó trong khung cuộn: `position: absolute; clip-path: inset(50%)` phải đi cùng `width: 1px` và `overflow: hidden`, hoặc dùng `[data-ds-visually-hidden]` của `runtime.css`.
 
-**Verify:** Test 320, 360/390, 768, 1024, 1280, 1440 và zoom; kiểm tra scrollbar cục bộ và keyboard.
+**Verify:** Test 320, 360/390, 768, 1024, 1280, 1440 và zoom; kiểm tra scrollbar cục bộ và keyboard; khung cuộn dọc có chữ ẩn không cuộn ngang (`scrollWidth` không lớn hơn `clientWidth`).
 
 ### RSP-002 — SHOULD — Thiết bị ưu tiên
 
@@ -51,5 +51,23 @@ Màn có ô soạn ghim đáy phải vừa phần `visualViewport` khi bàn phí
 Không bật kiểu bằng `@media not (…)` với truy vấn mới; đặt mặc định rồi tắt khi truy vấn khớp. Trình duyệt không biết truy vấn trả về sai cho cả hai dạng, nên kiểu bật bằng `not` không bao giờ hiện.
 
 **Verify:** Rà `consistencySignals.negatedMediaQueries`; mở trang trên WebKit và so với Chromium.
+
+### RSP-009 — SHOULD — Nhóm thao tác trên một hàng
+
+Các nút của một dòng hoặc một thanh công cụ nằm trên một hàng khi trong khung hoặc ở cột bên cạnh còn chỗ. Hết chỗ thì giữ thao tác hay dùng, phần còn lại vào menu «…». Ô nhập đi cùng nút thì co được, không chiếm trọn hàng.
+
+**Verify:** Đo `wrapped` bằng `testing/layout-probe.md` ở 375, 768, 1024 và 1440, với nhãn dài nhất và dòng có nhiều nút nhất.
+
+### RSP-010 — SHOULD — Hàng cuối của lưới thẻ
+
+Biết trước số thẻ thì chọn số cột chia hết, không để `auto-fit` tạo hàng cuối thiếu thẻ và ô trống. Danh sách có số thẻ đổi theo dữ liệu không thuộc điều này.
+
+**Verify:** Đo `unevenGrids` bằng `testing/layout-probe.md` ở 768, 1024 và 1440; mỗi lưới còn trong danh sách phải là danh sách theo dữ liệu.
+
+### RSP-011 — SHOULD — Thứ tự nhường chỗ khi hẹp
+
+Khi khung hẹp, bỏ bớt theo thứ tự: gợi ý phím tắt, nút đang tắt, câu phụ. Nút chính và tên của đối tượng đang xem giữ tới cuối; không ép câu chữ thành cột hẹp. Nút đang tắt bị bỏ thì lý do vẫn có chỗ khác để biết (`CMP-003`).
+
+**Verify:** Thu hẹp từng khung (không chỉ cửa sổ) tới cỡ nhỏ nhất đã khai; ghi thứ tự các phần biến mất; nút chính còn trên hàng của nó và tên đối tượng còn đọc được (`CNT-005`).
 
 [Quay về Rulebook](../RULEBOOK.md)

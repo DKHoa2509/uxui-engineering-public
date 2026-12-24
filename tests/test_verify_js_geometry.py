@@ -7,8 +7,9 @@ import pytest
 
 from tests.test_verify_jsx_run import _partial, _project, _verify, enterprise  # noqa: F401  (module fixture)
 from uxui_cli.config import DEFAULT_STRUCTURAL_VALUES
-from uxui_cli.verify import structural_keys
-from uxui_cli.verify.sweep import js_sweep
+from uxui_cli.verify import structural_keys, sweep_file
+
+STRUCTURAL = structural_keys(DEFAULT_STRUCTURAL_VALUES)
 
 
 @pytest.mark.parametrize("code", [
@@ -19,8 +20,8 @@ from uxui_cli.verify.sweep import js_sweep
     'const s = { fontSize: "max(16px, var(--ds-component-input-font-size))" };',
 ])
 def test_a_size_that_is_no_style_is_no_issue(code: str) -> None:
-    sweep = js_sweep(code, "a.ts", structural_keys(DEFAULT_STRUCTURAL_VALUES))
-    assert [h.literal for h in sweep.hits] == [] and len(sweep.unanalyzed) == 0
+    swept = sweep_file(code, "a.ts", None, STRUCTURAL, None)
+    assert [f.literal for f in swept.facts] == [] and not swept.unanalyzed
 
 
 @pytest.mark.parametrize("code", [
@@ -32,11 +33,11 @@ def test_a_size_that_is_no_style_is_no_issue(code: str) -> None:
     "const a = <motion.div animate={{ height: 312 }} />;",
 ])
 def test_a_size_that_is_a_style_stays_an_issue(code: str) -> None:
-    assert js_sweep(code, "a.tsx", structural_keys(DEFAULT_STRUCTURAL_VALUES)).hits
+    assert sweep_file(code, "a.tsx", None, STRUCTURAL, None).facts
 
 
 def test_a_spread_of_a_constant_is_read(enterprise: Path, tmp_path: Path) -> None:  # noqa: F811
-    code = 'const props = { 'aria-expanded': true, id: "menu" };\nexport const A = () => <div {...props}>a</div>;\n'
+    code = 'const props = { "aria-expanded": true, id: "menu" };\nexport const A = () => <div {...props}>a</div>;\n'
     env, _ = _verify(_project(enterprise, tmp_path, {"src/a.tsx": code}))
     assert "src/a.tsx" not in _partial(env)
 

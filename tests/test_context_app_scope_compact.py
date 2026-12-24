@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_FILE = ROOT / "workflows/workflow-contracts.json"
 PROFILE = "saas-erp-crm"
 MAX_ENVELOPE_BYTES = 8 * 1024  # [ASSUMPTION: 8 KB] of the story, UTF-8 bytes of one Envelope
+PATH_ROOM = 256  # bytes left for a project path longer than this machine's temp directory (macOS runners have long ones)
 MIN_APP_SCOPES = 9  # the 9 UI apps of the target repo (research/target-repo.md 2.2)
 # Keys whose values list something per App scope (cut by default); every other key keeps its value.
 CUT_CONFIG_KEYS = ("scopes", "sourceRoots")
@@ -81,7 +82,7 @@ def test_story_9_4_app_scope_context_fits_8_kb_and_cuts_per_app_scope_values(
         app_scope = extra[3] if len(extra) > 2 else None
         raw, env = _context(capsys, monorepo, *extra)
         sizes.append(len(raw))
-        if len(raw) > MAX_ENVELOPE_BYTES:
+        if len(raw) + PATH_ROOM > MAX_ENVELOPE_BYTES:
             over.append(f"{extra}: {len(raw)} bytes")
         assert [k for k in env if k in full] == [k for k in full if k in env] == list(full), extra  # keys keep place
         assert list(env["config"]) == list(cfg) and list(env["detectedStack"]) == list(stack), extra

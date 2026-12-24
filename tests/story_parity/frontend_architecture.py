@@ -24,7 +24,8 @@ WCAG_ADDED = {
     "CMP-003": ["1.4.1"], "CMP-004": ["3.3.2", "4.1.2"], "FND-003": ["1.4.11"],
     "FRM-001": ["1.4.1", "3.3.1", "3.3.2", "3.3.3"],
 }
-# alpha.11 (feedback on alpha.10): eight new Rules; seven older ones say more. The file has their text before.
+# alpha.11 (feedback on alpha.10): eight new Rules; seven older ones say more, and CNT-002 after it. The file
+# has their text before.
 ALPHA11_RULES = {"CMP-008": "SHOULD", "CNT-005": "SHOULD", "FND-008": "SHOULD", "FND-009": "SHOULD", "NAV-004": "SHOULD",
                  "RSP-006": "MUST", "RSP-007": "SHOULD", "RSP-008": "SHOULD"}
 BEFORE_ALPHA11 = json.loads((Path(__file__).parent / "rules-before-alpha11.json").read_text(encoding="utf-8"))
@@ -71,7 +72,8 @@ def previous_metadata(data: dict[str, Any]) -> dict[str, Any]:
     for rule_id in ARC_IDS:
         row = result.pop(rule_id)
         assert row["method"] == "manual" and row["wcag"] == []
-    return {rule_id: without_added_wcag(rule_id, row) for rule_id, row in result.items()}
+    before = {rule_id: {k: v for k, v in old.items() if k in result[rule_id]} for rule_id, old in BEFORE_ALPHA11.items()}
+    return {rule_id: without_added_wcag(rule_id, {**row, **before.get(rule_id, {})}) for rule_id, row in result.items()}
 
 
 def previous_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:

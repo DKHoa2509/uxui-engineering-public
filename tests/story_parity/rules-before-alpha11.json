@@ -17,6 +17,11 @@
     "requirement": "Input/Select/Textarea có accessible name và instruction; chọn native theo nhu cầu. Money, date, search là pattern riêng, có thể dùng chung primitive. Không tự ép định dạng khi gõ gây mất caret, hỗ trợ IME/paste. Select nhiều lựa chọn cân nhắc search nếu giúp tìm.",
     "verify": "Kiểm tra tiếng Việt IME, autocomplete, lỗi, required, read-only, disabled, keyboard và screen reader."
   },
+  "CNT-002": {
+    "passWhen": "Review content theo ngữ cảnh, task test; link có đích và mô tả có nghĩa.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "requirement": "Viết ngắn, động từ cụ thể, nhãn thống nhất. Giá có currency, đơn vị, phí/thuế, điều kiện “từ”; ngày giờ có ngày/múi giờ khi cần. Thông báo lỗi có hành động tiếp theo; không đổ lỗi người dùng.",
+    "verify": "Review content theo ngữ cảnh, task test; link có đích và mô tả có nghĩa."
+  },
   "RSP-003": {
     "requirement": "Sticky header, bottom CTA, FAB, safe area, bàn phím ảo và overlay không che dữ liệu/điều khiển cần dùng. Tôn trọng vùng an toàn và vùng cuộn.",
     "verify": "Cuộn đầu/cuối, focus trường cuối, mở keyboard, zoom, xoay màn hình."

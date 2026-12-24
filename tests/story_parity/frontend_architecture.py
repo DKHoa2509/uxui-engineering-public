@@ -72,7 +72,8 @@ def previous_metadata(data: dict[str, Any]) -> dict[str, Any]:
     for rule_id in ARC_IDS:
         row = result.pop(rule_id)
         assert row["method"] == "manual" and row["wcag"] == []
-    return {rule_id: without_added_wcag(rule_id, row) for rule_id, row in result.items()}
+    before = {rule_id: {k: v for k, v in old.items() if k in result[rule_id]} for rule_id, old in BEFORE_ALPHA11.items()}
+    return {rule_id: without_added_wcag(rule_id, {**row, **before.get(rule_id, {})}) for rule_id, row in result.items()}
 
 
 def previous_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:

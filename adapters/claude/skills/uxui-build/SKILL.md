@@ -3,7 +3,7 @@ name: uxui-build
 description: "Implement or modify web UI with the project's pinned design tokens, existing components and approved profiles, then verify deterministically. Use when the user asks to build or change a UI screen or component in code. Do not use for backend-only work, read-only audits or reviews."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.10"
+  version: "4.0.0-alpha.11"
   release: "alpha"
   mode: "write"
   defaultTaskHint: "build"
@@ -30,7 +30,8 @@ metadata:
 3. Landing or marketing page: build in the order of the landing section of `vendor/rulebook/profiles/landing-content.md` (real CTA destinations, opaque base, hero and section rhythm, effects last); glass only on navigation or hero chrome with `data-ds-glass`, never on content cards, forms or tables.
 4. For non-trivial changes, present a concise plan referencing applicable MUST rule IDs and wait for authorization when scope is broad or risky.
 5. Implement scoped edits using semantic/component tokens (`--ds-semantic-*` / `--ds-component-*`) or tokens declared in an approved Token bridge, never raw design literals, `--ds-primitive-*` or repo primitives, and never editing generated `vendor/rulebook/` files. Bridged and approved tokens raise no Issue, but a repo that uses a Token bridge gets `NO_NEW_ISSUES` (`TOKEN_BRIDGE_ACTIVE`), never `PASS`.
-6. Run `uxui verify --scope changed --json` (and project tests) and report real exit status, checked files, and any `NOT_RUN` manual gates.
+6. Check the touched screens at 320, 375 and 844x390 in Chromium and WebKit: number of rows in the header, touch areas, input font size, last button of a dialog (`vendor/rulebook/testing/phone-probe.md` measures them). Report what was not run as `NOT_RUN`.
+7. Run `uxui verify --scope changed --json` (and project tests) and report real exit status, checked files, and any `NOT_RUN` manual gates.
 
 ## Write Scope & Approval Policy
 - Authorized application source roots only; never mutate `vendor/rulebook/`, `.uxui/lock.json`, or unrelated files.

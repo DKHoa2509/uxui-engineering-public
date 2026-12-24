@@ -95,9 +95,9 @@ def test_story_7_3b_only_classes_of_one_element_pair(enterprise: Path, tmp_path:
     env, _ = _verify(repo)
     found = {i["snippet"]: i for i in _of(env, CLASS_CONTRAST_CHECK_ID)}
     assert set(found) == {"text-foreground/50", "text-foreground"}  # `muted` passes; `bg-primary` is no foreground
-    span_low = _low(TEXT, None, fg_alpha=HALF)  # the span is compared with bg.page, not the parent's bg-primary
+    span_low = _low(TEXT, PRIMARY, fg_alpha=HALF)  # alpha.11: on the parent's bg-primary, no longer on bg.page
     span = found["text-foreground/50"]
-    assert (span["background"], span["themes"], span["ratio"]) == (PAGE, sorted(span_low),
+    assert (span["background"], span["themes"], span["ratio"]) == ("bg-primary (line 3)", sorted(span_low),
                                                                     round(min(span_low.values()), 2))
     # bg-primary/80 is composited onto bg.page first (opaque bg-primary would fail both themes).
     tinted_low = _low(TEXT, PRIMARY, bg_alpha=EIGHTY)

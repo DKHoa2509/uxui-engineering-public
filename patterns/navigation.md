@@ -20,6 +20,12 @@ Hiện filter đã áp dụng, clear, count nếu biết, sort/pagination; mobil
 
 **Verify:** Test combined filters, reset, pagination, no results, query performance, keyboard và privacy.
 
+### NAV-004 — SHOULD — Khung ứng dụng cùng một màu
+
+Thanh bên và đầu trang dùng chung một màu khung (`color.chrome.*`), khác nền nội dung một bậc ở cả sáng và tối.
+
+**Verify:** So màu thanh bên, đầu trang và nền nội dung ở theme sáng và tối.
+
 _Illustration withheld pending provenance review: Search và các trạng thái._
 
 [Quay về Rulebook](../RULEBOOK.md)

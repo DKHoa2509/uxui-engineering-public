@@ -20,7 +20,7 @@ h2 { font-size: var(--ds-semantic-font-heading-large); line-height: var(--ds-sem
 h3 { font-size: var(--ds-semantic-font-heading-small); line-height: var(--ds-semantic-font-line-height-heading); }
 .lead { max-width: 48ch; font-size: var(--ds-semantic-font-lead); color: var(--ds-semantic-color-text-secondary); }
 .cta { display: inline-flex; align-items: center; min-height: var(--ds-component-button-height); max-width: 100%; padding: var(--ds-semantic-space-control-padding-y) var(--ds-component-button-padding-x); color: var(--ds-component-button-primary-fg); background: var(--ds-component-button-primary-bg); border-radius: var(--ds-component-button-radius); font-weight: var(--ds-component-button-font-weight); text-decoration: none; }
-.cta:hover { background: var(--ds-component-button-primary-hover); }
+@media (hover: hover) { .cta:hover { background: var(--ds-component-button-primary-hover); } }
 .visual { position: relative; padding-block-end: var(--ds-semantic-space-section-gap); }
 .board { display: grid; padding: 0; list-style: none; background: var(--ds-semantic-color-bg-surface); border: var(--ds-semantic-border-control-width) solid var(--ds-semantic-color-border-divider); border-radius: var(--ds-semantic-radius-card); box-shadow: var(--ds-semantic-shadow-md); }
 .board li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--ds-semantic-space-inline-gap); padding: var(--ds-semantic-space-card-padding); }
@@ -40,3 +40,7 @@ footer { padding-block: var(--ds-semantic-space-nav-gap); color: var(--ds-semant
   /* Leave space for stacked Vietnamese marks when users enlarge mobile text. */
   h1 { font-size: var(--ds-semantic-font-display); line-height: var(--ds-semantic-font-line-height-body); }
 }
+
+/* A select with its own border draws its own marker (CMP-004): iOS ignores the height of a native one. */
+select { appearance: none; padding-inline-end: calc(var(--ds-component-input-padding-x) * 2 + var(--ds-semantic-space-inline-gap)); background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-repeat: no-repeat; background-size: calc(var(--ds-semantic-space-inline-gap) / 2) calc(var(--ds-semantic-space-inline-gap) / 2); background-position: calc(100% - var(--ds-component-input-padding-x) - var(--ds-semantic-space-inline-gap) / 2) center, calc(100% - var(--ds-component-input-padding-x)) center; }
+@media (forced-colors: active) { select { appearance: auto; background-image: none; } }

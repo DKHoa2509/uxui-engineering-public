@@ -25,6 +25,27 @@ def emit(data: Any, *, as_json: bool) -> None:
             sys.stdout.write(str(data) + "\n")
 
 
+def _compact(value: Any, indent: str = "") -> str:
+    """`value` as JSON with sorted keys; a list or object holding no other list or object stands on one line."""
+    items = list(value.values()) if isinstance(value, dict) else value
+    if not isinstance(items, list) or not any(isinstance(v, (dict, list)) and v for v in items):
+        return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False)
+    inner = indent + "  "
+    if isinstance(value, dict):
+        lines = [f"{inner}{json.dumps(k, ensure_ascii=False)}: {_compact(value[k], inner)}" for k in sorted(value)]
+        return "{\n" + ",\n".join(lines) + f"\n{indent}}}"
+    return "[\n" + ",\n".join(inner + _compact(v, inner) for v in value) + f"\n{indent}]"
+
+
+def emit_context(data: dict[str, Any], *, as_json: bool) -> None:
+    """The Envelope of `uxui context`: the document `emit` writes, with less indentation, because an agent reads it
+    whole (Story 9.4: at most 8 KB, also for a project with a long path)."""
+    if as_json:
+        sys.stdout.write(_compact(data) + "\n")
+    else:
+        emit(data, as_json=False)
+
+
 def emit_sarif(envelope: dict[str, Any], code: int) -> None:
     """Story 3.7: stdout holds exactly one document, the SARIF log of the verify Envelope (AD-5)."""
     sys.stdout.write(dump_json(envelope_to_sarif(envelope, code)))

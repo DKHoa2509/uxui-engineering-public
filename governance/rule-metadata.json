@@ -632,6 +632,18 @@
     ],
     "wcag": []
   },
+  "CMP-008": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Mọi hộp thoại cùng thứ tự nút; thứ tự Tab trùng thứ tự nhìn thấy.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
   "CNT-001": {
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "manual",
@@ -672,6 +684,18 @@
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "manual",
     "passWhen": "Test synonym, links, permission, sản phẩm ngừng bán và empty state.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "CNT-005": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Tên đủ đọc được bằng chạm và bàn phím; dấu … không cắt giữa từ.",
     "platforms": [
       "all"
     ],
@@ -946,6 +970,30 @@
     ],
     "wcag": []
   },
+  "FND-008": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "iconSet khai đủ tên, phiên bản, giấy phép; không còn icon tự vẽ ngoài bộ mà thiếu lý do.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "FND-009": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Mỗi icon không chữ chỉ có một nghĩa trong sản phẩm.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
   "FRM-001": {
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "manual",
@@ -1204,6 +1252,18 @@
     "passWhen": "Test combined filters, reset, pagination, no results, query performance, keyboard và privacy.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
     "platforms": [
       "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "NAV-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Thanh bên và đầu trang cùng màu, khác nền nội dung một bậc ở mọi theme đã khai.",
+    "platforms": [
+      "web"
     ],
     "profiles": [
       "all"
@@ -1486,6 +1546,42 @@
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "mixed",
     "passWhen": "Hero fits available width; heading and CTA visible, no clipping at tested widths and text enlargement.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "RSP-006": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Ô soạn và tiêu đề nằm trong visualViewport khi bàn phím mở ở mọi cỡ đã khai; lượt máy thật có kết quả hoặc NOT_RUN.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "RSP-007": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Đầu trang và thanh nút giữ đúng số hàng thiết kế ở 320, 375 và 844×390.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "RSP-008": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Không kiểu nào chỉ bật được qua @media not với truy vấn mới; WebKit và Chromium khớp nhau.",
     "platforms": [
       "web"
     ],

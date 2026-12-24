@@ -18,9 +18,6 @@ LOCKS = {
     "tools/locks/browser.txt": (("browser", "dev"), ("release",)),
 }
 PIN_RE = re.compile(r"([A-Za-z0-9._-]+)==([^\s;,]+)")
-# They rebuild the published 4.0.0-alpha.4 from its fixed commit and compare SHA-256 values, so they keep the
-# versions that release was built with.
-FROZEN_WORKFLOWS = {"public-alpha4-rehearsal.yml", "public-alpha4-release-proof.yml"}
 PIP_INSTALL_RE = re.compile(r"pip install ([^\n]+)")
 LOCKED_OPTIONS = "--require-hashes --only-binary :all: -r "
 # The checkout itself, or a wheel the job built; never with dependencies.
@@ -77,8 +74,6 @@ def test_audit78_a_line_without_exact_version_and_sha256_is_refused(line: str) -
 def test_audit78_every_pip_install_of_a_workflow_is_hash_locked() -> None:
     errors, checked = [], 0
     for path in workflow_files():
-        if path.name in FROZEN_WORKFLOWS:
-            continue
         for name, job in load_workflow(path)["jobs"].items():
             for args in PIP_INSTALL_RE.findall(run_text(job)):
                 checked += 1

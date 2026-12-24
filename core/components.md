@@ -16,15 +16,15 @@ Component có contract tỷ lệ với rủi ro. Minimal: mục đích, API, tok
 
 ### CMP-003 — MUST — Button và link
 
-Button thực thi hành động, link điều hướng. Inline link trong văn bản mặc định gạch chân (chính sách nội bộ), hoặc dấu hiệu thị giác khác đáp ứng WCAG 1.4.1. Không ép gạch chân navigation/CTA dạng button nếu đã có dấu hiệu nhận diện. Nhãn động từ + đối tượng; ưu tiên một primary mỗi nhóm tác vụ, không cấm nhiều vùng độc lập. Focus/hover/active/disabled/loading có behavior rõ; loading chống submit trùng; disabled lý do nằm cạnh control, không phụ thuộc tooltip không focus được.
+Button thực thi hành động, link điều hướng. Inline link trong văn bản mặc định gạch chân (chính sách nội bộ), hoặc dấu hiệu thị giác khác đáp ứng WCAG 1.4.1. Không ép gạch chân navigation/CTA dạng button nếu đã có dấu hiệu nhận diện. Nhãn động từ + đối tượng; ưu tiên một primary mỗi nhóm tác vụ, không cấm nhiều vùng độc lập. Nút chính dùng `--ds-component-button-primary-*`, không dùng `bg.inverse` hay màu chữ làm nền. Focus/hover/active/disabled/loading có behavior rõ; loading chống submit trùng; disabled lý do nằm cạnh control, không phụ thuộc tooltip không focus được.
 
 **Verify:** Keyboard, click, async lỗi/thành công; đo hit area; kiểm tra button type trong form.
 
 ### CMP-004 — MUST — Field và lựa chọn
 
-Input/Select/Textarea có accessible name và instruction; chọn native theo nhu cầu. Money, date, search là pattern riêng, có thể dùng chung primitive. Không tự ép định dạng khi gõ gây mất caret, hỗ trợ IME/paste. Select nhiều lựa chọn cân nhắc search nếu giúp tìm.
+Input/Select/Textarea có accessible name và instruction; chọn native theo nhu cầu. Money, date, search là pattern riêng, có thể dùng chung primitive. Không tự ép định dạng khi gõ gây mất caret, hỗ trợ IME/paste. Select nhiều lựa chọn cân nhắc search nếu giúp tìm. `select` có viền hoặc nền riêng phải đặt `appearance: none`, tự vẽ dấu mở, giữ chiều cao theo token và trả về `appearance: auto` khi `forced-colors`. Nếu không, để nguyên kiểu của trình duyệt.
 
-**Verify:** Kiểm tra tiếng Việt IME, autocomplete, lỗi, required, read-only, disabled, keyboard và screen reader.
+**Verify:** Đo chiều cao `select` trên WebKit; kiểm tra tiếng Việt IME, autocomplete, lỗi, required, read-only, disabled, keyboard và screen reader.
 
 ### CMP-005 — MUST — Overlay và feedback
 
@@ -43,6 +43,12 @@ Card là nhóm nội dung, không biến cả card thành nested interactive. Ba
 Control comfortable 44px, compact desktop 36px, touch 48px; small control chỉ dùng khi phù hợp hit area WCAG. Label/body theo density. Không suy ra hit area từ kích thước icon; đừng giảm font cho vừa layout.
 
 **Verify:** Test cả 3 density và zoom; thiết bị cảm ứng không dùng compact mặc định nếu thao tác khó.
+
+### CMP-008 — SHOULD — Thứ tự nút trong hộp thoại
+
+Mọi hộp thoại của một sản phẩm xếp nút theo một thứ tự: nút phụ trước, nút chính sau cùng. Thứ tự Tab trùng thứ tự nhìn thấy; không đảo bằng `row-reverse` hay `order`.
+
+**Verify:** Mở từng hộp thoại, so thứ tự nút với nhau và với thứ tự Tab.
 
 _Illustration withheld pending provenance review: Trạng thái button._
 

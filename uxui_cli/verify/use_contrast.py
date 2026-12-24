@@ -51,6 +51,8 @@ class ScopePalette:
     skips: _Skips
     tokens: ScopeTokens | None = None
     mapping: Mapping[str, Sequence[str]] = field(default_factory=dict)
+    # Custom properties built only from tokens (`derived_tokens`): name -> theme -> color. They have no role of their own.
+    derived: Mapping[str, Mapping[str, Rgba | None]] = field(default_factory=dict)
 
     @property
     def themes(self) -> list[str]:
@@ -76,7 +78,7 @@ class ScopePalette:
         return self.framework.get(min(self.framework), {})
 
     def is_token(self, name: str) -> bool:
-        return name in self.mapping or any(name in t for t in self.framework.values())
+        return name in self.mapping or name in self.derived or any(name in t for t in self.framework.values())
 
     def roles(self, name: str) -> tuple[str, ...]:
         if name in self.mapping:
@@ -87,6 +89,8 @@ class ScopePalette:
     def color(self, name: str, theme: str) -> Rgba | None:
         if name in self.mapping:
             return self.tokens.value(name, theme).color if self.tokens is not None else None
+        if name in self.derived:
+            return self.derived[name].get(theme)
         found = self._framework(theme).get(name)
         return found[1] if found else None
 

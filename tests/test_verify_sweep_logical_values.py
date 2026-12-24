@@ -43,7 +43,7 @@ def test_comparisons_concatenation_and_prose_stay_as_they_were() -> None:
 
 def test_a_dynamic_operand_is_counted_once_for_its_value() -> None:
     swept = sweep_file('const s = { color: a ?? `#${b}` };\n', "lib/a.ts", None, STRUCTURAL, None)
-    assert (swept.facts, swept.unanalyzed) == ([], 1)
+    assert (swept.facts, swept.unanalyzed) == ([], [1])
 
 
 def test_a_long_chain_is_read_without_recursion() -> None:

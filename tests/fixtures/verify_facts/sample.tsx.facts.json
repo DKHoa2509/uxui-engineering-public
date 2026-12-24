@@ -241,6 +241,7 @@
       "file": "sample.tsx",
       "kind": "element",
       "line": 8,
+      "parentId": 1,
       "snippet": "<h2 class=\"font-bold\">",
       "tag": "h2"
     },
@@ -267,6 +268,7 @@
       "file": "sample.tsx",
       "kind": "element",
       "line": 9,
+      "parentId": 1,
       "snippet": "<div className={`m-2 ${cls}`} />",
       "tag": "div"
     },
@@ -297,6 +299,7 @@
       "file": "sample.tsx",
       "kind": "element",
       "line": 10,
+      "parentId": 1,
       "snippet": "<div className={cls} style={box} />",
       "tag": "div"
     },
@@ -316,6 +319,7 @@
       "file": "sample.tsx",
       "kind": "element",
       "line": 11,
+      "parentId": 1,
       "snippet": "<div className={'a ' + cls} {...props} />",
       "tag": "div"
     },
@@ -342,6 +346,7 @@
       "file": "sample.tsx",
       "kind": "element",
       "line": 12,
+      "parentId": 1,
       "snippet": "<div style={{ color: theme.danger, marginTop: -4, WebkitTransition: 'none' }} />",
       "tag": "div"
     },
@@ -391,6 +396,7 @@
       "file": "sample.tsx",
       "kind": "element",
       "line": 13,
+      "parentId": 1,
       "snippet": "<svg>",
       "tag": "svg"
     },
@@ -410,6 +416,7 @@
       "file": "sample.tsx",
       "kind": "element",
       "line": 13,
+      "parentId": 7,
       "snippet": "<path fill=\"#f00\" stroke={c} />",
       "tag": "path"
     },
@@ -448,6 +455,7 @@
       "file": "sample.tsx",
       "kind": "element",
       "line": 14,
+      "parentId": 1,
       "snippet": "<Icon iconClassName=\"bg-[#123456]\" classNames={{ root: 'x' }} />",
       "tag": "Icon"
     },
@@ -463,6 +471,7 @@
       "file": "sample.tsx",
       "kind": "element",
       "line": 15,
+      "parentId": 1,
       "snippet": "<p style=\"color: red; margin: 3px\">",
       "tag": "p"
     },
@@ -592,5 +601,5 @@
     }
   ],
   "file": "sample.tsx",
-  "schemaVersion": 7
+  "schemaVersion": 8
 }

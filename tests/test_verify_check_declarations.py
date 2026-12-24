@@ -46,6 +46,11 @@ SWEEP_CHECK = "raw-literal-sweep"  # Story 6.9b
 SAMPLE_SWEEP_PLACES = [("src/sample.html", 6, 19), ("src/sample.html", 19, 42)]  # `color:red` in `<style>`, `style=`
 STORY_7_3B_CHECKS = ["class-contrast", "declaration-contrast"]  # A11Y-001 per element and per CSS rule
 STORY_7_3B_RULES = {"A11Y-001"}
+# alpha.11 (feedback on alpha.10): what a phone shows, one Check per Rule; three of the Rules had no static Check.
+PHONE_CHECKS = {"viewport-height": "RSP-003", "select-appearance": "CMP-004", "control-name": "A11Y-005",
+                "hover-action": "A11Y-002"}
+PHONE_RULES = {"RSP-003", "CMP-004", "A11Y-002"}
+ALPHA11_MANUAL_RULES = {"RSP-006", "RSP-007", "RSP-008", "CMP-008", "FND-008", "FND-009", "NAV-004", "CNT-005"}
 MOVED_MESSAGE = "Missing image alt"
 # Story 6.6: a local `@import` is read (no Issue); the sample's `@import url("theme.css")` Issue is gone, nothing else.
 LOCAL_IMPORT_SNIPPET = '@import url("theme.css")'
@@ -92,12 +97,13 @@ def _with_missing_rule(check: CheckDecl) -> CheckDecl:
 def test_story_6_1_each_check_is_declared_in_its_own_module() -> None:
     # Story 6.5 adds `img-alt` and `click-non-interactive`.
     assert [c.check_id for c in VERIFY_CHECKS] == ["css-design-values", "html-document", *STORY_6_5_CHECKS, SWEEP_CHECK,
-                                                   *STORY_7_3B_CHECKS]
+                                                   *STORY_7_3B_CHECKS, *PHONE_CHECKS]
     assert {c.check_id: c.rule_ids for c in VERIFY_CHECKS} == {"css-design-values": ("FND-001",),
                                                                 "html-document": ("A11Y-005",),
                                                                 **{c: ("A11Y-005",) for c in STORY_6_5_CHECKS},
                                                                 SWEEP_CHECK: ("FND-001",),
-                                                                **{c: ("A11Y-001",) for c in STORY_7_3B_CHECKS}}
+                                                                **{c: ("A11Y-001",) for c in STORY_7_3B_CHECKS},
+                                                                **{c: (r,) for c, r in PHONE_CHECKS.items()}}
     for check in VERIFY_CHECKS:
         module = importlib.import_module(check.run.__module__)
         assert module.CHECK is check, check.check_id  # the declaration sits beside the code that runs it
@@ -110,7 +116,7 @@ def test_story_6_1_no_other_check_to_rule_table_in_verify() -> None:
     """`CheckDecl(...)` is only built in a Check module, and no Rule ID literal sits outside one (Story 3.6 table gone)."""
     assert not (VERIFY_DIR / "checks.py").exists()
     check_modules = {p for p in CHECKS_DIR.glob("*.py") if p.name not in ("__init__.py", "declaration.py", "element_issue.py",
-                                                                     "contrast_use.py")}  # Story 7.3b: shared
+                                                                     "contrast_use.py", "contrast_ancestors.py")}  # shared
     for path in sorted(VERIFY_DIR.rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
@@ -138,10 +144,12 @@ def test_story_6_1_rules_not_statically_checked_unchanged_on_reference_consumers
     # Story 7.3b: `A11Y-001` gets its first per-file Checks.
     # Alpha.4+ adds six manual architecture reviews, never six new static checks.
     static_ids = {rid for check in VERIFY_CHECKS if check.tier == "static" for rid in check.rule_ids}
-    assert len(ARC_IDS) == 6 and static_ids.isdisjoint(ARC_IDS)
+    assert len(ARC_IDS) == 6 and static_ids.isdisjoint(ARC_IDS) and static_ids.isdisjoint(ALPHA11_MANUAL_RULES)
     old_manual = before["rulesNotStaticallyChecked"] - len(STORY_7_3B_RULES)
-    assert env["rulesNotStaticallyChecked"] == old_manual + len(ARC_IDS) == 130
-    assert env["checksRun"] == [*before["checksRun"], *STORY_6_5_CHECKS, SWEEP_CHECK, *STORY_7_3B_CHECKS]
+    assert env["rulesNotStaticallyChecked"] == (old_manual + len(ARC_IDS) - len(PHONE_RULES)
+                                                 + len(ALPHA11_MANUAL_RULES)) == 135
+    assert env["checksRun"] == [*before["checksRun"], *STORY_6_5_CHECKS, SWEEP_CHECK, *STORY_7_3B_CHECKS,
+                                 *PHONE_CHECKS]
     assert env["status"] == before["status"] == "PASS"
 
 

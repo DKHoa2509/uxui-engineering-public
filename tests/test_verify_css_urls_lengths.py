@@ -13,6 +13,7 @@ from uxui_cli.config import CSS_LENGTH_UNITS
 
 REMOTE = "Remote/active CSS URL outside offline adapter"
 RAW_LENGTH = "Raw design length"
+FULL_HEIGHT = "100vh is taller than the visible screen of a phone"  # RSP-003, alpha.11
 
 
 def _remote(css: str) -> list[dict[str, Any]]:
@@ -45,7 +46,7 @@ def test_every_css_length_unit_is_a_raw_length(unit: str) -> None:
 
 @pytest.mark.parametrize(("value", "raw"), [
     ("100vh", False), ("100dvh", False), ("0vw", False), ("100%", False), ("1fr", False),
-    ("100vw", True), ("100svh", True), ("100lvh", True), ("99vh", True),
+    ("100vw", True), ("100svh", False), ("100lvh", True), ("99vh", True),
 ])
 def test_only_full_viewport_height_is_structural(value: str, raw: bool) -> None:
     assert bool(_issues(f".a {{ height: {value}; }}")) is raw
@@ -59,4 +60,4 @@ def test_jsx_styles_and_tailwind_classes(enterprise: Path, tmp_path: Path) -> No
     code = "export const A = () => (<>\n" + "\n".join(lines) + "\n</>);\n"
     env, _ = _verify(_project(enterprise, tmp_path, {"src/a.tsx": code}))
     found = {(i["line"], i["message"].split(";")[0]) for i in env["issues"] if i["file"] == "src/a.tsx"}
-    assert found == {(2, REMOTE), (3, RAW_LENGTH), (6, RAW_LENGTH)}
+    assert found == {(2, REMOTE), (3, RAW_LENGTH), (4, FULL_HEIGHT), (6, RAW_LENGTH), (7, FULL_HEIGHT)}

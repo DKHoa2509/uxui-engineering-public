@@ -1,0 +1,27 @@
+{
+  "A11Y-002": {
+    "requirement": "Mọi chức năng cần thao tác bàn phím, không bẫy focus ngoài modal đúng nghĩa; focus nhìn thấy, theo thứ tự có nghĩa và không bị che hoàn toàn (2.4.11). Cung cấp cơ chế bỏ qua nhóm nội dung lặp như skip link; không lạm dụng tabindex dương. Shortcut một ký tự phải có cách tắt, đổi hoặc chỉ hoạt động khi focus.",
+    "verify": "Tab/Shift+Tab, Enter/Space, Escape, điều hướng widget; thử sticky header/footer, zoom; xác minh focus còn nhìn thấy khi route/DOM đổi."
+  },
+  "A11Y-003": {
+    "requirement": "WCAG 2.5.8 AA: target tối thiểu 24×24 CSS px hoặc thỏa điều kiện spacing/ngoại lệ (inline, equivalent, user agent, essential). 44×44 CSS px là mặc định nội bộ cho touch, tương ứng mức enhanced AAA với ngoại lệ riêng, không phải ngưỡng AA chung. Không dùng khoảng cách 8px để thay thế phép kiểm tra ngoại lệ 2.5.8.",
+    "verify": "Đo hit area thực tế, khoảng cách target nhỏ, test touch và keyboard; ghi lý do ngoại lệ WCAG."
+  },
+  "A11Y-005": {
+    "requirement": "Ưu tiên HTML native, landmark, heading có cấu trúc; link điều hướng, button hành động; label gắn input, name chứa nhãn hiển thị, role/state/value đúng. Icon-only có tên; hình ý nghĩa có alt phù hợp, trang trí alt rỗng. ARIA không tự tạo behavior; chỉ dùng role custom khi triển khai keyboard đầy đủ."
+  },
+  "CMP-003": {
+    "requirement": "Button thực thi hành động, link điều hướng. Inline link trong văn bản mặc định gạch chân (chính sách nội bộ), hoặc dấu hiệu thị giác khác đáp ứng WCAG 1.4.1. Không ép gạch chân navigation/CTA dạng button nếu đã có dấu hiệu nhận diện. Nhãn động từ + đối tượng; ưu tiên một primary mỗi nhóm tác vụ, không cấm nhiều vùng độc lập. Focus/hover/active/disabled/loading có behavior rõ; loading chống submit trùng; disabled lý do nằm cạnh control, không phụ thuộc tooltip không focus được."
+  },
+  "CMP-004": {
+    "requirement": "Input/Select/Textarea có accessible name và instruction; chọn native theo nhu cầu. Money, date, search là pattern riêng, có thể dùng chung primitive. Không tự ép định dạng khi gõ gây mất caret, hỗ trợ IME/paste. Select nhiều lựa chọn cân nhắc search nếu giúp tìm.",
+    "verify": "Kiểm tra tiếng Việt IME, autocomplete, lỗi, required, read-only, disabled, keyboard và screen reader."
+  },
+  "RSP-003": {
+    "requirement": "Sticky header, bottom CTA, FAB, safe area, bàn phím ảo và overlay không che dữ liệu/điều khiển cần dùng. Tôn trọng vùng an toàn và vùng cuộn.",
+    "verify": "Cuộn đầu/cuối, focus trường cuối, mở keyboard, zoom, xoay màn hình."
+  },
+  "RSP-004": {
+    "requirement": "Input text mobile 16px mặc định để giảm zoom focus không mong muốn ở Safari; không chặn zoom. Dùng inputmode/autocomplete phù hợp; ảnh srcset/sizes, width/height, ưu tiên tài nguyên LCP thực tế, lazy ảnh dưới fold. Không mặc định preload mọi hero."
+  }
+}

@@ -2,7 +2,9 @@
 
 | Dimension | Baseline / cases | Evidence |
 |---|---|---|
-| Viewport | 320, 360, 390, 768, 1024, 1280, 1440; landscape; zoom 200/400 | Screenshot + overflow/focus |
+| Viewport | 320, 360, 375, 390, 768, 1024, 1280, 1440; ngang 844×390; thấp 375×400; zoom 200/400 | Screenshot + overflow/focus |
+| Điện thoại | Chromium và WebKit với `pointer: coarse`: số hàng đầu trang, vùng chạm ≥44×44, ô nhập ≥16px, `elementFromPoint` tại tâm từng nút của lớp đang mở | Kết quả `testing/phone-probe.md` |
+| Bàn phím ảo | Màn có ô soạn ghim đáy: `visualViewport` thu nhỏ và trượt; `interactive-widget=resizes-content` chỉ giúp Android; một lượt trên iPhone thật | Kết quả `testing/phone-probe.md` + máy thật |
 | Banner / hero | Container width, height by profile, text reflow, asset crop/focal point, CTA, contrast, LCP/CLS | Screenshot + measurements + real assets |
 | Input | Keyboard, mouse, touch, IME, paste, scanner nếu POS | Interaction trace |
 | Theme/density | Light/dark, compact/comfortable/touch, forced colors, reduced motion nếu hỗ trợ | Screenshots + contrast |

@@ -20,6 +20,10 @@ PARTIAL_FILES = "partialFiles"
 NOT_RUN_FILES = "notRunFiles"
 PARTIALLY_CHECKED_FILES = "partiallyCheckedFiles"
 UNANALYZED_CLASS_EXPRESSIONS = "unanalyzedClassExpressions"
+# Feedback on alpha.10, point 14: where the unread expressions of a `partialFiles` item are. A file with more lines than
+# the cap is not one a reader goes through line by line; `unanalyzedClassExpressions` has the full count.
+LINES = "lines"
+MAX_PARTIAL_LINES = 50
 # Story 6.9b: scan report key (never in the Envelope) of the Scope files of a narrow run only the sweep read.
 SWEPT_ONLY_FILES = "sweptOnlyFiles"
 # In this order: the first code of a file is its `reasonCode`.
@@ -33,7 +37,13 @@ def partial_entry(rel: str, source: SourceFacts) -> dict[str, Any] | None:
     if not codes:
         return None
     return {"file": rel, "status": Status.PARTIAL.value, "reasonCode": codes[0], "reasonCodes": codes,
-            UNANALYZED_CLASS_EXPRESSIONS: len(source.diagnostics_of(UNANALYZED_EXPRESSION))}
+            UNANALYZED_CLASS_EXPRESSIONS: len(source.diagnostics_of(UNANALYZED_EXPRESSION)),
+            LINES: partial_lines(d.line for d in source.diagnostics_of(UNANALYZED_EXPRESSION))}
+
+
+def partial_lines(lines: Iterable[int]) -> list[int]:
+    """The lines a file was not read at: each once, in order, at most `MAX_PARTIAL_LINES`."""
+    return sorted(set(lines))[:MAX_PARTIAL_LINES]
 
 
 def not_run_entry(rel: str) -> dict[str, Any]:

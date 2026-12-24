@@ -68,10 +68,14 @@ CONTRAST_MINIMUM_FLOOR = 4.5
 # Class-merge functions the JSX adapter always reads (Story 6.4); `adapterOptions.jsx.classMergeFunctions` only adds.
 DEFAULT_CLASS_MERGE_FUNCTIONS: tuple[str, ...] = ("cn", "cva", "clsx", "twMerge")
 # Story 6.9 (FR-25; audit CT-20): structural lengths no raw-length Issue names (the `.sr-only` pattern, full width,
-# full viewport height: `100vh` and `100dvh` only, the other viewport lengths are raw, owner decision 2026-12-22);
+# full viewport height: `100vh`, `100dvh`, `100svh` only (`100svh`: feedback on alpha.10, point 3; RSP-003 asks for it);
 # `checks.raw-length-value.structuralValues` may only drop items (schema direction `subset`), never add one.
 RAW_LENGTH_CHECK_KEY = "raw-length-value"
-DEFAULT_STRUCTURAL_VALUES: tuple[str, ...] = ("0", "1px", "-1px", "100%", "100vh", "100dvh")
+DEFAULT_STRUCTURAL_VALUES: tuple[str, ...] = ("0", "1px", "-1px", "100%", "100vh", "100dvh",
+                                              "100svh")
+# RSP-004, A11Y-003 (feedback on alpha.10, points 2, 3): Safari zooms into a field whose text is under 16px, so
+# `font-size: max(16px, var(--ds-…))` keeps the token and the floor. The floor alone is no raw length there.
+TOUCH_FONT_FLOORS: tuple[str, ...] = ("16px", "1rem")
 # --- Story 6.3 (FR-22, AD-11): props of a JSX element the JSX Source adapter reads or counts ---------------------
 # Class props: these names, or a name ending in `CLASS_PROP_SUFFIX`. Only `READ_CLASS_PROPS` are read (static class
 # strings -> `class_token`); any other class prop (`classNames`, `iconClassName`) is counted as unanalyzed.
@@ -261,6 +265,7 @@ CONFIG_KEY_DEFAULTS: dict[str, Any] = {
     "scopes[].modes": {"brands": ["default"], "densities": ["comfortable", "compact"], "themes": ["light", "dark"]},
     "scopes[].modes.themes": ["light", "dark"], "scopes[].modes.densities": ["comfortable", "compact"],
     "scopes[].modes.brands": ["default"], "scopes[].modes.preset": "default",
+    "iconSet": None, "iconSet.name": None, "iconSet.version": None, "iconSet.license": None, "iconSet.paths": [],
     "adapterOptions": {}, "adapterOptions.jsx": {}, "adapterOptions.tailwind": {},
     "adapterOptions.jsx.classMergeFunctions": list(DEFAULT_CLASS_MERGE_FUNCTIONS),
     "adapterOptions.tailwind.configPath": None,

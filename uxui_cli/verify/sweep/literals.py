@@ -110,9 +110,10 @@ def _raw_length(t: CssValueToken, structural: frozenset[LengthKey]) -> bool:
 
 
 def value_literals(tokens: Sequence[CssValueToken], structural: frozenset[LengthKey], *, named: bool = True,
-                   lengths: bool = True, in_functions: bool = False) -> Iterator[Literal]:
+                   lengths: bool = True, in_functions: bool = False,
+                   floor: CssValueToken | None = None) -> Iterator[Literal]:
     """Every colour literal (named keywords only when `named`; with `in_functions`, a CSS text, also inside a function
-    that takes colours: `drop-shadow()`, a gradient) and raw length (when `lengths`) of a CSS value."""
+    that takes colours: `drop-shadow()`, a gradient) and raw length (when `lengths`, not `floor`: `css_literals.font_floor`) of a CSS value."""
     for t in tokens:
         if is_hex_color(t):
             yield Literal(t.line, t.column, literal_text(t), COLOR)
@@ -120,10 +121,10 @@ def value_literals(tokens: Sequence[CssValueToken], structural: frozenset[Length
             yield Literal(t.line, t.column, literal_text(t), COLOR, token_refs(t))
         elif t.type == "ident" and named and str(t.value).lower() in CSS_NAMED_COLORS:
             yield Literal(t.line, t.column, str(t.value).lower(), COLOR)
-        elif lengths and _raw_length(t, structural):
+        elif lengths and t is not floor and _raw_length(t, structural):
             yield Literal(t.line, t.column, literal_text(t), LENGTH)
         elif t.children:
-            yield from value_literals(t.children, structural, lengths=lengths, in_functions=in_functions,
+            yield from value_literals(t.children, structural, lengths=lengths, in_functions=in_functions, floor=floor,
                                       named=named or (in_functions and takes_colors(t)))
 
 

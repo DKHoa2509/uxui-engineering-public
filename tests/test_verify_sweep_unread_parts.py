@@ -43,7 +43,7 @@ def test_attributes_after_an_expression_are_read(handler: str, suffix: str) -> N
 
 def test_expression_that_never_closes_is_unanalyzed() -> None:
     swept = _sweep("<button on:click={() => go( style=\"color:#ff0000\">x</button>\n", "src/A.svelte")
-    assert swept.unanalyzed == 1
+    assert swept.unanalyzed == [1]
 
 
 @pytest.mark.parametrize("text", [

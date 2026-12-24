@@ -15,8 +15,8 @@ import json
 from pathlib import PurePosixPath
 
 from ...kernel import ReasonCode
-from ..adapters import (ADAPTER_BY_SUFFIX, CLASS_MARKERS, FACT_KINDS_BY_SUFFIX, AdapterDependencyMissing,
-                        SourceAdapter, css_facts, grammar_for, html_facts, jsx_facts)
+from ..adapters import (ADAPTER_BY_SUFFIX, CLASS_MARKERS, FACT_KINDS_BY_SUFFIX, JSX_ADAPTER,
+                        AdapterDependencyMissing, SourceAdapter, css_facts, grammar_for, html_facts, jsx_facts)
 from ..cache import CacheDir, CacheEntryInvalid, decode_facts, encode_facts
 from ..checks import run_checks
 from ..class_results import unresolved_entry
@@ -125,7 +125,7 @@ def _analyze(job: ScanJob, item: WorkItem) -> FileWork:
     out.unresolved = unresolved_entry(item.rel, facts, enabled, ADAPTER_BY_SUFFIX.get(suffix))
     out.bridged_uses = count_bridged_uses(facts.facts, job.bridged.get(owner or "", frozenset()),
                                           item.rel in job.definitions)  # Story 7.1a
-    out.signals = extract_file_signals(item.rel, facts)
+    out.signals = extract_file_signals(item.rel, facts, adapter == JSX_ADAPTER)
     ctx = job.context(item.path, item.rel, owner)
     skips = ctx.contrast.skips.places if ctx.contrast is not None else []
     skipped = len(skips)

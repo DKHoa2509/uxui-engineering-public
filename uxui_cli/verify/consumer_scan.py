@@ -2,11 +2,9 @@
 
 From alpha.1 `tools/lint_consumer.py:scan`; `.js`/`.mjs` files are no longer handed to Node (AD-2).
 Story 6.3 (AD-11): the JSX/TSX Source adapter reads `.tsx`, `.jsx`, `.js`, `.mjs`, `.cjs` (`JS_SYNTAX_NOT_CHECKED`
-is no longer cited); a file it reads only in part is listed in `partialFiles`, one whose parser cannot be loaded in
-`notRunFiles` (`file_results`).
+is no longer cited); a file read only in part or not at all: `file_results`.
 Story 6.2 (FR-21): each file goes to the Source adapter its App scope enables for its suffix; a File UI none reads is
-listed in `unsupportedFiles` (file status `UNSUPPORTED`) and the other files are still checked (no alpha.1 `NOT RUN`
-for the whole run), and a `--scope full` run no longer needs both a CSS and an HTML file.
+listed in `unsupportedFiles` (file status `UNSUPPORTED`) and the other files are still checked.
 """
 from __future__ import annotations
 
@@ -27,6 +25,7 @@ from .class_results import (TS_FILES_PREFILTERED, TS_FILES_SCANNED, UNRESOLVED_T
 from .config_source import external_config_detail
 from .consumer_config import CONFIG_INVALID, exception_file_ok, validate_consumer_config
 from .css_literals import structural_keys
+from .derived_tokens import definitions
 from .exceptions import (Register, apply_exceptions, check_rules,
                          exception_report, expired_issues, run_register)
 from .disabled_checks import CHECKS_RAN, DISABLED_CHECKS, ran_in_registry_order, selected_disabled
@@ -216,7 +215,8 @@ def _scan_selected(root: Path, fw: Path, cfg: dict[str, Any], rules: tuple[Regis
                    disabled=declared[DISABLED_CHECKS], owner=run.owner, tailwind=tailwind, known=known,
                    modes=cfg["modes"], view=view, breakpoints=breakpoints, structural=structural,
                    default_structural=default_structural, merge_functions=tuple(class_merge_functions(cfg)),
-                   **bridge.job_fields(items, run.owner, run.selected_scopes, known))  # Stories 7.1a, 7.3b
+                   **bridge.job_fields(items, run.owner, run.selected_scopes, known,  # Stories 7.1a, 7.3b
+                                       definitions(root, targets, view, run.disk_name)))
     works = {w.rel: w for w in run_items(job, items, verify_workers(cfg))}
     bridge.add_skips(w.contrast_skips for w in works.values())  # Story 7.3b: places the workers did not evaluate
     files_not_run.extend(refused_entries(sweep.refused, works.values()))  # Story 6.9b: never read as clean

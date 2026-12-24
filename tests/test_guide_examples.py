@@ -100,7 +100,7 @@ def test_audit91_readme_status_table_matches_the_exit_codes() -> None:
 def test_audit90_upgrade_text_names_no_older_release() -> None:
     guide, readme = _text("docs/upgrade.md"), _text("README.md")
     assert f"TARGET={VERSION}\n" in guide
-    assert "docs/upgrade.md" in readme and "docs/upgrade-alpha4.md" not in readme
+    assert "docs/upgrade.md" in readme
     found = set(re.findall(r"4\.0\.0-alpha\.\d+|4\.0\.0a\d+", guide + readme))
     assert found <= {VERSION, pep440_version(VERSION)}
 

@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
-from ..config import app_scopes
+from ..config import app_scopes, icon_set_paths
 from .cache import CACHE_FIELD, CacheTally, cache_field
 from .code_sources import FILE_CODE_SOURCES, file_code_sources
 from .consistency_signals import CONSISTENCY_SIGNALS_FIELD, aggregate_consistency_signals
@@ -43,4 +43,5 @@ def run_measures(cache_on: bool, tally: CacheTally, view: IndexView | None, work
     sigs = [w.signals for w in works.values() if w.signals is not None]
     return {CACHE_FIELD: cache_field(cache_on, run),
             FILE_CODE_SOURCES: file_code_sources(partial, not_run, unsupported, works),
-            CONSISTENCY_SIGNALS_FIELD: aggregate_consistency_signals(sigs, owner or {}, _scope_themes(cfg))}
+            CONSISTENCY_SIGNALS_FIELD: aggregate_consistency_signals(sigs, owner or {}, _scope_themes(cfg),
+                                                                      icon_set_paths(cfg))}

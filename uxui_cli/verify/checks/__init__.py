@@ -19,9 +19,11 @@ from ..facts import SourceFacts
 from . import click_non_interactive, css_design_values, html_document, img_alt
 from . import raw_literal_sweep
 from . import class_contrast, declaration_contrast  # Story 7.3b
+from . import control_name, hover_action, select_appearance, viewport_height  # feedback on alpha.10
 from .class_contrast import CLASS_CONTRAST_CHECK_ID
 from .click_non_interactive import CLICK_CHECK_ID
-from .css_design_values import CSS_CHECK_ID, DESIGN_RULE_ID, LITERAL_FIELD, css_issues, token_walk
+from .css_design_values import (CSS_CHECK_ID, DESIGN_RULE_ID, LITERAL_FIELD, css_design_value_issues, css_issues,
+                                token_walk)
 from .declaration import STATIC_TIER, CheckContext, CheckDecl
 from .declaration_contrast import DECLARATION_CONTRAST_CHECK_ID
 from .contrast_use import rule_places
@@ -42,6 +44,10 @@ VERIFY_CHECKS: tuple[CheckDecl, ...] = (
     raw_literal_sweep.CHECK,  # Story 6.9b: raw literals in every git-listed code and style file (FND-001)
     class_contrast.CHECK,  # Story 7.3b: text and background color classes of one element (A11Y-001)
     declaration_contrast.CHECK,  # Story 7.3b: `color` and `background-color` of one CSS rule (A11Y-001)
+    viewport_height.CHECK,  # `100vh` without `100dvh`/`100svh` (RSP-003)
+    select_appearance.CHECK,  # a styled `select` without `appearance: none` (CMP-004)
+    control_name.CHECK,  # a button or link without a name (A11Y-005)
+    hover_action.CHECK,  # an action shown only on hover (A11Y-002)
 )
 # Story 7.3b: the per-use contrast Checks (`UseContrast` gives them the token colors of each App scope).
 USE_CONTRAST_CHECK_IDS = (CLASS_CONTRAST_CHECK_ID, DECLARATION_CONTRAST_CHECK_ID)
@@ -138,6 +144,7 @@ __all__ = [
     "USE_CONTRAST_CHECK_IDS",
     "VERIFY_CHECKS",
     "checks_run",
+    "css_design_value_issues",
     "css_issues",
     "files_by_adapter",
     "registry",

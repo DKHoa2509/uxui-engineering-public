@@ -60,7 +60,7 @@
           "hover": {
             "$description": "semantic color action ghost hover",
             "$type": "color",
-            "$value": "{primitive.color.neutral.800}"
+            "$value": "{primitive.color.neutral.750}"
           }
         },
         "primary": {
@@ -104,7 +104,7 @@
           "hover": {
             "$description": "Dark theme override: action.secondary.hover.",
             "$type": "color",
-            "$value": "{primitive.color.neutral.800}"
+            "$value": "{primitive.color.neutral.750}"
           }
         }
       },
@@ -134,7 +134,7 @@
         "hover": {
           "$description": "semantic color bg hover",
           "$type": "color",
-          "$value": "{primitive.color.neutral.800}"
+          "$value": "{primitive.color.neutral.750}"
         },
         "inverse": {
           "$description": "semantic color bg inverse",
@@ -149,7 +149,7 @@
         "subtle": {
           "$description": "Dark theme override: bg.subtle.",
           "$type": "color",
-          "$value": "{primitive.color.neutral.800}"
+          "$value": "{primitive.color.neutral.850}"
         },
         "surface": {
           "$description": "Dark theme override: bg.surface.",
@@ -189,6 +189,38 @@
           "$description": "semantic color chart two",
           "$type": "color",
           "$value": "{primitive.color.chart.two-dark}"
+        }
+      },
+      "chrome": {
+        "bg": {
+          "$description": "Dark theme override: chrome.bg.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.850}"
+        },
+        "border": {
+          "$description": "Dark theme override: chrome.border.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.700}"
+        },
+        "fg": {
+          "$description": "Dark theme override: chrome.fg.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.50}"
+        },
+        "hover": {
+          "$description": "Dark theme override: chrome.hover.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.750}"
+        },
+        "selected-bg": {
+          "$description": "Dark theme override: chrome.selected-bg.",
+          "$type": "color",
+          "$value": "{primitive.color.brand.900}"
+        },
+        "selected-fg": {
+          "$description": "Dark theme override: chrome.selected-fg.",
+          "$type": "color",
+          "$value": "{primitive.color.brand.100}"
         }
       },
       "focus": {
@@ -325,6 +357,11 @@
         }
       },
       "text": {
+        "danger": {
+          "$description": "Dark theme override: text.danger, readable and still red.",
+          "$type": "color",
+          "$value": "{primitive.color.danger.300}"
+        },
         "inverse": {
           "$description": "semantic color text inverse",
           "$type": "color",

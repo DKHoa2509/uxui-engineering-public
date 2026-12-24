@@ -9,6 +9,7 @@ from typing import Any
 
 import jsonschema
 
+from .control_names import CONTENT_STATES
 from .facts import (
     AT_RULE,
     CLASS_TOKEN,
@@ -77,7 +78,8 @@ FACTS_JSON_SCHEMA: dict[str, Any] = {
                 _kind(ELEMENT, {"tag": {"type": "string"}, "elementId": _POSITION, "attributes": {
                     "type": "array", "items": {"type": "array", "prefixItems": [{"type": "string"},
                                                                                 {"type": ["string", "null"]}],
-                                               "minItems": 2, "maxItems": 2}}}, ["tag", "attributes", "elementId"]),
+                                               "minItems": 2, "maxItems": 2}}, "parentId": _POSITION,
+                    "content": {"enum": list(CONTENT_STATES)}}, ["tag", "attributes", "elementId"]),
                 _kind(CLASS_TOKEN, {"raw": {"type": "string"}, "elementId": _POSITION,
                                     "variants": {"type": "array", "items": {"type": "string"}},
                                     "alpha": {"type": "number", "minimum": 0, "maximum": 1},
@@ -114,6 +116,7 @@ def fact_json(fact: Fact) -> dict[str, Any]:
                    preludeTokens=[_token_json(t) for t in fact.prelude_tokens])
     elif isinstance(fact, ElementFact):
         out.update(tag=fact.tag, attributes=[list(a) for a in fact.attributes], elementId=fact.element_id)
+        out.update({k: v for k, v in (("parentId", fact.parent_id), ("content", fact.content)) if v is not None})
     elif isinstance(fact, ClassTokenFact):
         out.update(raw=fact.raw, declarations=None if fact.declarations is None else
                    [{"property": p, "value": v} for p, v in fact.declarations], variants=list(fact.variants))

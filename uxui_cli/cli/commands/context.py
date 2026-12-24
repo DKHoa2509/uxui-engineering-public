@@ -7,7 +7,7 @@ from ...context import (ContextRequest, DoctorRequest, RulesRequest, StatusReque
                         run_context, run_doctor, run_rules, run_status)
 from ...hosts import SkillsListRequest, run_skills_list
 from ...kernel import Status, exit_code
-from ..output import emit
+from ..output import emit, emit_context
 from .lifecycle import trust_catalog_of
 
 
@@ -23,7 +23,8 @@ def doctor_cmd(args: argparse.Namespace, as_json: bool) -> int:
 
 
 def context_cmd(args: argparse.Namespace, as_json: bool) -> int:
-    emit(run_context(request_from(ContextRequest, vars(args)), trust_catalog=trust_catalog_of(args)), as_json=as_json)
+    emit_context(run_context(request_from(ContextRequest, vars(args)), trust_catalog=trust_catalog_of(args)),
+                 as_json=as_json)
     return exit_code(Status.PASS)
 
 

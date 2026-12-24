@@ -86,6 +86,17 @@ CSS_LENGTH_PROPERTIES: frozenset[str] = frozenset({
     *(f"border-{s}-width" for s in _SIDES), *(f"border-{c}-radius" for c in _CORNERS),
 })
 CSS_PROPERTY_NAMES: frozenset[str] = CSS_COLOR_PROPERTIES | CSS_LENGTH_PROPERTIES
+# Object keys as common in data as in style (a window size, a rectangle, an image size): a bare number or a dynamic value
+# there is style only when something else in the file says so (`verify.sweep.js_style_objects`).
+GEOMETRY_KEYS: frozenset[str] = frozenset({"width", "height", "minWidth", "maxWidth", "minHeight", "maxHeight", "top",
+                                           "right", "bottom", "left"})
+# Keys only a style object has, beside the colour- and length-carrying ones above.
+STYLE_ONLY_KEYS: frozenset[str] = frozenset({
+    "display", "position", "overflow", "overflowX", "overflowY", "zIndex", "opacity", "visibility", "cursor",
+    "objectFit", "alignItems", "alignSelf", "justifyContent", "flexDirection", "flexGrow", "flexShrink", "flexWrap",
+    "fontWeight", "fontFamily", "textAlign", "whiteSpace", "textOverflow", "boxSizing", "pointerEvents", "transition",
+    "aspectRatio", "borderStyle", "userSelect", "gridArea",
+})
 # Style prop names (JSX/markup attributes and object keys) whose value is style, whatever the CSS property list says:
 # style objects, SVG paint props, and system props of MUI/Chakra/styled-system.
 STYLE_PROP_NAMES: frozenset[str] = frozenset({

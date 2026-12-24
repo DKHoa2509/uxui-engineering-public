@@ -53,14 +53,15 @@ from .workspaces import Workspace, list_workspaces, workspace_patterns
 from .adapter_fit import unsupported_suffixes, usable_adapters
 # Story 5.5 (FR-54; AD-5, AD-9): Checks disabled by config per App scope; stricter-only parameters (pure).
 from .check_settings import DisabledCheck, disabled_checks, structural_values
-from .defaults import DEFAULT_STRUCTURAL_VALUES, RAW_LENGTH_CHECK_KEY  # Story 6.9
+from .defaults import DEFAULT_STRUCTURAL_VALUES, RAW_LENGTH_CHECK_KEY, TOUCH_FONT_FLOORS  # Story 6.9
 from .param_direction import DIRECTION_KEY, looser_parameter_errors
 from .adapter_options import class_merge_functions  # Story 6.4
+from .icon_set import icon_set_paths  # FND-008
 # Story 6.9b (AD-10, AD-11): the lists of the Check `raw-literal-sweep` (no config key shortens any of them).
 from .sweep_defaults import (CSS_COLOR_FUNCTIONS, CSS_COLOR_PROPERTIES, CSS_FAMILY_SUFFIXES, CSS_LENGTH_PROPERTIES,
                              CSS_LENGTH_UNITS, CSS_NAMED_COLORS, CSS_PROPERTY_NAMES, CSS_VALUE_KEYWORDS,
-                             HEX_COLOR_LENGTHS, MARKUP_SUFFIXES, NOT_COLOR_ATTRIBUTES, NOT_COLOR_KEYWORDS,
-                             STYLE_ELEMENT, STYLE_FACTORY_FUNCTIONS, STYLE_PROP_NAMES, STYLE_SYSTEM_SPACING_KEYS,
+                             GEOMETRY_KEYS, HEX_COLOR_LENGTHS, MARKUP_SUFFIXES, NOT_COLOR_ATTRIBUTES, NOT_COLOR_KEYWORDS,
+                             STYLE_ELEMENT, STYLE_FACTORY_FUNCTIONS, STYLE_ONLY_KEYS, STYLE_PROP_NAMES, STYLE_SYSTEM_SPACING_KEYS,
                              STYLE_TEMPLATE_TAGS, SWEEP_CODE_SUFFIXES, SWEEP_CONFIG_NAME_PREFIXES, SWEEP_SUFFIXES)
 from .check_minimum import CONTRAST_MINIMUM_FLOOR, check_minimums  # Story 7.3a: contrast thresholds, stricter only
 
@@ -75,7 +76,10 @@ __all__ = [
     "CSS_NAMED_COLORS",
     "CSS_PROPERTY_NAMES",
     "CSS_VALUE_KEYWORDS",
+    "GEOMETRY_KEYS",
     "HEX_COLOR_LENGTHS",
+    "STYLE_ONLY_KEYS",
+    "TOUCH_FONT_FLOORS",
     "MARKUP_SUFFIXES",
     "NOT_COLOR_ATTRIBUTES",
     "NOT_COLOR_KEYWORDS",
@@ -96,6 +100,7 @@ __all__ = [
     "looser_parameter_errors",
     "unsupported_suffixes",
     "class_merge_functions",
+    "icon_set_paths",
     "usable_adapters",
     "DETECTION_NONE",
     "DETECTION_SIGNALS",

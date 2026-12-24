@@ -17,8 +17,8 @@ bridge never gets `PASS` (owner decision 2026-12-12). Not approved adds `TOKEN_B
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Collection, Iterable, Mapping
-from dataclasses import dataclass, field
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -29,6 +29,7 @@ from .adapters import ADAPTER_BY_SUFFIX, CSS_ADAPTER
 from .checks import USE_CONTRAST_CHECK_IDS, token_walk
 from .config_source import resolve_config_source, seeded_file
 from .contrast_diagnostics import Unevaluated
+from .derived_tokens import Definition, colors, derived_names, of_scope
 from .engine import GapInput
 from .facts import CUSTOM_PROPERTY, ClassTokenFact, DeclarationFact, Fact
 from .index_view import IndexView
@@ -112,8 +113,9 @@ class BridgeScan:
                 and any(self.in_use(s) for s in selected))
 
     def job_fields(self, items: Iterable[Any], owner: Mapping[str, str], selected: Collection[str],
-                   framework_known: frozenset[str]) -> dict[str, Any]:
-        """Story 6.10a: what the worker processes need of the bridge, as plain data (`workers.ScanJob` fields)."""
+                   framework_known: frozenset[str], defined: Sequence[Definition] = ()) -> dict[str, Any]:
+        """Story 6.10a: what the worker processes need of the bridge, as plain data (`workers.ScanJob` fields), with the
+        custom properties built only from tokens (`defined`: the project's; `derived_tokens`)."""
         definitions: set[str] = set()
         for item in items:
             adapter = ADAPTER_BY_SUFFIX.get(PurePosixPath(item.rel).suffix.lower())
@@ -121,9 +123,17 @@ class BridgeScan:
             if self.definitions(item.rel, adapter, scope) or (scope is None
                                                                and self.shared_definitions(item.rel, adapter, selected)):
                 definitions.add(item.rel)
-        palettes = {s: p for s in selected if (p := self.palette(s)) is not None}
-        return {"scope_known": {s: self.known(s, framework_known) for s in selected},
-                "shared_known": self.shared_known(selected, framework_known),
+        palettes: dict[str, ScopePalette] = {}
+        scope_known: dict[str, frozenset[str]] = {}
+        for s in selected:
+            known, own = self.known(s, framework_known), of_scope(defined, s)
+            names = derived_names(own, known)
+            scope_known[s] = known | frozenset(names)
+            if (p := self.palette(s)) is not None:
+                palettes[s] = replace(p, derived=colors(own, names, p)) if names else p
+        shared = self.shared_known(selected, framework_known)
+        common = derived_names([d for d in defined if d.app_scope is None], shared)
+        return {"scope_known": scope_known, "shared_known": shared | frozenset(common),
                 "bridged": {s: self.bridged(s) for s in selected}, "definitions": frozenset(definitions),
                 "palettes": palettes}
 

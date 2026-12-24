@@ -17,7 +17,7 @@ import tinycss2
 from ...config import CSS_COLOR_PROPERTIES, CSS_PROPERTY_NAMES
 from ..adapters import (COLUMN_BASE, CUSTOM_PROPERTY_PREFIX, LINE_BASE, PLACEHOLDER, THEME_AT, Position, declared_name,
                         theme_content, value_tokens)
-from ..css_literals import LengthKey
+from ..css_literals import LengthKey, font_floor
 from ..snippet import snippet_text
 from ..source_limits import blocks_contents, stylesheet
 from .literals import Literal, value_literals
@@ -74,8 +74,9 @@ def declaration_hits(nodes: Iterable[object], start: Position, structural: froze
             value = tinycss2.serialize(getattr(d, "value")).strip()
             if PLACEHOLDER in name or PLACEHOLDER in value:
                 continue  # dynamic: counted once for its template
-            for lit in value_literals(value_tokens(getattr(d, "value")), structural, named=named_ok(name),
-                                      in_functions=True):
+            tokens = value_tokens(getattr(d, "value"))
+            for lit in value_literals(tokens, structural, named=named_ok(name), in_functions=True,
+                                      floor=font_floor(name, tokens)):
                 out.append(hit(lit, start, name, rule, f"{name}: {value}"))
         elif kind in ("qualified-rule", "at-rule") and getattr(d, "content", None) is not None:
             content = getattr(d, "content")

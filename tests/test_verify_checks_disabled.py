@@ -21,7 +21,8 @@ A11Y_CHECKS = ["img-alt", "click-non-interactive"]  # Story 6.5: run on HTML (an
 # Story 6.9b: `raw-literal-sweep` reads the same raw values; a raw value no Check reports needs both disabled.
 SWEEP_CHECK = "raw-literal-sweep"
 RAW_CHECKS = f"{CSS_CHECK},{SWEEP_CHECK}"
-CONTRAST_CHECKS = ["class-contrast", "declaration-contrast"]  # Story 7.3b, registered after the sweep
+CONTRAST_CHECKS = ["class-contrast", "declaration-contrast",  # Story 7.3b, registered after the sweep
+                   "viewport-height", "select-appearance", "control-name", "hover-action"]  # alpha.11, last
 GATE = "pnpm ui:governance"
 REASON = "The repo's ESLint rule no-hardcoded-hex-colors reports raw colors"
 VOLATILE = ("runId", "timestamp")

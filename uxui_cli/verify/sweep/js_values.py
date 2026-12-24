@@ -29,7 +29,8 @@ _CSS_CALL = "css"
 _COMMON = ("(string) @str (template_string) @tpl (binary_expression) @bin (pair) @pair (call_expression) @call"
            " (instantiation_expression) @inst (ternary_expression) @link (parenthesized_expression) @link"
            " (as_expression) @link (satisfies_expression) @link (non_null_expression) @link"
-           " (arguments) @link (array) @link (template_substitution) @link")
+           " (arguments) @link (array) @link (template_substitution) @link (object) @obj (identifier) @name"
+           " (shorthand_property_identifier) @name (variable_declarator) @bound (function_declaration) @bound")
 _JSX = " (jsx_attribute) @attr (jsx_element) @el (jsx_self_closing_element) @self"
 
 

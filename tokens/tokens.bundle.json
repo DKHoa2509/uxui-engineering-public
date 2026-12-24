@@ -303,9 +303,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -435,9 +435,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -727,9 +727,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.996078431,
-            0.88627451,
-            0.88627451
+            0.988235294,
+            0.647058824,
+            0.647058824
           ]
         }
       },
@@ -855,9 +855,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -1263,6 +1263,18 @@
           ]
         }
       },
+      "primitive.color.danger.300": {
+        "$description": "Raw palette danger.300.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
       "primitive.color.danger.400": {
         "$description": "Raw palette danger.400.",
         "$type": "color",
@@ -1554,6 +1566,18 @@
           ]
         }
       },
+      "primitive.color.neutral.750": {
+        "$description": "Raw palette neutral.750.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
       "primitive.color.neutral.800": {
         "$description": "Neutral palette step 800; raw sRGB, not a semantic role.",
         "$type": "color",
@@ -1563,6 +1587,18 @@
             0.121568627,
             0.160784314,
             0.215686275
+          ]
+        }
+      },
+      "primitive.color.neutral.850": {
+        "$description": "Raw palette neutral.850.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -2808,9 +2844,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -2904,9 +2940,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -2964,9 +3000,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -3000,9 +3036,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -3092,6 +3128,78 @@
             0.7176470588235294
           ],
           "hex": "#6ee7b7"
+        }
+      },
+      "semantic.color.chrome.bg": {
+        "$description": "Dark theme override: chrome.bg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
+          ]
+        }
+      },
+      "semantic.color.chrome.border": {
+        "$description": "Dark theme override: chrome.border.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.215686275,
+            0.254901961,
+            0.317647059
+          ]
+        }
+      },
+      "semantic.color.chrome.fg": {
+        "$description": "Dark theme override: chrome.fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.976470588,
+            0.980392157,
+            0.984313725
+          ]
+        }
+      },
+      "semantic.color.chrome.hover": {
+        "$description": "Dark theme override: chrome.hover.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-bg": {
+        "$description": "Dark theme override: chrome.selected-bg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.117647059,
+            0.22745098,
+            0.541176471
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-fg": {
+        "$description": "Dark theme override: chrome.selected-fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.858823529,
+            0.917647059,
+            0.996078431
+          ]
         }
       },
       "semantic.color.focus-inner": {
@@ -3382,6 +3490,18 @@
             1.0,
             1.0,
             1.0
+          ]
+        }
+      },
+      "semantic.color.text.danger": {
+        "$description": "Dark theme override: text.danger, readable and still red.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
           ]
         }
       },
@@ -4452,9 +4572,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -4584,9 +4704,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -4876,9 +4996,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.996078431,
-            0.88627451,
-            0.88627451
+            0.988235294,
+            0.647058824,
+            0.647058824
           ]
         }
       },
@@ -5004,9 +5124,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -5412,6 +5532,18 @@
           ]
         }
       },
+      "primitive.color.danger.300": {
+        "$description": "Raw palette danger.300.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
       "primitive.color.danger.400": {
         "$description": "Raw palette danger.400.",
         "$type": "color",
@@ -5703,6 +5835,18 @@
           ]
         }
       },
+      "primitive.color.neutral.750": {
+        "$description": "Raw palette neutral.750.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
       "primitive.color.neutral.800": {
         "$description": "Neutral palette step 800; raw sRGB, not a semantic role.",
         "$type": "color",
@@ -5712,6 +5856,18 @@
             0.121568627,
             0.160784314,
             0.215686275
+          ]
+        }
+      },
+      "primitive.color.neutral.850": {
+        "$description": "Raw palette neutral.850.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -6957,9 +7113,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -7053,9 +7209,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -7113,9 +7269,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -7149,9 +7305,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -7241,6 +7397,78 @@
             0.7176470588235294
           ],
           "hex": "#6ee7b7"
+        }
+      },
+      "semantic.color.chrome.bg": {
+        "$description": "Dark theme override: chrome.bg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
+          ]
+        }
+      },
+      "semantic.color.chrome.border": {
+        "$description": "Dark theme override: chrome.border.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.215686275,
+            0.254901961,
+            0.317647059
+          ]
+        }
+      },
+      "semantic.color.chrome.fg": {
+        "$description": "Dark theme override: chrome.fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.976470588,
+            0.980392157,
+            0.984313725
+          ]
+        }
+      },
+      "semantic.color.chrome.hover": {
+        "$description": "Dark theme override: chrome.hover.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-bg": {
+        "$description": "Dark theme override: chrome.selected-bg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.117647059,
+            0.22745098,
+            0.541176471
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-fg": {
+        "$description": "Dark theme override: chrome.selected-fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.858823529,
+            0.917647059,
+            0.996078431
+          ]
         }
       },
       "semantic.color.focus-inner": {
@@ -7531,6 +7759,18 @@
             1.0,
             1.0,
             1.0
+          ]
+        }
+      },
+      "semantic.color.text.danger": {
+        "$description": "Dark theme override: text.danger, readable and still red.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
           ]
         }
       },
@@ -8601,9 +8841,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -8733,9 +8973,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -9025,9 +9265,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.996078431,
-            0.88627451,
-            0.88627451
+            0.988235294,
+            0.647058824,
+            0.647058824
           ]
         }
       },
@@ -9153,9 +9393,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -9561,6 +9801,18 @@
           ]
         }
       },
+      "primitive.color.danger.300": {
+        "$description": "Raw palette danger.300.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
       "primitive.color.danger.400": {
         "$description": "Raw palette danger.400.",
         "$type": "color",
@@ -9852,6 +10104,18 @@
           ]
         }
       },
+      "primitive.color.neutral.750": {
+        "$description": "Raw palette neutral.750.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
       "primitive.color.neutral.800": {
         "$description": "Neutral palette step 800; raw sRGB, not a semantic role.",
         "$type": "color",
@@ -9861,6 +10125,18 @@
             0.121568627,
             0.160784314,
             0.215686275
+          ]
+        }
+      },
+      "primitive.color.neutral.850": {
+        "$description": "Raw palette neutral.850.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -11106,9 +11382,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -11202,9 +11478,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -11262,9 +11538,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -11298,9 +11574,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -11390,6 +11666,78 @@
             0.7176470588235294
           ],
           "hex": "#6ee7b7"
+        }
+      },
+      "semantic.color.chrome.bg": {
+        "$description": "Dark theme override: chrome.bg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
+          ]
+        }
+      },
+      "semantic.color.chrome.border": {
+        "$description": "Dark theme override: chrome.border.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.215686275,
+            0.254901961,
+            0.317647059
+          ]
+        }
+      },
+      "semantic.color.chrome.fg": {
+        "$description": "Dark theme override: chrome.fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.976470588,
+            0.980392157,
+            0.984313725
+          ]
+        }
+      },
+      "semantic.color.chrome.hover": {
+        "$description": "Dark theme override: chrome.hover.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-bg": {
+        "$description": "Dark theme override: chrome.selected-bg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.117647059,
+            0.22745098,
+            0.541176471
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-fg": {
+        "$description": "Dark theme override: chrome.selected-fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.858823529,
+            0.917647059,
+            0.996078431
+          ]
         }
       },
       "semantic.color.focus-inner": {
@@ -11680,6 +12028,18 @@
             1.0,
             1.0,
             1.0
+          ]
+        }
+      },
+      "semantic.color.text.danger": {
+        "$description": "Dark theme override: text.danger, readable and still red.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
           ]
         }
       },
@@ -13649,6 +14009,18 @@
           ]
         }
       },
+      "primitive.color.danger.300": {
+        "$description": "Raw palette danger.300.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
       "primitive.color.danger.400": {
         "$description": "Raw palette danger.400.",
         "$type": "color",
@@ -13940,6 +14312,18 @@
           ]
         }
       },
+      "primitive.color.neutral.750": {
+        "$description": "Raw palette neutral.750.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
       "primitive.color.neutral.800": {
         "$description": "Neutral palette step 800; raw sRGB, not a semantic role.",
         "$type": "color",
@@ -13949,6 +14333,18 @@
             0.121568627,
             0.160784314,
             0.215686275
+          ]
+        }
+      },
+      "primitive.color.neutral.850": {
+        "$description": "Raw palette neutral.850.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -15477,6 +15873,78 @@
           "hex": "#047857"
         }
       },
+      "semantic.color.chrome.bg": {
+        "$description": "App chrome (sidebar and header share it), one step away from the content background.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.952941176,
+            0.956862745,
+            0.964705882
+          ]
+        }
+      },
+      "semantic.color.chrome.border": {
+        "$description": "Decorative line between app chrome and content.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "semantic.color.chrome.fg": {
+        "$description": "Text and icons on app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.066666667,
+            0.094117647,
+            0.152941176
+          ]
+        }
+      },
+      "semantic.color.chrome.hover": {
+        "$description": "Hovered item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-bg": {
+        "$description": "Selected item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.858823529,
+            0.917647059,
+            0.996078431
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-fg": {
+        "$description": "Text and icons of the selected item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.117647059,
+            0.22745098,
+            0.541176471
+          ]
+        }
+      },
       "semantic.color.focus-inner": {
         "$description": "semantic color focus-inner",
         "$type": "color",
@@ -15765,6 +16233,18 @@
             0,
             0,
             0
+          ]
+        }
+      },
+      "semantic.color.text.danger": {
+        "$description": "Error text on a plain background (page, surface, elevated); on a danger fill use status.danger.fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
           ]
         }
       },
@@ -17647,6 +18127,18 @@
           ]
         }
       },
+      "primitive.color.danger.300": {
+        "$description": "Raw palette danger.300.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
       "primitive.color.danger.400": {
         "$description": "Raw palette danger.400.",
         "$type": "color",
@@ -17938,6 +18430,18 @@
           ]
         }
       },
+      "primitive.color.neutral.750": {
+        "$description": "Raw palette neutral.750.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
       "primitive.color.neutral.800": {
         "$description": "Neutral palette step 800; raw sRGB, not a semantic role.",
         "$type": "color",
@@ -17947,6 +18451,18 @@
             0.121568627,
             0.160784314,
             0.215686275
+          ]
+        }
+      },
+      "primitive.color.neutral.850": {
+        "$description": "Raw palette neutral.850.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -19475,6 +19991,78 @@
           "hex": "#047857"
         }
       },
+      "semantic.color.chrome.bg": {
+        "$description": "App chrome (sidebar and header share it), one step away from the content background.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.952941176,
+            0.956862745,
+            0.964705882
+          ]
+        }
+      },
+      "semantic.color.chrome.border": {
+        "$description": "Decorative line between app chrome and content.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "semantic.color.chrome.fg": {
+        "$description": "Text and icons on app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.066666667,
+            0.094117647,
+            0.152941176
+          ]
+        }
+      },
+      "semantic.color.chrome.hover": {
+        "$description": "Hovered item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-bg": {
+        "$description": "Selected item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.858823529,
+            0.917647059,
+            0.996078431
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-fg": {
+        "$description": "Text and icons of the selected item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.117647059,
+            0.22745098,
+            0.541176471
+          ]
+        }
+      },
       "semantic.color.focus-inner": {
         "$description": "semantic color focus-inner",
         "$type": "color",
@@ -19763,6 +20351,18 @@
             0,
             0,
             0
+          ]
+        }
+      },
+      "semantic.color.text.danger": {
+        "$description": "Error text on a plain background (page, surface, elevated); on a danger fill use status.danger.fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
           ]
         }
       },
@@ -21645,6 +22245,18 @@
           ]
         }
       },
+      "primitive.color.danger.300": {
+        "$description": "Raw palette danger.300.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
       "primitive.color.danger.400": {
         "$description": "Raw palette danger.400.",
         "$type": "color",
@@ -21936,6 +22548,18 @@
           ]
         }
       },
+      "primitive.color.neutral.750": {
+        "$description": "Raw palette neutral.750.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
       "primitive.color.neutral.800": {
         "$description": "Neutral palette step 800; raw sRGB, not a semantic role.",
         "$type": "color",
@@ -21945,6 +22569,18 @@
             0.121568627,
             0.160784314,
             0.215686275
+          ]
+        }
+      },
+      "primitive.color.neutral.850": {
+        "$description": "Raw palette neutral.850.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -23473,6 +24109,78 @@
           "hex": "#047857"
         }
       },
+      "semantic.color.chrome.bg": {
+        "$description": "App chrome (sidebar and header share it), one step away from the content background.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.952941176,
+            0.956862745,
+            0.964705882
+          ]
+        }
+      },
+      "semantic.color.chrome.border": {
+        "$description": "Decorative line between app chrome and content.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "semantic.color.chrome.fg": {
+        "$description": "Text and icons on app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.066666667,
+            0.094117647,
+            0.152941176
+          ]
+        }
+      },
+      "semantic.color.chrome.hover": {
+        "$description": "Hovered item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-bg": {
+        "$description": "Selected item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.858823529,
+            0.917647059,
+            0.996078431
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-fg": {
+        "$description": "Text and icons of the selected item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.117647059,
+            0.22745098,
+            0.541176471
+          ]
+        }
+      },
       "semantic.color.focus-inner": {
         "$description": "semantic color focus-inner",
         "$type": "color",
@@ -23761,6 +24469,18 @@
             0,
             0,
             0
+          ]
+        }
+      },
+      "semantic.color.text.danger": {
+        "$description": "Error text on a plain background (page, surface, elevated); on a danger fill use status.danger.fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
           ]
         }
       },
@@ -24744,9 +25464,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -24879,9 +25599,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -25172,9 +25892,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.996078431,
-            0.88627451,
-            0.88627451
+            0.988235294,
+            0.647058824,
+            0.647058824
           ]
         }
       },
@@ -25301,9 +26021,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -25722,6 +26442,18 @@
           ]
         }
       },
+      "primitive.color.danger.300": {
+        "$description": "Raw palette danger.300.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
       "primitive.color.danger.400": {
         "$description": "Raw palette danger.400.",
         "$type": "color",
@@ -26013,6 +26745,18 @@
           ]
         }
       },
+      "primitive.color.neutral.750": {
+        "$description": "Raw palette neutral.750.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
       "primitive.color.neutral.800": {
         "$description": "Neutral palette step 800; raw sRGB, not a semantic role.",
         "$type": "color",
@@ -26022,6 +26766,18 @@
             0.121568627,
             0.160784314,
             0.215686275
+          ]
+        }
+      },
+      "primitive.color.neutral.850": {
+        "$description": "Raw palette neutral.850.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -27267,9 +28023,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -27366,9 +28122,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -27427,9 +28183,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -27463,9 +28219,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -27555,6 +28311,80 @@
             0.7176470588235294
           ],
           "hex": "#6ee7b7"
+        }
+      },
+      "semantic.color.chrome.bg": {
+        "$description": "Dark theme override: chrome.bg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
+          ]
+        }
+      },
+      "semantic.color.chrome.border": {
+        "$description": "Dark theme override: chrome.border.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.215686275,
+            0.254901961,
+            0.317647059
+          ]
+        }
+      },
+      "semantic.color.chrome.fg": {
+        "$description": "Dark theme override: chrome.fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.976470588,
+            0.980392157,
+            0.984313725
+          ]
+        }
+      },
+      "semantic.color.chrome.hover": {
+        "$description": "Dark theme override: chrome.hover.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-bg": {
+        "$description": "Dark theme override: chrome.selected-bg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.023529411764705882,
+            0.3058823529411765,
+            0.23137254901960785
+          ],
+          "hex": "#064e3b"
+        }
+      },
+      "semantic.color.chrome.selected-fg": {
+        "$description": "Dark theme override: chrome.selected-fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8196078431372549,
+            0.9803921568627451,
+            0.8980392156862745
+          ],
+          "hex": "#d1fae5"
         }
       },
       "semantic.color.focus-inner": {
@@ -27849,6 +28679,18 @@
             1.0,
             1.0,
             1.0
+          ]
+        }
+      },
+      "semantic.color.text.danger": {
+        "$description": "Dark theme override: text.danger, readable and still red.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
           ]
         }
       },
@@ -28920,9 +29762,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -29055,9 +29897,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -29348,9 +30190,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.996078431,
-            0.88627451,
-            0.88627451
+            0.988235294,
+            0.647058824,
+            0.647058824
           ]
         }
       },
@@ -29477,9 +30319,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -29898,6 +30740,18 @@
           ]
         }
       },
+      "primitive.color.danger.300": {
+        "$description": "Raw palette danger.300.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
       "primitive.color.danger.400": {
         "$description": "Raw palette danger.400.",
         "$type": "color",
@@ -30189,6 +31043,18 @@
           ]
         }
       },
+      "primitive.color.neutral.750": {
+        "$description": "Raw palette neutral.750.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
       "primitive.color.neutral.800": {
         "$description": "Neutral palette step 800; raw sRGB, not a semantic role.",
         "$type": "color",
@@ -30198,6 +31064,18 @@
             0.121568627,
             0.160784314,
             0.215686275
+          ]
+        }
+      },
+      "primitive.color.neutral.850": {
+        "$description": "Raw palette neutral.850.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -31443,9 +32321,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -31542,9 +32420,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -31603,9 +32481,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -31639,9 +32517,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -31731,6 +32609,80 @@
             0.7176470588235294
           ],
           "hex": "#6ee7b7"
+        }
+      },
+      "semantic.color.chrome.bg": {
+        "$description": "Dark theme override: chrome.bg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
+          ]
+        }
+      },
+      "semantic.color.chrome.border": {
+        "$description": "Dark theme override: chrome.border.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.215686275,
+            0.254901961,
+            0.317647059
+          ]
+        }
+      },
+      "semantic.color.chrome.fg": {
+        "$description": "Dark theme override: chrome.fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.976470588,
+            0.980392157,
+            0.984313725
+          ]
+        }
+      },
+      "semantic.color.chrome.hover": {
+        "$description": "Dark theme override: chrome.hover.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-bg": {
+        "$description": "Dark theme override: chrome.selected-bg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.023529411764705882,
+            0.3058823529411765,
+            0.23137254901960785
+          ],
+          "hex": "#064e3b"
+        }
+      },
+      "semantic.color.chrome.selected-fg": {
+        "$description": "Dark theme override: chrome.selected-fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8196078431372549,
+            0.9803921568627451,
+            0.8980392156862745
+          ],
+          "hex": "#d1fae5"
         }
       },
       "semantic.color.focus-inner": {
@@ -32025,6 +32977,18 @@
             1.0,
             1.0,
             1.0
+          ]
+        }
+      },
+      "semantic.color.text.danger": {
+        "$description": "Dark theme override: text.danger, readable and still red.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
           ]
         }
       },
@@ -33096,9 +34060,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -33231,9 +34195,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -33524,9 +34488,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.996078431,
-            0.88627451,
-            0.88627451
+            0.988235294,
+            0.647058824,
+            0.647058824
           ]
         }
       },
@@ -33653,9 +34617,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -34074,6 +35038,18 @@
           ]
         }
       },
+      "primitive.color.danger.300": {
+        "$description": "Raw palette danger.300.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
       "primitive.color.danger.400": {
         "$description": "Raw palette danger.400.",
         "$type": "color",
@@ -34365,6 +35341,18 @@
           ]
         }
       },
+      "primitive.color.neutral.750": {
+        "$description": "Raw palette neutral.750.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
       "primitive.color.neutral.800": {
         "$description": "Neutral palette step 800; raw sRGB, not a semantic role.",
         "$type": "color",
@@ -34374,6 +35362,18 @@
             0.121568627,
             0.160784314,
             0.215686275
+          ]
+        }
+      },
+      "primitive.color.neutral.850": {
+        "$description": "Raw palette neutral.850.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -35619,9 +36619,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -35718,9 +36718,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -35779,9 +36779,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -35815,9 +36815,9 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.121568627,
-            0.160784314,
-            0.215686275
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -35907,6 +36907,80 @@
             0.7176470588235294
           ],
           "hex": "#6ee7b7"
+        }
+      },
+      "semantic.color.chrome.bg": {
+        "$description": "Dark theme override: chrome.bg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
+          ]
+        }
+      },
+      "semantic.color.chrome.border": {
+        "$description": "Dark theme override: chrome.border.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.215686275,
+            0.254901961,
+            0.317647059
+          ]
+        }
+      },
+      "semantic.color.chrome.fg": {
+        "$description": "Dark theme override: chrome.fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.976470588,
+            0.980392157,
+            0.984313725
+          ]
+        }
+      },
+      "semantic.color.chrome.hover": {
+        "$description": "Dark theme override: chrome.hover.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-bg": {
+        "$description": "Dark theme override: chrome.selected-bg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.023529411764705882,
+            0.3058823529411765,
+            0.23137254901960785
+          ],
+          "hex": "#064e3b"
+        }
+      },
+      "semantic.color.chrome.selected-fg": {
+        "$description": "Dark theme override: chrome.selected-fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8196078431372549,
+            0.9803921568627451,
+            0.8980392156862745
+          ],
+          "hex": "#d1fae5"
         }
       },
       "semantic.color.focus-inner": {
@@ -36201,6 +37275,18 @@
             1.0,
             1.0,
             1.0
+          ]
+        }
+      },
+      "semantic.color.text.danger": {
+        "$description": "Dark theme override: text.danger, readable and still red.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
           ]
         }
       },
@@ -38189,6 +39275,18 @@
           ]
         }
       },
+      "primitive.color.danger.300": {
+        "$description": "Raw palette danger.300.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
       "primitive.color.danger.400": {
         "$description": "Raw palette danger.400.",
         "$type": "color",
@@ -38480,6 +39578,18 @@
           ]
         }
       },
+      "primitive.color.neutral.750": {
+        "$description": "Raw palette neutral.750.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
       "primitive.color.neutral.800": {
         "$description": "Neutral palette step 800; raw sRGB, not a semantic role.",
         "$type": "color",
@@ -38489,6 +39599,18 @@
             0.121568627,
             0.160784314,
             0.215686275
+          ]
+        }
+      },
+      "primitive.color.neutral.850": {
+        "$description": "Raw palette neutral.850.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -40022,6 +41144,80 @@
           "hex": "#047857"
         }
       },
+      "semantic.color.chrome.bg": {
+        "$description": "App chrome (sidebar and header share it), one step away from the content background.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.952941176,
+            0.956862745,
+            0.964705882
+          ]
+        }
+      },
+      "semantic.color.chrome.border": {
+        "$description": "Decorative line between app chrome and content.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "semantic.color.chrome.fg": {
+        "$description": "Text and icons on app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.066666667,
+            0.094117647,
+            0.152941176
+          ]
+        }
+      },
+      "semantic.color.chrome.hover": {
+        "$description": "Hovered item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-bg": {
+        "$description": "Selected item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8196078431372549,
+            0.9803921568627451,
+            0.8980392156862745
+          ],
+          "hex": "#d1fae5"
+        }
+      },
+      "semantic.color.chrome.selected-fg": {
+        "$description": "Text and icons of the selected item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.023529411764705882,
+            0.3058823529411765,
+            0.23137254901960785
+          ],
+          "hex": "#064e3b"
+        }
+      },
       "semantic.color.focus-inner": {
         "$description": "semantic color focus-inner",
         "$type": "color",
@@ -40314,6 +41510,18 @@
             0,
             0,
             0
+          ]
+        }
+      },
+      "semantic.color.text.danger": {
+        "$description": "Error text on a plain background (page, surface, elevated); on a danger fill use status.danger.fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
           ]
         }
       },
@@ -42215,6 +43423,18 @@
           ]
         }
       },
+      "primitive.color.danger.300": {
+        "$description": "Raw palette danger.300.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
       "primitive.color.danger.400": {
         "$description": "Raw palette danger.400.",
         "$type": "color",
@@ -42506,6 +43726,18 @@
           ]
         }
       },
+      "primitive.color.neutral.750": {
+        "$description": "Raw palette neutral.750.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
       "primitive.color.neutral.800": {
         "$description": "Neutral palette step 800; raw sRGB, not a semantic role.",
         "$type": "color",
@@ -42515,6 +43747,18 @@
             0.121568627,
             0.160784314,
             0.215686275
+          ]
+        }
+      },
+      "primitive.color.neutral.850": {
+        "$description": "Raw palette neutral.850.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -44048,6 +45292,80 @@
           "hex": "#047857"
         }
       },
+      "semantic.color.chrome.bg": {
+        "$description": "App chrome (sidebar and header share it), one step away from the content background.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.952941176,
+            0.956862745,
+            0.964705882
+          ]
+        }
+      },
+      "semantic.color.chrome.border": {
+        "$description": "Decorative line between app chrome and content.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "semantic.color.chrome.fg": {
+        "$description": "Text and icons on app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.066666667,
+            0.094117647,
+            0.152941176
+          ]
+        }
+      },
+      "semantic.color.chrome.hover": {
+        "$description": "Hovered item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-bg": {
+        "$description": "Selected item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8196078431372549,
+            0.9803921568627451,
+            0.8980392156862745
+          ],
+          "hex": "#d1fae5"
+        }
+      },
+      "semantic.color.chrome.selected-fg": {
+        "$description": "Text and icons of the selected item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.023529411764705882,
+            0.3058823529411765,
+            0.23137254901960785
+          ],
+          "hex": "#064e3b"
+        }
+      },
       "semantic.color.focus-inner": {
         "$description": "semantic color focus-inner",
         "$type": "color",
@@ -44340,6 +45658,18 @@
             0,
             0,
             0
+          ]
+        }
+      },
+      "semantic.color.text.danger": {
+        "$description": "Error text on a plain background (page, surface, elevated); on a danger fill use status.danger.fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
           ]
         }
       },
@@ -46241,6 +47571,18 @@
           ]
         }
       },
+      "primitive.color.danger.300": {
+        "$description": "Raw palette danger.300.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
       "primitive.color.danger.400": {
         "$description": "Raw palette danger.400.",
         "$type": "color",
@@ -46532,6 +47874,18 @@
           ]
         }
       },
+      "primitive.color.neutral.750": {
+        "$description": "Raw palette neutral.750.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
       "primitive.color.neutral.800": {
         "$description": "Neutral palette step 800; raw sRGB, not a semantic role.",
         "$type": "color",
@@ -46541,6 +47895,18 @@
             0.121568627,
             0.160784314,
             0.215686275
+          ]
+        }
+      },
+      "primitive.color.neutral.850": {
+        "$description": "Raw palette neutral.850.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.094117647,
+            0.129411765,
+            0.188235294
           ]
         }
       },
@@ -48074,6 +49440,80 @@
           "hex": "#047857"
         }
       },
+      "semantic.color.chrome.bg": {
+        "$description": "App chrome (sidebar and header share it), one step away from the content background.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.952941176,
+            0.956862745,
+            0.964705882
+          ]
+        }
+      },
+      "semantic.color.chrome.border": {
+        "$description": "Decorative line between app chrome and content.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "semantic.color.chrome.fg": {
+        "$description": "Text and icons on app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.066666667,
+            0.094117647,
+            0.152941176
+          ]
+        }
+      },
+      "semantic.color.chrome.hover": {
+        "$description": "Hovered item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "semantic.color.chrome.selected-bg": {
+        "$description": "Selected item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8196078431372549,
+            0.9803921568627451,
+            0.8980392156862745
+          ],
+          "hex": "#d1fae5"
+        }
+      },
+      "semantic.color.chrome.selected-fg": {
+        "$description": "Text and icons of the selected item of app chrome.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.023529411764705882,
+            0.3058823529411765,
+            0.23137254901960785
+          ],
+          "hex": "#064e3b"
+        }
+      },
       "semantic.color.focus-inner": {
         "$description": "semantic color focus-inner",
         "$type": "color",
@@ -48366,6 +49806,18 @@
             0,
             0,
             0
+          ]
+        }
+      },
+      "semantic.color.text.danger": {
+        "$description": "Error text on a plain background (page, surface, elevated); on a danger fill use status.danger.fg.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
           ]
         }
       },
@@ -49064,5 +50516,5 @@
       }
     }
   },
-  "version": "4.0.0-alpha.10"
+  "version": "4.0.0-alpha.11"
 }

@@ -13,13 +13,13 @@ from uxui_cli.kernel import exit_code
 from uxui_cli.tokens import resolved_bundle
 HOST='https://rulebook-fixture.invalid'
 ALLOWED_EXT={'.html','.css','.js','.svg','.png','.webp','.jpg'}
-def open_fixture(browser,root,width=1280,height=900,mutations=None):
+def open_fixture(browser,root,width=1280,height=900,mutations=None,**context):
     # Navigation to local/synthetic origins is blocked in some environments.
     # Keep resource bytes separate from HTML grammar: use parsed attribute
     # replacement + base64 data URLs, never concatenate into style/script tags.
     from bs4 import BeautifulSoup
     import base64
-    root=Path(root).resolve();ctx=browser.new_context(viewport={'width':width,'height':height},device_scale_factor=1,service_workers='block');log={'blocked':[],'errors':[]};mutations=mutations or {}
+    root=Path(root).resolve();ctx=browser.new_context(viewport={'width':width,'height':height},device_scale_factor=1,service_workers='block',**context);log={'blocked':[],'errors':[]};mutations=mutations or {}
     def deny(r):log['blocked'].append(r.request.url);r.abort()
     ctx.route('http://**/*',deny);ctx.route('https://**/*',deny)
     soup=BeautifulSoup(read(root/'src/index.html'),'html.parser')

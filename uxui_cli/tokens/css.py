@@ -5,11 +5,12 @@ Story 8.5: `resolved_bundle` builds the bundle structure in memory; `tokens.bund
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 from ..kernel import DTCG_MARKER_KEY, InvalidError, comment_marker_line, dtcg_marker, dump_json
-from .model import GENERIC_FONT_FAMILIES, REF, css_name
+from .model import GENERIC_FONT_FAMILIES, REF, css_name, resolve
 from .sources import Flat, catalog, combinations, get_base, overlays
 
 # Palette values are 8-bit; tolerance for deciding a component float is an exact 8-bit value.
@@ -48,6 +49,14 @@ RUNTIME_CSS = _MARKER_LINE + (
 BUNDLE_FORMAT = "local-resolved-bundle-not-dtcg-resolver-module"
 # Generated resolved bundle: written into the source tree only, never shipped in the Runtime (Story 8.5, FR-31).
 BUNDLE_FILE = "tokens.bundle.json"
+# A11Y-003, RSP-004: with a finger, a control is at least 44x44 CSS px and its text 16px (iOS zooms into a smaller input),
+# whatever the density. A token under its floor takes the primitive of the floor inside `(pointer: coarse)`.
+COARSE_POINTER_MEDIA = "@media (pointer: coarse)"
+COARSE_POINTER_FLOORS = {
+    "semantic.size.control-height": "primitive.size.44", "semantic.size.control-small": "primitive.size.44",
+    "semantic.size.control-large": "primitive.size.44", "semantic.size.hit-target": "primitive.size.44",
+    "semantic.font.control": "primitive.font.size.16",
+}
 SHADOW_LENGTHS = ("offsetX", "offsetY", "blur", "spread")
 
 
@@ -102,6 +111,23 @@ def resolved_bundle(token_dir: Path, *, version: str) -> dict[str, Any]:
     return {"version": version, "modes": modes, "axes": catalog(td), "format": BUNDLE_FORMAT}
 
 
+def coarse_pointer_css(base: Flat, densities: Mapping[str, Flat]) -> str:
+    """The `(pointer: coarse)` block: per scope, the control tokens under their floor (`COARSE_POINTER_FLOORS`).
+
+    It follows every scoped block of the same specificity, so the source order makes it win."""
+    rules = ""
+    scopes = [(":root", base), *((f'[data-brand][data-theme][data-density="{name}"]', {**base, **flat})
+                                 for name, flat in densities.items())]
+    for selector, flat in scopes:
+        resolved = resolve(flat)
+        low = [(path, floor) for path, floor in COARSE_POINTER_FLOORS.items()
+               if resolved[path]["value"] < resolved[floor]["value"]]
+        if low:
+            body = " ".join(f"{css_name(path)}: var({css_name(floor)});" for path, floor in low)
+            rules += f"  {selector} {{ {body} }}\n"
+    return f"{COARSE_POINTER_MEDIA} {{\n{rules}}}\n" if rules else ""
+
+
 def build_outputs(token_dir: Path, *, version: str) -> dict[str, str]:
     """File name -> content for `tokens.json`, `tokens.css`, `runtime.css`, `tokens.bundle.json`."""
     td = Path(token_dir)
@@ -112,7 +138,7 @@ def build_outputs(token_dir: Path, *, version: str) -> dict[str, str]:
     for key, flat, _ in combos:
         b, t, d = key.split("/")
         css += block(f'[data-brand="{b}"][data-theme="{t}"][data-density="{d}"]', flat)
-    css += COLOR_SCHEME_CSS
+    css += coarse_pointer_css(base, ov["density"]) + COLOR_SCHEME_CSS
     bundle = {"version": version, "modes": _modes(combos), "axes": catalog(td), "format": BUNDLE_FORMAT}
     # DTCG output carries its marker in root `$extensions`; the bundle has no schema, so no marker.
     stamped = {"$extensions": {DTCG_MARKER_KEY: dtcg_marker(GENERATOR)}, **doc}

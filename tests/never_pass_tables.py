@@ -109,6 +109,7 @@ def _checks(prefix: str) -> dict[str, tuple[Mutate, ...]]:
     }
 
 
+ICON_SET = {"name": "Lucide", "version": "1.0.0", "license": "ISC"}
 CONFIG_VALUES: dict[str, tuple[Mutate, ...]] = {
     "schemaVersion": FIXED,
     "rulebookVersion": (_set("rulebookVersion", "9.9.9"),),
@@ -140,6 +141,9 @@ CONFIG_VALUES: dict[str, tuple[Mutate, ...]] = {
     "projectRules": (_set("projectRules", [{"path": "AGENTS.md", "section": "UI", "summary": "Fixture"}]),),
     **{f"projectRules[].{k}": (_set("projectRules", [{"path": "AGENTS.md", "section": "UI", "summary": "Fixture",
                                                        k: "Other"}]),) for k in ("path", "section", "summary")},
+    "iconSet": (_set("iconSet", ICON_SET),),  # FND-008: read for a review note only
+    **{f"iconSet.{k}": (_set("iconSet", {**ICON_SET, k: v}),) for k, v in (
+        ("name", "Other"), ("version", "2.0.0"), ("license", "MIT"), ("paths", ["src"]))},
     "scopes": (lambda d: {**d, "scopes": d["scopes"][:1]},),
     "scopes[].name": (lambda d: {**d, "scopes": [{**d["scopes"][0], "name": "renamed"}, *d["scopes"][1:]]},),
     "scopes[].sourceRoots": (lambda d: {**d, "scopes": [{**s, "sourceRoots": [*s["sourceRoots"], OTHER_DIR]}

@@ -12,7 +12,7 @@ from .css import ALLOWED_AT, CSS_FACT_KINDS, css_facts, value_tokens
 from .html import HTML_FACT_KINDS, ConsumerHtml, html_facts
 from .jsx import JSX_FACT_KINDS, jsx_facts
 from .jsx_imports import StaticImports, static_imports
-from .tailwind import ResolvedClass, is_important, resolve_class  # Story 6.4
+from .tailwind import ResolvedClass, is_important, is_non_design, resolve_class  # Story 6.4
 from .tailwind_palette import TAILWIND_PALETTE, TAILWIND_PALETTE_SOURCE
 from .jsx_parse import (ADAPTER_DEPENDENCY_MISSING, TSX_GRAMMAR, TYPESCRIPT_GRAMMAR, AdapterDependencyMissing,
                         clear_parser_cache, grammar_for)
@@ -61,6 +61,7 @@ __all__ = [
     "declared_name",
     "has_real_syntax_error",
     "is_important",
+    "is_non_design",
     "is_ts_export_type_star_error",
     "language",
     "parse_tree",

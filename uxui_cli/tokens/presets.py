@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from ..kernel import InvalidError, load_source_json, require, source_inside
-from .css import _MARKER_LINE, block
+from .css import _MARKER_LINE, COARSE_POINTER_FLOORS, block, coarse_pointer_css
 from .model import NAME, check_layers, flatten
 from .sources import OVERLAY_SCOPES, Flat, combinations, get_base, overlays
 from .wcag import contrast
@@ -143,6 +143,7 @@ def build_preset_css(token_dir: Path, preset_name: str) -> str:
     )
     css = header
     root_delta = _delta_flat(default_base, preset_base)
+    coarse = bool(set(root_delta) & set(COARSE_POINTER_FLOORS))
     if root_delta:
         css += block(":root", root_delta)
     default_combos = {key: flat for key, flat, _ in combinations(default_base, default_ov)}
@@ -151,7 +152,9 @@ def build_preset_css(token_dir: Path, preset_name: str) -> str:
         if delta:
             b, t, d = key.split("/")
             css += block(f'[data-brand="{b}"][data-theme="{t}"][data-density="{d}"]', delta)
-    return css
+            coarse = coarse or bool(set(delta) & set(COARSE_POINTER_FLOORS))
+    # A preset that sets a control size comes after the coarse block of `tokens.css`: raise it again here.
+    return css + (coarse_pointer_css(preset_base, preset_ov["density"]) if coarse else "")
 
 
 def build_all_preset_outputs(token_dir: Path) -> dict[str, str]:

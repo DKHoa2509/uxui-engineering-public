@@ -6,7 +6,7 @@ import re
 
 from ...config import NOT_COLOR_ATTRIBUTES
 from ..adapters import Position
-from ..css_literals import LengthKey
+from ..css_literals import FONT_SIZE, LengthKey, font_floor
 from .hits import MATCH_A, MATCH_B, MATCH_C, SweepHit, css_text_hits, hit, index_position
 from .literals import Literal, named_color_only, parse_value, value_literals, whole_value
 
@@ -32,7 +32,7 @@ def c_hits(text: str, start: Position, prop: str, structural: frozenset[LengthKe
     """(c): every colour and length of the value; a named colour only as the whole value."""
     tokens = parse_value(text.strip())
     return [_at(lit, text, start, prop, MATCH_C)
-            for lit in value_literals(tokens, structural, named=named_color_only(tokens))]
+            for lit in value_literals(tokens, structural, named=named_color_only(tokens), floor=font_floor(prop, tokens))]
 
 
 def b_hits(text: str, start: Position, structural: frozenset[LengthKey]) -> list[SweepHit]:
@@ -45,7 +45,9 @@ def b_hits(text: str, start: Position, structural: frozenset[LengthKey]) -> list
         content = value if named_prop else inner
         offset = m.start(1) + (len(prop) + 1 if named_prop else 0)
         tokens = parse_value(content)
-        for lit in value_literals(tokens, structural, named=named_prop and named_color_only(tokens)):
+        # `text-[max(16px,var(--x))]` and `[font-size:…]` set the font size.
+        floor = font_floor(prop if named_prop else FONT_SIZE, tokens)
+        for lit in value_literals(tokens, structural, named=named_prop and named_color_only(tokens), floor=floor):
             at = index_position(text, offset + lit.column - 1, start)
             out.append(SweepHit(at.line, at.column, lit.text, lit.kind, prop if named_prop else "", MATCH_B,
                                 m.group(0), lit.token_refs))

@@ -60,6 +60,7 @@ def _drafts(cfg: Mapping[str, Any]) -> dict[str, Any]:
             "owner": cfg["owner"],
             "targets": [
                 {"browser": "Chromium", "os": "macOS/Linux/Windows", "status": "baseline"},
+                {"browser": "WebKit (Safari)", "os": "iOS/macOS", "status": "planned"},  # phones: RSP-003, A11Y-003
             ],
         },
         config_path(cfg, "exceptions"): [],

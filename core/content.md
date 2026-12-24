@@ -28,4 +28,10 @@ Search/links tìm được nội dung thực sự cung cấp và được phép 
 
 
 
+### CNT-005 — SHOULD — Cắt chữ bằng dấu …
+
+Dấu … đứng sau một từ trọn, và tên đủ phải đọc được ở nơi chạm tới được, không chỉ ở `title`.
+
+**Verify:** Thử tên dài tiếng Việt ở 320px; đọc tên đủ bằng chạm và bằng bàn phím.
+
 [Quay về Rulebook](../RULEBOOK.md)

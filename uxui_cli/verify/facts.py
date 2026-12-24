@@ -15,7 +15,9 @@ Five fact kinds: `declaration`, `class_token`, `element`, `at_rule`, `custom_pro
 - `at_rule`: `name` (lower-case), `prelude`, `supported` (the adapter understands it and emitted the facts of
   its block; an unsupported at-rule's block is not read), and since schema 4 (Story 6.6) `preludeTokens` (the parsed
   prelude, like `valueTokens`: a Check reads a media query's width conditions without parsing CSS).
-- `element`: one start tag; `tag`, `attributes` (as written, in order, a valueless one has `None`), `elementId`.
+- `element`: one start tag; `tag`, `attributes` (as written, in order, a valueless one has `None`), `elementId`, and since
+  schema 8 `parentId` (the nearest element of the same file around it, absent at the top) and `content` (`button` and `a`
+  only: `named`, `unknown` or `none`, `control_names.py`).
 - `class_token`: one class of a `class`/`className` value, of a class-merge call (`cn()`, `cva()` ...) or, since
   Story 6.6, of a CSS `@apply`; `raw` (the
   class as written), `declarations` (the resolved CSS declarations, `None` when the class sets no color or length the
@@ -48,7 +50,8 @@ from dataclasses import dataclass, field
 # 6: custom property names keep their case; CSS nesting is read, `context` holds the un-nested selector.
 # 7: same fields; class facts of element factories, `.attrs()`, the DOM, variants configs and HTML class bindings; more
 # at-rules are `supported` and give the facts of their block (`@counter-style`, `@page` margin boxes ...).
-FACTS_SCHEMA_VERSION = 7
+# 8: `element.parentId` (the element of the file around it) and `element.content` (what may name a button or link).
+FACTS_SCHEMA_VERSION = 8
 
 DECLARATION = "declaration"
 CLASS_TOKEN = "class_token"
@@ -123,6 +126,8 @@ class ElementFact(Fact):
     tag: str = ""
     attributes: tuple[tuple[str, str | None], ...] = ()
     element_id: int = FIRST_ELEMENT_ID
+    parent_id: int | None = None
+    content: str | None = None
 
 
 @dataclass(frozen=True)

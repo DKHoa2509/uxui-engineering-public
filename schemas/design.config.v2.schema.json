@@ -445,7 +445,7 @@
                     },
                     "uniqueItems": true,
                     "x-uxui-kind": "parameter",
-                    "x-uxui-why": "Story 6.9 (FR-25; audit CT-20): structural lengths (default 0, 1px, -1px, 100%, 100vh, 100dvh: the .sr-only pattern, full width and full viewport height) that the raw-length Issues of css-design-values never name; a value dropped from the default list becomes an Issue again, and adding a value (13px, #123456) is CONFIG_INVALID.",
+                    "x-uxui-why": "Story 6.9 (FR-25; audit CT-20): structural lengths (default 0, 1px, -1px, 100%, 100vh, 100dvh, 100svh: the .sr-only pattern, full width and full viewport height) that the raw-length Issues of css-design-values never name; a value dropped from the default list becomes an Issue again, and adding a value (13px, #123456) is CONFIG_INVALID.",
                     "x-uxui-direction": "subset"
                   }
                 },
@@ -592,7 +592,7 @@
               },
               "uniqueItems": true,
               "x-uxui-kind": "parameter",
-              "x-uxui-why": "Story 6.9 (FR-25; audit CT-20): structural lengths (default 0, 1px, -1px, 100%, 100vh, 100dvh: the .sr-only pattern, full width and full viewport height) that the raw-length Issues of css-design-values never name; a value dropped from the default list becomes an Issue again, and adding a value (13px, #123456) is CONFIG_INVALID.",
+              "x-uxui-why": "Story 6.9 (FR-25; audit CT-20): structural lengths (default 0, 1px, -1px, 100%, 100vh, 100dvh, 100svh: the .sr-only pattern, full width and full viewport height) that the raw-length Issues of css-design-values never name; a value dropped from the default list becomes an Issue again, and adding a value (13px, #123456) is CONFIG_INVALID.",
               "x-uxui-direction": "subset"
             }
           },
@@ -786,6 +786,47 @@
     "mcp": {
       "not": {},
       "$comment": "Not a config key (AD-9): MCP server parameters are not in design.config.json; agentIntegration.mcp keeps the alpha.1 block."
+    },
+    "iconSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "license"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "The released icon set the product uses (FND-008)."
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Released version of the icon set."
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "License of the icon set (an SPDX identifier when it has one)."
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "x-uxui-kind": "operational",
+          "x-uxui-why": "Folders holding the icons of the set: an svg path there is not listed for review as hand-drawn (consistencySignals only). Every Check still reads them, so no Issue is lost."
+        }
+      },
+      "x-uxui-kind": "operational",
+      "x-uxui-why": "The icon set of the product (FND-008); shown for review, read by no Check."
     }
   },
   "dependentRequired": {

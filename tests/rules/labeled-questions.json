@@ -657,6 +657,46 @@
         "FRM",
         "SEC"
       ]
+    },
+    {
+      "lang": "en",
+      "task": "fix mobile header",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "CMP",
+        "RSP"
+      ]
+    },
+    {
+      "lang": "en",
+      "task": "virtual keyboard covers the field",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "CMP",
+        "RSP"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "sửa đầu trang trên điện thoại",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "CMP",
+        "RSP"
+      ]
+    },
+    {
+      "lang": "vi",
+      "task": "bàn phím ảo che ô soạn",
+      "profile": "saas-erp-crm",
+      "expectedGroups": [
+        "A11Y",
+        "CMP",
+        "RSP"
+      ]
     }
   ],
   "noMatchQuestions": [

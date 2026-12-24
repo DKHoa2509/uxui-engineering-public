@@ -33,6 +33,11 @@ GLASS_ROLE = "semantic.color.surface.glass"
 GLASS_TEXT_ROLE = TEXT_ROLES[0]
 GLASS_TEXT_MIN = 4.5
 GLASS_BACKDROPS = {"black": 0.0, "white": 1.0}
+# A hovered row must look different from every surface it lies on, in every mode: in the dark theme hover once was the
+# color of the elevated surface, so a menu showed nothing. Smallest step the reviewed palettes keep (light: 1.05).
+HOVER_ROLE = "semantic.color.bg.hover"
+HOVER_SURFACES = (*TEXT_SURFACES, "semantic.color.bg.subtle")
+HOVER_STEP_MIN = 1.05
 
 
 def _channel(x: float) -> float:
@@ -71,10 +76,17 @@ def _check_glass_text(mode: str, res: dict[str, Any]) -> None:
         require(r >= GLASS_TEXT_MIN, f"Glass text contrast FAIL {mode}: {GLASS_TEXT_ROLE} over {name} = {r:.4f} < {GLASS_TEXT_MIN}")
 
 
+def _check_hover_visible(mode: str, res: dict[str, Any]) -> None:
+    for surface in HOVER_SURFACES:
+        r = ratio(res[HOVER_ROLE], res[surface])
+        require(r >= HOVER_STEP_MIN, f"Hover surface FAIL {mode}: {HOVER_ROLE} on {surface} = {r:.4f} < {HOVER_STEP_MIN}")
+
+
 def contrast(token_dir: Path, base: Flat, ov: dict[str, dict[str, Flat]]) -> list[dict[str, Any]]:
     """Check every declared contrast pair in every mode combination; return one row per (pair, mode).
 
-    Each mode must also keep the text role order and readable primary text on glass (no row: not declared pairs)."""
+    Each mode must also keep the text role order, readable primary text on glass and a visible hover (no row: not
+    declared pairs)."""
     td = Path(token_dir)
     c = load_source_json(td / "coverage-contract.json")
     pairs = load_source_json(td / "contrast-pairs.json")
@@ -99,6 +111,7 @@ def contrast(token_dir: Path, base: Flat, ov: dict[str, dict[str, Flat]]) -> lis
             out.append({**p, "mode": mode, "ratio": round(r, RATIO_DIGITS), "status": "PASS"})
         _check_text_order(mode, res)
         _check_glass_text(mode, res)
+        _check_hover_visible(mode, res)
         hit = res["semantic.size.hit-target"]
         require(hit["unit"] == "px" and hit["value"] >= HIT_TARGET_MIN_PX, "Hit target token below package baseline 24px")
         require(res["semantic.size.control-height"]["value"] >= hit["value"], "Control below declared hit target")

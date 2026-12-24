@@ -114,7 +114,8 @@ def test_story_6_3_raw_values_in_tsx_style_give_fnd_001(enterprise: Path, tmp_pa
     assert env["filesByAdapter"]["jsx"] == ["src/Card.tsx", "src/app.js"]
     assert env["checksRun"] == ["css-design-values", "html-document", "img-alt", "click-non-interactive",  # Story 6.5
                                 "raw-literal-sweep",  # Story 6.9b
-                                "class-contrast", "declaration-contrast"]  # Story 7.3b
+                                "class-contrast", "declaration-contrast",  # Story 7.3b
+                                "viewport-height", "select-appearance", "control-name", "hover-action"]  # alpha.11
     assert env["partiallyCheckedFiles"] == 0 and env["partialFiles"] == []
 
 

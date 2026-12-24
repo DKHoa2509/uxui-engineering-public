@@ -6,8 +6,8 @@ state) or one CSS rule (`declaration` facts with one `context`, the selector blo
 has no `context`: there each `element` fact starts the next place. Its colors are the last `color` and the
 last `background-color` there, one marked `!important` (`!x` / `x!` on a class) before the others, read by
 `contrast_value` (a Tailwind theme color is already reduced to `var(--x)`, its opacity modifier is the fact's `alpha`); a place with a raw color is `FND-001`'s and one with
-a token the App scope does not know is too. Children never take their parent's background: no background means
-`semantic.color.bg.page`. The foreground alpha is composited onto the background, a translucent background onto
+a token the App scope does not know is too. A place without a background takes the one the file shows behind it
+(`contrast_ancestors`), else `semantic.color.bg.page` is assumed and the Issue says so. The foreground alpha is composited onto the background, a translucent background onto
 `semantic.color.bg.page`. A place whose color cannot be computed (a color class Tailwind could not resolve, an
 expression `contrast_value` does not read, a token without a color value in a theme) is recorded with its cause
 (`ScopePalette.skip`), never passed; A6-T2: a theme that does evaluate under the threshold is an Issue all the same, and
@@ -43,6 +43,7 @@ VARIANT_SEPARATOR, IMPORTANT = ":", "!"
 UNRESOLVED_CLASS = "unresolved-class"
 TOKEN_WITHOUT_COLOR = "token-without-color"
 MIXED_STYLE_OBJECTS = "mixed-style-objects"
+ASSUMED_BACKGROUND = " (assumed: this file shows no background behind the text)"
 
 
 @dataclass(frozen=True)
@@ -55,7 +56,7 @@ class Use:
 
 
 @dataclass(frozen=True)
-class _Side:
+class Side:
     """The text or background side of a place: the color used, or why it is not known (`cause`, at `fact`)."""
 
     use: Use | None = None
@@ -84,6 +85,8 @@ class Place:
     cause: str | None = None
     at: Fact | None = None
     selector: str | None = None
+    element: int | None = None  # whose classes or `style` it is; None: a CSS rule
+    context: tuple[str, ...] = ()  # of a CSS rule
 
     @property
     def unknown(self) -> bool:
@@ -95,15 +98,15 @@ def _important(fact: Fact) -> bool:
                                                                      and is_important(fact.raw))
 
 
-def _side(reads: Sequence[tuple[Fact, ColorRead, str]]) -> _Side:
+def _side(reads: Sequence[tuple[Fact, ColorRead, str]]) -> Side:
     """The color one side shows: the last `!important` one, else the last."""
     if not reads:
-        return _Side()
+        return Side()
     fact, read, label = next((r for r in reversed(reads) if _important(r[0])), reads[-1])
-    return _Side(Use(fact, read.paint, label) if read.paint is not None else None, fact, read.cause, read.raw)
+    return Side(Use(fact, read.paint, label) if read.paint is not None else None, fact, read.cause, read.raw)
 
 
-def _place(fg: _Side, bg: _Side, long: Fact | None) -> Place:
+def _place(fg: Side, bg: Side, long: Fact | None) -> Place:
     if long is not None:
         return Place(fg.use, bg.use, False, too_long=True, cause=VALUE_TOO_LONG, at=long)
     if fg.cause == INHERITED_COLOR and bg.nothing:
@@ -131,11 +134,11 @@ def _unresolved(group: Sequence[ClassTokenFact], prefix: str) -> list[ClassToken
             and f.raw.rsplit(VARIANT_SEPARATOR, 1)[-1].lstrip(IMPORTANT).startswith(prefix)]
 
 
-def _class_side(group: Sequence[ClassTokenFact], prop: str, prefix: str) -> _Side:
+def _class_side(group: Sequence[ClassTokenFact], prop: str, prefix: str) -> Side:
     side, unresolved = _side(_class_reads(group, prop)), _unresolved(group, prefix)
     if side.fact is not None and _important(side.fact):
         unresolved = [f for f in unresolved if _important(f)]  # the others lose to the `!important` color
-    return side if not unresolved else _Side(side.use, unresolved[0], UNRESOLVED_CLASS, side.raw)
+    return side if not unresolved else Side(side.use, unresolved[0], UNRESOLVED_CLASS, side.raw)
 
 
 def class_places(facts: Sequence[Fact]) -> list[Place]:
@@ -144,29 +147,41 @@ def class_places(facts: Sequence[Fact]) -> list[Place]:
     for f in facts:
         if isinstance(f, ClassTokenFact) and not f.variants and f.element_id is not None:
             elements.setdefault(f.element_id, []).append(f)
-    return [_place(_class_side(group, FOREGROUND, TEXT_CLASS_PREFIX), _class_side(group, BACKGROUND, BG_CLASS_PREFIX),
-                   next((f for f in group for p, v in f.declarations or ()
-                         if p in (FOREGROUND, BACKGROUND) and len(v) > MAX_COLOR_VALUE_LENGTH), None))
-            for group in elements.values()]
+    return [replace(_place(_class_side(group, FOREGROUND, TEXT_CLASS_PREFIX), class_background(group),
+                           next((f for f in group for p, v in f.declarations or ()
+                                 if p in (FOREGROUND, BACKGROUND) and len(v) > MAX_COLOR_VALUE_LENGTH), None)),
+                    element=element) for element, group in elements.items()]
 
 
-def _style_side(reads: Sequence[tuple[Fact, ColorRead, str]]) -> _Side:
+def class_background(group: Sequence[ClassTokenFact]) -> Side:
+    """The background the classes of one element give it."""
+    return _class_side(group, BACKGROUND, BG_CLASS_PREFIX)
+
+
+def rule_background(decls: Sequence[DeclarationFact]) -> Side:
+    """The background the declarations of one CSS rule or `style` give."""
+    return _image(decls, True) or _side([(f, read_color(f.value, background=True, shorthand=f.property == BACKGROUND_SHORTHAND),
+                                          f"{f.property}: {f.value}") for f in decls
+                                         if f.property in (BACKGROUND, BACKGROUND_SHORTHAND)])
+
+
+def _style_side(reads: Sequence[tuple[Fact, ColorRead, str]]) -> Side:
     """`_side` of declarations without a `context`: style objects of several calls (`css({…})`) read as one, so
     «nothing» or an inherited color may be one object's and a color that is there another's."""
     side = _side(reads)
     if (side.nothing or side.cause == INHERITED_COLOR) and any(r[1].paint or r[1].raw for r in reads):
-        return _Side(None, side.fact, MIXED_STYLE_OBJECTS)
+        return Side(None, side.fact, MIXED_STYLE_OBJECTS)
     return side
 
 
-def _image(decls: Sequence[DeclarationFact], together: bool) -> _Side | None:
+def _image(decls: Sequence[DeclarationFact], together: bool) -> Side | None:
     """The background when an image covers it: of the `background-image` or `background` that wins; of any of them when
     the declarations are of several style objects (not `together`: which one is shown is not known)."""
     found = [(f, read_image(f.value, shorthand=f.property == BACKGROUND_SHORTHAND)) for f in decls
              if f.property in (BACKGROUND_IMAGE, BACKGROUND_SHORTHAND)]
     if together and found:
         found = [next((r for r in reversed(found) if r[0].important), found[-1])]
-    return next((_Side(None, f, cause) for f, cause in found if cause is not None), None)
+    return next((Side(None, f, cause) for f, cause in found if cause is not None), None)
 
 
 def rule_places(facts: Sequence[Fact]) -> list[Place]:
@@ -180,7 +195,7 @@ def rule_places(facts: Sequence[Fact]) -> list[Place]:
                 and f.property in (FOREGROUND, BACKGROUND, BACKGROUND_SHORTHAND, BACKGROUND_IMAGE)):
             rules.setdefault((0 if f.context else element, f.context), []).append(f)
     out = []
-    for (_, context), decls in rules.items():
+    for (owner, context), decls in rules.items():
         reads = [(f, read_color(f.value, background=f.property != FOREGROUND,
                                 shorthand=f.property == BACKGROUND_SHORTHAND), f"{f.property}: {f.value}")
                  for f in decls if f.property != BACKGROUND_IMAGE]
@@ -189,7 +204,7 @@ def rule_places(facts: Sequence[Fact]) -> list[Place]:
                        _image(decls, bool(context)) or side([r for r in reads if r[0].property != FOREGROUND]),
                        next((f for f, _, _ in reads if len(f.value) > MAX_COLOR_VALUE_LENGTH), None))
         named = context and not context[-1].startswith("@")
-        out.append(replace(place, selector=context[-1]) if named else place)
+        out.append(replace(place, selector=context[-1] if named else None, element=owner or None, context=context))
     return out
 
 
@@ -223,7 +238,7 @@ def _issue(check_id: str, scope: str, fg: Use, bg: Use | None, low: dict[str, fl
             "column": fg.fact.column, SNIPPET_FIELD: fg.fact.snippet, "appScope": scope, "themes": sorted(low),
             "foreground": fg.label, "background": under, "ratio": round(worst, RATIO_DIGITS), "minimum": limit,
             "message": (f"Contrast {shown}:1 < {limit:g}:1 in App scope {scope}, theme {', '.join(sorted(low))}: "
-                        f"{fg.label} on {under}")}
+                        f"{fg.label} on {under}" + ("" if bg is not None else ASSUMED_BACKGROUND))}
 
 
 def _known(palette: ScopePalette, use: Use | None) -> bool:

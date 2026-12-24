@@ -1,5 +1,62 @@
 # Changelog
 
+## 4.0.0-alpha.11 — What a phone shows
+
+Feedback of a product team on alpha.10, checked point by point. The new Checks can raise Issues and turn a `PASS` into a `FAIL`
+in a repo that passes today: preview with `uxui verify --scope full` before updating CI. A Check that does not fit is turned
+off with `checks.<id>` in `design.config.json`.
+
+### Tokens
+
+- Changed: with a coarse pointer (`pointer: coarse`) every density reaches 44px controls and hit areas and 16px input text.
+- Added: `color.text.danger` for error text, `color.chrome.*` for the frame of an app (sidebar and header), and their contrast
+  pairs. The error text of an input in the dark theme is readable; a hover in the dark theme is lighter, not darker. See
+  `docs/adr/0002-app-chrome-and-error-text.md`.
+
+### Verify: new Checks
+
+- Added: `viewport-height` (`RSP-003`): a height of `100vh` that no `100dvh` or `100svh` corrects.
+- Added: `select-appearance` (`CMP-004`): a `select` with its own border or background and no `appearance: none`; Safari then
+  ignores its height.
+- Added: `control-name` (`A11Y-005`): a button or link holding only an icon, without a name.
+- Added: `hover-action` (`A11Y-002`): an action shown only on hover, out of reach of a finger or of the keyboard.
+
+### Verify: fewer false reports
+
+- Fixed: `{ width: 1440, height: 900 }` and other sizes that are no style are no longer raw values (`FND-001`).
+- Fixed: the spread of a local constant (`{...props}`) is read; it no longer makes the file `PARTIAL`.
+- Fixed: a custom property built only from tokens, such as `--row: color-mix(in srgb, var(--ds-…) 8%, transparent)`, is a known
+  token, with its color for the contrast Checks.
+- Fixed: the class name `top` of a repo is not read as a Tailwind class without a value.
+- Changed: contrast is measured on the background of the parent element or rule in the same file. When the file shows none,
+  the Issue says that the page background is assumed.
+- Added: `partialFiles` names the lines that were not read.
+- Added: `100svh` is a structural length, like `100vh` and `100dvh`.
+
+### Verify: what a person or a browser must look at
+
+- Added: `browserChecks` lists `RSP-003`, `A11Y-003` and `A11Y-004` as `NOT_RUN`: no source file shows them.
+- Added: notes in `consistencySignals`, never Issues: names of buttons that hold only components, parts shown only on hover,
+  `:hover` outside `@media (hover: hover)`, buttons painted with the inverse background or a text color, `@media not` with a
+  new query, icons drawn by hand.
+- Added: `testing/phone-probe.md`, a script for Chromium and WebKit that measures touch areas, input text, covered buttons,
+  header rows and what a virtual keyboard leaves. It simulates the keyboard; one run on a real iPhone is still needed.
+- Added: `iconSet` in `design.config.json` (name, version, license, folders of the icon set).
+
+### Rules, hints and Skills
+
+- Added: `RSP-006` (virtual keyboard, MUST), and as SHOULD `RSP-007` (rows of the header), `RSP-008` (new media queries), `CMP-008`
+  (button order of dialogs), `FND-008` (one icon set), `FND-009` (one icon, one meaning), `NAV-004` (one frame color),
+  `CNT-005` (truncated text).
+- Changed: `A11Y-002`, `A11Y-003`, `A11Y-005`, `CMP-003`, `CMP-004`, `RSP-003` and `RSP-004` say what a phone needs.
+- Changed: the hints build, component, design, review, verify and enterprise always select the phone Rules; "mobile header"
+  and «đầu trang» are hints. `uxui-build` and `uxui-review` ask for a run at 320, 375 and 844×390 in both engines.
+- Changed: `uxui context --json` writes one line per Rule. The document is the same.
+- Changed: `init` seeds WebKit (Safari) as `planned` in the support matrix.
+
+- **Upgrade:** Install the matching CLI, preview the consumer update, then run `uxui verify --scope full`. Existing projects keep
+  their current pin until explicitly updated.
+
 ## 4.0.0-alpha.10 — Windows clones and git programs
 
 The number 4.0.0-alpha.9 was not released.

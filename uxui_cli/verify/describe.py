@@ -11,7 +11,8 @@ Story 7.6a: `measurement_fields` — how the run measured itself, after `svgAsse
 `cache` (`{state: off|cold|partial|warm, hits, misses}`, `cache.tally`; null when the run stopped before its files
 were analysed), `contrastPairsByTheme` (`[{appScope, theme, contrastPairsEvaluated, contrastPairsNotEvaluated}]`,
 summed: the run's two pair counts) and `fileReasonCodeSources` (`{code: {files, bySource}}`, `file_code_sources`).
-A6-T1 adds `contrastDiagnostics` (`contrast_diagnostics`) last of them.
+A6-T1 adds `contrastDiagnostics` (`contrast_diagnostics`), then `browserChecks`: the Rules a source file cannot show and
+only a browser measures, always `NOT_RUN` here (verify starts no browser).
 None of them changes `status`, `reasonCode(s)` or `conformanceGaps`.
 """
 from __future__ import annotations
@@ -20,7 +21,7 @@ from collections.abc import Collection, Mapping
 from typing import Any
 
 from ..frameworkdata import RULE_INDEX_FILE, OpenedRuntime
-from ..kernel import InvalidError
+from ..kernel import InvalidError, Status
 from .baseline import BASELINED_ISSUES
 from .checks import checks_run, files_by_adapter, rules_not_statically_checked
 from .disabled_checks import CHECKS_RAN, checks_disabled_field
@@ -72,6 +73,15 @@ def description_fields(checked_files: list[str] | None, rules_unchecked: int | N
     }
 
 
+BROWSER_CHECKS = "browserChecks"
+# Header rows, touch areas, input text size, covered buttons, reflow: `testing/phone-probe.md` measures them.
+BROWSER_RULE_IDS = ("RSP-003", "A11Y-003", "A11Y-004")
+
+
+def browser_checks_field() -> list[dict[str, str]]:
+    return [{"ruleId": rule, "status": Status.NOT_RUN.value} for rule in BROWSER_RULE_IDS]
+
+
 def measurement_fields(raw: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """Story 7.6a + observational consistency/exception fields, in Envelope order."""
     report = raw or {}
@@ -80,4 +90,5 @@ def measurement_fields(raw: Mapping[str, Any] | None = None) -> dict[str, Any]:
             CONSISTENCY_SIGNALS_FIELD: dict(report.get(CONSISTENCY_SIGNALS_FIELD) or empty_consistency_signals()),
             UNUSED_EXCEPTIONS: list(report.get(UNUSED_EXCEPTIONS) or []),
             MISSING_TICKET_EXCEPTIONS: list(report.get(MISSING_TICKET_EXCEPTIONS) or []),
-            CONTRAST_DIAGNOSTICS_FIELD: contrast_diagnostics_field(report)}  # A6-T1: where, why, which App scope
+            CONTRAST_DIAGNOSTICS_FIELD: contrast_diagnostics_field(report),  # A6-T1: where, why, which App scope
+            BROWSER_CHECKS: browser_checks_field()}

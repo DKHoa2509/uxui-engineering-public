@@ -39,6 +39,12 @@
   --color-chart-one: var(--ds-semantic-color-chart-one);
   --color-chart-three: var(--ds-semantic-color-chart-three);
   --color-chart-two: var(--ds-semantic-color-chart-two);
+  --color-chrome-bg: var(--ds-semantic-color-chrome-bg);
+  --color-chrome-border: var(--ds-semantic-color-chrome-border);
+  --color-chrome-fg: var(--ds-semantic-color-chrome-fg);
+  --color-chrome-hover: var(--ds-semantic-color-chrome-hover);
+  --color-chrome-selected-bg: var(--ds-semantic-color-chrome-selected-bg);
+  --color-chrome-selected-fg: var(--ds-semantic-color-chrome-selected-fg);
   --color-focus-inner: var(--ds-semantic-color-focus-inner);
   --color-focus-outer: var(--ds-semantic-color-focus-outer);
   --color-focus-ring: var(--ds-semantic-color-focus-ring);
@@ -63,6 +69,7 @@
   --color-status-warning-fg: var(--ds-semantic-color-status-warning-fg);
   --color-surface-glass: var(--ds-semantic-color-surface-glass);
   --color-surface-glass-border: var(--ds-semantic-color-surface-glass-border);
+  --color-text-danger: var(--ds-semantic-color-text-danger);
   --color-text-inverse: var(--ds-semantic-color-text-inverse);
   --color-text-link: var(--ds-semantic-color-text-link);
   --color-text-muted: var(--ds-semantic-color-text-muted);

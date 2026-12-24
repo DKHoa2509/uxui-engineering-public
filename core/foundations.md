@@ -48,6 +48,18 @@ Consumer chọn mode theo scope; package phải export và verify mọi mode tro
 
 **Verify:** Build toàn bộ tổ hợp mode đã công bố; browser xác minh alias trong scope đầy đủ và reset, sibling isolation; consumer chỉ khai báo mode được test; không đánh đồng compact với touch.
 
+### FND-008 — SHOULD — Một bộ icon
+
+Một sản phẩm dùng một bộ icon đã phát hành, cùng độ dày nét và kiểu góc; không tự vẽ từng cái. Ghi tên bộ, phiên bản và giấy phép vào `iconSet` của `design.config.json`. Trạng thái đang chọn đổi sang bản đặc của cùng bộ.
+
+**Verify:** Rà `consistencySignals.handDrawnIcons`; so các icon cạnh nhau ở cùng cỡ; đối chiếu giấy phép của bộ.
+
+### FND-009 — SHOULD — Một icon một nghĩa
+
+Hai hành động khác hậu quả không dùng chung một icon, hoặc hai icon gần giống nhau, khi không có chữ đi kèm.
+
+**Verify:** Liệt kê icon và hành động của từng màn; mỗi icon không chữ chỉ có một nghĩa.
+
 ## Thang mẫu và hình minh họa
 
 _Illustration withheld pending provenance review: Mô hình token ba lớp._

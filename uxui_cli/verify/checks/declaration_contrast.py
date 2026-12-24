@@ -18,6 +18,7 @@ from typing import Any
 
 from ..adapters import CSS_ADAPTER, JSX_ADAPTER
 from ..facts import DECLARATION, ELEMENT, Diagnostic, Fact
+from .contrast_ancestors import element_backgrounds, rule_backgrounds
 from .contrast_use import CONTRAST_RULE_ID, contrast_issues, rule_places
 from .declaration import CheckContext, CheckDecl
 
@@ -26,7 +27,8 @@ DECLARATION_CONTRAST_CHECK_ID = "declaration-contrast"
 
 def declaration_contrast_issues(facts: Sequence[Fact], diagnostics: Sequence[Diagnostic], ctx: CheckContext
                                 ) -> list[dict[str, Any]]:
-    return contrast_issues(DECLARATION_CONTRAST_CHECK_ID, rule_places(facts), ctx.contrast)
+    return contrast_issues(DECLARATION_CONTRAST_CHECK_ID, rule_backgrounds(element_backgrounds(
+        rule_places(facts), facts, False), facts), ctx.contrast)
 
 
 CHECK = CheckDecl(DECLARATION_CONTRAST_CHECK_ID, (CONTRAST_RULE_ID,), frozenset({DECLARATION, ELEMENT}),

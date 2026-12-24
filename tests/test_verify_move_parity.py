@@ -59,6 +59,7 @@ ADDED_FIELDS += ("svgAssetCount",)  # Story 6.2 follow-up (PRD §3): standalone 
 ADDED_FIELDS += ("cache", "contrastPairsByTheme", "fileReasonCodeSources")  # Story 7.6a: the run measures itself
 ADDED_FIELDS += ("consistencySignals", "unusedExceptions", "missingTicketExceptions")  # G-01/G-04e/G-05 signals
 ADDED_FIELDS += ("contrastDiagnostics",)  # A6-T1: where contrast was not evaluated, and why
+ADDED_FIELDS += ("browserChecks",)  # alpha.11: Rules only a browser checks, `NOT_RUN`
 PIN_FIELD = "lockManifestSha256"
 # Story 3.5 (AD-5) changes `projectRoot` on purpose: the project root relative to the git root, null without git
 # (the staged consumers are in no git repository); alpha.1 printed the absolute path.

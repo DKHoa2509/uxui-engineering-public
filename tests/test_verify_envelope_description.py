@@ -44,10 +44,12 @@ STORY_6_10A_FIELDS = ("tsFilesPrefiltered",)
 STORY_6_2_SVG_FIELDS = ("svgAssetCount",)  # Story 6.2 follow-up
 STORY_7_6A_FIELDS = ("cache", "contrastPairsByTheme", "fileReasonCodeSources",
                      "consistencySignals", "unusedExceptions", "missingTicketExceptions",  # Story 7.6a + G-01/G-04e/G-05
-                     "contrastDiagnostics")  # A6-T1
+                     "contrastDiagnostics",  # A6-T1
+                     "browserChecks")  # alpha.11
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # Rule IDs the alpha.1 Checks of `verify` declare (the AC text): CSS `FND-001`, HTML `A11Y-005`.
-STATIC_RULE_IDS = {"FND-001", "A11Y-005", "A11Y-001"}  # Story 7.3b: A11Y-001 (class-contrast, declaration-contrast)
+STATIC_RULE_IDS = {"FND-001", "A11Y-005", "A11Y-001",  # Story 7.3b: A11Y-001 (class-contrast, declaration-contrast)
+                   "RSP-003", "CMP-004", "A11Y-002"}  # alpha.11: phone Checks
 AD5_SENTENCE = ("`PASS` chỉ có một nghĩa ở mọi repo và mọi chế độ: mọi Check tầng `static` áp dụng cho các App scope "
                 "được chọn đã chạy trên mọi File UI trong phạm vi, không có Issue và không có khoảng miễn nào. `PASS` "
                 "không nói gì về Rule chưa có Check tầng `static`; Envelope ghi số Rule đó trong "
@@ -113,7 +115,8 @@ def test_story_3_6_envelope_lists_files_by_adapter_and_checks_run(
     assert env["unsupportedFiles"] == []
     assert env["checksRun"] == ["css-design-values", "html-document", "img-alt", "click-non-interactive",  # Story 6.5
                                 "raw-literal-sweep",  # Story 6.9b
-                                "class-contrast", "declaration-contrast"]  # Story 7.3b
+                                "class-contrast", "declaration-contrast",  # Story 7.3b
+                                "viewport-height", "select-appearance", "control-name", "hover-action"]  # alpha.11
     assert all(KEBAB.match(c) for c in env["checksRun"])
     assert env["checksDisabled"] == [] and env["checksNotApplicable"] == NO_BRIDGE  # Story 7.3a
     assert env["baselinedIssueCount"] == 0 and env["bridgedTokenUsageCount"] == 0

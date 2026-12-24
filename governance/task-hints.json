@@ -88,7 +88,10 @@
           "icon",
           "icons",
           "avatar",
-          "avatars"
+          "avatars",
+          "icon set",
+          "icon button",
+          "icon buttons"
         ],
         "vi": [
           "thành phần",
@@ -102,7 +105,12 @@
         "A11Y-002",
         "A11Y-005",
         "FND-001",
-        "FND-003"
+        "FND-003",
+        "A11Y-003",
+        "A11Y-004",
+        "RSP-001",
+        "RSP-003",
+        "RSP-004"
       ]
     },
     {
@@ -178,7 +186,12 @@
         "DSH-",
         "RTL-",
         "OPS-",
-        "SEC-"
+        "SEC-",
+        "A11Y-003",
+        "A11Y-004",
+        "RSP-001",
+        "RSP-003",
+        "RSP-004"
       ]
     },
     {
@@ -222,7 +235,29 @@
           "small screens",
           "tablet",
           "tablets",
-          "responsive layout"
+          "responsive layout",
+          "mobile header",
+          "mobile footer",
+          "mobile menu",
+          "mobile page",
+          "mobile pages",
+          "mobile ui",
+          "mobile web",
+          "mobile dialog",
+          "mobile form",
+          "mobile browser",
+          "mobile safari",
+          "phone layout",
+          "phone screen",
+          "phone screens",
+          "page header",
+          "app header",
+          "site header",
+          "header row",
+          "virtual keyboard",
+          "on screen keyboard",
+          "touch target",
+          "touch targets"
         ],
         "vi": [
           "giao diện đáp ứng",
@@ -233,11 +268,17 @@
           "giao diện di động",
           "giao diện mobile",
           "trên mobile",
-          "máy tính bảng"
+          "máy tính bảng",
+          "đầu trang",
+          "giao diện điện thoại",
+          "bản mobile",
+          "bàn phím ảo",
+          "vùng chạm"
         ]
       },
       "targets": [
         "RSP-",
+        "A11Y-003",
         "A11Y-004",
         "CMP-007"
       ]
@@ -470,7 +511,12 @@
         "INT-",
         "FDB-",
         "A11Y-002",
-        "A11Y-005"
+        "A11Y-005",
+        "A11Y-003",
+        "A11Y-004",
+        "RSP-001",
+        "RSP-003",
+        "RSP-004"
       ]
     },
     {
@@ -494,7 +540,12 @@
         "CNT-",
         "FDB-001",
         "FND-002",
-        "FND-004"
+        "FND-004",
+        "A11Y-003",
+        "A11Y-004",
+        "RSP-001",
+        "RSP-003",
+        "RSP-004"
       ]
     },
     {
@@ -532,7 +583,12 @@
         "GOV-004",
         "A11Y-010",
         "AGR-002",
-        "EXC-"
+        "EXC-",
+        "A11Y-003",
+        "A11Y-004",
+        "RSP-001",
+        "RSP-003",
+        "RSP-004"
       ]
     },
     {
@@ -596,7 +652,12 @@
         "AGR-002",
         "A11Y-010",
         "EXC-003",
-        "GOV-004"
+        "GOV-004",
+        "A11Y-003",
+        "A11Y-004",
+        "RSP-001",
+        "RSP-003",
+        "RSP-004"
       ]
     },
     {
@@ -704,7 +765,8 @@
           "menus",
           "sidebars",
           "breadcrumbs",
-          "footer"
+          "footer",
+          "app shell"
         ],
         "vi": [
           "thanh điều hướng",
@@ -792,7 +854,9 @@
       "targets": [
         "A11Y-006",
         "CMP-005",
-        "FND-006"
+        "FND-006",
+        "CMP-008",
+        "RSP-003"
       ]
     },
     {
@@ -876,7 +940,8 @@
       "targets": [
         "CMP-004",
         "A11Y-002",
-        "A11Y-005"
+        "A11Y-005",
+        "A11Y-003"
       ]
     },
     {
@@ -1078,7 +1143,8 @@
         "ENT-002",
         "RTL-001",
         "FDB-002",
-        "A11Y-007"
+        "A11Y-007",
+        "RSP-006"
       ]
     },
     {

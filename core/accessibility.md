@@ -10,15 +10,15 @@ WCAG 1.4.3: chữ thường ≥4.5:1, chữ lớn ≥3:1 (18pt hoặc 14pt đậ
 
 ### A11Y-002 — MUST — Bàn phím và focus
 
-Mọi chức năng cần thao tác bàn phím, không bẫy focus ngoài modal đúng nghĩa; focus nhìn thấy, theo thứ tự có nghĩa và không bị che hoàn toàn (2.4.11). Cung cấp cơ chế bỏ qua nhóm nội dung lặp như skip link; không lạm dụng tabindex dương. Shortcut một ký tự phải có cách tắt, đổi hoặc chỉ hoạt động khi focus.
+Mọi chức năng cần thao tác bàn phím, không bẫy focus ngoài modal đúng nghĩa; focus nhìn thấy, theo thứ tự có nghĩa và không bị che hoàn toàn (2.4.11). Cung cấp cơ chế bỏ qua nhóm nội dung lặp như skip link; không lạm dụng tabindex dương. Shortcut một ký tự phải có cách tắt, đổi hoặc chỉ hoạt động khi focus. Hành động chỉ hiện khi rê chuột phải luôn hiện hoặc có lối khác trên thiết bị không rê được, và phải hiện khi nhận focus. Kiểu `:hover` đặt trong `@media (hover: hover)`, vì trên màn cảm ứng nó dính lại sau khi chạm.
 
-**Verify:** Tab/Shift+Tab, Enter/Space, Escape, điều hướng widget; thử sticky header/footer, zoom; xác minh focus còn nhìn thấy khi route/DOM đổi.
+**Verify:** Tab/Shift+Tab, Enter/Space, Escape, điều hướng widget; thử sticky header/footer, zoom; xác minh focus còn nhìn thấy khi route/DOM đổi; trên thiết bị `(hover: none)` mọi hành động vẫn thấy và chạm được.
 
 ### A11Y-003 — MUST — Target size
 
-WCAG 2.5.8 AA: target tối thiểu 24×24 CSS px hoặc thỏa điều kiện spacing/ngoại lệ (inline, equivalent, user agent, essential). 44×44 CSS px là mặc định nội bộ cho touch, tương ứng mức enhanced AAA với ngoại lệ riêng, không phải ngưỡng AA chung. Không dùng khoảng cách 8px để thay thế phép kiểm tra ngoại lệ 2.5.8.
+WCAG 2.5.8 AA: target tối thiểu 24×24 CSS px hoặc thỏa điều kiện spacing/ngoại lệ (inline, equivalent, user agent, essential). 44×44 CSS px là mặc định nội bộ cho touch, tương ứng mức enhanced AAA với ngoại lệ riêng, không phải ngưỡng AA chung. Khi con trỏ chính là cảm ứng (`pointer: coarse`), điều khiển có vùng chạm ≥44×44 CSS px và ô nhập chữ ≥16px ở mọi density; link trong dòng chữ và các ngoại lệ của 2.5.8 được miễn. Không dùng khoảng cách 8px để thay thế phép kiểm tra ngoại lệ 2.5.8.
 
-**Verify:** Đo hit area thực tế, khoảng cách target nhỏ, test touch và keyboard; ghi lý do ngoại lệ WCAG.
+**Verify:** Đo hit area thực tế bằng trình duyệt với `pointer: coarse` ở 320, 375 và 844×390, khoảng cách target nhỏ, test touch và keyboard; ghi lý do ngoại lệ WCAG.
 
 ### A11Y-004 — MUST — Resize, reflow, spacing
 
@@ -28,7 +28,7 @@ Chữ phóng 200% không mất nội dung/chức năng; web reflow tại chiều
 
 ### A11Y-005 — MUST — Semantics và accessible name
 
-Ưu tiên HTML native, landmark, heading có cấu trúc; link điều hướng, button hành động; label gắn input, name chứa nhãn hiển thị, role/state/value đúng. Icon-only có tên; hình ý nghĩa có alt phù hợp, trang trí alt rỗng. ARIA không tự tạo behavior; chỉ dùng role custom khi triển khai keyboard đầy đủ.
+Ưu tiên HTML native, landmark, heading có cấu trúc; link điều hướng, button hành động; label gắn input, name chứa nhãn hiển thị, role/state/value đúng. Button và link chỉ có icon phải có tên (chữ ẩn, `aria-label`, `aria-labelledby` hoặc `alt`); hình ý nghĩa có alt phù hợp, trang trí alt rỗng. ARIA không tự tạo behavior; chỉ dùng role custom khi triển khai keyboard đầy đủ.
 
 **Verify:** Kiểm tra accessibility tree và screen reader, accessible name, language/lang, thứ tự đọc, table header và thông tin cấu trúc.
 

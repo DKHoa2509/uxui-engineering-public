@@ -21,6 +21,10 @@ _PATTERNS = frozenset({"object_pattern", "array_pattern", "required_parameter", 
 _DECLARED = frozenset({"function_declaration", "class_declaration", "generator_function_declaration", "enum_declaration"})
 
 Entry = tuple[str, Any]
+Prop = tuple[str, str, Any]  # name, value as an expression, node
+# A constant with more props or text than this is not followed: it is copied at every element that spreads it.
+MAX_CONSTANT_PROPS = 64
+MAX_CONSTANT_CHARS = 4096
 
 
 def _choices(node: Any) -> list[Any] | None:
@@ -40,6 +44,16 @@ class LocalObjects:
     def __init__(self, root: Any, src: SourceText) -> None:
         self._root, self._src = root, src
         self._entries: dict[str, list[Entry] | None] | None = None
+        self._props: dict[str, tuple[Prop, ...] | None] = {}
+
+    def props(self, name: str) -> tuple[Prop, ...] | None:
+        """`entries` as props, their texts made once per constant; None also past the limits above."""
+        if name not in self._props:
+            entries = self.entries(name)
+            size = sum(v.end_byte - v.start_byte for _, v in entries or ())
+            self._props[name] = None if entries is None or len(entries) > MAX_CONSTANT_PROPS or (
+                size > MAX_CONSTANT_CHARS) else tuple((k, "{" + self._src.text(v) + "}", v) for k, v in entries)
+        return self._props[name]
 
     def entries(self, name: str) -> list[Entry] | None:
         """Every entry the constant `name` may hold, None when it is not a followed constant (module text)."""

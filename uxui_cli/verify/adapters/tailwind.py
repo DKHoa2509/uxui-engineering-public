@@ -154,7 +154,8 @@ def _palette(value: str) -> str | None:
     return TAILWIND_PALETTE.get(name, {}).get(shade)
 
 
-def _non_design(utility: str) -> bool:
+def is_non_design(utility: str) -> bool:
+    """Whether `utility` (without its variants) is a known Tailwind class that sets no color or length."""
     return utility in NON_DESIGN_UTILITIES or utility.startswith(NON_DESIGN_PREFIXES)
 
 
@@ -196,7 +197,7 @@ def resolve_class(raw: str, theme: TailwindTheme | None = None) -> ResolvedClass
     negative = utility.startswith(NEGATIVE)
     found = _family(utility.removeprefix(NEGATIVE))
     if found is None or any(utility.startswith(k) for k in KEYWORD_PREFIXES):
-        return unresolved if important and found is None and not _non_design(utility) else done
+        return unresolved if important and found is None and not is_non_design(utility) else done
     prefix, value = found
     if negative and prefix not in NEGATABLE:
         return done

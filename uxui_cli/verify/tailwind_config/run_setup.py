@@ -125,7 +125,8 @@ class TailwindSetup:
         if scope is None:
             return facts
         themed = apply_themes(facts, scope.themes, scope.kinds)
-        check_ids = [c.check_id for c in checks if CLASS_TOKEN in c.fact_kinds and c.applies_to(adapter)]
+        check_ids = [c.check_id for c in checks
+                     if CLASS_TOKEN in c.fact_kinds and c.resolves_classes and c.applies_to(adapter)]
         if themed.kinds & scope.kinds and check_ids:
             self.not_run.append({"file": rel, "checkIds": check_ids, "reasonCode": TAILWIND_CONFIG_UNRESOLVED})
         return themed.facts

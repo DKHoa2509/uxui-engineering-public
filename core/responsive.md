@@ -16,13 +16,13 @@ Consumer/booking ưu tiên mobile; ERP thường desktop; POS ưu tiên touch; x
 
 ### RSP-003 — MUST — Không che tác vụ
 
-Sticky header, bottom CTA, FAB, safe area, bàn phím ảo và overlay không che dữ liệu/điều khiển cần dùng. Tôn trọng vùng an toàn và vùng cuộn.
+Sticky header, bottom CTA, FAB, safe area, bàn phím ảo và overlay không che dữ liệu/điều khiển cần dùng. Tôn trọng vùng an toàn và vùng cuộn. Khung cao bằng màn hình dùng `100dvh` hoặc `100svh`; `100vh` chỉ là dự phòng đứng ngay trước. Hộp thoại có chiều cao tối đa theo khung nhìn động và cuộn tới được nút cuối.
 
-**Verify:** Cuộn đầu/cuối, focus trường cuối, mở keyboard, zoom, xoay màn hình.
+**Verify:** Cuộn đầu/cuối, focus trường cuối, mở keyboard, zoom, xoay màn hình; ở 844×390 và 375×400, `elementFromPoint` tại tâm từng nút của lớp đang mở trả về chính nút đó.
 
 ### RSP-004 — SHOULD — Form và tài nguyên
 
-Input text mobile 16px mặc định để giảm zoom focus không mong muốn ở Safari; không chặn zoom. Dùng inputmode/autocomplete phù hợp; ảnh srcset/sizes, width/height, ưu tiên tài nguyên LCP thực tế, lazy ảnh dưới fold. Không mặc định preload mọi hero.
+Input text 16px khi con trỏ chính là cảm ứng để giảm zoom focus không mong muốn ở Safari, ví dụ `font-size: max(16px, var(--ds-component-input-font-size))`; không chặn zoom. Dùng inputmode/autocomplete phù hợp; ảnh srcset/sizes, width/height, ưu tiên tài nguyên LCP thực tế, lazy ảnh dưới fold. Không mặc định preload mọi hero.
 
 **Verify:** Test Safari/Android theo matrix, download size và network waterfall; không lazy-load LCP.
 
@@ -33,5 +33,23 @@ Input text mobile 16px mặc định để giảm zoom focus không mong muốn 
 Banner/ảnh không được làm mất nội dung, CTA hoặc chức năng khi đổi viewport. Không áp đặt chiều cao marketing lên workspace. Dùng nguyên tắc responsive chung; kích thước, safe area, crop và art direction xem [Media & banner](../patterns/media-banner.md).
 
 **Verify:** So sánh khung hiển thị với container; tại viewport 320/390/768/1280/1440 không có overflow ngoài vùng cuộn được duyệt, CTA còn sử dụng được, ảnh quan trọng không bị crop ngoài chủ đích.
+
+### RSP-006 — MUST — Bàn phím ảo và ô soạn ghim đáy
+
+Màn có ô soạn ghim đáy phải vừa phần `visualViewport` khi bàn phím mở; tiêu đề của việc đang làm vẫn thấy, thanh điều hướng dưới nhường chỗ. `interactive-widget=resizes-content` chỉ có tác dụng trên Android; iOS cần theo dõi `visualViewport`.
+
+**Verify:** Giả lập `visualViewport` thu nhỏ và trượt (`testing/phone-probe.md`) ở 375×667 và 390×760, kèm một lượt trên máy iPhone thật; lượt chưa chạy ghi `NOT_RUN`.
+
+### RSP-007 — SHOULD — Số hàng của đầu trang và thanh nút
+
+Đầu trang và thanh nút giữ số hàng đã thiết kế từ 320px; thiếu chỗ thì rút nhãn hoặc gộp vào menu, không để một nút rơi xuống hàng riêng.
+
+**Verify:** Đếm số hàng của đầu trang và thanh nút bằng trình duyệt ở 320, 375 và 844×390, với nhãn tiếng Việt dài nhất.
+
+### RSP-008 — SHOULD — Truy vấn media mới
+
+Không bật kiểu bằng `@media not (…)` với truy vấn mới; đặt mặc định rồi tắt khi truy vấn khớp. Trình duyệt không biết truy vấn trả về sai cho cả hai dạng, nên kiểu bật bằng `not` không bao giờ hiện.
+
+**Verify:** Rà `consistencySignals.negatedMediaQueries`; mở trang trên WebKit và so với Chromium.
 
 [Quay về Rulebook](../RULEBOOK.md)

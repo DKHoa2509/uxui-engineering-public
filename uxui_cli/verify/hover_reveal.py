@@ -31,6 +31,7 @@ _HIDDEN_CLASSES = {"opacity-0": "opacity", "invisible": "visibility", "hidden": 
 _SHOWN_CLASSES = {"visible": "visibility", **{c: "display" for c in (
     "block", "flex", "inline", "inline-block", "inline-flex", "grid", "inline-grid", "contents")}}
 _OPACITY_SHOWN = re.compile(r"^opacity-(?!0$)(?:\d+|\[.+\])$")
+_ZERO = re.compile(r"(?:0+(?:\.0*)?|\.0+)%?")  # linear: no zero can be read two ways
 _PLACE_VARIANTS = frozenset({"sm", "md", "lg", "xl", "2xl", "pointer-fine", "dark", "motion-safe", "motion-reduce"})
 
 
@@ -47,7 +48,7 @@ class HoverReveal:
 
 def _hides(prop: str, value: str) -> bool:
     v = value.strip().lower()
-    return (prop == "opacity" and re.fullmatch(r"0*\.?0+%?", v) is not None) or (prop, v) in (
+    return (prop == "opacity" and _ZERO.fullmatch(v) is not None) or (prop, v) in (
         ("visibility", "hidden"), ("display", "none"))
 
 
@@ -70,16 +71,28 @@ def rule_reveals(facts: Sequence[Fact]) -> Iterator[HoverReveal]:
              and f.property in ("opacity", "visibility", "display") and not f.context[-1].startswith("@")]
     if not any(":hover" in f.context[-1] for f in decls):
         return
-    shown = [(f, m) for f in decls if not _hides(f.property, f.value) for m in members(f.context[-1])]
+    # The rules showing something, by property and by what their subject names: a part is looked up, never compared
+    # with every rule of the file.
+    shown: dict[tuple[str, str], list[tuple[DeclarationFact, Member]]] = {}
+    for f in decls:
+        if not _hides(f.property, f.value):
+            for m in members(f.context[-1]):
+                for key in m[-1].atoms or (m[-1].tag or "",):
+                    shown.setdefault((f.property, key), []).append((f, m))
+                if m[-1].atoms and m[-1].tag:
+                    shown.setdefault((f.property, m[-1].tag), []).append((f, m))
     seen: set[tuple[str, frozenset[str]]] = set()
     for f in decls:
         if not _hides(f.property, f.value):
             continue
         for member in members(f.context[-1]):
             part = member[-1]
-            if _states(member) or part.pseudo or not (part.atoms or part.tag) or (part.tag or "", part.atoms) in seen:
+            if _states(member) or part.pseudo or not (part.atoms or part.tag):
                 continue
-            ways = [(d, m) for d, m in shown if d.property == f.property and _same_part(m[-1], part)]
+            if (part.tag or "", part.atoms) in seen:
+                continue
+            key = min(part.atoms) if part.atoms else part.tag or ""
+            ways = [(d, m) for d, m in shown.get((f.property, key), ()) if _same_part(m[-1], part)]
             hovered = [m for _, m in ways if _HOVER in _states(m)]
             if not hovered:
                 continue

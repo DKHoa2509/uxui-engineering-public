@@ -35,9 +35,9 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Mọi chức năng cần thao tác bàn phím, không bẫy focus ngoài modal đúng nghĩa; focus nhìn thấy, theo thứ tự có nghĩa và không bị che hoàn toàn (2.4.11). Cung cấp cơ chế bỏ qua nhóm nội dung lặp như skip link; không lạm dụng tabindex dương. Shortcut một ký tự phải có cách tắt, đổi hoặc chỉ hoạt động khi focus.",
+      "requirement": "Mọi chức năng cần thao tác bàn phím, không bẫy focus ngoài modal đúng nghĩa; focus nhìn thấy, theo thứ tự có nghĩa và không bị che hoàn toàn (2.4.11). Cung cấp cơ chế bỏ qua nhóm nội dung lặp như skip link; không lạm dụng tabindex dương. Shortcut một ký tự phải có cách tắt, đổi hoặc chỉ hoạt động khi focus. Hành động chỉ hiện khi rê chuột phải luôn hiện hoặc có lối khác trên thiết bị không rê được, và phải hiện khi nhận focus. Kiểu `:hover` đặt trong `@media (hover: hover)`, vì trên màn cảm ứng nó dính lại sau khi chạm.",
       "title": "Bàn phím và focus",
-      "verify": "Tab/Shift+Tab, Enter/Space, Escape, điều hướng widget; thử sticky header/footer, zoom; xác minh focus còn nhìn thấy khi route/DOM đổi.",
+      "verify": "Tab/Shift+Tab, Enter/Space, Escape, điều hướng widget; thử sticky header/footer, zoom; xác minh focus còn nhìn thấy khi route/DOM đổi; trên thiết bị `(hover: none)` mọi hành động vẫn thấy và chạm được.",
       "wcag": [
         "2.1.1",
         "2.1.2",
@@ -61,9 +61,9 @@
       "profiles": [
         "all"
       ],
-      "requirement": "WCAG 2.5.8 AA: target tối thiểu 24×24 CSS px hoặc thỏa điều kiện spacing/ngoại lệ (inline, equivalent, user agent, essential). 44×44 CSS px là mặc định nội bộ cho touch, tương ứng mức enhanced AAA với ngoại lệ riêng, không phải ngưỡng AA chung. Không dùng khoảng cách 8px để thay thế phép kiểm tra ngoại lệ 2.5.8.",
+      "requirement": "WCAG 2.5.8 AA: target tối thiểu 24×24 CSS px hoặc thỏa điều kiện spacing/ngoại lệ (inline, equivalent, user agent, essential). 44×44 CSS px là mặc định nội bộ cho touch, tương ứng mức enhanced AAA với ngoại lệ riêng, không phải ngưỡng AA chung. Khi con trỏ chính là cảm ứng (`pointer: coarse`), điều khiển có vùng chạm ≥44×44 CSS px và ô nhập chữ ≥16px ở mọi density; link trong dòng chữ và các ngoại lệ của 2.5.8 được miễn. Không dùng khoảng cách 8px để thay thế phép kiểm tra ngoại lệ 2.5.8.",
       "title": "Target size",
-      "verify": "Đo hit area thực tế, khoảng cách target nhỏ, test touch và keyboard; ghi lý do ngoại lệ WCAG.",
+      "verify": "Đo hit area thực tế bằng trình duyệt với `pointer: coarse` ở 320, 375 và 844×390, khoảng cách target nhỏ, test touch và keyboard; ghi lý do ngoại lệ WCAG.",
       "wcag": [
         "2.5.8"
       ]
@@ -104,7 +104,7 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Ưu tiên HTML native, landmark, heading có cấu trúc; link điều hướng, button hành động; label gắn input, name chứa nhãn hiển thị, role/state/value đúng. Icon-only có tên; hình ý nghĩa có alt phù hợp, trang trí alt rỗng. ARIA không tự tạo behavior; chỉ dùng role custom khi triển khai keyboard đầy đủ.",
+      "requirement": "Ưu tiên HTML native, landmark, heading có cấu trúc; link điều hướng, button hành động; label gắn input, name chứa nhãn hiển thị, role/state/value đúng. Button và link chỉ có icon phải có tên (chữ ẩn, `aria-label`, `aria-labelledby` hoặc `alt`); hình ý nghĩa có alt phù hợp, trang trí alt rỗng. ARIA không tự tạo behavior; chỉ dùng role custom khi triển khai keyboard đầy đủ.",
       "title": "Semantics và accessible name",
       "verify": "Kiểm tra accessibility tree và screen reader, accessible name, language/lang, thứ tự đọc, table header và thông tin cấu trúc.",
       "wcag": [
@@ -827,7 +827,7 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Button thực thi hành động, link điều hướng. Inline link trong văn bản mặc định gạch chân (chính sách nội bộ), hoặc dấu hiệu thị giác khác đáp ứng WCAG 1.4.1. Không ép gạch chân navigation/CTA dạng button nếu đã có dấu hiệu nhận diện. Nhãn động từ + đối tượng; ưu tiên một primary mỗi nhóm tác vụ, không cấm nhiều vùng độc lập. Focus/hover/active/disabled/loading có behavior rõ; loading chống submit trùng; disabled lý do nằm cạnh control, không phụ thuộc tooltip không focus được.",
+      "requirement": "Button thực thi hành động, link điều hướng. Inline link trong văn bản mặc định gạch chân (chính sách nội bộ), hoặc dấu hiệu thị giác khác đáp ứng WCAG 1.4.1. Không ép gạch chân navigation/CTA dạng button nếu đã có dấu hiệu nhận diện. Nhãn động từ + đối tượng; ưu tiên một primary mỗi nhóm tác vụ, không cấm nhiều vùng độc lập. Nút chính dùng `--ds-component-button-primary-*`, không dùng `bg.inverse` hay màu chữ làm nền. Focus/hover/active/disabled/loading có behavior rõ; loading chống submit trùng; disabled lý do nằm cạnh control, không phụ thuộc tooltip không focus được.",
       "title": "Button và link",
       "verify": "Keyboard, click, async lỗi/thành công; đo hit area; kiểm tra button type trong form.",
       "wcag": [
@@ -847,9 +847,9 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Input/Select/Textarea có accessible name và instruction; chọn native theo nhu cầu. Money, date, search là pattern riêng, có thể dùng chung primitive. Không tự ép định dạng khi gõ gây mất caret, hỗ trợ IME/paste. Select nhiều lựa chọn cân nhắc search nếu giúp tìm.",
+      "requirement": "Input/Select/Textarea có accessible name và instruction; chọn native theo nhu cầu. Money, date, search là pattern riêng, có thể dùng chung primitive. Không tự ép định dạng khi gõ gây mất caret, hỗ trợ IME/paste. Select nhiều lựa chọn cân nhắc search nếu giúp tìm. `select` có viền hoặc nền riêng phải đặt `appearance: none`, tự vẽ dấu mở, giữ chiều cao theo token và trả về `appearance: auto` khi `forced-colors`. Nếu không, để nguyên kiểu của trình duyệt.",
       "title": "Field và lựa chọn",
-      "verify": "Kiểm tra tiếng Việt IME, autocomplete, lỗi, required, read-only, disabled, keyboard và screen reader.",
+      "verify": "Đo chiều cao `select` trên WebKit; kiểm tra tiếng Việt IME, autocomplete, lỗi, required, read-only, disabled, keyboard và screen reader.",
       "wcag": [
         "3.3.2",
         "4.1.2"
@@ -907,6 +907,24 @@
       "requirement": "Control comfortable 44px, compact desktop 36px, touch 48px; small control chỉ dùng khi phù hợp hit area WCAG. Label/body theo density. Không suy ra hit area từ kích thước icon; đừng giảm font cho vừa layout.",
       "title": "Kích thước mặc định",
       "verify": "Test cả 3 density và zoom; thiết bị cảm ứng không dùng compact mặc định nếu thao tác khó.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/components.md",
+      "id": "CMP-008",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Mọi hộp thoại cùng thứ tự nút; thứ tự Tab trùng thứ tự nhìn thấy.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Mọi hộp thoại của một sản phẩm xếp nút theo một thứ tự: nút phụ trước, nút chính sau cùng. Thứ tự Tab trùng thứ tự nhìn thấy; không đảo bằng `row-reverse` hay `order`.",
+      "title": "Thứ tự nút trong hộp thoại",
+      "verify": "Mở từng hộp thoại, so thứ tự nút với nhau và với thứ tự Tab.",
       "wcag": []
     },
     {
@@ -979,6 +997,24 @@
       "requirement": "Search/links tìm được nội dung thực sự cung cấp và được phép xem; bài viết nhắc đến hàng không bán không bắt buộc tạo trang giá giả. Review thật có nguồn/thời điểm; không sao chép PII vào ví dụ hoặc tracking.",
       "title": "Discovery có chủ đích",
       "verify": "Test synonym, links, permission, sản phẩm ngừng bán và empty state.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/content.md",
+      "id": "CNT-005",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Tên đủ đọc được bằng chạm và bàn phím; dấu … không cắt giữa từ.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Dấu … đứng sau một từ trọn, và tên đủ phải đọc được ở nơi chạm tới được, không chỉ ở `title`.",
+      "title": "Cắt chữ bằng dấu …",
+      "verify": "Thử tên dài tiếng Việt ở 320px; đọc tên đủ bằng chạm và bằng bàn phím.",
       "wcag": []
     },
     {
@@ -1381,6 +1417,42 @@
     },
     {
       "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/foundations.md",
+      "id": "FND-008",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "iconSet khai đủ tên, phiên bản, giấy phép; không còn icon tự vẽ ngoài bộ mà thiếu lý do.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Một sản phẩm dùng một bộ icon đã phát hành, cùng độ dày nét và kiểu góc; không tự vẽ từng cái. Ghi tên bộ, phiên bản và giấy phép vào `iconSet` của `design.config.json`. Trạng thái đang chọn đổi sang bản đặc của cùng bộ.",
+      "title": "Một bộ icon",
+      "verify": "Rà `consistencySignals.handDrawnIcons`; so các icon cạnh nhau ở cùng cỡ; đối chiếu giấy phép của bộ.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/foundations.md",
+      "id": "FND-009",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Mỗi icon không chữ chỉ có một nghĩa trong sản phẩm.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Hai hành động khác hậu quả không dùng chung một icon, hoặc hai icon gần giống nhau, khi không có chữ đi kèm.",
+      "title": "Một icon một nghĩa",
+      "verify": "Liệt kê icon và hành động của từng màn; mỗi icon không chữ chỉ có một nghĩa.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
       "file": "patterns/forms.md",
       "id": "FRM-001",
       "level": "MUST",
@@ -1771,6 +1843,24 @@
     },
     {
       "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/navigation.md",
+      "id": "NAV-004",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Thanh bên và đầu trang cùng màu, khác nền nội dung một bậc ở mọi theme đã khai.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Thanh bên và đầu trang dùng chung một màu khung (`color.chrome.*`), khác nền nội dung một bậc ở cả sáng và tối.",
+      "title": "Khung ứng dụng cùng một màu",
+      "verify": "So màu thanh bên, đầu trang và nền nội dung ở theme sáng và tối.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
       "file": "patterns/notifications.md",
       "id": "NTF-001",
       "level": "MUST",
@@ -2144,9 +2234,9 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Sticky header, bottom CTA, FAB, safe area, bàn phím ảo và overlay không che dữ liệu/điều khiển cần dùng. Tôn trọng vùng an toàn và vùng cuộn.",
+      "requirement": "Sticky header, bottom CTA, FAB, safe area, bàn phím ảo và overlay không che dữ liệu/điều khiển cần dùng. Tôn trọng vùng an toàn và vùng cuộn. Khung cao bằng màn hình dùng `100dvh` hoặc `100svh`; `100vh` chỉ là dự phòng đứng ngay trước. Hộp thoại có chiều cao tối đa theo khung nhìn động và cuộn tới được nút cuối.",
       "title": "Không che tác vụ",
-      "verify": "Cuộn đầu/cuối, focus trường cuối, mở keyboard, zoom, xoay màn hình.",
+      "verify": "Cuộn đầu/cuối, focus trường cuối, mở keyboard, zoom, xoay màn hình; ở 844×390 và 375×400, `elementFromPoint` tại tâm từng nút của lớp đang mở trả về chính nút đó.",
       "wcag": []
     },
     {
@@ -2162,7 +2252,7 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Input text mobile 16px mặc định để giảm zoom focus không mong muốn ở Safari; không chặn zoom. Dùng inputmode/autocomplete phù hợp; ảnh srcset/sizes, width/height, ưu tiên tài nguyên LCP thực tế, lazy ảnh dưới fold. Không mặc định preload mọi hero.",
+      "requirement": "Input text 16px khi con trỏ chính là cảm ứng để giảm zoom focus không mong muốn ở Safari, ví dụ `font-size: max(16px, var(--ds-component-input-font-size))`; không chặn zoom. Dùng inputmode/autocomplete phù hợp; ảnh srcset/sizes, width/height, ưu tiên tài nguyên LCP thực tế, lazy ảnh dưới fold. Không mặc định preload mọi hero.",
       "title": "Form và tài nguyên",
       "verify": "Test Safari/Android theo matrix, download size và network waterfall; không lazy-load LCP.",
       "wcag": []
@@ -2183,6 +2273,60 @@
       "requirement": "Banner/ảnh không được làm mất nội dung, CTA hoặc chức năng khi đổi viewport. Không áp đặt chiều cao marketing lên workspace. Dùng nguyên tắc responsive chung; kích thước, safe area, crop và art direction xem [Media & banner](../patterns/media-banner.md).",
       "title": "Media responsive theo ngữ cảnh",
       "verify": "So sánh khung hiển thị với container; tại viewport 320/390/768/1280/1440 không có overflow ngoài vùng cuộn được duyệt, CTA còn sử dụng được, ảnh quan trọng không bị crop ngoài chủ đích.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/responsive.md",
+      "id": "RSP-006",
+      "level": "MUST",
+      "method": "mixed",
+      "passWhen": "Ô soạn và tiêu đề nằm trong visualViewport khi bàn phím mở ở mọi cỡ đã khai; lượt máy thật có kết quả hoặc NOT_RUN.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Màn có ô soạn ghim đáy phải vừa phần `visualViewport` khi bàn phím mở; tiêu đề của việc đang làm vẫn thấy, thanh điều hướng dưới nhường chỗ. `interactive-widget=resizes-content` chỉ có tác dụng trên Android; iOS cần theo dõi `visualViewport`.",
+      "title": "Bàn phím ảo và ô soạn ghim đáy",
+      "verify": "Giả lập `visualViewport` thu nhỏ và trượt (`testing/phone-probe.md`) ở 375×667 và 390×760, kèm một lượt trên máy iPhone thật; lượt chưa chạy ghi `NOT_RUN`.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/responsive.md",
+      "id": "RSP-007",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Đầu trang và thanh nút giữ đúng số hàng thiết kế ở 320, 375 và 844×390.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Đầu trang và thanh nút giữ số hàng đã thiết kế từ 320px; thiếu chỗ thì rút nhãn hoặc gộp vào menu, không để một nút rơi xuống hàng riêng.",
+      "title": "Số hàng của đầu trang và thanh nút",
+      "verify": "Đếm số hàng của đầu trang và thanh nút bằng trình duyệt ở 320, 375 và 844×390, với nhãn tiếng Việt dài nhất.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/responsive.md",
+      "id": "RSP-008",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Không kiểu nào chỉ bật được qua @media not với truy vấn mới; WebKit và Chromium khớp nhau.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Không bật kiểu bằng `@media not (…)` với truy vấn mới; đặt mặc định rồi tắt khi truy vấn khớp. Trình duyệt không biết truy vấn trả về sai cho cả hai dạng, nên kiểu bật bằng `not` không bao giờ hiện.",
+      "title": "Truy vấn media mới",
+      "verify": "Rà `consistencySignals.negatedMediaQueries`; mở trang trên WebKit và so với Chromium.",
       "wcag": []
     },
     {

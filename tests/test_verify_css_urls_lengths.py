@@ -45,7 +45,7 @@ def test_every_css_length_unit_is_a_raw_length(unit: str) -> None:
 
 @pytest.mark.parametrize(("value", "raw"), [
     ("100vh", False), ("100dvh", False), ("0vw", False), ("100%", False), ("1fr", False),
-    ("100vw", True), ("100svh", True), ("100lvh", True), ("99vh", True),
+    ("100vw", True), ("100svh", False), ("100lvh", True), ("99vh", True),
 ])
 def test_only_full_viewport_height_is_structural(value: str, raw: bool) -> None:
     assert bool(_issues(f".a {{ height: {value}; }}")) is raw

@@ -10,13 +10,15 @@ from typing import Any
 from ...config import CLASS_PROP_NAMES, CLASS_PROP_SUFFIX, DESIGN_VALUE_PROPS
 from ..a11y_elements import SPREAD_PROP
 from ..control_names import NAMED_FROM_CONTENT
-from .jsx_bindings import LocalObjects
+from .jsx_bindings import LocalObjects, Prop
 from .jsx_content import content_state
 from .jsx_parse import SourceText
 from .jsx_props import PropsReader
 
 STYLE_PROP = "style"
 OPENING_TAG = "jsx_opening_element"
+# Characters all followed spreads of one file may add to its facts; past it a spread is an unanalyzed expression again.
+MAX_SPREAD_CHARS = 1_000_000
 # Props this adapter reads the value of: a spread that may set one is never followed.
 _READ_PROPS = frozenset({*CLASS_PROP_NAMES, *DESIGN_VALUE_PROPS, STYLE_PROP})
 
@@ -29,6 +31,7 @@ class ElementReader(PropsReader):
         self._entered: Any = None  # the last `jsx_element` seen
         self._around: list[tuple[int, int]] = []  # (end byte, element id) of the elements around the walk
         self.objects = LocalObjects(root, src)
+        self._spread_left = MAX_SPREAD_CHARS
 
     def enter_element(self, node: Any) -> None:
         """A `jsx_element`, seen right before its opening tag."""
@@ -61,14 +64,15 @@ class ElementReader(PropsReader):
         return self.src.text(parts[0]), (self.src.inner(parts[1])[0] if parts[1].type == "string"
                                          else self.src.text(parts[1]))
 
-    def spread(self, attr: Any) -> list[tuple[str, str, Any]] | None:
+    def spread(self, attr: Any) -> tuple[Prop, ...] | None:
         """(name, value as an expression, node) of each prop of `{...x}` when `x` is a local constant this adapter can
         follow and none of its keys is one it reads (class, style, `fill` ...)."""
         spread = next((c for c in attr.named_children if c.type == "spread_element"), None)
         name = spread.named_children[0] if spread is not None and spread.named_children else None
         if name is None or name.type != "identifier":
             return None
-        entries = self.objects.entries(self.src.text(name))
-        if entries is None or any(k in _READ_PROPS or k.endswith(CLASS_PROP_SUFFIX) for k, _ in entries):
+        props = self.objects.props(self.src.text(name))
+        if props is None or any(k in _READ_PROPS or k.endswith(CLASS_PROP_SUFFIX) for k, _, _ in props):
             return None
-        return [(k, "{" + self.src.text(value) + "}", value) for k, value in entries]
+        self._spread_left -= sum(len(k) + len(text) for k, text, _ in props)
+        return props if self._spread_left >= 0 else None

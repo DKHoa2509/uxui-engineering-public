@@ -7,7 +7,7 @@
 - `primaryButtonBackgrounds`: a button painted with the inverse background or a text color, not the primary button tokens
   (CMP-003); toggles (`aria-pressed`, `aria-selected`, `aria-current`) are left out.
 - `negatedMediaQueries`: a style turned on by `@media not (…)` of a new query: a browser that does not know the query
-  never turns it on (RSP-004).
+  never turns it on (RSP-008).
 - `handDrawnIcons`: `<svg><path>` written by hand outside the folders of `iconSet.paths` (FND-008).
 """
 from __future__ import annotations
@@ -27,7 +27,8 @@ REVIEW_NOTES = ("controlNamesToReview", "hoverOnlyParts", "hoverOutsideMedia", "
                 "negatedMediaQueries", "handDrawnIcons")
 # Lines listed per file and note; `count` has them all. A longer list is not read line by line.
 MAX_NOTE_LINES = 20
-_NEW_QUERY = re.compile(r"\bnot\b[^,]*\((?:prefers-|forced-colors|inverted-colors|scripting|update|dynamic-range"
+_NOT = re.compile(r"\bnot\b", re.IGNORECASE)
+_NEW_QUERY = re.compile(r"\((?:prefers-|forced-colors|inverted-colors|scripting|update|dynamic-range"
                         r"|video-dynamic-range|overflow-|any-|hover|pointer|display-mode)", re.IGNORECASE)
 _NOT_ACTION_COLOR = re.compile(r"var\(\s*--ds-semantic-color-(?:bg-inverse|text-[a-z-]+)", re.IGNORECASE)
 _BACKGROUNDS = frozenset({"background", "background-color"})
@@ -37,6 +38,12 @@ _BUTTON_NAME = re.compile(r"(?:^|[-_.])(?:btn|button|cta|primary)(?:$|[-_])", re
 _BUTTON, _SVG, _PATH = "button", "svg", "path"
 
 Notes = dict[str, tuple[int, ...]]  # note -> its lines in one file
+
+
+def _negated(prelude: str) -> bool:
+    """Whether a query of the list negates a new feature. Each part is searched once from its first `not` (linear)."""
+    return any(found is not None and _NEW_QUERY.search(part, found.end()) is not None
+               for part in prelude.split(",") for found in (_NOT.search(part),))
 
 
 def _is_button(c: Compound) -> bool:
@@ -50,7 +57,7 @@ def _button_rule(selector: str) -> bool:
 
 def _css(facts: Sequence[Fact], out: dict[str, set[int]]) -> None:
     for f in facts:
-        if isinstance(f, AtRuleFact) and f.name == "media" and _NEW_QUERY.search(f.prelude):
+        if isinstance(f, AtRuleFact) and f.name == "media" and _negated(f.prelude):
             out["negatedMediaQueries"].add(f.line)
         if not isinstance(f, DeclarationFact) or f.kind != DECLARATION or not f.context:
             continue

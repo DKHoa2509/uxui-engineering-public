@@ -112,11 +112,12 @@ def test_story_3_1_service_and_run_verify_never_start_node(consumers: dict[str, 
         # 6.4 two fields, Story 6.7 two fields, Story 6.9 two fields, Story 6.9b `sweptFileCount`, Story 6.10a
         # `tsFilesPrefiltered`, Story 6.2 follow-up `svgAssetCount`, Story 7.6a its three fields, A6-T1 `contrastDiagnostics`, Story 5.7
         # `configPath` and `configSource` last
-        assert list(env)[-12:] == ["sweptFileCount", "tsFilesPrefiltered", "svgAssetCount", "cache",
+        assert list(env)[-13:] == ["sweptFileCount", "tsFilesPrefiltered", "svgAssetCount", "cache",
                                    "contrastPairsByTheme", "fileReasonCodeSources", "consistencySignals",
                                    "unusedExceptions", "missingTicketExceptions", "contrastDiagnostics",
+                                   "browserChecks",
                                    "configPath", "configSource"]
-        env = dict(list(env.items())[:-12])
+        env = dict(list(env.items())[:-13])
         assert list(env)[-2:] == ["exceptionsApplied", "invalidException"]
         env = dict(list(env.items())[:-2])
         assert list(env)[-4:] == ["unresolvedTailwindClasses", "tsFilesScanned", "tailwindConfigPaths",

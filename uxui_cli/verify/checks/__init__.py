@@ -22,7 +22,8 @@ from . import class_contrast, declaration_contrast  # Story 7.3b
 from . import control_name, hover_action, select_appearance, viewport_height  # feedback on alpha.10
 from .class_contrast import CLASS_CONTRAST_CHECK_ID
 from .click_non_interactive import CLICK_CHECK_ID
-from .css_design_values import CSS_CHECK_ID, DESIGN_RULE_ID, LITERAL_FIELD, css_issues, token_walk
+from .css_design_values import (CSS_CHECK_ID, DESIGN_RULE_ID, LITERAL_FIELD, css_design_value_issues, css_issues,
+                                token_walk)
 from .declaration import STATIC_TIER, CheckContext, CheckDecl
 from .declaration_contrast import DECLARATION_CONTRAST_CHECK_ID
 from .contrast_use import rule_places
@@ -143,6 +144,7 @@ __all__ = [
     "USE_CONTRAST_CHECK_IDS",
     "VERIFY_CHECKS",
     "checks_run",
+    "css_design_value_issues",
     "css_issues",
     "files_by_adapter",
     "registry",

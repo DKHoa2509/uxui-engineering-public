@@ -24,7 +24,8 @@ WCAG_ADDED = {
     "CMP-003": ["1.4.1"], "CMP-004": ["3.3.2", "4.1.2"], "FND-003": ["1.4.11"],
     "FRM-001": ["1.4.1", "3.3.1", "3.3.2", "3.3.3"],
 }
-# alpha.11 (feedback on alpha.10): eight new Rules; seven older ones say more. The file has their text before.
+# alpha.11 (feedback on alpha.10): eight new Rules; seven older ones say more, and CNT-002 after it. The file
+# has their text before.
 ALPHA11_RULES = {"CMP-008": "SHOULD", "CNT-005": "SHOULD", "FND-008": "SHOULD", "FND-009": "SHOULD", "NAV-004": "SHOULD",
                  "RSP-006": "MUST", "RSP-007": "SHOULD", "RSP-008": "SHOULD"}
 BEFORE_ALPHA11 = json.loads((Path(__file__).parent / "rules-before-alpha11.json").read_text(encoding="utf-8"))

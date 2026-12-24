@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Changed: `CNT-002` (SHOULD) lets common icons (close, menu, search, reload, light and dark) drop their visible text in a
+  narrow bar when they keep an accessible name, and asks that no close button on a touch screen is labelled with a key such
+  as "Esc". The hints component, overlay and responsive select it.
+
 ## 4.0.0-alpha.11 — What a phone shows
 
 Feedback of a product team on alpha.10, checked point by point. The new Checks can raise Issues and turn a `PASS` into a `FAIL`

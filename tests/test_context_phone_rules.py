@@ -19,3 +19,13 @@ def test_context_names_the_phone_rules(tmp_path: Path, capsys: pytest.CaptureFix
     cli_main.main(["context", "--project", str(tmp_path), "--task", hint, "--json"])
     summary = json.loads(capsys.readouterr().out)["applicableRulesSummary"]
     assert PHONE_RULES <= set(summary["mustIds"]) and "RSP-004" in summary["shouldIds"]
+
+
+@pytest.mark.parametrize("hint", ["component", "close button", "nút đóng", "dialog", "drawer", "fix mobile header"])
+def test_context_names_the_rule_on_button_labels(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], hint: str,
+) -> None:
+    """CNT-002: common icons may drop their visible text, and no close button of a touch screen reads "Esc"."""
+    (tmp_path / "design.config.json").write_text(json.dumps(alpha1_config()), encoding="utf-8")
+    cli_main.main(["context", "--project", str(tmp_path), "--task", hint, "--json"])
+    assert "CNT-002" in json.loads(capsys.readouterr().out)["applicableRulesSummary"]["shouldIds"]

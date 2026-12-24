@@ -1,11 +1,11 @@
-# Install or update UXUI Engineering 4.0.0-alpha.10
+# Install or update UXUI Engineering 4.0.0-alpha.11
 
 Install the **CLI** once. Then initialize **new** projects or update the pinned **Runtime** of each **existing**
 project separately. You do not need a source checkout, a release build or a new Baseline.
 
 ## 1. Install the matching CLI first
 
-Use the [official v4.0.0-alpha.10 prerelease](https://github.com/DKHoa2509/uxui-engineering-public/releases/tag/v4.0.0-alpha.10).
+Use the [official v4.0.0-alpha.11 prerelease](https://github.com/DKHoa2509/uxui-engineering-public/releases/tag/v4.0.0-alpha.11).
 Download the wheel (`uxui_engineering-*.whl`), the consumer ZIP and `SHA256SUMS.txt` from **that same release** into an
 empty directory. Do not use GitHub's automatic source ZIP. A checksum file from an untrusted mirror is not proof of
 origin.
@@ -15,7 +15,7 @@ shell open. Use a new environment outside the project.
 
 ```bash
 set -e
-TARGET=4.0.0-alpha.10
+TARGET=4.0.0-alpha.11
 WHEEL="$(ls uxui_engineering-*-py3-none-any.whl)"
 ZIP="uxui-engineering-$TARGET-consumer.zip"
 SHA256="$(python3 - "$WHEEL" "$ZIP" <<'PY'

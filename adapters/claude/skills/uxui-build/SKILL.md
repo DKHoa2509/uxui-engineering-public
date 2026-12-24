@@ -3,7 +3,7 @@ name: uxui-build
 description: "Implement or modify web UI with the project's pinned design tokens, existing components and approved profiles, then verify deterministically. Use when the user asks to build or change a UI screen or component in code. Do not use for backend-only work, read-only audits or reviews."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.10"
+  version: "4.0.0-alpha.11"
   release: "alpha"
   mode: "write"
   defaultTaskHint: "build"

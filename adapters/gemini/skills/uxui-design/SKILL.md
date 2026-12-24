@@ -3,7 +3,7 @@ name: uxui-design
 description: "Design a new screen, flow or UX specification covering states, accessibility, tokens, content truth and failure paths before coding. Use when the user asks for a UI design or spec before implementation. Do not use to write application code unless explicitly asked, or for backend work."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.10"
+  version: "4.0.0-alpha.11"
   release: "alpha"
   mode: "read-only"
   defaultTaskHint: "design"

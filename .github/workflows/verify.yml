@@ -12,7 +12,9 @@ on:
         description: "OS matrix of the verify and wheel-install jobs"
         type: choice
         default: all
-        options: [all, ubuntu, macos, windows]
+        # `ubuntu-parts`: only the tests, on Linux, cut in parts that run side by side (minutes instead of half an hour);
+        # for work on a branch. It is no gate: the pull request runs the whole suite in one job on every OS.
+        options: [all, ubuntu, macos, windows, ubuntu-parts]
 
 permissions:
   contents: read
@@ -35,7 +37,38 @@ concurrency:
 # on a private checkout with full history, before each public release (see tests/ledger/CLAUDE.md).
 
 jobs:
+  test-parts:
+    if: github.event_name == 'workflow_dispatch' && inputs.os == 'ubuntu-parts'
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install locked dependencies & uxui CLI, build the Runtime payload
+        run: |
+          python -m pip install --require-hashes --only-binary :all: -r tools/locks/ci.txt
+          python -m pip install --no-deps --no-build-isolation -e .
+          python tools/build_runtime_payload.py
+      - name: Run one part of the test files
+        env:
+          PART: ${{ matrix.part }}
+          PARTS: ${{ strategy.job-total }}
+        run: |
+          find tests -name 'test_*.py' | sort | awk 'NR % ENVIRON["PARTS"] == ENVIRON["PART"]' > "$RUNNER_TEMP/part.txt"
+          xargs python -m pytest -q -p no:cacheprovider -m "not history_parity" < "$RUNNER_TEMP/part.txt"
+
   verify:
+    if: github.event_name != 'workflow_dispatch' || inputs.os != 'ubuntu-parts'
     strategy:
       fail-fast: false
       matrix:
@@ -180,6 +213,7 @@ jobs:
   # directory with no PYTHONPATH (tools/check_wheel.py), then again with `_data/runtime` removed (exit 3).
   # Same OS policy as `verify`: all three OS on every event.
   wheel-install:
+    if: github.event_name != 'workflow_dispatch' || inputs.os != 'ubuntu-parts'
     strategy:
       fail-fast: false
       matrix:

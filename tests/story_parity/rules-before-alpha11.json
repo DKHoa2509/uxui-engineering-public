@@ -17,6 +17,10 @@
     "requirement": "Input/Select/Textarea có accessible name và instruction; chọn native theo nhu cầu. Money, date, search là pattern riêng, có thể dùng chung primitive. Không tự ép định dạng khi gõ gây mất caret, hỗ trợ IME/paste. Select nhiều lựa chọn cân nhắc search nếu giúp tìm.",
     "verify": "Kiểm tra tiếng Việt IME, autocomplete, lỗi, required, read-only, disabled, keyboard và screen reader."
   },
+  "RSP-001": {
+    "requirement": "Không có page-level horizontal overflow ngoài nội dung thực sự cần hai chiều theo WCAG. Với bảng/chart/map, vùng cuộn cục bộ có tên/hướng dẫn, focus và cách tiếp cận thông tin; không cắt dữ liệu.",
+    "verify": "Test 320, 360/390, 768, 1024, 1280, 1440 và zoom; kiểm tra scrollbar cục bộ và keyboard."
+  },
   "RSP-003": {
     "requirement": "Sticky header, bottom CTA, FAB, safe area, bàn phím ảo và overlay không che dữ liệu/điều khiển cần dùng. Tôn trọng vùng an toàn và vùng cuộn.",
     "verify": "Cuộn đầu/cuối, focus trường cuối, mở keyboard, zoom, xoay màn hình."

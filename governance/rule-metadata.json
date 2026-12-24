@@ -884,6 +884,18 @@
     ],
     "wcag": []
   },
+  "FDB-004": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "emptyStatus và unheardStatus rỗng ở mọi màn có vùng báo trạng thái.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
   "FND-001": {
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "mixed",
@@ -993,6 +1005,20 @@
       "all"
     ],
     "wcag": []
+  },
+  "FND-010": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Mỗi trang có tối đa một chỗ dừng chuyển động, dừng được mọi khối tự chạy; không trang nào có nội dung tự chạy quá 5 giây mà không dừng được.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": [
+      "2.2.2"
+    ]
   },
   "FRM-001": {
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
@@ -1262,6 +1288,18 @@
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "mixed",
     "passWhen": "Thanh bên và đầu trang cùng màu, khác nền nội dung một bậc ở mọi theme đã khai.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "NAV-005": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Thanh bên thu gọn và mở lại được bằng chuột và bàn phím; mục thu gọn còn tên, chú thích, số báo; tải lại không nháy.",
     "platforms": [
       "web"
     ],
@@ -1582,6 +1620,42 @@
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "mixed",
     "passWhen": "Không kiểu nào chỉ bật được qua @media not với truy vấn mới; WebKit và Chromium khớp nhau.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "RSP-009": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "wrapped rỗng ở mọi cỡ đã khai, hoặc mỗi nhóm còn lại có lý do.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "RSP-010": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "unevenGrids chỉ còn danh sách có số thẻ đổi theo dữ liệu.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "RSP-011": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Ở khung hẹp nhất đã khai, nút chính và tên đối tượng còn đủ; phần bị bỏ đúng thứ tự.",
     "platforms": [
       "web"
     ],

@@ -207,6 +207,9 @@ jobs:
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Run the phone probe
         run: python tools/phone_probe_check.py --fixtures "$RUNNER_TEMP/consumers"
+      - name: Run the layout probe (RSP-009, RSP-010, FDB-004)
+        if: ${{ !cancelled() }}
+        run: python tools/layout_probe_check.py --fixtures "$RUNNER_TEMP/consumers"
 
   # Story 1.7 (FR-19, AD-3; audit TP-01): build the wheel after the payload generator, check its contents,
   # install it into a clean venv and run `verify --package`, `init --dry-run`, `skills list` from a temporary

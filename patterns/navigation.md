@@ -26,6 +26,12 @@ Thanh bên và đầu trang dùng chung một màu khung (`color.chrome.*`), kh�
 
 **Verify:** So màu thanh bên, đầu trang và nền nội dung ở theme sáng và tối.
 
+### NAV-005 — SHOULD — Thanh bên thu gọn được
+
+Thanh bên trên màn rộng thu gọn được về cột biểu tượng. Nút thu gọn luôn trong tầm với, có tên và `aria-expanded`. Khi thu gọn, mỗi mục giữ accessible name, có chú thích khi rê chuột hoặc focus, và số báo vẫn thấy. Nhớ lựa chọn và áp dụng trước lần vẽ đầu. Các ứng dụng cùng sản phẩm làm giống nhau.
+
+**Verify:** Thu gọn rồi tải lại trang: không nháy sang bản rộng; đi hết các mục bằng bàn phím và trình đọc màn hình; so nút, chú thích và số báo giữa các ứng dụng.
+
 _Illustration withheld pending provenance review: Search và các trạng thái._
 
 [Quay về Rulebook](../RULEBOOK.md)

@@ -60,6 +60,12 @@ Hai hành động khác hậu quả không dùng chung một icon, hoặc hai ic
 
 **Verify:** Liệt kê icon và hành động của từng màn; mỗi icon không chữ chỉ có một nghĩa.
 
+### FND-010 — SHOULD — Một chỗ dừng chuyển động
+
+Trang có nhiều khối tự chạy dùng một chỗ điều khiển cho cả trang, đặt ở chân trang hoặc phần cài đặt, có nhãn rõ và tới được bằng bàn phím; không lặp nút ở từng khối. Khối tạm dừng vì người xem chạm, rê hoặc focus vào thì tự chạy lại khi họ rời đi, trừ khi họ đã bấm dừng. Điều này chỉ nói về chỗ đặt: nội dung tự chạy quá 5 giây cạnh nội dung khác vẫn phải dừng, tắt hoặc ẩn được (`A11Y-009`, WCAG 2.2.2). Bỏ hẳn điều khiển thì không đạt, dù trang đã theo `prefers-reduced-motion`.
+
+**Verify:** Đếm nút dừng trên trang; bấm dừng bằng bàn phím và xem mọi khối tự chạy đều dừng và vẫn dừng khi con trỏ rời đi.
+
 ## Thang mẫu và hình minh họa
 
 _Illustration withheld pending provenance review: Mô hình token ba lớp._

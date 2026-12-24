@@ -76,3 +76,5 @@ select { appearance: none; padding-inline-end: calc(var(--ds-component-input-pad
 @media (forced-colors: active) { select { appearance: auto; background-image: none; } }
 /* A link that stands alone is a touch target (A11Y-003); one inside a sentence is not. */
 @media (pointer: coarse) { dialog a { display: inline-flex; align-items: center; min-height: var(--ds-semantic-size-hit-target); } }
+/* A status region without a message takes no room, and stays where a screen reader finds it (FDB-004). */
+[role="status"]:empty { position: absolute; }

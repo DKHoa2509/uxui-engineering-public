@@ -74,8 +74,9 @@ def description_fields(checked_files: list[str] | None, rules_unchecked: int | N
 
 
 BROWSER_CHECKS = "browserChecks"
-# Header rows, touch areas, input text size, covered buttons, reflow: `testing/phone-probe.md` measures them.
-BROWSER_RULE_IDS = ("RSP-003", "A11Y-003", "A11Y-004")
+# Touch areas, input text size, covered buttons, reflow: `testing/phone-probe.md` measures them. Rows of actions, last
+# rows of cards, empty status regions: `testing/layout-probe.md`.
+BROWSER_RULE_IDS = ("RSP-003", "A11Y-003", "A11Y-004", "RSP-009", "RSP-010", "FDB-004")
 
 
 def browser_checks_field() -> list[dict[str, str]]:

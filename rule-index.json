@@ -1289,6 +1289,24 @@
     },
     {
       "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/feedback-states.md",
+      "id": "FDB-004",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "emptyStatus và unheardStatus rỗng ở mọi màn có vùng báo trạng thái.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Vùng báo trạng thái (`role=\"status\"`, `aria-live`) chưa có chữ không tạo khoảng trống thấy được, kể cả khoảng cách của lưới hoặc flex chứa nó. Vùng vẫn nằm trong trang và không bị `display: none`, để trình đọc màn hình nhận lần báo đầu; ví dụ `[role=\"status\"]:empty { position: absolute; }`.",
+      "title": "Vùng báo trạng thái rỗng",
+      "verify": "Đo `emptyStatus` và `unheardStatus` bằng `testing/layout-probe.md` khi chưa có thông báo; nghe lần báo đầu bằng trình đọc màn hình.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
       "file": "core/foundations.md",
       "id": "FND-001",
       "level": "MUST",
@@ -1450,6 +1468,26 @@
       "title": "Một icon một nghĩa",
       "verify": "Liệt kê icon và hành động của từng màn; mỗi icon không chữ chỉ có một nghĩa.",
       "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/foundations.md",
+      "id": "FND-010",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Mỗi trang có tối đa một chỗ dừng chuyển động, dừng được mọi khối tự chạy; không trang nào có nội dung tự chạy quá 5 giây mà không dừng được.",
+      "platforms": [
+        "all"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Trang có nhiều khối tự chạy dùng một chỗ điều khiển cho cả trang, đặt ở chân trang hoặc phần cài đặt, có nhãn rõ và tới được bằng bàn phím; không lặp nút ở từng khối. Khối tạm dừng vì người xem chạm, rê hoặc focus vào thì tự chạy lại khi họ rời đi, trừ khi họ đã bấm dừng. Điều này chỉ nói về chỗ đặt: nội dung tự chạy quá 5 giây cạnh nội dung khác vẫn phải dừng, tắt hoặc ẩn được (`A11Y-009`, WCAG 2.2.2). Bỏ hẳn điều khiển thì không đạt, dù trang đã theo `prefers-reduced-motion`.",
+      "title": "Một chỗ dừng chuyển động",
+      "verify": "Đếm nút dừng trên trang; bấm dừng bằng bàn phím và xem mọi khối tự chạy đều dừng và vẫn dừng khi con trỏ rời đi.",
+      "wcag": [
+        "2.2.2"
+      ]
     },
     {
       "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
@@ -1861,6 +1899,24 @@
     },
     {
       "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "patterns/navigation.md",
+      "id": "NAV-005",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Thanh bên thu gọn và mở lại được bằng chuột và bàn phím; mục thu gọn còn tên, chú thích, số báo; tải lại không nháy.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Thanh bên trên màn rộng thu gọn được về cột biểu tượng. Nút thu gọn luôn trong tầm với, có tên và `aria-expanded`. Khi thu gọn, mỗi mục giữ accessible name, có chú thích khi rê chuột hoặc focus, và số báo vẫn thấy. Nhớ lựa chọn và áp dụng trước lần vẽ đầu. Các ứng dụng cùng sản phẩm làm giống nhau.",
+      "title": "Thanh bên thu gọn được",
+      "verify": "Thu gọn rồi tải lại trang: không nháy sang bản rộng; đi hết các mục bằng bàn phím và trình đọc màn hình; so nút, chú thích và số báo giữa các ứng dụng.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
       "file": "patterns/notifications.md",
       "id": "NTF-001",
       "level": "MUST",
@@ -2196,9 +2252,9 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Không có page-level horizontal overflow ngoài nội dung thực sự cần hai chiều theo WCAG. Với bảng/chart/map, vùng cuộn cục bộ có tên/hướng dẫn, focus và cách tiếp cận thông tin; không cắt dữ liệu.",
+      "requirement": "Không có page-level horizontal overflow ngoài nội dung thực sự cần hai chiều theo WCAG. Với bảng/chart/map, vùng cuộn cục bộ có tên/hướng dẫn, focus và cách tiếp cận thông tin; không cắt dữ liệu. Chữ ẩn khỏi mắt vẫn chiếm bề rộng của nó trong khung cuộn: `position: absolute; clip-path: inset(50%)` phải đi cùng `width: 1px` và `overflow: hidden`, hoặc dùng `[data-ds-visually-hidden]` của `runtime.css`.",
       "title": "Reflow có kiểm soát",
-      "verify": "Test 320, 360/390, 768, 1024, 1280, 1440 và zoom; kiểm tra scrollbar cục bộ và keyboard.",
+      "verify": "Test 320, 360/390, 768, 1024, 1280, 1440 và zoom; kiểm tra scrollbar cục bộ và keyboard; khung cuộn dọc có chữ ẩn không cuộn ngang (`scrollWidth` không lớn hơn `clientWidth`).",
       "wcag": [
         "1.4.10"
       ]
@@ -2327,6 +2383,60 @@
       "requirement": "Không bật kiểu bằng `@media not (…)` với truy vấn mới; đặt mặc định rồi tắt khi truy vấn khớp. Trình duyệt không biết truy vấn trả về sai cho cả hai dạng, nên kiểu bật bằng `not` không bao giờ hiện.",
       "title": "Truy vấn media mới",
       "verify": "Rà `consistencySignals.negatedMediaQueries`; mở trang trên WebKit và so với Chromium.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/responsive.md",
+      "id": "RSP-009",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "wrapped rỗng ở mọi cỡ đã khai, hoặc mỗi nhóm còn lại có lý do.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Các nút của một dòng hoặc một thanh công cụ nằm trên một hàng khi trong khung hoặc ở cột bên cạnh còn chỗ. Hết chỗ thì giữ thao tác hay dùng, phần còn lại vào menu «…». Ô nhập đi cùng nút thì co được, không chiếm trọn hàng.",
+      "title": "Nhóm thao tác trên một hàng",
+      "verify": "Đo `wrapped` bằng `testing/layout-probe.md` ở 375, 768, 1024 và 1440, với nhãn dài nhất và dòng có nhiều nút nhất.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/responsive.md",
+      "id": "RSP-010",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "unevenGrids chỉ còn danh sách có số thẻ đổi theo dữ liệu.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Biết trước số thẻ thì chọn số cột chia hết, không để `auto-fit` tạo hàng cuối thiếu thẻ và ô trống. Danh sách có số thẻ đổi theo dữ liệu không thuộc điều này.",
+      "title": "Hàng cuối của lưới thẻ",
+      "verify": "Đo `unevenGrids` bằng `testing/layout-probe.md` ở 768, 1024 và 1440; mỗi lưới còn trong danh sách phải là danh sách theo dữ liệu.",
+      "wcag": []
+    },
+    {
+      "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+      "file": "core/responsive.md",
+      "id": "RSP-011",
+      "level": "SHOULD",
+      "method": "mixed",
+      "passWhen": "Ở khung hẹp nhất đã khai, nút chính và tên đối tượng còn đủ; phần bị bỏ đúng thứ tự.",
+      "platforms": [
+        "web"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "requirement": "Khi khung hẹp, bỏ bớt theo thứ tự: gợi ý phím tắt, nút đang tắt, câu phụ. Nút chính và tên của đối tượng đang xem giữ tới cuối; không ép câu chữ thành cột hẹp. Nút đang tắt bị bỏ thì lý do vẫn có chỗ khác để biết (`CMP-003`).",
+      "title": "Thứ tự nhường chỗ khi hẹp",
+      "verify": "Thu hẹp từng khung (không chỉ cửa sổ) tới cỡ nhỏ nhất đã khai; ghi thứ tự các phần biến mất; nút chính còn trên hàng của nó và tên đối tượng còn đọc được (`CNT-005`).",
       "wcag": []
     },
     {

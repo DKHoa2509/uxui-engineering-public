@@ -976,7 +976,7 @@
       "type": "object"
     },
     "browserChecks": {
-      "description": "Rules that only a browser on the rendered page can check (phones: RSP-003, A11Y-003, A11Y-004). verify starts no browser, so each is NOT_RUN: a PASS says nothing about them. Informational: changes no status, Reason code or gap. `testing/phone-probe.md` of the Runtime measures them.",
+      "description": "Rules that only a browser on the rendered page can check (phones: RSP-003, A11Y-003, A11Y-004; layout: RSP-009, RSP-010, FDB-004). verify starts no browser, so each is NOT_RUN: a PASS says nothing about them. Informational: changes no status, Reason code or gap. `testing/phone-probe.md` and `testing/layout-probe.md` of the Runtime measure them.",
       "items": {
         "additionalProperties": false,
         "properties": {

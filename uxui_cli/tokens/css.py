@@ -35,6 +35,8 @@ RUNTIME_CSS = _MARKER_LINE + (
     "@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {\n"
     "  [data-ds-glass] { background-color: var(--ds-semantic-color-bg-elevated) !important; }\n"
     "}\n"
+    "/* Text for a screen reader only; a control inside shows itself on focus. The width and the overflow keep it from scrolling its container. */\n"
+    "[data-ds-visually-hidden]:not(:focus, :focus-within) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n"
     ":focus-visible {\n"
     "  outline: var(--ds-component-focus-width) solid var(--ds-semantic-color-focus-outer);\n"
     "  outline-offset: var(--ds-component-focus-offset);\n"

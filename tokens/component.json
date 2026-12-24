@@ -300,7 +300,7 @@
       "error": {
         "$description": "Component alias: input.error.",
         "$type": "color",
-        "$value": "{semantic.color.status.danger.fg}"
+        "$value": "{semantic.color.text.danger}"
       },
       "error-border": {
         "$description": "Component alias: input.error-border.",

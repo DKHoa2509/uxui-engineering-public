@@ -74,7 +74,7 @@
         "tokenRefs": null
       }
     ],
-    "unanalyzed": 0,
+    "unanalyzed": [],
     "recovered": false
   },
   "Comp.vue": {
@@ -116,7 +116,7 @@
         "tokenRefs": null
       }
     ],
-    "unanalyzed": 0,
+    "unanalyzed": [],
     "recovered": false
   },
   "app.css": {
@@ -180,7 +180,7 @@
         "tokenRefs": null
       }
     ],
-    "unanalyzed": 0,
+    "unanalyzed": [],
     "recovered": false
   },
   "app.scss": {
@@ -204,7 +204,9 @@
         "tokenRefs": null
       }
     ],
-    "unanalyzed": 1,
+    "unanalyzed": [
+      5
+    ],
     "recovered": false
   },
   "legacy.js": {
@@ -237,7 +239,7 @@
         "tokenRefs": null
       }
     ],
-    "unanalyzed": 0,
+    "unanalyzed": [],
     "recovered": false
   },
   "page.html": {
@@ -288,7 +290,7 @@
         "tokenRefs": null
       }
     ],
-    "unanalyzed": 0,
+    "unanalyzed": [],
     "recovered": false
   },
   "tailwind.config.js": {
@@ -314,7 +316,7 @@
         ]
       }
     ],
-    "unanalyzed": 0,
+    "unanalyzed": [],
     "recovered": false
   },
   "theme.ts": {
@@ -394,7 +396,7 @@
         "tokenRefs": null
       }
     ],
-    "unanalyzed": 0,
+    "unanalyzed": [],
     "recovered": false
   }
 }

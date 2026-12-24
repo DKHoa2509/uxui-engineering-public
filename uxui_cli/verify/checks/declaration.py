@@ -65,6 +65,9 @@ class CheckDecl:
     # worker on one file's facts, and no fact leaves the worker. Else the worker hands back these kinds only and the
     # Check runs in the main process on them (they must be kinds it declares).
     gathers: frozenset[str] = frozenset()
+    # Whether the Check reads what a class sets (`class_token.declarations`): a class Tailwind could not resolve then
+    # leaves it `NOT_RUN` for the file. False: it reads only the class names, which are always known.
+    resolves_classes: bool = True
 
     def applies_to(self, adapter: str | None) -> bool:
         return not self.adapters or adapter in self.adapters

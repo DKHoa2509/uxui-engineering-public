@@ -247,7 +247,7 @@
       "type": "array"
     },
     "partialFiles": {
-      "description": "Story 6.3: the files counted in `partiallyCheckedFiles`: `{file, status: PARTIAL, reasonCode, reasonCodes, unanalyzedClassExpressions}`.",
+      "description": "Story 6.3: the files counted in `partiallyCheckedFiles`: `{file, status: PARTIAL, reasonCode, reasonCodes, unanalyzedClassExpressions, lines}`; `lines`: where the expressions not read are (at most 50).",
       "items": {
         "properties": {
           "file": {
@@ -268,6 +268,13 @@
           "unanalyzedClassExpressions": {
             "minimum": 0,
             "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -759,7 +766,7 @@
       "type": "object"
     },
     "consistencySignals": {
-      "description": "Informational cross-route visual/shell consistency signals (ARC-006, G-01/G-05); never changes status, exitCode or conformanceGaps.",
+      "description": "Informational cross-route visual/shell consistency signals (ARC-006, G-01/G-05) and per-file review notes (`count`, first 20 `lines`) on what a static Check cannot decide: control names, hover-only parts, hover styles outside `@media (hover: hover)`, primary button backgrounds, negated media queries, hand-drawn icons; never changes status, exitCode or conformanceGaps.",
       "additionalProperties": false,
       "properties": {
         "shellHideRules": {
@@ -785,13 +792,55 @@
             "type": "object"
           },
           "type": "array"
+        },
+        "controlNamesToReview": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "hoverOnlyParts": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "hoverOutsideMedia": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "primaryButtonBackgrounds": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "negatedMediaQueries": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "handDrawnIcons": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
         }
       },
       "required": [
         "shellHideRules",
         "multipleShellHeaders",
         "repeatedPagePatterns",
-        "darkColorSchemeOverrides"
+        "darkColorSchemeOverrides",
+        "controlNamesToReview",
+        "hoverOnlyParts",
+        "hoverOutsideMedia",
+        "primaryButtonBackgrounds",
+        "negatedMediaQueries",
+        "handDrawnIcons"
       ],
       "type": "object"
     },

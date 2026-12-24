@@ -106,6 +106,9 @@ NON_DESIGN_PREFIXES: tuple[str, ...] = (
     "will-change-", "appearance-", "resize-", "snap-", "touch-", "table-", "box-", "overscroll-", "visibility-",
     "auto-cols-", "auto-rows-", "-z-", "-order-", "-rotate-", "-scale-", "-skew-",
 )
+# Prefixes Tailwind has a class for without a value (`border`, `rounded`); any other one alone (`top`) is not Tailwind's.
+BARE_UTILITIES = frozenset({p for p in LENGTH_UTILITIES if p.startswith(("border", "rounded", "divide"))} - {
+    "border-spacing"} | {"outline", "ring", "shadow", "inset-shadow", "inset-ring", "stroke", "fill"})
 # Story 6.7: a bare prefix that sets the outline style in v3 (`outline`), a 1px width in v4.
 V3_STYLE_ONLY = frozenset({"outline"})
 # v3 `bg-opacity-50`: the alpha of a color another class sets, no color of its own (v4 has no such utility).

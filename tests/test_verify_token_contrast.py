@@ -24,6 +24,7 @@ from uxui_cli.tokens import contrast_pairs, required_roles
 from uxui_cli.verify import TOKEN_CONTRAST_CHECK_ID
 
 PAIRS = contrast_pairs(load_source_json(TOKEN_DIR / "contrast-pairs.json"))
+REQUIRED = [p for p in PAIRS if not p.optional]  # alpha.11: an optional pair counts only where both roles are mapped
 FILES = {"src/a.tsx": tsx_each("bg-primary", "text-chart-1")}  # Story 7.3b: no text drawn on bg-primary
 LOW_GRAY = "#606060"  # 3.2:1 on the Framework's dark `semantic.color.bg.page` (#030712)
 UNMAPPED, UNDECLARED, UNRESOLVED = "TOKEN_ROLE_UNMAPPED", "TOKEN_THEME_UNDECLARED", "TOKEN_UNRESOLVED"
@@ -73,10 +74,10 @@ def test_story_7_3a_low_pair_is_one_issue_per_token_combination(enterprise: Path
 
 def test_story_7_3a_full_role_bridge_evaluates_every_pair(enterprise: Path, tmp_path: Path) -> None:  # noqa: F811
     roles = {r for v in FULL_ROLE_TOKENS.values() for r in ([v] if isinstance(v, str) else v)}
-    assert required_roles(PAIRS) <= roles and len(PAIRS) == 103  # the roles are read from the file, not copied
+    assert required_roles(PAIRS) <= roles and len(REQUIRED) == 103  # the roles are read from the file, not copied
     env, code = _verify(bridged_project(enterprise, tmp_path, FILES, full_bridge_doc()))
-    assert (env["contrastPairsEvaluated"], env["contrastPairsNotEvaluated"]) == (2 * len(PAIRS), 0)
-    assert env["contrastPairsEvaluated"] + env["contrastPairsNotEvaluated"] == len(PAIRS) * len(THEMES)
+    assert (env["contrastPairsEvaluated"], env["contrastPairsNotEvaluated"]) == (2 * len(REQUIRED), 0)
+    assert env["contrastPairsEvaluated"] + env["contrastPairsNotEvaluated"] == len(REQUIRED) * len(THEMES)
     assert TOKEN_CONTRAST_CHECK_ID in env["checksRun"] and _contrast(env) == [] and env["contrastIssueCount"] == 0
     assert (env["status"], code) == ("NO_NEW_ISSUES", 0)  # the bridge is active: never PASS
 
@@ -126,7 +127,7 @@ def test_story_7_3a_unresolved_token_counts_as_not_evaluated(enterprise: Path, t
     css = token_css(FULL_ROLE_TOKENS, THEMES, {"dark": {"--background": "var(--nowhere)"}})
     env, code = _verify(_with_css(bridged_project(enterprise, tmp_path, FILES, full_bridge_doc()), css))
     assert env["contrastPairsNotEvaluated"] > 0
-    assert env["contrastPairsEvaluated"] + env["contrastPairsNotEvaluated"] == len(PAIRS) * len(THEMES)
+    assert env["contrastPairsEvaluated"] + env["contrastPairsNotEvaluated"] == len(REQUIRED) * len(THEMES)
     assert UNRESOLVED in env["reasonCodes"] and (env["status"], code) == ("PARTIAL", 0)
     assert any(t["token"] == "--background" for t in env["tokenContrast"][0]["unresolvedTokens"])
 

@@ -158,6 +158,14 @@
             "components": [0.058823529, 0.062745098, 0.074509804],
             "hex": "#0f1013"
           }
+        },
+        "850": {
+          "$description": "Clarity palette neutral.850.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.117647059, 0.141176471, 0.188235294]
+          }
         }
       }
     },

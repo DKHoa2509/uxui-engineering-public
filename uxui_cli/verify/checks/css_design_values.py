@@ -13,7 +13,7 @@ Story 6.6 (CT-10): a width value of a media query (`@media`, `@import ... (width
 (`CheckContext.breakpoints`) is an Issue at the value's position, with the at-rule as `snippet`; `@apply` classes
 come as `class_token` facts like `className` ones.
 Story 6.9 (FR-25; audit CT-20): a length equal to a structural value of the file's App scope (`CheckContext.structural`,
-default `0`, `1px`, `-1px`, `100%`, `100vh`, `100dvh`) is no raw-length Issue; a default value the repo dropped from
+default `0`, `1px`, `-1px`, `100%`, `100vh`, `100dvh`, `100svh`) is no raw-length Issue; a default value the repo dropped from
 `checks.raw-length-value.structuralValues` is one (`0` and `100%`, never Issues before, only then). Each Issue on one
 value token carries its canonical `literal` (`css_literals.literal_text`), which a register `value` is compared with.
 Audit 2026-12-22: a color name inside a function that takes colors (`drop-shadow()`, a gradient) is raw whatever the
@@ -33,7 +33,7 @@ import tinycss2
 import tinycss2.color3
 
 from ..adapters import CSS_ADAPTER, HTML_ADAPTER, JSX_ADAPTER, css_facts, value_tokens
-from ..css_literals import LengthKey, length_key, literal_text
+from ..css_literals import LengthKey, font_floor, length_key, literal_text
 from ..facts import (AT_RULE, CLASS_TOKEN, CUSTOM_PROPERTY, DECLARATION, PARSE_ERROR, AtRuleFact, ClassTokenFact,
                      CssValueToken, DeclarationFact, Diagnostic, Fact)
 from ..fingerprint import CHECK_ID_FIELD, SNIPPET_FIELD
@@ -160,8 +160,9 @@ def _declaration_issues(fact: DeclarationFact, ctx: CheckContext, add: AddIssue,
     # Local custom properties may otherwise conceal raw literals.
     design_len = bool(DESIGN_LENGTH.fullmatch(prop)) or prop.startswith("--") or prop in EXTRA_LENGTH_PROPERTIES
     named_prop = prop.startswith("--") or any(s in prop for s in COLOR_PROPERTY_PARTS)
+    floor = font_floor(prop, fact.value_tokens)
     for t, colors in walked:
-        _token_issues(t, prop, val, design_len, ctx, add, named_prop or colors)
+        _token_issues(t, prop, val, design_len and t is not floor, ctx, add, named_prop or colors)
     if any(_REMOTE_URL.match(url) for t in tokens for url in _urls(t)):
         add(fact.line, fact.column, prop, val, "Remote/active CSS URL outside offline adapter")
 

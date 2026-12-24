@@ -25,7 +25,7 @@ A start, not a complete bridge: map every colour role your UI uses, or contrast 
   "scopes": [
     {
       "name": "default",
-      "mappings": {"--sidebar": "semantic.color.bg.surface"},
+      "mappings": {"--sidebar": "semantic.color.chrome.bg", "--sidebar-foreground": "semantic.color.chrome.fg"},
       "tokenSources": ["packages/ui/**/*.css"]
     }
   ]
@@ -61,7 +61,7 @@ The digest covers `mappings`, `tokenSources`, `themes`, `density` and `scopes`. 
 |---|---|
 | No mapping | No effect |
 | Mapped, approval missing or out of date | At best `NO_NEW_ISSUES` with `TOKEN_BRIDGE_UNAPPROVED`; `detail` says what is missing |
-| Mapped, but some colour roles are not | `PARTIAL` with `TOKEN_ROLE_UNMAPPED`: the contrast pairs of those roles are not measured. `tokenContrast[].missingRoles` of verify and `tokenRolesUnmapped` of `uxui doctor --json` list the roles |
+| Mapped, but some colour roles are not | `PARTIAL` with `TOKEN_ROLE_UNMAPPED`: the contrast pairs of those roles are not measured. `tokenContrast[].missingRoles` of verify and `tokenRolesUnmapped` of `uxui doctor --json` list the roles. The app chrome roles (`semantic.color.chrome.*`) and `semantic.color.text.danger` are optional: measured once mapped, never listed as missing |
 | Mapped and approved | At best `NO_NEW_ISSUES` with `TOKEN_BRIDGE_ACTIVE`, never `PASS` |
 
 `NO_NEW_ISSUES` gives exit 1 with `--release`, `PARTIAL` exit 3. Only a repo that uses the Framework tokens can get `PASS`.

@@ -44,7 +44,8 @@ def unresolved_entry(rel: str, facts: SourceFacts, checks: Iterable[CheckDecl],
                      adapter: str | None) -> dict[str, Any] | None:
     """`unresolvedTailwindClasses` item of one checked file, None when every class was resolved."""
     classes = list(dict.fromkeys(d.snippet for d in facts.diagnostics_of(UNRESOLVED_CLASS)))
-    check_ids = [c.check_id for c in checks if CLASS_TOKEN in c.fact_kinds and c.applies_to(adapter)]
+    check_ids = [c.check_id for c in checks if CLASS_TOKEN in c.fact_kinds and c.resolves_classes
+                 and c.applies_to(adapter)]
     if not classes or not check_ids:
         return None
     return {"file": rel, "checkIds": check_ids, "reasonCode": TAILWIND_CLASS_UNRESOLVED, "classes": classes}

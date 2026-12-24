@@ -23,7 +23,7 @@ from ...kernel import ReasonCode, Status
 from ..adapters import SourceAdapter
 from ..checks import DESIGN_RULE_ID, LITERAL_FIELD, SWEEP_CHECK_ID, CheckContext, CheckDecl, sweep_issues
 from ..css_literals import LengthKey
-from ..file_results import UNANALYZED_CLASS_EXPRESSIONS
+from ..file_results import LINES, UNANALYZED_CLASS_EXPRESSIONS, partial_lines
 from ..fingerprint import SNIPPET_FIELD
 from ..safe_read import SafeRead, read_project_file, too_large_reason
 from ..scope import NAME_NOT_UTF8_REASON, is_utf8_name
@@ -56,7 +56,7 @@ class SweptSummary:
 
     suffix: str
     issues: list[dict[str, Any]] = field(default_factory=list)
-    unanalyzed: int = 0
+    unanalyzed: list[int] = field(default_factory=list)  # the line of each place not read
     recovered: bool = False
     not_run: bool = False
     sources: dict[str, list[str]] = field(default_factory=dict)  # Story 7.6a: file Reason code -> lexer or adapter
@@ -83,10 +83,11 @@ def merge_partial(rel: str, swept: SweptSummary | None, entry: dict[str, Any] | 
     if swept is None or not (swept.recovered or swept.unanalyzed):
         return entry
     codes = list(entry["reasonCodes"]) if entry is not None else []
-    count = (entry[UNANALYZED_CLASS_EXPRESSIONS] if entry is not None else 0) + swept.unanalyzed
+    count = (entry[UNANALYZED_CLASS_EXPRESSIONS] if entry is not None else 0) + len(swept.unanalyzed)
     wanted = [c for c, on in ((_PARSE, swept.recovered or _PARSE in codes), (_UNANALYZED, count > 0)) if on]
     return {"file": rel, "status": Status.PARTIAL.value, "reasonCode": wanted[0], "reasonCodes": wanted,
-            UNANALYZED_CLASS_EXPRESSIONS: count}
+            UNANALYZED_CLASS_EXPRESSIONS: count,
+            LINES: partial_lines([*(entry[LINES] if entry is not None else ()), *swept.unanalyzed])}
 
 
 @dataclass

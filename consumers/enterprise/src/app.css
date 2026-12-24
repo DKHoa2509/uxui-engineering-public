@@ -17,13 +17,13 @@ main { display:grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,var(
 button,select,input,textarea { font:inherit; max-width:100%; min-width:0; }
 button { min-height:var(--ds-component-button-height); min-width:var(--ds-semantic-size-hit-target); padding-inline:var(--ds-component-button-padding-x); padding-block:var(--ds-semantic-space-control-padding-y); border-radius:var(--ds-component-button-radius); font-size:var(--ds-component-button-font-size); font-weight:var(--ds-component-button-font-weight); border:var(--ds-semantic-border-control-width) solid transparent; overflow-wrap:anywhere; cursor:pointer; }
 .primary { background:var(--ds-component-button-primary-bg);color:var(--ds-component-button-primary-fg); }
-.primary:hover { background:var(--ds-component-button-primary-hover); }
+@media (hover: hover) { .primary:hover { background:var(--ds-component-button-primary-hover); } }
 .primary:active { background:var(--ds-component-button-primary-active); }
 .secondary { background:var(--ds-component-button-secondary-bg);color:var(--ds-component-button-secondary-fg);border-color:var(--ds-component-button-secondary-border); }
-.secondary:hover { background:var(--ds-component-button-secondary-hover); }
+@media (hover: hover) { .secondary:hover { background:var(--ds-component-button-secondary-hover); } }
 .secondary:active { background:var(--ds-component-button-secondary-active); }
 .danger { background:var(--ds-component-button-danger-bg);color:var(--ds-component-button-danger-fg);border-color:var(--ds-component-button-danger-border); }
-.danger:hover { background:var(--ds-component-button-danger-hover); }
+@media (hover: hover) { .danger:hover { background:var(--ds-component-button-danger-hover); } }
 .danger:active { background:var(--ds-component-button-danger-active); }
 button:disabled { color:var(--ds-component-button-disabled-fg);background:var(--ds-component-button-disabled-bg);cursor:not-allowed; }
 .field { display:grid;gap:var(--ds-semantic-space-field-gap);margin-block:var(--ds-semantic-space-stack-gap); }
@@ -70,3 +70,7 @@ input:disabled { background: var(--ds-component-input-disabled-bg); color: var(-
 @media (width < 48rem) { .metrics { grid-template-columns: minmax(0,1fr); } }
 
 .draft label { display: block; margin-block-end: var(--ds-semantic-space-field-gap); }
+
+/* A select with its own border draws its own marker (CMP-004): iOS ignores the height of a native one. */
+select { appearance: none; padding-inline-end: calc(var(--ds-component-input-padding-x) * 2 + var(--ds-semantic-space-inline-gap)); background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-repeat: no-repeat; background-size: calc(var(--ds-semantic-space-inline-gap) / 2) calc(var(--ds-semantic-space-inline-gap) / 2); background-position: calc(100% - var(--ds-component-input-padding-x) - var(--ds-semantic-space-inline-gap) / 2) center, calc(100% - var(--ds-component-input-padding-x)) center; }
+@media (forced-colors: active) { select { appearance: auto; background-image: none; } }

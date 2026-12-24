@@ -129,7 +129,7 @@ def test_story_6_9b_empty_interpolation_is_evaluated() -> None:
 ], ids=["sx", "bg", "css", "createTheme"])
 def test_story_6_9b_dynamic_values_at_c_are_unanalyzed(rel: str, text: str) -> None:
     swept = sweep_file(text, rel, None, STRUCTURAL, None)
-    assert swept.facts == [] and swept.unanalyzed >= 1
+    assert swept.facts == [] and swept.unanalyzed
 
 
 def test_story_6_9b_unparsable_ts_is_recovered() -> None:

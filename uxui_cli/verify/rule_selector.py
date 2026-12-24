@@ -16,13 +16,9 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
-from ..tokens import canonical_selector
+from .selector_parts import SIBLINGS, alternatives, atoms, compounds, split
 from .source_limits import SourceRefused, component_values
 
-_COMBINATORS = frozenset(">+~")
-_SIBLINGS = frozenset("+~")
-_DESCENDANT = " "
-_ANY_OF = frozenset({"is", "where", "matches", "-webkit-any", "-moz-any"})
 _DISABLED_PSEUDO = "disabled"
 _DISABLED = frozenset({"[disabled]", '[disabled=""]', '[aria-disabled="true"]'})
 _THEME_ATTRIBUTE = '[data-theme="'
@@ -38,56 +34,9 @@ class _Reach:
     disabled: bool = False
 
 
-def _split(nodes: Sequence[Any], sep: str) -> list[list[Any]]:
-    groups: list[list[Any]] = [[]]
-    for n in nodes:
-        if n == sep:
-            groups.append([])
-        elif n.type != "comment":
-            groups[-1].append(n)
-    return groups
-
-
-def _compounds(member: Sequence[Any]) -> list[tuple[list[Any], str]]:
-    """The compounds of one selector, each with the combinator after it (empty for the subject)."""
-    out: list[tuple[list[Any], str]] = []
-    current: list[Any] = []
-    combinator = ""
-    for n in member:
-        if n.type == "whitespace" or (n.type == "literal" and n.value in _COMBINATORS):
-            combinator = _DESCENDANT if n.type == "whitespace" and combinator not in _COMBINATORS else (
-                combinator if n.type == "whitespace" else n.value)
-            continue
-        if combinator and current:
-            out.append((current, combinator))
-            current = []
-        combinator = ""
-        current.append(n)
-    return [*out, (current, "")] if current else out
-
-
-def _atoms(compound: Sequence[Any]) -> list[str]:
-    """The classes, ids and attributes of a compound, each as canonical text."""
-    out = []
-    for before, n in zip([None, *compound], compound):
-        if n.type == "ident" and before == ".":
-            out.append(f".{n.value}")
-        elif n.type == "hash":
-            out.append(f"#{n.value}")
-        elif n.type == "[] block":
-            out.append(canonical_selector(n.serialize()))
-    return out
-
-
-def _alternatives(compound: Sequence[Any]) -> list[list[list[Any]]]:
-    """The selector lists of the `:is()` / `:where()` of a compound."""
-    return [_split(n.arguments, ",") for before, n in zip([None, *compound], compound)
-            if n.type == "function" and before == ":" and n.lower_name in _ANY_OF]
-
-
-def _said(compounds: Sequence[tuple[list[Any], str]]) -> list[list[Any]]:
+def _said(parts: Sequence[tuple[list[Any], str]]) -> list[list[Any]]:
     """The subject and its ancestors."""
-    return [c for c, combinator in compounds if combinator not in _SIBLINGS]
+    return [c for c, combinator in parts if combinator not in SIBLINGS]
 
 
 class RuleThemes:
@@ -98,14 +47,14 @@ class RuleThemes:
         self._by_atom: dict[str, set[str]] = {}
         for name, selector in themes.items():
             if selector is not None:
-                self._declare(name, _split(component_values(selector), ","))
+                self._declare(name, split(component_values(selector), ","))
 
     def _declare(self, name: str, members: Sequence[Sequence[Any]]) -> None:
         for member in members:
-            for compound in _said(_compounds(member)):
-                for atom in _atoms(compound):
+            for compound in _said(compounds(member)):
+                for atom in atoms(compound):
                     self._by_atom.setdefault(atom, set()).add(name)
-                for inner in _alternatives(compound):
+                for inner in alternatives(compound):
                     self._declare(name, inner)
 
     def _named(self, atom: str) -> frozenset[str] | None:
@@ -116,12 +65,12 @@ class RuleThemes:
         return frozenset(declared) if declared else None
 
     def _compound(self, compound: Sequence[Any]) -> _Reach:
-        atoms = _atoms(compound)
-        inner = [self._list(members) for members in _alternatives(compound)]
-        disabled = any(a in _DISABLED for a in atoms) or any(r.disabled for r in inner) or any(
+        named = atoms(compound)
+        inner = [self._list(members) for members in alternatives(compound)]
+        disabled = any(a in _DISABLED for a in named) or any(r.disabled for r in inner) or any(
             n.type == "ident" and n.lower_value == _DISABLED_PSEUDO and before == ":"
             for before, n in zip([None, *compound], compound))
-        said = [s for s in (*(self._named(a) for a in atoms), *(r.themes for r in inner)) if s is not None]
+        said = [s for s in (*(self._named(a) for a in named), *(r.themes for r in inner)) if s is not None]
         if not said:
             return _Reach(None, disabled)
         # On one element there is no nearer one: when they share no theme, any of them may be meant.
@@ -129,7 +78,7 @@ class RuleThemes:
 
     def _member(self, member: Sequence[Any]) -> _Reach:
         reach = _Reach()
-        for compound in reversed(_said(_compounds(member))):  # from the subject outwards
+        for compound in reversed(_said(compounds(member))):  # from the subject outwards
             found = self._compound(compound)
             themes = found.themes if reach.themes is None else (
                 reach.themes if found.themes is None else (reach.themes & found.themes or reach.themes))
@@ -154,7 +103,7 @@ class RuleThemes:
         if selector is None:
             return self.names
         try:
-            members = _split(component_values(selector), ",")
+            members = split(component_values(selector), ",")
         except SourceRefused:  # nesting written out can be deeper than its source: too deep to read says nothing
             return self.names
         reach = self._list(members)

@@ -2,7 +2,8 @@
 
 A pure function of the file text: it never reads the disk. Each start tag is one `element` fact: `snippet` is the
 start tag as written (whitespace runs as one space), its position the tag's line and 1-based column, `attributes` as
-`html.parser` reads them (lower-case names, character references resolved, in order). Each class of the tag's first
+`html.parser` reads them (lower-case names, character references resolved, in order), its parent and what may name a
+button or link come from `html_tree.py`. Each class of the tag's first
 `class` attribute is one `class_token` fact with the same `elementId` as its element; `raw` and the position are the
 class as written in the source. Story 6.7: each class is resolved like a JSX `className` class (`tailwind.resolve_class`;
 an unresolved one is an `unresolved-class` diagnostic), then again under the App scope's Tailwind themes by the scan.
@@ -14,12 +15,14 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator
+from dataclasses import replace
 
 from ...kernel import HtmlIdCollector
 from ..facts import (CLASS_TOKEN, ELEMENT, FIRST_ELEMENT_ID, UNRESOLVED_CLASS, ClassTokenFact, Diagnostic, ElementFact,
                      Fact, SourceFacts)
 from ..snippet import snippet_text
 from .html_binding import CLASS_BINDINGS, binding_classes
+from .html_tree import OpenElements
 from .jsx_parse import Position
 from .tailwind import UNRESOLVED_MESSAGE, resolve_class
 
@@ -61,6 +64,7 @@ class ConsumerHtml(HtmlIdCollector):
         self.facts: list[Fact] = []
         self.diagnostics: list[Diagnostic] = []
         self._next_element_id = FIRST_ELEMENT_ID
+        self._open = OpenElements()
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         line, offset = self.getpos()
@@ -68,8 +72,9 @@ class ConsumerHtml(HtmlIdCollector):
         tag_text = self.get_starttag_text() or ""
         element_id = self._next_element_id
         self._next_element_id += 1
+        parent = self._open.start(tag, attrs, element_id, tag_text.endswith("/>"))
         self.facts.append(ElementFact(ELEMENT, self.file, line, column, snippet_text(tag_text), tag, tuple(attrs),
-                                      element_id))
+                                      element_id, parent))
         found: set[str] = set()
         for name, value, start in _attribute_values(tag_text):
             if name in found:
@@ -97,9 +102,21 @@ class ConsumerHtml(HtmlIdCollector):
 
     handle_startendtag = handle_starttag
 
+    def handle_endtag(self, tag: str) -> None:
+        self._open.end(tag)
+
+    def handle_data(self, data: str) -> None:
+        self._open.text(data)
+
+    def finished(self) -> tuple[Fact, ...]:
+        """The facts, each button and link with what may name it, known once its content was read."""
+        content = self._open.content
+        return tuple(replace(f, content=content[f.element_id])
+                     if isinstance(f, ElementFact) and f.element_id in content else f for f in self.facts)
+
 
 def html_facts(text: str, file: str) -> SourceFacts:
     """Facts of one HTML file (`file`: its project-relative path) in source order."""
     parser = ConsumerHtml(file)
     parser.feed(text)  # no close(): alpha.1 never flushed a trailing partial tag
-    return SourceFacts(file, tuple(parser.facts), tuple(parser.diagnostics))
+    return SourceFacts(file, parser.finished(), tuple(parser.diagnostics))

@@ -22,6 +22,7 @@ the color name is not resolved). Then:
   `theme_kinds` says which theme sections (`color`, `length`) the class was looked up in;
 - `theme(…)`, `--theme(…)`, `--spacing(…)` in a bracket or a theme value: the value of the theme (`tailwind_functions`),
   else unresolved; v4 `bg-(--brand)` is `bg-[var(--brand)]`; v3 `bg-opacity-50` sets nothing of its own;
+- a bare prefix Tailwind has no class for (`top`, `text`), when the theme gives it none: a class of the repo's own;
 - a class of no known family (`flex`, `grid-cols-[1fr_2fr]`, `content-['']`, a custom class): nothing.
 """
 from __future__ import annotations
@@ -39,7 +40,8 @@ from .tailwind_defaults import V4
 from .tailwind_functions import expand
 from .tailwind_palette import TAILWIND_KEYWORD_COLORS, TAILWIND_PALETTE, TAILWIND_SINGLE_COLORS
 from .tailwind_theme import COLOR_KIND, LENGTH_KIND, TailwindTheme, theme_color, theme_length
-from .tailwind_utilities import (COLOR_HINTS, COLOR_UTILITIES, KEYWORD_PREFIXES, KEYWORD_VALUES, LENGTH_HINTS,
+from .tailwind_utilities import (BARE_UTILITIES, COLOR_HINTS, COLOR_UTILITIES, KEYWORD_PREFIXES, KEYWORD_VALUES,
+                                 LENGTH_HINTS,
                                  LENGTH_KEYWORDS, LENGTH_UTILITIES, NEGATABLE, NON_DESIGN_PREFIXES,
                                  NON_DESIGN_UTILITIES, OTHER_HINTS, V3_OPACITY, V3_OPACITY_UTILITIES, V3_STYLE_ONLY)
 
@@ -222,6 +224,10 @@ def resolve_class(raw: str, theme: TailwindTheme | None = None) -> ResolvedClass
         return done
     if not value and prefix in V3_STYLE_ONLY and (theme is None or theme.major < V4):
         return done  # v3 bare `outline` sets the outline style
+    if not value and prefix not in BARE_UTILITIES:
+        # `top`, `text`, `gap`: no Tailwind class unless the theme has a `DEFAULT`; a class of the repo's own.
+        own = _theme_value(done, theme, prefix, value, color_prop, length_prop, alpha, negative) if theme else done
+        return done if own.unresolved else own
     if color_prop is not None and value in TAILWIND_KEYWORD_COLORS:
         return ResolvedClass(raw, done.variants, ((color_prop, TAILWIND_KEYWORD_COLORS[value]),), alpha)
     if theme is None:

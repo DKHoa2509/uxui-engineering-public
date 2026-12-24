@@ -48,7 +48,7 @@ class SweptFile:
     rel: str
     owner: str | None
     facts: list[SweepFact] = field(default_factory=list)
-    unanalyzed: int = 0
+    unanalyzed: list[int] = field(default_factory=list)  # the line of each place not read
     recovered: bool = False
     has_jsx: bool = False
     not_run: bool = False
@@ -67,19 +67,19 @@ def lexer_of(suffix: str) -> str:
     return MARKUP_LEXER if suffix in MARKUP_SUFFIXES else JS_LEXER
 
 
-def _lex(text: str, rel: str, suffix: str, structural: frozenset[LengthKey]) -> tuple[list[SweepHit], int, bool, bool]:
-    """(hits, unanalyzed places, recovered parse error, holds JSX)."""
+def _lex(text: str, rel: str, suffix: str, structural: frozenset[LengthKey]) -> tuple[list[SweepHit], list[int], bool, bool]:
+    """(hits, lines of the unanalyzed places, recovered parse error, holds JSX)."""
     if suffix in CSS_FAMILY_SUFFIXES:
         c = css_sweep(text, suffix, structural)
-        return c.hits, len(c.unanalyzed), c.recovered, False
+        return c.hits, [p.line for p in c.unanalyzed], c.recovered, False
     if suffix in MARKUP_SUFFIXES:
         m = markup_sweep(text, suffix, structural)
-        return m.hits, len(m.unanalyzed), m.recovered, False
+        return m.hits, [p.line for p in m.unanalyzed], m.recovered, False
     if suffix in _JS_FAMILY:
         j = js_sweep(text, rel, structural)
-        return j.hits, len(j.unanalyzed), j.recovered, j.has_jsx
+        return j.hits, [p.line for p in j.unanalyzed], j.recovered, j.has_jsx
     j = js_sweep(f"({text})", rel + _EXPRESSION_SUFFIX, structural)
-    return j.hits, len(j.unanalyzed), j.recovered, False
+    return j.hits, [p.line for p in j.unanalyzed], j.recovered, False
 
 
 def long_line_reason(text: str, suffix: str) -> str | None:
@@ -109,7 +109,7 @@ def sweep_file(text: str, rel: str, owner: str | None, structural: frozenset[Len
                 if found:
                     out.emitted(code, JSX_ADAPTER)
             out.recovered = out.recovered or bool(source.diagnostics_of(RECOVERED_PARSE_ERROR))
-            out.unanalyzed += len(source.diagnostics_of(UNANALYZED_EXPRESSION))
+            out.unanalyzed.extend(d.line for d in source.diagnostics_of(UNANALYZED_EXPRESSION))
     except AdapterDependencyMissing:
         out.not_run = True
         out.emitted(_MISSING, lexer)

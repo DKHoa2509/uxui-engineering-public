@@ -616,5 +616,96 @@
     "foreground": "semantic.color.status.info.fg",
     "minimum": 4.5,
     "purpose": "Status text on page or row state"
+  },
+  {
+    "background": "semantic.color.bg.page",
+    "foreground": "semantic.color.text.danger",
+    "minimum": 4.5,
+    "optional": true,
+    "purpose": "Error text on a plain background"
+  },
+  {
+    "background": "semantic.color.bg.surface",
+    "foreground": "semantic.color.text.danger",
+    "minimum": 4.5,
+    "optional": true,
+    "purpose": "Error text on a plain background"
+  },
+  {
+    "background": "semantic.color.bg.subtle",
+    "foreground": "semantic.color.text.danger",
+    "minimum": 4.5,
+    "optional": true,
+    "purpose": "Error text on a plain background"
+  },
+  {
+    "background": "semantic.color.bg.elevated",
+    "foreground": "semantic.color.text.danger",
+    "minimum": 4.5,
+    "optional": true,
+    "purpose": "Error text on a plain background"
+  },
+  {
+    "background": "semantic.color.bg.hover",
+    "foreground": "semantic.color.text.danger",
+    "minimum": 4.5,
+    "optional": true,
+    "purpose": "Error text on a plain background"
+  },
+  {
+    "background": "semantic.color.bg.active",
+    "foreground": "semantic.color.text.danger",
+    "minimum": 4.5,
+    "optional": true,
+    "purpose": "Error text on a plain background"
+  },
+  {
+    "background": "semantic.color.chrome.bg",
+    "foreground": "semantic.color.chrome.fg",
+    "minimum": 4.5,
+    "optional": true,
+    "purpose": "Text on app chrome"
+  },
+  {
+    "background": "semantic.color.chrome.bg",
+    "foreground": "semantic.color.text.secondary",
+    "minimum": 4.5,
+    "optional": true,
+    "purpose": "Text on app chrome"
+  },
+  {
+    "background": "semantic.color.chrome.bg",
+    "foreground": "semantic.color.text.muted",
+    "minimum": 4.5,
+    "optional": true,
+    "purpose": "Text on app chrome"
+  },
+  {
+    "background": "semantic.color.chrome.hover",
+    "foreground": "semantic.color.chrome.fg",
+    "minimum": 4.5,
+    "optional": true,
+    "purpose": "Text on a hovered chrome item"
+  },
+  {
+    "background": "semantic.color.chrome.selected-bg",
+    "foreground": "semantic.color.chrome.selected-fg",
+    "minimum": 4.5,
+    "optional": true,
+    "purpose": "Text on the selected chrome item"
+  },
+  {
+    "background": "semantic.color.chrome.bg",
+    "foreground": "semantic.color.focus-outer",
+    "minimum": 3,
+    "optional": true,
+    "purpose": "Boundary on app chrome"
+  },
+  {
+    "background": "semantic.color.chrome.bg",
+    "foreground": "semantic.color.border.control",
+    "minimum": 3,
+    "optional": true,
+    "purpose": "Boundary on app chrome"
   }
 ]

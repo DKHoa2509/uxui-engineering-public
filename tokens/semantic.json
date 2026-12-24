@@ -210,6 +210,38 @@
           "$value": "{primitive.color.chart.two-light}"
         }
       },
+      "chrome": {
+        "bg": {
+          "$description": "App chrome (sidebar and header share it), one step away from the content background.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.100}"
+        },
+        "border": {
+          "$description": "Decorative line between app chrome and content.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.200}"
+        },
+        "fg": {
+          "$description": "Text and icons on app chrome.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.900}"
+        },
+        "hover": {
+          "$description": "Hovered item of app chrome.",
+          "$type": "color",
+          "$value": "{primitive.color.neutral.200}"
+        },
+        "selected-bg": {
+          "$description": "Selected item of app chrome.",
+          "$type": "color",
+          "$value": "{primitive.color.brand.100}"
+        },
+        "selected-fg": {
+          "$description": "Text and icons of the selected item of app chrome.",
+          "$type": "color",
+          "$value": "{primitive.color.brand.900}"
+        }
+      },
       "focus": {
         "ring": {
           "$description": "Light: focus.ring; semantic role; verify on its intended background.",
@@ -351,6 +383,11 @@
         }
       },
       "text": {
+        "danger": {
+          "$description": "Error text on a plain background (page, surface, elevated); on a danger fill use status.danger.fg.",
+          "$type": "color",
+          "$value": "{primitive.color.danger.700}"
+        },
         "inverse": {
           "$description": "semantic color text inverse",
           "$type": "color",

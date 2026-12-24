@@ -5,7 +5,8 @@ A pure function of the file text: it never reads the disk and never runs the cod
 
 - `element`: one per JSX opening or self-closing tag (not fragments): `tag` as written, `attributes` (name, value)
   in order: a string's text, an expression's source with its braces, `None` for a valueless prop; a spread is
-  (`...`, its source).
+  (`...`, its source), unless it is a local constant the adapter can follow (`jsx_bindings.py`): then its props.
+  `parentId` and, for a button or link, `content` (`jsx_content.py`).
 - `class_token`: each class of the static parts of a `className`/`class` value (string, template, `+` of strings)
   and of each class-merge call (`cn()`, `cva()` ...; Story 6.4, `jsx_class.py`), sharing the element's `elementId`,
   resolved by the Tailwind resolver (`tailwind.py`); and of `createElement`/`.attrs()` props, `el.className = …` and
@@ -39,27 +40,28 @@ from ..facts import (CLASS_TOKEN, CUSTOM_PROPERTY, DECLARATION, ELEMENT, FIRST_E
                      UNANALYZED_EXPRESSION, ElementFact, SourceFacts)
 from ..snippet import snippet_text
 from .jsx_callee import callee
+from .jsx_content import ELEMENT as JSX_ELEMENT
 from .jsx_css import PLACEHOLDER, css_property, declaration, declaration_list_facts, number_value, template_facts
 from .jsx_parse import (Position, SourceText, grammar_for, has_real_syntax_error, is_ts_export_type_star_error,
                         parse_tree, walk)
-from .jsx_props import ASSIGNMENTS, PropsReader
+from .jsx_elements import OPENING_TAG, STYLE_PROP, ElementReader
+from .jsx_props import ASSIGNMENTS
 from .jsx_type_arguments import OPENING_NODES, TEMPLATE, typed_templates
 
 # Fact kinds this adapter emits.
 JSX_FACT_KINDS = frozenset({DECLARATION, CUSTOM_PROPERTY, CLASS_TOKEN, ELEMENT})
-STYLE_PROP = "style"
 # The emotion call whose object arguments are styles.
 CSS_CALL = "css"
 RECOVERED_MESSAGE = "Syntax the grammar could not parse; the rest of the file was read (partly checked)"
 A11Y_UNANALYZED_MESSAGE = "Accessibility prop value not analyzable statically; its element was not decided (partly checked)"
-_TAGS = ("jsx_opening_element", "jsx_self_closing_element")
+_TAGS = (OPENING_TAG, "jsx_self_closing_element")
 
 
-class _Reader(PropsReader):
+class _Reader(ElementReader):
     """Facts and diagnostics of one file, in the order the tree is walked."""
 
-    def __init__(self, src: SourceText, file: str, merge_functions: Collection[str]) -> None:
-        super().__init__(src, file, merge_functions)
+    def __init__(self, src: SourceText, file: str, merge_functions: Collection[str], root: Any) -> None:
+        super().__init__(src, file, merge_functions, root)
         self._next_element_id = FIRST_ELEMENT_ID
 
     # --- JSX elements -----------------------------------------------------------------------------------------
@@ -79,8 +81,13 @@ class _Reader(PropsReader):
                 attributes.append(self._attribute(attr, element_id))
                 nodes[attributes[-1][0]] = attr
             else:  # `{...props}`
-                attributes.append((SPREAD_PROP, self.src.text(attr)[1:-1].strip().removeprefix(SPREAD_PROP)))
-                self.unanalyzed(attr)
+                known = self.spread(attr)
+                if known is None:
+                    attributes.append(self.raw_attribute(attr))
+                    self.unanalyzed(attr)
+                else:  # a local constant without a class or style key: read as props written here
+                    attributes.extend((name, text) for name, text, _ in known)
+                    nodes.update((name, attr) for name, _, _ in known)
         # Story 6.5: a prop value the element Checks need but cannot read statically is counted like a class expression.
         verdict, undecided = click_access(self.src.text(name), attributes, jsx=True)
         if verdict is Verdict.UNKNOWN:
@@ -88,7 +95,8 @@ class _Reader(PropsReader):
                 self.note(UNANALYZED_EXPRESSION, nodes[prop], A11Y_UNANALYZED_MESSAGE)
         # Facts are sorted by position at the end: the element (at `<`) comes before the facts of its props.
         self.facts.append(ElementFact(ELEMENT, self.file, at.line, at.column, snippet_text(self.src.text(node)),
-                                      self.src.text(name), tuple(attributes), element_id))
+                                      self.src.text(name), tuple(attributes), element_id, self.parent_of(node, element_id),
+                                      self.content_of(node, self.src.text(name))))
 
     def _attribute(self, attr: Any, element_id: int) -> tuple[str, str | None]:
         parts = attr.named_children
@@ -220,13 +228,15 @@ def jsx_facts(text: str, file: str,
     src = SourceText(text)
     grammar = grammar_for(file)
     tree = parse_tree(src.bytes, grammar)
-    reader = _Reader(src, file, class_merge_functions)
+    reader = _Reader(src, file, class_merge_functions, tree.root_node)
     opening: list[Any] = []
     templates: list[Any] = []
     merge_end = 0  # end byte of the last class-merge call read
     for node in walk(tree.root_node):
         if node.is_missing or (node.type == "ERROR" and not is_ts_export_type_star_error(node, src, file)):
             reader.note(RECOVERED_PARSE_ERROR, node, RECOVERED_MESSAGE)
+        elif node.type == JSX_ELEMENT:
+            reader.enter_element(node)
         elif node.type in _TAGS:
             reader.element(node)
         elif node.type == "call_expression":

@@ -725,6 +725,97 @@
       "foreground": "semantic.color.status.info.fg",
       "minimum": 4.5,
       "purpose": "Status text on page or row state"
+    },
+    {
+      "background": "semantic.color.bg.page",
+      "foreground": "semantic.color.text.danger",
+      "minimum": 4.5,
+      "optional": true,
+      "purpose": "Error text on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.surface",
+      "foreground": "semantic.color.text.danger",
+      "minimum": 4.5,
+      "optional": true,
+      "purpose": "Error text on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.subtle",
+      "foreground": "semantic.color.text.danger",
+      "minimum": 4.5,
+      "optional": true,
+      "purpose": "Error text on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.elevated",
+      "foreground": "semantic.color.text.danger",
+      "minimum": 4.5,
+      "optional": true,
+      "purpose": "Error text on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.hover",
+      "foreground": "semantic.color.text.danger",
+      "minimum": 4.5,
+      "optional": true,
+      "purpose": "Error text on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.active",
+      "foreground": "semantic.color.text.danger",
+      "minimum": 4.5,
+      "optional": true,
+      "purpose": "Error text on a plain background"
+    },
+    {
+      "background": "semantic.color.chrome.bg",
+      "foreground": "semantic.color.chrome.fg",
+      "minimum": 4.5,
+      "optional": true,
+      "purpose": "Text on app chrome"
+    },
+    {
+      "background": "semantic.color.chrome.bg",
+      "foreground": "semantic.color.text.secondary",
+      "minimum": 4.5,
+      "optional": true,
+      "purpose": "Text on app chrome"
+    },
+    {
+      "background": "semantic.color.chrome.bg",
+      "foreground": "semantic.color.text.muted",
+      "minimum": 4.5,
+      "optional": true,
+      "purpose": "Text on app chrome"
+    },
+    {
+      "background": "semantic.color.chrome.hover",
+      "foreground": "semantic.color.chrome.fg",
+      "minimum": 4.5,
+      "optional": true,
+      "purpose": "Text on a hovered chrome item"
+    },
+    {
+      "background": "semantic.color.chrome.selected-bg",
+      "foreground": "semantic.color.chrome.selected-fg",
+      "minimum": 4.5,
+      "optional": true,
+      "purpose": "Text on the selected chrome item"
+    },
+    {
+      "background": "semantic.color.chrome.bg",
+      "foreground": "semantic.color.focus-outer",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Boundary on app chrome"
+    },
+    {
+      "background": "semantic.color.chrome.bg",
+      "foreground": "semantic.color.border.control",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Boundary on app chrome"
     }
   ],
   "requiredTokens": [
@@ -828,6 +919,7 @@
     "primitive.color.chart.two-light",
     "primitive.color.danger.100",
     "primitive.color.danger.200",
+    "primitive.color.danger.300",
     "primitive.color.danger.400",
     "primitive.color.danger.500",
     "primitive.color.danger.600",
@@ -852,7 +944,9 @@
     "primitive.color.neutral.500",
     "primitive.color.neutral.600",
     "primitive.color.neutral.700",
+    "primitive.color.neutral.750",
     "primitive.color.neutral.800",
+    "primitive.color.neutral.850",
     "primitive.color.neutral.900",
     "primitive.color.neutral.950",
     "primitive.color.success.100",
@@ -986,6 +1080,12 @@
     "semantic.color.chart.one",
     "semantic.color.chart.three",
     "semantic.color.chart.two",
+    "semantic.color.chrome.bg",
+    "semantic.color.chrome.border",
+    "semantic.color.chrome.fg",
+    "semantic.color.chrome.hover",
+    "semantic.color.chrome.selected-bg",
+    "semantic.color.chrome.selected-fg",
     "semantic.color.focus-inner",
     "semantic.color.focus-outer",
     "semantic.color.focus.ring",
@@ -1008,6 +1108,7 @@
     "semantic.color.status.warning.bg",
     "semantic.color.status.warning.border",
     "semantic.color.status.warning.fg",
+    "semantic.color.text.danger",
     "semantic.color.text.inverse",
     "semantic.color.text.link",
     "semantic.color.text.muted",

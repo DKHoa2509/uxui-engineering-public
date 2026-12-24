@@ -382,6 +382,18 @@
             ]
           }
         },
+        "300": {
+          "$description": "Raw palette danger.300.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.988235294,
+              0.647058824,
+              0.647058824
+            ]
+          }
+        },
         "400": {
           "$description": "Raw palette danger.400.",
           "$type": "color",
@@ -678,6 +690,18 @@
             ]
           }
         },
+        "750": {
+          "$description": "Raw palette neutral.750.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.168627451,
+              0.211764706,
+              0.274509804
+            ]
+          }
+        },
         "800": {
           "$description": "Neutral palette step 800; raw sRGB, not a semantic role.",
           "$type": "color",
@@ -687,6 +711,18 @@
               0.121568627,
               0.160784314,
               0.215686275
+            ]
+          }
+        },
+        "850": {
+          "$description": "Raw palette neutral.850.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.094117647,
+              0.129411765,
+              0.188235294
             ]
           }
         },

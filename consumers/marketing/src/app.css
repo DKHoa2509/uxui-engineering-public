@@ -10,7 +10,7 @@ body { margin: 0; font-family: var(--ds-semantic-font-family-body); font-size: v
 nav { display: flex; flex-wrap: wrap; gap: var(--ds-semantic-space-nav-gap); }
 a { color: var(--ds-semantic-color-text-link); }
 nav a { color: var(--ds-semantic-color-text-primary); text-decoration: none; }
-nav a:hover { text-decoration: underline; }
+@media (hover: hover) { nav a:hover { text-decoration: underline; } }
 .theme-label { display: flex; gap: var(--ds-semantic-space-inline-gap); align-items: center; font-size: var(--ds-semantic-font-helper); }
 select, input { font: inherit; min-height: var(--ds-component-input-height); border: var(--ds-semantic-border-control-width) solid var(--ds-component-input-border); border-radius: var(--ds-component-input-radius); background: var(--ds-component-input-bg); color: var(--ds-component-input-fg); padding: var(--ds-semantic-space-control-padding-y) var(--ds-component-input-padding-x); min-width: 0; }
 input { width: 100%; }
@@ -28,7 +28,7 @@ h3 { font-size: var(--ds-semantic-font-heading-small); }
 .lead { font-size: var(--ds-semantic-font-lead); color: var(--ds-semantic-color-text-secondary); max-width: calc(var(--ds-semantic-font-lead) * 30.2); }
 .hero-actions { display: flex; align-items: center; gap: var(--ds-semantic-space-stack-gap); flex-wrap: wrap; margin-block: var(--ds-semantic-space-nav-gap); }
 .cta { display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-semantic-space-inline-gap); max-width: 100%; min-height: var(--ds-component-button-height); background: var(--ds-component-button-primary-bg); color: var(--ds-component-button-primary-fg); padding: var(--ds-semantic-space-control-padding-y) var(--ds-component-button-padding-x); border-width: var(--ds-semantic-border-control-width); border-style: none; border-radius: var(--ds-component-button-radius); font: inherit; font-weight: var(--ds-component-button-font-weight); text-decoration: none; cursor: pointer; overflow-wrap: anywhere; transition: background-color var(--ds-semantic-motion-fast) var(--ds-semantic-motion-ease-out); }
-.cta:hover { background: var(--ds-component-button-primary-hover); }
+@media (hover: hover) { .cta:hover { background: var(--ds-component-button-primary-hover); } }
 .cta:active { background: var(--ds-component-button-primary-active); }
 .subtle, footer { color: var(--ds-semantic-color-text-muted); font-size: var(--ds-semantic-font-helper); }
 .collection, .visit { padding-block: var(--ds-semantic-space-section-gap); }
@@ -66,3 +66,7 @@ footer { border-top: var(--ds-semantic-border-control-width) solid var(--ds-sema
   .hero-copy { padding: calc(var(--ds-semantic-space-hero-padding-min) * 2.4); }
   h1 { font-size: calc(var(--ds-semantic-font-hero) * 1.62); }
 }
+
+/* A select with its own border draws its own marker (CMP-004): iOS ignores the height of a native one. */
+select { appearance: none; padding-inline-end: calc(var(--ds-component-input-padding-x) * 2 + var(--ds-semantic-space-inline-gap)); background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-repeat: no-repeat; background-size: calc(var(--ds-semantic-space-inline-gap) / 2) calc(var(--ds-semantic-space-inline-gap) / 2); background-position: calc(100% - var(--ds-component-input-padding-x) - var(--ds-semantic-space-inline-gap) / 2) center, calc(100% - var(--ds-component-input-padding-x)) center; }
+@media (forced-colors: active) { select { appearance: auto; background-image: none; } }

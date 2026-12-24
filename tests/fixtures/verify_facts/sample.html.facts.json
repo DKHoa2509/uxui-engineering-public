@@ -23,6 +23,7 @@
       "file": "sample.html",
       "kind": "element",
       "line": 3,
+      "parentId": 1,
       "snippet": "<head>",
       "tag": "head"
     },
@@ -42,6 +43,7 @@
       "file": "sample.html",
       "kind": "element",
       "line": 4,
+      "parentId": 2,
       "snippet": "<link rel=\"stylesheet\" href=\"app.css\">",
       "tag": "link"
     },
@@ -61,6 +63,7 @@
       "file": "sample.html",
       "kind": "element",
       "line": 5,
+      "parentId": 2,
       "snippet": "<link rel=\"stylesheet\" href=\"missing.css\">",
       "tag": "link"
     },
@@ -71,6 +74,7 @@
       "file": "sample.html",
       "kind": "element",
       "line": 6,
+      "parentId": 2,
       "snippet": "<style>",
       "tag": "style"
     },
@@ -81,6 +85,7 @@
       "file": "sample.html",
       "kind": "element",
       "line": 7,
+      "parentId": 2,
       "snippet": "<script>",
       "tag": "script"
     },
@@ -96,6 +101,7 @@
       "file": "sample.html",
       "kind": "element",
       "line": 8,
+      "parentId": 2,
       "snippet": "<script src=\"https://cdn.example.com/x.js\">",
       "tag": "script"
     },
@@ -119,6 +125,7 @@
       "file": "sample.html",
       "kind": "element",
       "line": 10,
+      "parentId": 1,
       "snippet": "<body data-brand=\"default\" data-theme=\"light\" data-density=\"comfortable\">",
       "tag": "body"
     },
@@ -138,6 +145,7 @@
       "file": "sample.html",
       "kind": "element",
       "line": 11,
+      "parentId": 8,
       "snippet": "<main id=\"main\" class=\"page page--wide shell\">",
       "tag": "main"
     },
@@ -190,6 +198,7 @@
       "file": "sample.html",
       "kind": "element",
       "line": 13,
+      "parentId": 9,
       "snippet": "<label for=\"email\" class=\"label\">",
       "tag": "label"
     },
@@ -224,6 +233,7 @@
       "file": "sample.html",
       "kind": "element",
       "line": 14,
+      "parentId": 9,
       "snippet": "<input id=\"email\" aria-describedby=\"hint ghost\" CLASS=\"field field--lg\">",
       "tag": "input"
     },
@@ -265,6 +275,7 @@
       "file": "sample.html",
       "kind": "element",
       "line": 15,
+      "parentId": 9,
       "snippet": "<p id=\"hint\" class='hint'>",
       "tag": "p"
     },
@@ -291,6 +302,7 @@
       "file": "sample.html",
       "kind": "element",
       "line": 16,
+      "parentId": 9,
       "snippet": "<p id=\"main\">",
       "tag": "p"
     },
@@ -314,6 +326,7 @@
       "file": "sample.html",
       "kind": "element",
       "line": 17,
+      "parentId": 9,
       "snippet": "<img src=\"logo.png\" srcset=\"logo.png 1x, logo@2x.png 2x\" class=\"logo\">",
       "tag": "img"
     },
@@ -344,6 +357,7 @@
       "file": "sample.html",
       "kind": "element",
       "line": 18,
+      "parentId": 9,
       "snippet": "<img src=\"a.png\" alt=\"A\"/>",
       "tag": "img"
     },
@@ -363,10 +377,12 @@
         ]
       ],
       "column": 5,
+      "content": "named",
       "elementId": 16,
       "file": "sample.html",
       "kind": "element",
       "line": 19,
+      "parentId": 9,
       "snippet": "<button onclick=\"go()\" style=\"color: red\" class=\"btn btn--primary\">",
       "tag": "button"
     },
@@ -400,10 +416,12 @@
         ]
       ],
       "column": 5,
+      "content": "named",
       "elementId": 17,
       "file": "sample.html",
       "kind": "element",
       "line": 20,
+      "parentId": 9,
       "snippet": "<a href=\"#main\">",
       "tag": "a"
     },
@@ -415,10 +433,12 @@
         ]
       ],
       "column": 5,
+      "content": "named",
       "elementId": 18,
       "file": "sample.html",
       "kind": "element",
       "line": 21,
+      "parentId": 9,
       "snippet": "<a href=\"#nowhere\">",
       "tag": "a"
     },
@@ -430,10 +450,12 @@
         ]
       ],
       "column": 5,
+      "content": "named",
       "elementId": 19,
       "file": "sample.html",
       "kind": "element",
       "line": 22,
+      "parentId": 9,
       "snippet": "<a href=\"mailto:a@example.com\">",
       "tag": "a"
     },
@@ -445,10 +467,12 @@
         ]
       ],
       "column": 5,
+      "content": "named",
       "elementId": 20,
       "file": "sample.html",
       "kind": "element",
       "line": 23,
+      "parentId": 9,
       "snippet": "<a href=\"//evil.example.com/x\">",
       "tag": "a"
     },
@@ -464,6 +488,7 @@
       "file": "sample.html",
       "kind": "element",
       "line": 24,
+      "parentId": 9,
       "snippet": "<section data-theme=\"neon\">",
       "tag": "section"
     },
@@ -491,6 +516,7 @@
       "file": "sample.html",
       "kind": "element",
       "line": 25,
+      "parentId": 9,
       "snippet": "<div data-brand=\"default\" data-theme=\"dark\" data-density=\"dense\" class=\"&amp;amp tile\">",
       "tag": "div"
     },
@@ -523,6 +549,7 @@
       "file": "sample.html",
       "kind": "element",
       "line": 26,
+      "parentId": 9,
       "snippet": "<br/>",
       "tag": "br"
     },
@@ -542,10 +569,11 @@
       "file": "sample.html",
       "kind": "element",
       "line": 27,
+      "parentId": 9,
       "snippet": "<span aria-labelledby=\"missing-label\" aria-controls=\"main\">",
       "tag": "span"
     }
   ],
   "file": "sample.html",
-  "schemaVersion": 7
+  "schemaVersion": 8
 }

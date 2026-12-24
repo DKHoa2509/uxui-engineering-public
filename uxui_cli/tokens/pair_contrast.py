@@ -2,7 +2,7 @@
 
 Pure: the input is the Runtime's `tokens/contrast-pairs.json` content, the effective mapping of one App scope and its
 resolved tokens (`ScopeTokens`, Story 7.2); nothing here reads a Consumer file.
-- required roles: every role of the pairs (both sides), whatever the Profile; no config key or bridge entry narrows it.
+- required roles: every role of the pairs (both sides) not marked `optional` in that file, whatever the Profile; no config key or bridge entry narrows it.
 - per theme of the App scope, a pair is evaluated when both roles are mapped and every token of both roles resolves
   to a color; then every (foreground token, background token) combination is one ratio. A pair with an unmapped role
   or an unresolved token is not evaluated (`contrastPairsNotEvaluated`); a Framework token value never stands in.
@@ -32,6 +32,9 @@ class ContrastPair:
     background: str
     minimum: float
     purpose: str
+    # A role a product may not have (app chrome, a separate error text color): the pair is measured where both roles are
+    # mapped; an unmapped one is no missing role.
+    optional: bool = False
 
 
 @dataclass(frozen=True)
@@ -65,12 +68,13 @@ class ScopeContrast:
 
 def contrast_pairs(data: Sequence[Mapping[str, Any]]) -> tuple[ContrastPair, ...]:
     """The pairs of a `tokens/contrast-pairs.json` document, in file order."""
-    return tuple(ContrastPair(str(p["foreground"]), str(p["background"]), float(p["minimum"]), str(p.get("purpose", "")))
+    return tuple(ContrastPair(str(p["foreground"]), str(p["background"]), float(p["minimum"]), str(p.get("purpose", "")),
+                              p.get("optional") is True)
                  for p in data)
 
 
 def required_roles(pairs: Iterable[ContrastPair]) -> frozenset[str]:
-    return frozenset(r for p in pairs for r in (p.foreground, p.background))
+    return frozenset(r for p in pairs if not p.optional for r in (p.foreground, p.background))
 
 
 def role_tokens(mapping: Mapping[str, Sequence[str]]) -> dict[str, tuple[str, ...]]:
@@ -142,7 +146,7 @@ def evaluate_scope(tokens: ScopeTokens, mapping: Mapping[str, Sequence[str]], pa
         for pair in pairs:
             fg_tokens, bg_tokens = roles.get(pair.foreground, ()), roles.get(pair.background, ())
             if not fg_tokens or not bg_tokens:
-                not_evaluated += 1
+                not_evaluated += 0 if pair.optional else 1
                 continue
             bad = [t for t in (*fg_tokens, *bg_tokens) if theme.get(t).color is None]
             backgrounds = {t: _opaque_background(theme, theme.get(t)) for t in bg_tokens}

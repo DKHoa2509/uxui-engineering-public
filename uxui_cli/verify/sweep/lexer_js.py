@@ -9,7 +9,8 @@ length-carrying CSS property (camelCase or kebab) or a known style prop (`sx`, `
 inside the arguments of a theme/style factory (`createTheme` …); (b) a class string with arbitrary values
 (`bg-[#123456]`, `[color:#f00]`); (a) a whole value that is one colour, one length, CSS-only value, a declaration
 list or a stylesheet. A bare number at a length-carrying object key is px, except at a style system spacing key
-outside a React `style` object, and except structural values. `href`/`id`/`for`/`htmlFor`/`to` values are never
+outside a React `style` object, and except structural values; at a geometry key (`width`, `top` ...) it is one only in
+a style object (`js_style_objects.py`), as is a dynamic value there. `href`/`id`/`for`/`htmlFor`/`to` values are never
 colours. A dynamic value at (c) or (d) is `unanalyzed` (file `CLASS_EXPRESSION_UNANALYZED`) unless the JSX/TSX Source
 adapter already counts that place (`style`, `fill`/`stroke`/`color`, class props, CSS-in-JS calls and templates).
 """
@@ -28,6 +29,7 @@ from ..css_literals import LengthKey, length_key, literal_text
 from .hits import MATCH_C, MATCH_D, SweepHit, block_hits, stylesheet_hits
 from .js_values import (DYNAMIC, Parents, Ranges, attr_name, captures, file_ranges, is_choice, is_dynamic,
                         static_value, style_template_tag)
+from .js_style_objects import StyleObjects, geometry_key
 from .literals import LENGTH, parse_value
 from .string_hits import string_hits
 
@@ -64,11 +66,12 @@ def _key_name(pair: Any, src: SourceText) -> str | None:
 
 
 class _Lexer:
-    def __init__(self, src: SourceText, structural: frozenset[LengthKey], parents: Parents) -> None:
-        self.src, self.parents = src, parents
+    def __init__(self, src: SourceText, structural: frozenset[LengthKey], parents: Parents, ranges: Ranges,
+                 styles: StyleObjects) -> None:
+        self.src, self.parents, self.styles = src, parents, styles
         self.structural = structural
         self.out = JsSweep()
-        self.ranges = Ranges()
+        self.ranges = ranges
         self._contexts: dict[int, tuple[str | None, str | None]] = {}  # choice node id -> its context
 
     # --- string values ----------------------------------------------------------------------------------------
@@ -104,6 +107,9 @@ class _Lexer:
         name, kind = self.context(node)
         in_c = (name is not None and _style_name(name)) or Ranges.inside(self.ranges.factory, node)
         if value == DYNAMIC:
+            if (kind == "key" and name is not None and node.type == "binary_expression" and geometry_key(name)
+                    and not self.styles.around(node)):
+                return  # `{ width: box.width - 8 }`: a size, no style (`js_style_objects`)
             # An operand of `||`, `??`, `&&` is counted once, with the whole expression.
             if in_c and not is_choice(self.parents.of(self.parents.outer(node)), self.src) and not self._adapter_counts(node, name if kind == "attr" else None):
                 self.unanalyzed(node)
@@ -123,7 +129,7 @@ class _Lexer:
     def pair(self, pair: Any) -> None:
         name = _key_name(pair, self.src)
         value = pair.child_by_field_name("value")
-        if name is None or value is None:
+        if name is None or value is None or (geometry_key(name) and not self.styles.holds(pair)):
             return
         in_c = _style_name(name) or Ranges.inside(self.ranges.factory, pair)
         node = self.parents.outer(value)
@@ -242,8 +248,9 @@ def js_sweep(text: str, file: str, structural: frozenset[LengthKey]) -> JsSweep:
     tree = parse_tree(src.bytes, grammar)
     found = captures(tree.root_node, grammar)
     parents = Parents(found)
-    lexer = _Lexer(src, structural, parents)
-    lexer.ranges = file_ranges(found, src)
+    ranges = file_ranges(found, src)
+    styles = StyleObjects(found, src, (*ranges.factory, *ranges.style_attr, *ranges.adapter))
+    lexer = _Lexer(src, structural, parents, ranges, styles)
     lexer.out.recovered = has_real_syntax_error(tree.root_node, src, file)
     lexer.out.has_jsx = _has_jsx(found)
     handlers: tuple[tuple[str, Callable[[Any], None]], ...] = (

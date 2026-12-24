@@ -10,9 +10,9 @@ Giá, tồn kho, lịch, giờ mở cửa, số liệu KPI có source owner, tim
 
 ### CNT-002 — SHOULD — Microcopy rõ ràng
 
-Viết ngắn, động từ cụ thể, nhãn thống nhất. Giá có currency, đơn vị, phí/thuế, điều kiện “từ”; ngày giờ có ngày/múi giờ khi cần. Thông báo lỗi có hành động tiếp theo; không đổ lỗi người dùng.
+Viết ngắn, động từ cụ thể, nhãn thống nhất. Giá có currency, đơn vị, phí/thuế, điều kiện “từ”; ngày giờ có ngày/múi giờ khi cần. Thông báo lỗi có hành động tiếp theo; không đổ lỗi người dùng. Ở thanh hẹp, biểu tượng phổ thông (đóng, menu, tìm, tải lại, sáng tối) có thể bỏ chữ nhìn thấy nếu còn accessible name (`A11Y-005`). Trên màn cảm ứng, nút đóng dùng biểu tượng đóng hoặc chữ «Đóng», không dùng tên phím tắt như «Esc».
 
-**Verify:** Review content theo ngữ cảnh, task test; link có đích và mô tả có nghĩa.
+**Verify:** Review content theo ngữ cảnh, task test; link có đích và mô tả có nghĩa; trên thiết bị `(pointer: coarse)` không nút nào chỉ ghi tên phím tắt.
 
 ### CNT-003 — MUST — Ngôn ngữ và định dạng
 

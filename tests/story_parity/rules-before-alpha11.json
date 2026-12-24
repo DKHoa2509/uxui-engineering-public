@@ -21,6 +21,11 @@
     "requirement": "Không có page-level horizontal overflow ngoài nội dung thực sự cần hai chiều theo WCAG. Với bảng/chart/map, vùng cuộn cục bộ có tên/hướng dẫn, focus và cách tiếp cận thông tin; không cắt dữ liệu.",
     "verify": "Test 320, 360/390, 768, 1024, 1280, 1440 và zoom; kiểm tra scrollbar cục bộ và keyboard."
   },
+  "CNT-002": {
+    "passWhen": "Review content theo ngữ cảnh, task test; link có đích và mô tả có nghĩa.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "requirement": "Viết ngắn, động từ cụ thể, nhãn thống nhất. Giá có currency, đơn vị, phí/thuế, điều kiện “từ”; ngày giờ có ngày/múi giờ khi cần. Thông báo lỗi có hành động tiếp theo; không đổ lỗi người dùng.",
+    "verify": "Review content theo ngữ cảnh, task test; link có đích và mô tả có nghĩa."
+  },
   "RSP-003": {
     "requirement": "Sticky header, bottom CTA, FAB, safe area, bàn phím ảo và overlay không che dữ liệu/điều khiển cần dùng. Tôn trọng vùng an toàn và vùng cuộn.",
     "verify": "Cuộn đầu/cuối, focus trường cuối, mở keyboard, zoom, xoay màn hình."

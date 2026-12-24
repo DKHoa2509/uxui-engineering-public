@@ -659,7 +659,7 @@
   "CNT-002": {
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "manual",
-    "passWhen": "Review content theo ngữ cảnh, task test; link có đích và mô tả có nghĩa.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "passWhen": "Review content theo ngữ cảnh, task test; link có đích và mô tả có nghĩa; trên thiết bị `(pointer: coarse)` không nút nào chỉ ghi tên phím tắt.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
     "platforms": [
       "all"
     ],

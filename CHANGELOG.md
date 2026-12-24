@@ -13,6 +13,12 @@
 - Added, as SHOULD: `NAV-005` (sidebar that collapses), `FND-010` (one place to pause motion; WCAG 2.2.2 still asks for one),
   `RSP-009` (actions on one row), `RSP-010` (last row of cards), `RSP-011` (what gives way first), `FDB-004` (empty status region).
 
+### Content
+
+- Changed: `CNT-002` (SHOULD) lets common icons (close, menu, search, reload, light and dark) drop their visible text in a
+  narrow bar when they keep an accessible name, and asks that no close button on a touch screen is labelled with a key such
+  as "Esc". The hints component, overlay and responsive select it.
+
 ## 4.0.0-alpha.11 — What a phone shows
 
 Feedback of a product team on alpha.10, checked point by point. The new Checks can raise Issues and turn a `PASS` into a `FAIL`

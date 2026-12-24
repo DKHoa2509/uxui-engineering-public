@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from uxui_cli.tokens.css import RUNTIME_CSS
 from uxui_cli.verify import VERIFY_CHECKS, CheckContext, css_facts
 
 CHECK_ID = "hidden-text-room"
+RUNTIME_CSS = (Path(__file__).resolve().parents[1] / "tokens" / "runtime.css").read_text(encoding="utf-8")
 HIDE = "position: absolute; clip-path: inset(50%);"
 FULL = HIDE + " width: 1px; overflow: hidden;"
 MAX_SECONDS = 5  # a quadratic reader needs minutes on this text

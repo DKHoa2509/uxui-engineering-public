@@ -158,7 +158,7 @@ def test_story_7_3a_declared_selector_theme_is_evaluated(enterprise: Path, tmp_p
     repo = bridged_project(enterprise, tmp_path, FILES, full_bridge_doc(themes=themes))
     env, _ = _verify(_with_css(repo, token_css(FULL_ROLE_TOKENS, THEMES) + "\n" + PRINT_SURFACE_CSS))
     assert UNDECLARED not in env["reasonCodes"] and env["tokenContrast"][0]["undeclaredSelectors"] == []
-    assert env["contrastPairsEvaluated"] + env["contrastPairsNotEvaluated"] == len(PAIRS) * len(themes)
+    assert env["contrastPairsEvaluated"] + env["contrastPairsNotEvaluated"] == len(REQUIRED) * len(themes)
 
 
 # --- AC 5 -----------------------------------------------------------------------------------------------------

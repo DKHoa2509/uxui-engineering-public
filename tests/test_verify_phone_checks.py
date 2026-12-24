@@ -46,6 +46,8 @@ def test_a_full_height_fits_the_visible_screen(css: str, found: list[str]) -> No
     ("input, select { border: 1px solid; } .f select { appearance: none; }", [SELECT]),
     ("select[multiple] { border: 1px solid; }", []),
     ("select { color: red; }", []),
+    ("button, input, select { border-radius: 0; background-color: transparent; }", []),  # a reset draws nothing
+    ("select { border-radius: 8px; border: none; background: transparent; }", []),
     (":is(input, select) { background: var(--x); }", [SELECT]),
 ])
 def test_a_styled_select_draws_itself(css: str, found: list[str]) -> None:
@@ -92,7 +94,7 @@ def test_an_icon_button_has_a_name_in_html(html: str, found: list[str]) -> None:
 
 
 @pytest.mark.parametrize("css", [
-    ".a{transition:opacity " + "0" * 50_000 + "x}",
+    ".a{transition:opacity " + "0 " * 20_000 + "x}",
     "".join(f".r{i}{{opacity:0}}.p:hover .r{i}{{opacity:1}}" for i in range(3_000)),
     "@media " + "not " * 20_000 + "{.a{color:red}}",
 ], ids=["digits", "many-rules", "many-nots"])

@@ -24,6 +24,11 @@ WCAG_ADDED = {
     "CMP-003": ["1.4.1"], "CMP-004": ["3.3.2", "4.1.2"], "FND-003": ["1.4.11"],
     "FRM-001": ["1.4.1", "3.3.1", "3.3.2", "3.3.3"],
 }
+# alpha.11 (feedback on alpha.10): eight new Rules; seven older ones say more. The file has their text before.
+ALPHA11_RULES = {"CMP-008": "SHOULD", "CNT-005": "SHOULD", "FND-008": "SHOULD", "FND-009": "SHOULD", "NAV-004": "SHOULD",
+                 "RSP-006": "MUST", "RSP-007": "SHOULD", "RSP-008": "SHOULD"}
+BEFORE_ALPHA11 = json.loads((Path(__file__).parent / "rules-before-alpha11.json").read_text(encoding="utf-8"))
+ADDED_IDS = (*ARC_IDS, *ALPHA11_RULES)
 ARC_FILE = "core/frontend-architecture.md"
 OLD_TRIGGER = "- **Activate when:** Request to audit existing UI quality, accessibility, tokens, or UX consistency."
 OLD_DESCRIPTION = (
@@ -33,8 +38,9 @@ OLD_DESCRIPTION = (
 )
 RULEBOOK_ROW = ("| [Frontend architecture](core/frontend-architecture.md) | Cấu trúc, chiều import, "
                 "ranh giới module và nguồn UI dùng chung |\n")
-# alpha.8 (docs/adr/0001-status-text-on-page-and-rows.md): 12 more status text pairs.
-OLD_PAIR_COUNT, PAIR_COUNT = 91, 103
+# alpha.8 (docs/adr/0001-status-text-on-page-and-rows.md): 12 more status text pairs. alpha.11: 13 optional pairs
+# (app chrome, error text: docs/adr/0002-app-chrome-and-error-text.md).
+OLD_PAIR_COUNT, PAIR_COUNT = 91, 116
 # alpha.8: step 3 tells an application repository apart from the Framework's own source.
 OLD_THEME_STEP = ("3. Thay brand/theme qua [tokens](tokens/README.md), chạy build/verify; "
                   "không sửa generated CSS.\n")
@@ -43,9 +49,10 @@ THEME_STEP_START = "3. Repo ứng dụng dùng [tokens](tokens/README.md) có s�
 
 def check_levels(historical: dict[str, str], rows: list[dict[str, Any]]) -> None:
     """Retain every pre-7.1b ID and level, plus the declared advisory ARC Rules."""
-    assert not set(ARC_IDS).intersection(historical)
-    assert len(rows) == len(historical) + len(ARC_IDS)
-    assert {r["id"]: r["level"] for r in rows if r["id"] not in ARC_IDS} == historical
+    assert not set(ADDED_IDS).intersection(historical)
+    assert len(rows) == len(historical) + len(ADDED_IDS)
+    assert {r["id"]: r["level"] for r in rows if r["id"] not in ADDED_IDS} == historical
+    assert {r["id"]: r["level"] for r in rows if r["id"] in ALPHA11_RULES} == ALPHA11_RULES
     assert [(r["id"], r["level"]) for r in rows if r["id"] in ARC_IDS] == [(i, "SHOULD") for i in ARC_IDS]
 
 
@@ -59,8 +66,8 @@ def without_added_wcag(rule_id: str, row: dict[str, Any]) -> dict[str, Any]:
 
 def previous_metadata(data: dict[str, Any]) -> dict[str, Any]:
     """Keep the old FND-001 text mapping aligned; no other metadata entry may disappear."""
-    assert len(data) == OLD_COUNT + len(ARC_IDS)
-    result = data.copy()
+    assert len(data) == OLD_COUNT + len(ADDED_IDS)
+    result = {rule_id: row for rule_id, row in data.items() if rule_id not in ALPHA11_RULES}
     for rule_id in ARC_IDS:
         row = result.pop(rule_id)
         assert row["method"] == "manual" and row["wcag"] == []
@@ -76,12 +83,15 @@ def previous_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         assert (r["level"], r["file"], r["method"]) == ("SHOULD", ARC_FILE, "manual")
         assert (r["profiles"], r["platforms"], r["wcag"]) == (["all"], ["web"], [])
     assert [r for r in rows if r["id"] in ARC_IDS] == additions
-    return [without_added_wcag(r["id"], r) for r in rows if r["id"] not in ARC_IDS]
+    by_id = {r["id"]: r for r in canonical}
+    assert all(r == by_id[r["id"]] for r in rows if r["id"] in ALPHA11_RULES or r["id"] in BEFORE_ALPHA11)
+    return [without_added_wcag(r["id"], {**r, **BEFORE_ALPHA11.get(r["id"], {})}) for r in rows
+            if r["id"] not in ADDED_IDS]
 
 
 def previous_total(env: dict[str, Any]) -> dict[str, Any]:
     """The existing single-ID and task-filtered queries retain totalRules even after hint masking."""
-    assert env["totalRules"] == OLD_COUNT + len(ARC_IDS)
+    assert env["totalRules"] == OLD_COUNT + len(ADDED_IDS)
     return {**env, "totalRules": OLD_COUNT}
 
 
@@ -96,7 +106,7 @@ def previous_context(env: dict[str, Any]) -> dict[str, Any]:
     """Full, unfiltered context on each Reference consumer. IDs, counts and ordering still matter."""
     rows = env["rules"]
     summary = env["applicableRulesSummary"]
-    assert summary["total"] == OLD_COUNT + len(ARC_IDS)
+    assert summary["total"] == OLD_COUNT + len(ADDED_IDS)
     assert summary["matched"] == len(rows)
     assert summary["shouldIds"] == [r["id"] for r in rows if r["level"] == "SHOULD"]
     assert summary["mustIds"] == [r["id"] for r in rows if r["level"] == "MUST"]

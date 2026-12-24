@@ -25,6 +25,18 @@ def emit(data: Any, *, as_json: bool) -> None:
             sys.stdout.write(str(data) + "\n")
 
 
+def emit_context(data: dict[str, Any], *, as_json: bool) -> None:
+    """The Envelope of `uxui context` with one line per Rule: an agent reads it whole, so indentation inside the Rule
+    entries is cut (Story 9.4: at most 8 KB). Same document as `emit` writes."""
+    rules = data.get("rules")
+    if not as_json or not isinstance(rules, list) or not rules:
+        emit(data, as_json=as_json)
+        return
+    lines = ",\n".join(f"    {json.dumps(r, ensure_ascii=False, sort_keys=True, allow_nan=False)}" for r in rules)
+    head, tail = dump_json({**data, "rules": []}).split('\n  "rules": []', 1)
+    sys.stdout.write(f'{head}\n  "rules": [\n{lines}\n  ]{tail}')
+
+
 def emit_sarif(envelope: dict[str, Any], code: int) -> None:
     """Story 3.7: stdout holds exactly one document, the SARIF log of the verify Envelope (AD-5)."""
     sys.stdout.write(dump_json(envelope_to_sarif(envelope, code)))

@@ -36,7 +36,7 @@ def test_a_size_that_is_a_style_stays_an_issue(code: str) -> None:
 
 
 def test_a_spread_of_a_constant_is_read(enterprise: Path, tmp_path: Path) -> None:  # noqa: F811
-    code = 'const props = { className: "p-4" };\nexport const A = () => <div {...props}>a</div>;\n'
+    code = 'const props = { 'aria-expanded': true, id: "menu" };\nexport const A = () => <div {...props}>a</div>;\n'
     env, _ = _verify(_project(enterprise, tmp_path, {"src/a.tsx": code}))
     assert "src/a.tsx" not in _partial(env)
 

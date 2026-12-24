@@ -4,11 +4,13 @@ without `appearance: none`.
 Safari then draws a menu button of its own height and ignores `min-height`: a control token of 44px is 23px on an iPhone.
 The rules of one file are read together: a rule styles a `select` when its subject is one (`select`, `.field select`,
 `:is(input, select)`), and `appearance` counts when a rule of the file that reaches the same elements sets it to anything
-but `auto`. `select[multiple]` and `select[size]` are lists, drawn as styled. A `select` styled only through a class of
-its own (`.input`) is not seen: a CSS file does not say which element has the class.
+but `auto`. `select[multiple]` and `select[size]` are lists, drawn as styled; a CSS reset (no border, no background, a corner
+radius) draws nothing. A `select` styled only through a class of its own (`.input`) is not seen: a CSS file does not say
+which element has the class.
 """
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from typing import Any
 
@@ -28,11 +30,14 @@ _NATIVE = frozenset({"auto", "menulist", "initial", "unset", "revert", "revert-l
 _NO_STYLE = frozenset({"inherit", "initial", "unset", "revert", "revert-layer"})
 _STYLED = ("border", "background")
 _NOT_DRAWN = ("border-spacing", "border-collapse")
+# What a CSS reset sets: no border, no background.
+_NOTHING = re.compile(r"(?:0[a-z%]*|none|transparent)(?=\s|$)", re.IGNORECASE)
+_RADIUS = "-radius"
 
 
 def _styles(f: DeclarationFact) -> bool:
-    return (f.property.startswith(_STYLED) and f.property not in _NOT_DRAWN
-            and f.value.strip().lower() not in _NO_STYLE)
+    return (f.property.startswith(_STYLED) and f.property not in _NOT_DRAWN and not f.property.endswith(_RADIUS)
+            and f.value.strip().lower() not in _NO_STYLE and _NOTHING.match(f.value.strip()) is None)
 
 
 def _selects(selector: str) -> list[Member]:

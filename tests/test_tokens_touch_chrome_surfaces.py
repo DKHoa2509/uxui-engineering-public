@@ -16,6 +16,7 @@ BASE = get_base(TOKEN_DIR)[1]
 OVERLAYS = overlays(TOKEN_DIR, BASE)
 MODES = list(combinations(BASE, OVERLAYS))
 TOUCH_PX, INPUT_TEXT_PX = 44, 16
+ROOT_FONT_PX = 16  # initial font size of `rem`
 SIZES = ("semantic.size.control-height", "semantic.size.control-small", "semantic.size.control-large",
          "semantic.size.hit-target")
 
@@ -35,7 +36,9 @@ def test_every_density_reaches_44px_and_16px_with_a_finger(density: str) -> None
         name = "--ds-" + path.replace(".", "-")
         assert (resolved[path]["value"] >= TOUCH_PX) != (f"{name}: var(--ds-primitive-size-44);" in raised), path
     font = "--ds-semantic-font-control: var(--ds-primitive-font-size-16);"
-    assert (resolved["semantic.font.control"]["value"] >= INPUT_TEXT_PX) != (font in raised)
+    size = resolved["semantic.font.control"]
+    px = size["value"] * (ROOT_FONT_PX if size["unit"] == "rem" else 1)
+    assert (px >= INPUT_TEXT_PX) != (font in raised)
 
 
 def test_the_coarse_block_follows_every_scoped_block() -> None:

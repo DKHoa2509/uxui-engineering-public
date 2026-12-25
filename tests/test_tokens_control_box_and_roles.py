@@ -11,9 +11,8 @@ from typing import Any
 import pytest
 
 from uxui_cli.kernel import InvalidError, load_source_json
-from uxui_cli.tokens import (RUNTIME_CSS, combinations, contrast, contrast_pairs, get_base, missing_roles, overlays,
-                             preset_base_and_overlays, preset_names, ratio, verify_presets)
-from uxui_cli.tokens.control_box import check_control_box, control_boxes
+from uxui_cli.tokens import (RUNTIME_CSS, check_control_box, combinations, contrast, contrast_pairs, control_boxes, get_base,
+                             missing_roles, overlays, preset_base_and_overlays, preset_names, ratio, verify_presets)
 
 ROOT = Path(__file__).resolve().parents[1]
 TOKEN_DIR = ROOT / "tokens"
@@ -133,11 +132,15 @@ def test_title_is_16px_in_every_mode(preset: str) -> None:
     assert {_px(res["semantic.font.title"]) for _, res in _modes(preset)} == {16}
 
 
-def test_small_text_has_a_floor_any_app_rule_can_override() -> None:
-    """`:where` has no specificity, and a `<small>` with a class is left to the app."""
+def test_small_text_has_a_floor_an_unlayered_app_rule_overrides() -> None:
+    """`:where` has no specificity, and a `<small>` with a class is left to the app. The rule is in no cascade layer, so it wins
+    over an app rule in one: ADR 0003 and the changelog say so."""
     rules = [line for line in RUNTIME_CSS.splitlines() if "small" in line]
     assert rules == [":where(small:not([class])) { font-size: max(var(--ds-semantic-font-caption), .8333em); }"]
     assert (TOKEN_DIR / "runtime.css").read_text(encoding="utf-8") == RUNTIME_CSS
+    assert "@layer" not in RUNTIME_CSS
+    adr = (ROOT / "docs/adr/0003-selection-edge-status-icon-control-box.md").read_text(encoding="utf-8")
+    assert "cascade layer" in adr
 
 
 # --- Colour roles --------------------------------------------------------------------------------------------

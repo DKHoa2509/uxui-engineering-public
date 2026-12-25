@@ -8,6 +8,7 @@ file set of `uxui tokens export`) and `is_framework_token_file` (trusted-data te
 from __future__ import annotations
 
 from .wcag import contrast, lum, ratio
+from .control_box import check_control_box, control_boxes  # ADR 0003
 from .css import BUNDLE_FILE, RUNTIME_CSS, block, build_outputs, css_val, resolved_bundle
 from .model import META, NAME, REF, check_layers, css_name, flatten, resolve, valid_value
 from .presets import (
@@ -156,6 +157,8 @@ __all__ = [
     "block",
     "build_outputs",
     "catalog",
+    "check_control_box",  # ADR 0003
+    "control_boxes",
     "check_layers",
     "combinations",
     "contrast",

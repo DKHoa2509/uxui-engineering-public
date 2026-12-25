@@ -31,11 +31,11 @@ purpose becomes an Issue.
 | 43 cut bottom | confirmed, SHOULD | `FND-005`, probe |
 | 44 off and ready | partly: `FRM-002` keeps submit enabled | `CMP-009`, probe |
 | 45 internal and outgoing | confirmed | `INT-006` (SHOULD), manual |
-| 46 quiet danger | color exists since alpha.11, role missing | `button.danger-quiet.*`, note `dangerTextOffStatus` |
+| 46 quiet danger | color exists since alpha.11, role missing | `button.danger-quiet.*`, note `dangerTextOffStatus`; danger only, because `success`, `warning` and `info` have no text role for a plain ground to point to (ADR 0003 leaves them for later) |
 | 47 divider as control edge | Rule exists (`FND-003`, MUST), no Check | Check `field-border`, note `dividerButtonBorders` |
 | 48 selected item | confirmed in one mode, weak in all | `selection.border` |
 | 49 two roles, one look | confirmed | `CMP-009`, probe |
-| 50 grey information | partly: no limit on hues; not decidable from source | `CMP-006` |
+| 50 grey information | partly: no limit on hues; not decidable from source | `CMP-006` (what a color means, per screen). Declined: a color scale for information (amounts, codes, headings, reminders); which of them matter differs per product, so the product decides |
 | 51 copied parts | confirmed; "family in two files" reports sound repos | note `repeatedComponentBuilds`, `CMP-002`, Skills |
 | 52 status icons | color exists as `status.*.border`, role missing | `status.*.icon` |
 

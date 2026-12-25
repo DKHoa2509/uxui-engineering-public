@@ -25,7 +25,8 @@ _MARKER_LINE = comment_marker_line(GENERATOR, ".css") + "\n"
 # back for a user who asked for none, or where the browser cannot blur. The forced-colors control border is `!important`
 # for the same reason: a class that resets the border would leave a button without any visible boundary.
 # ADR 0003: browsers draw `<small>` at 1/1.2 of its parent, so 11.67px in 14px text and 10px in 12px text. The floor only
-# raises (.8333em is what the browser gives) and has no specificity: any unlayered rule of the app wins.
+# raises (.8333em is what the browser gives) and has no specificity: any unlayered rule of the app wins. It is in no `@layer`, so
+# it wins over an app rule in one: a class on the `<small>` takes it out of the floor.
 RUNTIME_CSS = _MARKER_LINE + (
     "/* Runtime foundation; import alongside tokens.css. */\n"
     "@media (prefers-reduced-motion: reduce) {\n"

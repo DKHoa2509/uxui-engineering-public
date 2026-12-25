@@ -106,7 +106,7 @@ from .deadline import RunCancelled, run_with_deadline, stop_if_cancelled
 from .process_pool import map_chunks
 from .redact import path_redactor
 from .index_view import index_view as staged_index_view
-from .review_lines import review_lines  # feedback on alpha.11
+from .review_summary import review_lines  # feedback on alpha.11
 
 __all__ = [
     "CACHE_STATES",

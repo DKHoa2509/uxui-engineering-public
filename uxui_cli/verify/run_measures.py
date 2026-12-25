@@ -17,16 +17,16 @@ from .index_view import IndexView
 from .workers import FileWork
 
 
-def _scope_themes(cfg: Mapping[str, Any] | None) -> dict[str, tuple[str, ...]]:
+def _scope_modes(cfg: Mapping[str, Any] | None, key: str) -> dict[str, tuple[str, ...]]:
+    """`modes.<key>` (`themes`, `densities`) of each App scope."""
     if not isinstance(cfg, Mapping):
         return {}
     root_modes = cfg.get("modes") if isinstance(cfg.get("modes"), Mapping) else {}
-    root_themes = tuple(root_modes.get("themes") or ())
+    root_values = tuple(root_modes.get(key) or ())
     out: dict[str, tuple[str, ...]] = {}
     for scope in app_scopes(cfg):
         modes = getattr(scope, "modes", None)
-        themes = tuple(modes.get("themes") or root_themes) if isinstance(modes, Mapping) else root_themes
-        out[scope.name] = themes
+        out[scope.name] = tuple(modes.get(key) or root_values) if isinstance(modes, Mapping) else root_values
     return out
 
 
@@ -43,5 +43,6 @@ def run_measures(cache_on: bool, tally: CacheTally, view: IndexView | None, work
     sigs = [w.signals for w in works.values() if w.signals is not None]
     return {CACHE_FIELD: cache_field(cache_on, run),
             FILE_CODE_SOURCES: file_code_sources(partial, not_run, unsupported, works),
-            CONSISTENCY_SIGNALS_FIELD: aggregate_consistency_signals(sigs, owner or {}, _scope_themes(cfg),
-                                                                      icon_set_paths(cfg))}
+            CONSISTENCY_SIGNALS_FIELD: aggregate_consistency_signals(sigs, owner or {}, _scope_modes(cfg, "themes"),
+                                                                      icon_set_paths(cfg),
+                                                                      _scope_modes(cfg, "densities"))}

@@ -32,6 +32,18 @@ Feedback of a product team on alpha.11, checked point by point. All of it is adv
 - Changed: `uxui-build` and `uxui-component` look for an existing part, import it and name its owner. `uxui-build`,
   `uxui-verify` and `uxui-review` report every `consistencySignals` entry that is not empty, as a note.
 
+### Verify
+
+- Added: the Check `field-border` (`FND-003`): an `input`, `select` or `textarea` whose border on all four sides is the decorative
+  divider color, under 3:1. It can turn a `PASS` into a `FAIL`; use `--ds-component-input-border`. Not reported: an underline, a
+  disabled field, a checkbox, a border turned off or corrected by a rule of the same file.
+- Added, in `consistencySignals`, which never change the status: `dividerButtonBorders`; `dangerTextOffStatus` (the danger status
+  color off its background is nearly white in the dark theme: use `--ds-semantic-color-text-danger`, in a button
+  `--ds-component-button-danger-quiet-fg`); `largeControlSizes` (a 44px control in an app with only the compact density);
+  `repeatedComponentBuilds` (a badge, button, card, dialog, input or table built in two or more CSS files, across App scopes;
+  whole only with `--scope full`). The Envelope schema requires the new keys: update a copy of it together with the CLI.
+- Changed: `uxui verify` without `--json` and `--format` writes one short line per non-empty signal to stderr; stdout is unchanged.
+
 ## 4.0.0-alpha.11 — What a phone shows
 
 Feedback of a product team on alpha.10, checked point by point. The new Checks can raise Issues and turn a `PASS` into a `FAIL`

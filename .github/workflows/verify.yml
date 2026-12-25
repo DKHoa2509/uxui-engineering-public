@@ -182,6 +182,7 @@ jobs:
 
   # The phone probe of `testing/phone-probe.md` (RSP-003, A11Y-003, RSP-006) in Chromium and WebKit: clean on the
   # Reference consumers, and it names the defects of a broken page (tools/phone_probe_check.py).
+  # Then the density probe of `testing/density-probe.md`, in the same way (tools/density_probe_check.py).
   phone-probe:
     runs-on: ubuntu-24.04  # same reason as browser-and-negative
     timeout-minutes: 15
@@ -208,6 +209,9 @@ jobs:
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Run the phone probe
         run: python tools/phone_probe_check.py --fixtures "$RUNNER_TEMP/consumers"
+      - name: Run the density probe (CMP-007, CMP-009, FND-005, NAV-003, A11Y-006)
+        if: ${{ !cancelled() }}
+        run: python tools/density_probe_check.py --fixtures "$RUNNER_TEMP/consumers"
 
   # Story 1.7 (FR-19, AD-3; audit TP-01): build the wheel after the payload generator, check its contents,
   # install it into a clean venv and run `verify --package`, `init --dry-run`, `skills list` from a temporary

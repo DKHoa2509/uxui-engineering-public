@@ -22,19 +22,19 @@ Dùng neutral, brand và success/warning/danger/info khi có nhu cầu; thang br
 
 Border trang trí khác border control và focus ring. Khi boundary cần để nhận diện input/control, dùng semantic control border đạt non-text contrast với nền liền kề. Disabled có ngoại lệ WCAG nhưng vẫn cần dễ hiểu.
 
-**Verify:** Chạy contrast matrix và kiểm tra control trên surface thực; không thay border control bằng divider.
+**Verify:** Chạy contrast matrix và kiểm tra control trên surface thực; không thay border control bằng divider (Check `field-border` báo ô nhập có viền divider ở cả bốn cạnh).
 
 ### FND-004 — SHOULD — Typography semantic
 
-Thang 12/14/16/18/20/24/30/36/48 CSS px tương đương ở root 16px, là thang thực dụng (không gọi là tỷ lệ 1.25 chính xác). Body 16px mặc định, compact desktop 14px khi đọc được; caption 12px chỉ cho thông tin phụ. Dùng rem cho text, line-height không đơn vị, weight có chủ đích, font hỗ trợ tiếng Việt; ưu tiên 1–2 family nhưng cho phép fallback đa ngôn ngữ.
+Thang 12/14/16/18/20/24/30/36/48 CSS px tương đương ở root 16px, là thang thực dụng (không gọi là tỷ lệ 1.25 chính xác). Body 16px mặc định, compact desktop 14px khi đọc được; caption 12px chỉ cho thông tin phụ. Dùng rem cho text, line-height không đơn vị, weight có chủ đích, font hỗ trợ tiếng Việt; ưu tiên 1–2 family nhưng cho phép fallback đa ngôn ngữ. Tiêu đề 16px dùng `font.title`. `<small>` không được nhỏ hơn caption.
 
-**Verify:** Test resize 200%, text spacing, tiếng Việt có dấu, số tabular và nội dung dài; so sánh 14/16px bằng task test.
+**Verify:** Test resize 200%, text spacing, tiếng Việt có dấu, số tabular và nội dung dài; so sánh 14/16px bằng task test. Đo cỡ chữ thật của `<small>`, kể cả khi nằm trong chữ nhỏ.
 
 ### FND-005 — SHOULD — Spacing, radius, shadow
 
-Base 4px, spacing 0/2/4/8/12/16/24/32/48/64/96; 2px dùng cho vi chi tiết. Radius 4/8/12/16/full, shadow 3 mức tham khảo; không dùng shadow thay boundary cần contrast. Semantic cho control, card, section, density. Dòng văn dài 45–75 ký tự là heuristic, không bắt buộc trên mobile, bảng, CJK.
+Base 4px, spacing 0/2/4/8/12/16/24/32/48/64/96; 2px dùng cho vi chi tiết. Radius 4/8/12/16/full, shadow 3 mức tham khảo; không dùng shadow thay boundary cần contrast. Semantic cho control, card, section, density. Dòng văn dài 45–75 ký tự là heuristic, không bắt buộc trên mobile, bảng, CJK. Phần tử nằm trong khung một dòng bị cắt (`overflow: hidden`) lấy kích thước từ chính dòng đó, ví dụ `1lh`, không khai riêng.
 
-**Verify:** Review layout ở compact/comfortable/touch; không cắt dấu hoặc chồng nội dung.
+**Verify:** Review layout ở compact/comfortable/touch; không cắt dấu hoặc chồng nội dung. Đo `cutContent` bằng `testing/density-probe.md` với dữ liệu mẫu có đủ mọi dấu hiệu của một hàng.
 
 ### FND-006 — MUST — Motion và overlay
 

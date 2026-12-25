@@ -34,9 +34,9 @@ Chữ phóng 200% không mất nội dung/chức năng; web reflow tại chiều
 
 ### A11Y-006 — MUST — Dialog, tooltip, popup
 
-Modal có title accessible, focus khởi tạo hợp lý, nội dung ngoài inert, Tab trong modal, đóng trả về trigger hoặc vị trí hợp lý nếu trigger biến mất. Non-modal không trap. Tooltip/hover content đáp ứng dismissible, hoverable, persistent theo 1.4.13; thông tin thiết yếu không giấu ở tooltip.
+Modal có title accessible, focus khởi tạo hợp lý, nội dung ngoài inert, Tab trong modal, đóng trả về trigger hoặc vị trí hợp lý nếu trigger biến mất. Non-modal không trap. Tooltip/hover content đáp ứng dismissible, hoverable, persistent theo 1.4.13; thông tin thiết yếu không giấu ở tooltip. Tooltip nên chỉ mở khi con trỏ thật sự di chuyển tới hoặc khi focus bằng phím, không mở vì bố cục đổi dưới con trỏ đứng yên, và không che điều khiển kế tiếp của việc đang làm.
 
-**Verify:** Test Escape/close, Tab vòng, screen reader, modal dài/confirm nguy hiểm, hover và zoom.
+**Verify:** Test Escape/close, Tab vòng, screen reader, modal dài/confirm nguy hiểm, hover và zoom. Bấm mà không di chuột rồi gọi `strayTooltips()` của `testing/density-probe.md`.
 
 ### A11Y-007 — MUST — Form và status
 

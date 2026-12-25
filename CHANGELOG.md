@@ -6,6 +6,21 @@
   narrow bar when they keep an accessible name, and asks that no close button on a touch screen is labelled with a key such
   as "Esc". The hints component, overlay and responsive select it.
 
+### Rules, probe and Skills
+
+Feedback of a product team on alpha.11, checked point by point. All of it is advice (SHOULD).
+
+- Added: `CMP-009` (roles and states of buttons), `INT-006` (who receives what a composer sends), `RSP-012` (an open object on
+  a phone) and, for the profile `saas-erp-crm`, `ENT-005` (a target of visible rows, chosen by the product).
+- Changed: `CMP-002` (one owner per component), `CMP-006` (status colors), `CMP-007` (one height in a row), `NAV-003` (filters
+  leave the first result in view), `A11Y-006` (a tooltip opens only when the pointer moves or a key brings the focus),
+  `FND-004` (16px titles, `<small>`) and `FND-005` (content cut in a one-line frame). `FND-003` names the Check `field-border`.
+- Added: `testing/density-probe.md`, a script for Chromium and WebKit that measures heights in a row, cut content, buttons that
+  look alike, filters that push the results out, stray tooltips and visible rows.
+- Changed: `browserChecks` also lists `CMP-007`, `CMP-009` and `RSP-012` as `NOT_RUN`.
+- Changed: `uxui-build` and `uxui-component` look for an existing part, import it and name its owner. `uxui-build`,
+  `uxui-verify` and `uxui-review` report every `consistencySignals` entry that is not empty, as a note.
+
 ## 4.0.0-alpha.11 — What a phone shows
 
 Feedback of a product team on alpha.10, checked point by point. The new Checks can raise Issues and turn a `PASS` into a `FAIL`

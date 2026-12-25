@@ -32,6 +32,12 @@ Skeleton khi cấu trúc biết trước, spinner/progress có tên khi cần; k
 
 **Verify:** Test route, deep link, back/forward, keyboard, long labels và permission change.
 
+### INT-006 — SHOULD — Nơi nhận của một ô soạn
+
+Cùng một ô soạn mà nơi nhận khác nhau (nội bộ, riêng, công khai, gửi khách) thì nơi nhận hiện bằng chữ cạnh nút gửi và có trong tên của nút hoặc của ô nhập; không chỉ dựa vào nút chuyển chế độ. Cả vùng soạn đổi vẻ theo nơi nhận, màu chỉ là dấu hiệu thêm và chữ trên màu vẫn đạt `A11Y-001`. Đổi nơi nhận thì giữ bản nháp và không tự gửi.
+
+**Verify:** Chụp từng chế độ ở nền sáng, nền tối và thang xám, người chưa biết màn hình nói đúng nơi nhận; đọc tên nút gửi bằng trình đọc màn hình; đổi chế độ khi đang có bản nháp.
+
 
 
 [Quay về Rulebook](../RULEBOOK.md)

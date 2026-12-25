@@ -148,6 +148,7 @@ def test_story_8_10_banner_names_rule_families_of_the_installed_rulebook(consume
     assert hosts.skill_rule_errors(_canonical(), ids) == []
     banner = _canonical()["uxui-banner"]
     assert "`MED-*`" in banner and "`LND-*`" in banner and "MBN-" not in banner
-    assert hosts.skill_rule_errors(_fixture_skill("Read (`MBN-*`) and `RSP-007..009`."), ids) == [
+    assert hosts.skill_rule_errors(_fixture_skill("Read (`MBN-*`) and `RSP-098..099`."), ids) == [
         "uxui-fixture: Rule 'MBN-*' does not exist in the Rulebook",
-        "uxui-fixture: Rule 'RSP-009' does not exist in the Rulebook"]
+        "uxui-fixture: Rule 'RSP-098' does not exist in the Rulebook",
+        "uxui-fixture: Rule 'RSP-099' does not exist in the Rulebook"]

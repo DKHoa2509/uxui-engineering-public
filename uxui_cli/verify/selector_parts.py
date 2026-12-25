@@ -12,6 +12,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any
 
+import tinycss2
+
 from ..tokens import canonical_selector
 from .source_limits import SourceRefused, component_values
 
@@ -104,11 +106,14 @@ def specificity(nodes: Sequence[Any]) -> int:
     return total
 
 
-def _left_out(nodes: Sequence[Any]) -> frozenset[str]:
-    """The pseudo-classes named in the `:not()` of a compound."""
-    return frozenset(str(state.lower_value) for before, n in zip([None, *nodes], nodes)
-                     if n.type == "function" and before == ":" and n.lower_name == _NOT
-                     for colon, state in zip(n.arguments, n.arguments[1:]) if colon == ":" and state.type == "ident")
+def _functions(nodes: Sequence[Any]) -> frozenset[str]:
+    """The pseudo-classes of a compound with their argument, as canonical text; `:not(a, b)` is `:not(a)` and `:not(b)`."""
+    out: set[str] = set()
+    for before, n in zip([None, *nodes], nodes):
+        if n.type == "function" and before == ":" and n.lower_name not in _ANY_OF:
+            arguments = split(n.arguments, ",") if n.lower_name == _NOT else [n.arguments]
+            out.update(f":{n.lower_name}({canonical_selector(tinycss2.serialize(a))})" for a in arguments)
+    return frozenset(out)
 
 
 @dataclass(frozen=True)
@@ -116,7 +121,7 @@ class Compound:
     """`tag` (lower case, None: any), `atoms` (classes, ids, attributes), `states` (pseudo-class names), `pseudo`: it is a
     pseudo-element; `after`: the combinator behind it (empty for the subject).
 
-    Not compared: `weight`, its specificity; `excluded`, the pseudo-classes in its `:not()`; `outside`, the compounds in
+    Not compared: `weight`, its specificity; `functions`, its pseudo-classes with an argument; `outside`, the compounds in
     front of the last one in the `:is()` it was written out from (`:is(fieldset:disabled input)`)."""
 
     tag: str | None = None
@@ -125,7 +130,7 @@ class Compound:
     pseudo: bool = False
     after: str = ""
     weight: int = field(default=0, compare=False)
-    excluded: frozenset[str] = field(default=frozenset(), compare=False)
+    functions: frozenset[str] = field(default=frozenset(), compare=False)
     outside: tuple[Compound, ...] = field(default=(), compare=False)
 
     def covers(self, other: Compound) -> bool:
@@ -153,7 +158,7 @@ def _plain(nodes: Sequence[Any], after: str) -> Compound:
             pseudo = pseudo or earlier == ":"
             states.add(n.lower_value if n.type == "ident" else n.lower_name)
     return Compound(None if tag == _UNIVERSAL else tag, frozenset(atoms(nodes)), frozenset(states - _ANY_OF), pseudo,
-                    after, specificity(nodes), _left_out(nodes))
+                    after, specificity(nodes), _functions(nodes))
 
 
 def _joined(a: Compound, b: Compound) -> Compound | None:
@@ -161,7 +166,7 @@ def _joined(a: Compound, b: Compound) -> Compound | None:
     if a.tag and b.tag and a.tag != b.tag:
         return None  # `a:is(button)` matches nothing
     return Compound(a.tag or b.tag, a.atoms | b.atoms, a.states | b.states, a.pseudo or b.pseudo, a.after,
-                    a.weight, a.excluded | b.excluded, a.outside + b.outside)
+                    a.weight, a.functions | b.functions, a.outside + b.outside)
 
 
 def _written_out(member: Sequence[Any]) -> list[Member]:

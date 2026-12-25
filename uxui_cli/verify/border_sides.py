@@ -17,13 +17,16 @@ _GROUPS: Mapping[str, tuple[str, ...]] = {
     **{f"border-{side}": (side,) for side in _ALL},
     "border-block-start": ("top",), "border-block-end": ("bottom",),
     "border-inline-start": ("left",), "border-inline-end": ("right",)}
+# `all` takes a keyword only, which leaves neither a line nor the divider.
 # Property -> (its sides, the one aspect it sets; None: a shorthand, which sets the three and resets what it leaves out).
 _PROPERTIES: Mapping[str, tuple[tuple[str, ...], str | None]] = {
-    **{name: (sides, None) for name, sides in _GROUPS.items()},
+    "all": (_ALL, None), **{name: (sides, None) for name, sides in _GROUPS.items()},
     **{f"{name}-{aspect}": (sides, aspect) for name, sides in _GROUPS.items() for aspect in (WIDTH, STYLE, COLOR)}}
 BORDER_PROPERTIES = frozenset(_PROPERTIES)
 _NO_LINE = frozenset({"none", "hidden"})
 _LINES = frozenset({"solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset"})
+# `initial` and `unset` draw no line; what `revert` or `inherit` brings back the file does not say.
+_WIDE = frozenset({"initial", "unset", "revert", "revert-layer", "inherit"})
 _SPACE = frozenset({"whitespace", "comment"})
 IsDivider = Callable[[CssValueToken], bool]
 
@@ -43,7 +46,7 @@ def _word(t: CssValueToken) -> str:
 def _one(aspect: str, t: CssValueToken, is_divider: IsDivider) -> bool:
     if aspect == COLOR:
         return is_divider(t)
-    return not _is_zero(t) if aspect == WIDTH else _word(t) not in _NO_LINE
+    return not _is_zero(t) if aspect == WIDTH else _word(t) not in _NO_LINE | _WIDE
 
 
 def _of_side(values: Sequence[CssValueToken], at: int) -> CssValueToken:

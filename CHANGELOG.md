@@ -38,7 +38,7 @@ Feedback of a product team on alpha.11, checked point by point. All of it is adv
 - Added: the Check `field-border` (`FND-003`): an `input`, `select` or `textarea` whose border on all four sides is the decorative
   divider color, which nothing holds to 3:1. It can turn a `PASS` into a `FAIL`; use `--ds-component-input-border`. Not reported: an underline, a
   checkbox, a field that is disabled or read-only (also through `fieldset:disabled`), a border with a side that a rule of the
-  same file turns off or gives another color, and a cascade the file does not decide (the order of two layers).
+  same file turns off or gives another color (not only on hover, on focus or beside an error), and a cascade the file does not decide (the order of two layers).
 - Added, in `consistencySignals`, which never change the status: `dividerButtonBorders`; `dangerTextOffStatus` (the danger status
   color off its background is nearly white in the dark theme: use `--ds-semantic-color-text-danger`, in a button
   `--ds-component-button-danger-quiet-fg`); `largeControlSizes` (a 44px control in an app with only the compact density);

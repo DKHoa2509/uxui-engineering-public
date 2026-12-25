@@ -15,7 +15,8 @@
   `component.button.danger-quiet.*` (destructive button without a fill). The 44 new contrast pairs are optional: a Token bridge
   gets no new Issue. See `docs/adr/0003-selection-edge-status-icon-control-box.md`.
 - Changed: `runtime.css` keeps a `<small>` without a class at 12px or more. It was 11.67px in compact text. Any unlayered rule
-  of the app wins.
+  of the app wins. The floor is in no cascade layer itself, so it also beats a size your app sets for such a `<small>` inside
+  `@layer`: give the `<small>` a class, or move your rule out of the layer.
 
 ### Rules, probe and Skills
 
@@ -35,8 +36,9 @@ Feedback of a product team on alpha.11, checked point by point. All of it is adv
 ### Verify
 
 - Added: the Check `field-border` (`FND-003`): an `input`, `select` or `textarea` whose border on all four sides is the decorative
-  divider color, under 3:1. It can turn a `PASS` into a `FAIL`; use `--ds-component-input-border`. Not reported: an underline, a
-  disabled field, a checkbox, a border turned off or corrected by a rule of the same file.
+  divider color, which nothing holds to 3:1. It can turn a `PASS` into a `FAIL`; use `--ds-component-input-border`. Not reported: an underline, a
+  checkbox, a field that is disabled or read-only (also through `fieldset:disabled`), a border with a side that a rule of the
+  same file turns off or gives another color, and a cascade the file does not decide (the order of two layers).
 - Added, in `consistencySignals`, which never change the status: `dividerButtonBorders`; `dangerTextOffStatus` (the danger status
   color off its background is nearly white in the dark theme: use `--ds-semantic-color-text-danger`, in a button
   `--ds-component-button-danger-quiet-fg`); `largeControlSizes` (a 44px control in an app with only the compact density);

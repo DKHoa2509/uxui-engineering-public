@@ -11,7 +11,7 @@ from .consistency_signals import CONSISTENCY_SIGNALS_FIELD
 REVIEW_PREFIX = "Review: "
 _ADVICE = {
     "dangerTextOffStatus": "use --ds-semantic-color-text-danger, in a button --ds-component-button-danger-quiet-fg",
-    "dividerButtonBorders": "the divider color is decorative, under 3:1",
+    "dividerButtonBorders": "the divider color is decorative, nothing holds it to 3:1",
     "largeControlSizes": "compact controls are lower for a mouse and 44px for a finger by themselves",
     REPEATED_COMPONENT_BUILDS: "build it once and import it",
 }

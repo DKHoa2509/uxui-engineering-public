@@ -1,8 +1,8 @@
 """Check `field-border` (FND-003; feedback on alpha.11, point 47): an `input`, `select` or `textarea` with the divider
 color as its border.
 
-The divider separates content and is under 3:1 on every surface, so the field has no edge a person with low vision can see
-(WCAG 1.4.11). `divider_borders` reads the rules of one file; a disabled or read-only field, and an `input` that is no text
+The divider separates content: no Check holds it to 3:1, and the Framework value is under it, so a person with low vision
+may not see the field (WCAG 1.4.11). A bridged divider that does reach 3:1 is reported too: its role promises nothing. `divider_borders` reads the rules of one file; a disabled or read-only field, and an `input` that is no text
 field (a checkbox, a range, a button) are left out. A button may have a quiet edge: it is the note `dividerButtonBorders`.
 """
 from __future__ import annotations

@@ -51,6 +51,10 @@ def _with_densities(repo: Path, densities: list[str]) -> Path:
     cfg = json.loads(config.read_text(encoding="utf-8"))
     cfg["modes"] = {"themes": ["light", "dark"], "brands": ["default"], "densities": densities}
     config.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+    page = repo / "src/index.html"  # its density has to be a declared one
+    html = page.read_text(encoding="utf-8")
+    assert 'data-density="comfortable"' in html
+    page.write_text(html.replace('data-density="comfortable"', f'data-density="{densities[0]}"'), encoding="utf-8")
     return repo
 
 

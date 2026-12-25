@@ -9,7 +9,7 @@ from __future__ import annotations
 import functools
 import itertools
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from ..tokens import canonical_selector
@@ -22,6 +22,12 @@ _ANY_OF = frozenset({"is", "where", "matches", "-webkit-any", "-moz-any"})
 # `:is()` lists multiply: a selector written out to more members than this is not read.
 MAX_MEMBERS = 64
 _UNIVERSAL = "*"
+# Specificity as one number: nobody writes a selector with 1,000 classes or types.
+_ID, _CLASS, _TYPE = 1_000_000, 1_000, 1
+_NO_WEIGHT = "where"
+_MOST_SPECIFIC = (_ANY_OF - {_NO_WEIGHT}) | {"not", "has"}
+_NOT = "not"
+_OLD_PSEUDO_ELEMENTS = frozenset({"before", "after", "first-line", "first-letter"})
 
 
 def split(nodes: Sequence[Any], sep: str) -> list[list[Any]]:
@@ -71,26 +77,60 @@ def alternatives(compound: Sequence[Any]) -> list[list[list[Any]]]:
             if n.type == "function" and before == ":" and n.lower_name in _ANY_OF]
 
 
+def _pseudo_weight(n: Any, element: bool) -> int:
+    name = n.lower_value if n.type == "ident" else n.lower_name
+    if element or name in _OLD_PSEUDO_ELEMENTS:
+        return _TYPE
+    if n.type == "function" and name == _NO_WEIGHT:
+        return 0
+    if n.type == "function" and name in _MOST_SPECIFIC:
+        return max(specificity(argument) for argument in split(n.arguments, ","))
+    return _CLASS
+
+
+def specificity(nodes: Sequence[Any]) -> int:
+    """The specificity of a selector without a comma: `:where()` has none, `:is()`, `:not()` and `:has()` that of their most
+    specific argument."""
+    total = 0
+    for earlier, before, n in zip([None, None, *nodes], [None, *nodes], nodes):
+        if n.type == "hash":
+            total += _ID
+        elif n.type == "[] block" or (n.type == "ident" and before == "."):
+            total += _CLASS
+        elif n.type in ("ident", "function") and before == ":":
+            total += _pseudo_weight(n, earlier == ":")
+        elif n.type == "ident":
+            total += _TYPE
+    return total
+
+
+def _left_out(nodes: Sequence[Any]) -> frozenset[str]:
+    """The pseudo-classes named in the `:not()` of a compound."""
+    return frozenset(str(state.lower_value) for before, n in zip([None, *nodes], nodes)
+                     if n.type == "function" and before == ":" and n.lower_name == _NOT
+                     for colon, state in zip(n.arguments, n.arguments[1:]) if colon == ":" and state.type == "ident")
+
+
 @dataclass(frozen=True)
 class Compound:
     """`tag` (lower case, None: any), `atoms` (classes, ids, attributes), `states` (pseudo-class names), `pseudo`: it is a
-    pseudo-element; `after`: the combinator behind it (empty for the subject)."""
+    pseudo-element; `after`: the combinator behind it (empty for the subject).
+
+    Not compared: `weight`, its specificity; `excluded`, the pseudo-classes in its `:not()`; `outside`, the compounds in
+    front of the last one in the `:is()` it was written out from (`:is(fieldset:disabled input)`)."""
 
     tag: str | None = None
     atoms: frozenset[str] = frozenset()
     states: frozenset[str] = frozenset()
     pseudo: bool = False
     after: str = ""
+    weight: int = field(default=0, compare=False)
+    excluded: frozenset[str] = field(default=frozenset(), compare=False)
+    outside: tuple[Compound, ...] = field(default=(), compare=False)
 
     def covers(self, other: Compound) -> bool:
         """Whether every element `other` matches is matched by this one, states left out."""
         return (self.tag is None or self.tag == other.tag) and self.atoms <= other.atoms and self.pseudo == other.pseudo
-
-    @property
-    def weight(self) -> int:
-        """How specific it is, enough to order the rules of one file."""
-        ids = sum(a.startswith("#") for a in self.atoms)
-        return ids * 100 + (len(self.atoms) - ids + len(self.states)) * 10 + (self.tag is not None)
 
 
 Member = tuple[Compound, ...]
@@ -113,13 +153,15 @@ def _plain(nodes: Sequence[Any], after: str) -> Compound:
             pseudo = pseudo or earlier == ":"
             states.add(n.lower_value if n.type == "ident" else n.lower_name)
     return Compound(None if tag == _UNIVERSAL else tag, frozenset(atoms(nodes)), frozenset(states - _ANY_OF), pseudo,
-                    after)
+                    after, specificity(nodes), _left_out(nodes))
 
 
 def _joined(a: Compound, b: Compound) -> Compound | None:
+    """`a` with the alternative `b` of its `:is()`, which the weight of `a` already counts."""
     if a.tag and b.tag and a.tag != b.tag:
         return None  # `a:is(button)` matches nothing
-    return Compound(a.tag or b.tag, a.atoms | b.atoms, a.states | b.states, a.pseudo or b.pseudo, a.after)
+    return Compound(a.tag or b.tag, a.atoms | b.atoms, a.states | b.states, a.pseudo or b.pseudo, a.after,
+                    a.weight, a.excluded | b.excluded, a.outside + b.outside)
 
 
 def _written_out(member: Sequence[Any]) -> list[Member]:
@@ -127,7 +169,8 @@ def _written_out(member: Sequence[Any]) -> list[Member]:
     for nodes, after in compounds(member):
         found = [_plain(nodes, after)]
         for group in alternatives(nodes):
-            inner = [subject for m in group for subject in (m_out[-1] for m_out in _written_out(m) if m_out)]
+            inner = [replace(m_out[-1], outside=m_out[:-1] + m_out[-1].outside)
+                     for m in group for m_out in _written_out(m) if m_out]
             joined = [j for a in found for b in inner if (j := _joined(a, b)) is not None]
             found = joined[:MAX_MEMBERS + 1]
         choices.append(found)

@@ -39,8 +39,8 @@ BETA_SKILL_SPECS: list[dict] = [
         "triggers": "Creating or evolving a reusable UI component (Button, Dialog, Input, Table, Tabs, Toast, etc.).",
         "non_triggers": "One-off page copy edits or backend service code.",
         "steps": [
-            "Load context (`uxui context --task component --json`) and audit existing components to prevent behavioral duplication (`CMP-002`).",
-            "Define proportional contract (`CMP-001`: minimal/interactive/high-risk) covering states, keyboard navigation, ARIA, and semantic tokens.",
+            "Load context (`uxui context --task component --json`) and search for the part under its name, synonyms, role and `--ds-component-*` tokens. If one exists, import it, or change or extend it at its owner file; name that file and list the places that change with it; create a new part only when behavior differs, and record why (`CMP-002`).",
+            "Define proportional contract (`CMP-001`: minimal/interactive/high-risk) covering states, keyboard navigation, ARIA, semantic tokens, and one role per button with its off state (`CMP-009`).",
             "Implement component with native semantics first, verify with `uxui verify --scope changed --json`, and document manual AT checks as `NOT_RUN` if unexecuted.",
         ],
         "write_scope": "Authorized component source, styles, and component tests.",
@@ -52,7 +52,7 @@ BETA_SKILL_SPECS: list[dict] = [
         "triggers": "Responsive layout fixes, mobile reflow, sticky header/bottom CTA obstruction, or viewport testing.",
         "non_triggers": "Backend tasks or non-visual logic.",
         "steps": [
-            "Load context (`uxui context --task responsive --json`) focusing on `RSP-001..004` and `A11Y-004`.",
+            "Load context (`uxui context --task responsive --json`) focusing on `RSP-001..004`, `RSP-012` and `A11Y-004`.",
             "Use fluid container/grid layouts, `min-height` + block padding (never fixed heights that clip wrapped text), and keyboard-accessible local scroll wrappers for tables.",
             "Run `uxui verify --scope changed --json` and record viewport/zoom verification evidence (mark untested real devices as `NOT_RUN`).",
         ],
@@ -92,7 +92,7 @@ BETA_SKILL_SPECS: list[dict] = [
         "triggers": "Data tables, dashboards, CRM inboxes, ERP sync/conflict UI, bulk actions, or CSV import/export.",
         "non_triggers": "Simple public marketing landing pages or backend-only migrations.",
         "steps": [
-            "Load context (`uxui context --task enterprise --json`) and consult `vendor/rulebook/patterns/data-table.md`, `vendor/rulebook/patterns/dashboard.md`, `vendor/rulebook/patterns/realtime.md`, `vendor/rulebook/patterns/data-operations.md`.",
+            "Load context (`uxui context --task enterprise --json`) and consult `vendor/rulebook/patterns/data-table.md`, `vendor/rulebook/patterns/dashboard.md`, `vendor/rulebook/patterns/realtime.md`, `vendor/rulebook/patterns/data-operations.md`. For a list, record the target of whole visible rows and the window size, then measure (`ENT-005`, `vendor/rulebook/testing/density-probe.md`).",
             "Enforce server authority, explicit tenant/branch context, distinct empty/forbidden/stale states, safe partial batch retry, and CSV formula escaping.",
             "Verify with `uxui verify --scope changed --json` and explicitly document backend concurrency/permission E2E tests as `NOT_RUN` until run on staging.",
         ],

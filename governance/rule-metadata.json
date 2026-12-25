@@ -558,7 +558,7 @@
   "CMP-002": {
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "mixed",
-    "passWhen": "Audit trùng lặp theo hành vi; giải thích thay đổi công khai và chi phí migration.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "passWhen": "Audit trùng lặp theo hành vi; giải thích thay đổi công khai và chi phí migration. Ghi đường dẫn nơi sở hữu và số nơi đổi theo khi sửa một chỗ.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
     "platforms": [
       "all"
     ],
@@ -611,7 +611,7 @@
   "CMP-006": {
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "mixed",
-    "passWhen": "Check semantic, overflow, mobile, image loading, no JS/slow network; contrast badge.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "passWhen": "Check semantic, overflow, mobile, image loading, no JS/slow network; contrast badge. Xem màn ở thang xám: trạng thái vẫn đọc được bằng chữ; đối tượng đã huỷ, lỗi không lẫn với đối tượng bình thường.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
     "platforms": [
       "all"
     ],
@@ -623,7 +623,7 @@
   "CMP-007": {
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "mixed",
-    "passWhen": "Test cả 3 density và zoom; thiết bị cảm ứng không dùng compact mặc định nếu thao tác khó.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "passWhen": "Test cả 3 density và zoom; thiết bị cảm ứng không dùng compact mặc định nếu thao tác khó. Đo `unevenRows` bằng `testing/density-probe.md`, gồm cả ô ngày giờ.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
     "platforms": [
       "all"
     ],
@@ -636,6 +636,18 @@
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "mixed",
     "passWhen": "Mọi hộp thoại cùng thứ tự nút; thứ tự Tab trùng thứ tự nhìn thấy.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "CMP-009": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Hai vai trò khác nhau trong một vùng không vẽ giống nhau; nút chính lúc tắt giữ dáng nút và khác lúc bấm được; vùng có từ hai nút chính có lý do.",
     "platforms": [
       "all"
     ],
@@ -812,6 +824,18 @@
     ],
     "wcag": []
   },
+  "ENT-005": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Có mục tiêu số dòng, cỡ cửa sổ và số đo; số đo đạt mục tiêu hoặc có lý do.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "saas-erp-crm"
+    ],
+    "wcag": []
+  },
   "EXC-001": {
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "manual",
@@ -911,7 +935,7 @@
   "FND-003": {
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "mixed",
-    "passWhen": "Chạy contrast matrix và kiểm tra control trên surface thực; không thay border control bằng divider.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "passWhen": "Chạy contrast matrix và kiểm tra control trên surface thực; không thay border control bằng divider (Check `field-border` báo ô nhập có viền divider ở cả bốn cạnh).; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
     "platforms": [
       "all"
     ],
@@ -925,7 +949,7 @@
   "FND-004": {
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "mixed",
-    "passWhen": "Test resize 200%, text spacing, tiếng Việt có dấu, số tabular và nội dung dài; so sánh 14/16px bằng task test.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "passWhen": "Test resize 200%, text spacing, tiếng Việt có dấu, số tabular và nội dung dài; so sánh 14/16px bằng task test. Đo cỡ chữ thật của `<small>`, kể cả khi nằm trong chữ nhỏ.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
     "platforms": [
       "all"
     ],
@@ -937,7 +961,7 @@
   "FND-005": {
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "mixed",
-    "passWhen": "Review layout ở compact/comfortable/touch; không cắt dấu hoặc chồng nội dung.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "passWhen": "Review layout ở compact/comfortable/touch; không cắt dấu hoặc chồng nội dung. Đo `cutContent` bằng `testing/density-probe.md` với dữ liệu mẫu có đủ mọi dấu hiệu của một hàng.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
     "platforms": [
       "all"
     ],
@@ -1155,6 +1179,18 @@
     ],
     "wcag": []
   },
+  "INT-006": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "manual",
+    "passWhen": "Nơi nhận đọc được bằng chữ cạnh nút gửi và trong tên của nút hoặc ô nhập, ở mọi chế độ và khi không có màu.",
+    "platforms": [
+      "all"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
   "LND-001": {
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "manual",
@@ -1249,7 +1285,7 @@
   "NAV-003": {
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "manual",
-    "passWhen": "Test combined filters, reset, pagination, no results, query performance, keyboard và privacy.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
+    "passWhen": "Test combined filters, reset, pagination, no results, query performance, keyboard và privacy. Đo `pushedOut` bằng `testing/density-probe.md` ở 375×667.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix.",
     "platforms": [
       "all"
     ],
@@ -1582,6 +1618,18 @@
     "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
     "method": "mixed",
     "passWhen": "Không kiểu nào chỉ bật được qua @media not với truy vấn mới; WebKit và Chromium khớp nhau.",
+    "platforms": [
+      "web"
+    ],
+    "profiles": [
+      "all"
+    ],
+    "wcag": []
+  },
+  "RSP-012": {
+    "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
+    "method": "mixed",
+    "passWhen": "Nội dung đạt mức đã khai ở 375×667 và 375×812; còn nút quay lại có nhãn và báo mất kết nối.",
     "platforms": [
       "web"
     ],

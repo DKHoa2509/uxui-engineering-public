@@ -16,7 +16,7 @@ from typing import Any
 
 from ..facts import DECLARATION, DeclarationFact, Diagnostic, Fact
 from ..fingerprint import CHECK_ID_FIELD, SNIPPET_FIELD
-from ..selector_parts import Member, members
+from ..selector_parts import Member, members, reaches
 from .declaration import CheckContext, CheckDecl
 
 SELECT_APPEARANCE_CHECK_ID = "select-appearance"
@@ -45,12 +45,6 @@ def _selects(selector: str) -> list[Member]:
             and not any(a.startswith(_LISTS) for a in m[-1].atoms)]
 
 
-def _reaches(rule: Member, member: Member) -> bool:
-    """Whether the rule `rule` applies to what `member` matches: its subject covers it, its ancestors are among them."""
-    return (rule[-1].covers(member[-1]) and not rule[-1].states - member[-1].states
-            and all(any(r.covers(m) for m in member[:-1]) for r in rule[:-1]))
-
-
 def select_appearance_issues(facts: Sequence[Fact], diagnostics: Sequence[Diagnostic],
                              ctx: CheckContext) -> list[dict[str, Any]]:
     declared = [f for f in facts if isinstance(f, DeclarationFact) and f.context and not f.context[-1].startswith("@")]
@@ -62,7 +56,7 @@ def select_appearance_issues(facts: Sequence[Fact], diagnostics: Sequence[Diagno
         selector = f.context[-1]
         if not _styles(f) or selector in seen or SELECT_TAG not in selector.lower():
             continue
-        bare = [m for m in _selects(selector) if not any(_reaches(r, m) for r in drawn)]
+        bare = [m for m in _selects(selector) if not any(reaches(r, m) for r in drawn)]
         if bare:
             seen.add(selector)
             issues.append({"file": f.file, "line": f.line, "column": f.column, "property": f.property, "value": f.value,

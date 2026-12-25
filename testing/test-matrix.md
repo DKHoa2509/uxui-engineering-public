@@ -5,6 +5,7 @@
 | Viewport | 320, 360, 375, 390, 768, 1024, 1280, 1440; ngang 844×390; thấp 375×400; zoom 200/400 | Screenshot + overflow/focus |
 | Điện thoại | Chromium và WebKit với `pointer: coarse`: số hàng đầu trang, vùng chạm ≥44×44, ô nhập ≥16px, `elementFromPoint` tại tâm từng nút của lớp đang mở | Kết quả `testing/phone-probe.md` |
 | Bàn phím ảo | Màn có ô soạn ghim đáy: `visualViewport` thu nhỏ và trượt; `interactive-widget=resizes-content` chỉ giúp Android; một lượt trên iPhone thật | Kết quả `testing/phone-probe.md` + máy thật |
+| Mật độ | Chromium và WebKit ở 375×667 và 375×812 (`pointer: coarse`), 1024×768, 1440×900 và cỡ cửa sổ thật, sáng và tối, dữ liệu có hàng cao nhất: chiều cao trong một hàng, nội dung bị cắt, hai vai trò nút giống nhau, bộ lọc đẩy kết quả, số dòng thấy trọn | Kết quả `testing/density-probe.md` |
 | Banner / hero | Container width, height by profile, text reflow, asset crop/focal point, CTA, contrast, LCP/CLS | Screenshot + measurements + real assets |
 | Input | Keyboard, mouse, touch, IME, paste, scanner nếu POS | Interaction trace |
 | Theme/density | Light/dark, compact/comfortable/touch, forced colors, reduced motion nếu hỗ trợ | Screenshots + contrast |

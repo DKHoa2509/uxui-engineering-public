@@ -25,13 +25,13 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
-1. Resolve context (`uxui context --task build --json`) and inspect existing components and tokens before writing code.
+1. Resolve context (`uxui context --task build --json`). Before writing a part (button, badge, card, table, menu, dialog), search the repo for the existing one by name, by role and by its `--ds-component-*` tokens: import it, or extend it with a variant; do not copy its CSS or markup. Name its owner file in the Task Ledger, or say that none was found (`CMP-002`).
 2. Shared Layout Primitives First: before creating page-local CSS for heroes, cards, or shells, check whether shared layout or UI primitives can be reused or extended; document any intentional route-specific variant in the Task Ledger (`ARC-006`).
 3. Landing or marketing page: build in the order of the landing section of `vendor/rulebook/profiles/landing-content.md` (real CTA destinations, opaque base, hero and section rhythm, effects last); glass only on navigation or hero chrome with `data-ds-glass`, never on content cards, forms or tables.
 4. For non-trivial changes, present a concise plan referencing applicable MUST rule IDs and wait for authorization when scope is broad or risky.
 5. Implement scoped edits using semantic/component tokens (`--ds-semantic-*` / `--ds-component-*`) or tokens declared in an approved Token bridge, never raw design literals, `--ds-primitive-*` or repo primitives, and never editing generated `vendor/rulebook/` files. Bridged and approved tokens raise no Issue, but a repo that uses a Token bridge gets `NO_NEW_ISSUES` (`TOKEN_BRIDGE_ACTIVE`), never `PASS`.
-6. Check the touched screens at 320, 375 and 844x390 in Chromium and WebKit: number of rows in the header, touch areas, input font size, last button of a dialog (`vendor/rulebook/testing/phone-probe.md` measures them). Report what was not run as `NOT_RUN`.
-7. Run `uxui verify --scope changed --json` (and project tests) and report real exit status, checked files, and any `NOT_RUN` manual gates.
+6. Check the touched screens at 320, 375 and 844x390 in Chromium and WebKit: number of rows in the header, touch areas, input font size, last button of a dialog (`vendor/rulebook/testing/phone-probe.md` measures them). Controls of one row with different heights, cut content, two button roles painted alike, filters that push the results out, and visible rows: `vendor/rulebook/testing/density-probe.md`. Report what was not run as `NOT_RUN`.
+7. Run `uxui verify --scope changed --json` (and project tests) and report real exit status, checked files, any `NOT_RUN` manual gates, and every non-empty `consistencySignals` entry with its count and files, as notes and not Issues (among them `repeatedComponentBuilds`, `dividerButtonBorders`, `dangerTextOffStatus`, `largeControlSizes`).
 
 ## Write Scope & Approval Policy
 - Authorized application source roots only; never mutate `vendor/rulebook/`, `.uxui/lock.json`, or unrelated files.

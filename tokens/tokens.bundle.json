@@ -161,6 +161,54 @@
           ]
         }
       },
+      "component.button.danger-quiet.active": {
+        "$description": "Destructive button without a fill: ground while pressed",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.215686275,
+            0.254901961,
+            0.317647059
+          ]
+        }
+      },
+      "component.button.danger-quiet.border": {
+        "$description": "Destructive button without a fill: visible boundary",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.97254902,
+            0.443137255,
+            0.443137255
+          ]
+        }
+      },
+      "component.button.danger-quiet.fg": {
+        "$description": "Destructive button without a fill: text on a plain background",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
+      "component.button.danger-quiet.hover": {
+        "$description": "Destructive button without a fill: ground on hover",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
       "component.button.danger.active": {
         "$description": "Component alias: button.danger.active.",
         "$type": "color",
@@ -3311,6 +3359,18 @@
           ]
         }
       },
+      "semantic.color.selection.border": {
+        "$description": "Dark theme override: selection.border.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.576470588,
+            0.77254902,
+            0.992156863
+          ]
+        }
+      },
       "semantic.color.selection.fg": {
         "$description": "Dark theme override: selection.fg.",
         "$type": "color",
@@ -3359,6 +3419,18 @@
           ]
         }
       },
+      "semantic.color.status.danger.icon": {
+        "$description": "Dark theme override: status.danger.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.97254902,
+            0.443137255,
+            0.443137255
+          ]
+        }
+      },
       "semantic.color.status.info.bg": {
         "$description": "Dark theme override: status.info.bg.",
         "$type": "color",
@@ -3392,6 +3464,18 @@
             0.878431373,
             0.949019608,
             0.996078431
+          ]
+        }
+      },
+      "semantic.color.status.info.icon": {
+        "$description": "Dark theme override: status.info.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.219607843,
+            0.741176471,
+            0.97254902
           ]
         }
       },
@@ -3431,6 +3515,18 @@
           ]
         }
       },
+      "semantic.color.status.success.icon": {
+        "$description": "Dark theme override: status.success.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.290196078,
+            0.870588235,
+            0.501960784
+          ]
+        }
+      },
       "semantic.color.status.warning.bg": {
         "$description": "Dark theme override: status.warning.bg.",
         "$type": "color",
@@ -3464,6 +3560,18 @@
             0.996078431,
             0.952941176,
             0.780392157
+          ]
+        }
+      },
+      "semantic.color.status.warning.icon": {
+        "$description": "Dark theme override: status.warning.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.984313725,
+            0.749019608,
+            0.141176471
           ]
         }
       },
@@ -3700,6 +3808,14 @@
         "$description": "Semantic role: font.line-height.tight.",
         "$type": "number",
         "$value": 1.2
+      },
+      "semantic.font.title": {
+        "$description": "Title of a panel, dialog or section where heading-small is too large; in comfortable and touch it has the size of body text, so weight carries the hierarchy",
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.0
+        }
       },
       "semantic.font.weight.bold": {
         "$description": "Semantic role: font.weight.bold.",
@@ -4186,6 +4302,14 @@
         "$value": {
           "unit": "px",
           "value": 6
+        }
+      },
+      "semantic.space.control-small-padding-y": {
+        "$description": "Vertical padding of a control of size control-small",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 4
         }
       },
       "semantic.space.field-gap": {
@@ -4430,6 +4554,54 @@
           ]
         }
       },
+      "component.button.danger-quiet.active": {
+        "$description": "Destructive button without a fill: ground while pressed",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.215686275,
+            0.254901961,
+            0.317647059
+          ]
+        }
+      },
+      "component.button.danger-quiet.border": {
+        "$description": "Destructive button without a fill: visible boundary",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.97254902,
+            0.443137255,
+            0.443137255
+          ]
+        }
+      },
+      "component.button.danger-quiet.fg": {
+        "$description": "Destructive button without a fill: text on a plain background",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
+      "component.button.danger-quiet.hover": {
+        "$description": "Destructive button without a fill: ground on hover",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
       "component.button.danger.active": {
         "$description": "Component alias: button.danger.active.",
         "$type": "color",
@@ -7580,6 +7752,18 @@
           ]
         }
       },
+      "semantic.color.selection.border": {
+        "$description": "Dark theme override: selection.border.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.576470588,
+            0.77254902,
+            0.992156863
+          ]
+        }
+      },
       "semantic.color.selection.fg": {
         "$description": "Dark theme override: selection.fg.",
         "$type": "color",
@@ -7628,6 +7812,18 @@
           ]
         }
       },
+      "semantic.color.status.danger.icon": {
+        "$description": "Dark theme override: status.danger.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.97254902,
+            0.443137255,
+            0.443137255
+          ]
+        }
+      },
       "semantic.color.status.info.bg": {
         "$description": "Dark theme override: status.info.bg.",
         "$type": "color",
@@ -7661,6 +7857,18 @@
             0.878431373,
             0.949019608,
             0.996078431
+          ]
+        }
+      },
+      "semantic.color.status.info.icon": {
+        "$description": "Dark theme override: status.info.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.219607843,
+            0.741176471,
+            0.97254902
           ]
         }
       },
@@ -7700,6 +7908,18 @@
           ]
         }
       },
+      "semantic.color.status.success.icon": {
+        "$description": "Dark theme override: status.success.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.290196078,
+            0.870588235,
+            0.501960784
+          ]
+        }
+      },
       "semantic.color.status.warning.bg": {
         "$description": "Dark theme override: status.warning.bg.",
         "$type": "color",
@@ -7733,6 +7953,18 @@
             0.996078431,
             0.952941176,
             0.780392157
+          ]
+        }
+      },
+      "semantic.color.status.warning.icon": {
+        "$description": "Dark theme override: status.warning.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.984313725,
+            0.749019608,
+            0.141176471
           ]
         }
       },
@@ -7969,6 +8201,14 @@
         "$description": "Semantic role: font.line-height.tight.",
         "$type": "number",
         "$value": 1.2
+      },
+      "semantic.font.title": {
+        "$description": "Title of a panel, dialog or section where heading-small is too large; in comfortable and touch it has the size of body text, so weight carries the hierarchy",
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.0
+        }
       },
       "semantic.font.weight.bold": {
         "$description": "Semantic role: font.weight.bold.",
@@ -8455,6 +8695,14 @@
         "$value": {
           "unit": "px",
           "value": 6
+        }
+      },
+      "semantic.space.control-small-padding-y": {
+        "$description": "Vertical padding of a control of size control-small",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 4
         }
       },
       "semantic.space.field-gap": {
@@ -8699,6 +8947,54 @@
           ]
         }
       },
+      "component.button.danger-quiet.active": {
+        "$description": "Destructive button without a fill: ground while pressed",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.215686275,
+            0.254901961,
+            0.317647059
+          ]
+        }
+      },
+      "component.button.danger-quiet.border": {
+        "$description": "Destructive button without a fill: visible boundary",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.97254902,
+            0.443137255,
+            0.443137255
+          ]
+        }
+      },
+      "component.button.danger-quiet.fg": {
+        "$description": "Destructive button without a fill: text on a plain background",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
+      "component.button.danger-quiet.hover": {
+        "$description": "Destructive button without a fill: ground on hover",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
       "component.button.danger.active": {
         "$description": "Component alias: button.danger.active.",
         "$type": "color",
@@ -11849,6 +12145,18 @@
           ]
         }
       },
+      "semantic.color.selection.border": {
+        "$description": "Dark theme override: selection.border.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.576470588,
+            0.77254902,
+            0.992156863
+          ]
+        }
+      },
       "semantic.color.selection.fg": {
         "$description": "Dark theme override: selection.fg.",
         "$type": "color",
@@ -11897,6 +12205,18 @@
           ]
         }
       },
+      "semantic.color.status.danger.icon": {
+        "$description": "Dark theme override: status.danger.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.97254902,
+            0.443137255,
+            0.443137255
+          ]
+        }
+      },
       "semantic.color.status.info.bg": {
         "$description": "Dark theme override: status.info.bg.",
         "$type": "color",
@@ -11930,6 +12250,18 @@
             0.878431373,
             0.949019608,
             0.996078431
+          ]
+        }
+      },
+      "semantic.color.status.info.icon": {
+        "$description": "Dark theme override: status.info.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.219607843,
+            0.741176471,
+            0.97254902
           ]
         }
       },
@@ -11969,6 +12301,18 @@
           ]
         }
       },
+      "semantic.color.status.success.icon": {
+        "$description": "Dark theme override: status.success.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.290196078,
+            0.870588235,
+            0.501960784
+          ]
+        }
+      },
       "semantic.color.status.warning.bg": {
         "$description": "Dark theme override: status.warning.bg.",
         "$type": "color",
@@ -12002,6 +12346,18 @@
             0.996078431,
             0.952941176,
             0.780392157
+          ]
+        }
+      },
+      "semantic.color.status.warning.icon": {
+        "$description": "Dark theme override: status.warning.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.984313725,
+            0.749019608,
+            0.141176471
           ]
         }
       },
@@ -12238,6 +12594,14 @@
         "$description": "Semantic role: font.line-height.tight.",
         "$type": "number",
         "$value": 1.2
+      },
+      "semantic.font.title": {
+        "$description": "Title of a panel, dialog or section where heading-small is too large; in comfortable and touch it has the size of body text, so weight carries the hierarchy",
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.0
+        }
       },
       "semantic.font.weight.bold": {
         "$description": "Semantic role: font.weight.bold.",
@@ -12724,6 +13088,14 @@
         "$value": {
           "unit": "px",
           "value": 6
+        }
+      },
+      "semantic.space.control-small-padding-y": {
+        "$description": "Vertical padding of a control of size control-small",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 4
         }
       },
       "semantic.space.field-gap": {
@@ -12968,6 +13340,54 @@
           ]
         }
       },
+      "component.button.danger-quiet.active": {
+        "$description": "Destructive button without a fill: ground while pressed",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "component.button.danger-quiet.border": {
+        "$description": "Destructive button without a fill: visible boundary",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
+          ]
+        }
+      },
+      "component.button.danger-quiet.fg": {
+        "$description": "Destructive button without a fill: text on a plain background",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
+          ]
+        }
+      },
+      "component.button.danger-quiet.hover": {
+        "$description": "Destructive button without a fill: ground on hover",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.952941176,
+            0.956862745,
+            0.964705882
+          ]
+        }
+      },
       "component.button.danger.active": {
         "$description": "Component alias: button.danger.active.",
         "$type": "color",
@@ -16054,6 +16474,18 @@
           ]
         }
       },
+      "semantic.color.selection.border": {
+        "$description": "Edge or bar of the selected item; the selected ground alone is too close to its surface",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.145098039,
+            0.388235294,
+            0.921568627
+          ]
+        }
+      },
       "semantic.color.selection.fg": {
         "$description": "Light: selection.fg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -16102,6 +16534,18 @@
           ]
         }
       },
+      "semantic.color.status.danger.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.862745098,
+            0.149019608,
+            0.149019608
+          ]
+        }
+      },
       "semantic.color.status.info.bg": {
         "$description": "Light: status.info.bg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -16135,6 +16579,18 @@
             0.02745098,
             0.349019608,
             0.521568627
+          ]
+        }
+      },
+      "semantic.color.status.info.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.011764706,
+            0.411764706,
+            0.631372549
           ]
         }
       },
@@ -16174,6 +16630,18 @@
           ]
         }
       },
+      "semantic.color.status.success.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.082352941,
+            0.501960784,
+            0.239215686
+          ]
+        }
+      },
       "semantic.color.status.warning.bg": {
         "$description": "Light: status.warning.bg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -16207,6 +16675,18 @@
             0.57254902,
             0.250980392,
             0.054901961
+          ]
+        }
+      },
+      "semantic.color.status.warning.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.705882353,
+            0.325490196,
+            0.035294118
           ]
         }
       },
@@ -16443,6 +16923,14 @@
         "$description": "Semantic role: font.line-height.tight.",
         "$type": "number",
         "$value": 1.2
+      },
+      "semantic.font.title": {
+        "$description": "Title of a panel, dialog or section where heading-small is too large; in comfortable and touch it has the size of body text, so weight carries the hierarchy",
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.0
+        }
       },
       "semantic.font.weight.bold": {
         "$description": "Semantic role: font.weight.bold.",
@@ -16842,6 +17330,14 @@
         "$value": {
           "unit": "px",
           "value": 6
+        }
+      },
+      "semantic.space.control-small-padding-y": {
+        "$description": "Vertical padding of a control of size control-small",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 4
         }
       },
       "semantic.space.field-gap": {
@@ -17086,6 +17582,54 @@
           ]
         }
       },
+      "component.button.danger-quiet.active": {
+        "$description": "Destructive button without a fill: ground while pressed",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "component.button.danger-quiet.border": {
+        "$description": "Destructive button without a fill: visible boundary",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
+          ]
+        }
+      },
+      "component.button.danger-quiet.fg": {
+        "$description": "Destructive button without a fill: text on a plain background",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
+          ]
+        }
+      },
+      "component.button.danger-quiet.hover": {
+        "$description": "Destructive button without a fill: ground on hover",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.952941176,
+            0.956862745,
+            0.964705882
+          ]
+        }
+      },
       "component.button.danger.active": {
         "$description": "Component alias: button.danger.active.",
         "$type": "color",
@@ -20172,6 +20716,18 @@
           ]
         }
       },
+      "semantic.color.selection.border": {
+        "$description": "Edge or bar of the selected item; the selected ground alone is too close to its surface",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.145098039,
+            0.388235294,
+            0.921568627
+          ]
+        }
+      },
       "semantic.color.selection.fg": {
         "$description": "Light: selection.fg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -20220,6 +20776,18 @@
           ]
         }
       },
+      "semantic.color.status.danger.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.862745098,
+            0.149019608,
+            0.149019608
+          ]
+        }
+      },
       "semantic.color.status.info.bg": {
         "$description": "Light: status.info.bg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -20253,6 +20821,18 @@
             0.02745098,
             0.349019608,
             0.521568627
+          ]
+        }
+      },
+      "semantic.color.status.info.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.011764706,
+            0.411764706,
+            0.631372549
           ]
         }
       },
@@ -20292,6 +20872,18 @@
           ]
         }
       },
+      "semantic.color.status.success.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.082352941,
+            0.501960784,
+            0.239215686
+          ]
+        }
+      },
       "semantic.color.status.warning.bg": {
         "$description": "Light: status.warning.bg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -20325,6 +20917,18 @@
             0.57254902,
             0.250980392,
             0.054901961
+          ]
+        }
+      },
+      "semantic.color.status.warning.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.705882353,
+            0.325490196,
+            0.035294118
           ]
         }
       },
@@ -20561,6 +21165,14 @@
         "$description": "Semantic role: font.line-height.tight.",
         "$type": "number",
         "$value": 1.2
+      },
+      "semantic.font.title": {
+        "$description": "Title of a panel, dialog or section where heading-small is too large; in comfortable and touch it has the size of body text, so weight carries the hierarchy",
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.0
+        }
       },
       "semantic.font.weight.bold": {
         "$description": "Semantic role: font.weight.bold.",
@@ -20960,6 +21572,14 @@
         "$value": {
           "unit": "px",
           "value": 6
+        }
+      },
+      "semantic.space.control-small-padding-y": {
+        "$description": "Vertical padding of a control of size control-small",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 4
         }
       },
       "semantic.space.field-gap": {
@@ -21204,6 +21824,54 @@
           ]
         }
       },
+      "component.button.danger-quiet.active": {
+        "$description": "Destructive button without a fill: ground while pressed",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "component.button.danger-quiet.border": {
+        "$description": "Destructive button without a fill: visible boundary",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
+          ]
+        }
+      },
+      "component.button.danger-quiet.fg": {
+        "$description": "Destructive button without a fill: text on a plain background",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
+          ]
+        }
+      },
+      "component.button.danger-quiet.hover": {
+        "$description": "Destructive button without a fill: ground on hover",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.952941176,
+            0.956862745,
+            0.964705882
+          ]
+        }
+      },
       "component.button.danger.active": {
         "$description": "Component alias: button.danger.active.",
         "$type": "color",
@@ -24290,6 +24958,18 @@
           ]
         }
       },
+      "semantic.color.selection.border": {
+        "$description": "Edge or bar of the selected item; the selected ground alone is too close to its surface",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.145098039,
+            0.388235294,
+            0.921568627
+          ]
+        }
+      },
       "semantic.color.selection.fg": {
         "$description": "Light: selection.fg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -24338,6 +25018,18 @@
           ]
         }
       },
+      "semantic.color.status.danger.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.862745098,
+            0.149019608,
+            0.149019608
+          ]
+        }
+      },
       "semantic.color.status.info.bg": {
         "$description": "Light: status.info.bg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -24371,6 +25063,18 @@
             0.02745098,
             0.349019608,
             0.521568627
+          ]
+        }
+      },
+      "semantic.color.status.info.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.011764706,
+            0.411764706,
+            0.631372549
           ]
         }
       },
@@ -24410,6 +25114,18 @@
           ]
         }
       },
+      "semantic.color.status.success.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.082352941,
+            0.501960784,
+            0.239215686
+          ]
+        }
+      },
       "semantic.color.status.warning.bg": {
         "$description": "Light: status.warning.bg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -24443,6 +25159,18 @@
             0.57254902,
             0.250980392,
             0.054901961
+          ]
+        }
+      },
+      "semantic.color.status.warning.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.705882353,
+            0.325490196,
+            0.035294118
           ]
         }
       },
@@ -24679,6 +25407,14 @@
         "$description": "Semantic role: font.line-height.tight.",
         "$type": "number",
         "$value": 1.2
+      },
+      "semantic.font.title": {
+        "$description": "Title of a panel, dialog or section where heading-small is too large; in comfortable and touch it has the size of body text, so weight carries the hierarchy",
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.0
+        }
       },
       "semantic.font.weight.bold": {
         "$description": "Semantic role: font.weight.bold.",
@@ -25078,6 +25814,14 @@
         "$value": {
           "unit": "px",
           "value": 6
+        }
+      },
+      "semantic.space.control-small-padding-y": {
+        "$description": "Vertical padding of a control of size control-small",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 4
         }
       },
       "semantic.space.field-gap": {
@@ -25322,6 +26066,54 @@
           ]
         }
       },
+      "component.button.danger-quiet.active": {
+        "$description": "Destructive button without a fill: ground while pressed",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.215686275,
+            0.254901961,
+            0.317647059
+          ]
+        }
+      },
+      "component.button.danger-quiet.border": {
+        "$description": "Destructive button without a fill: visible boundary",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.97254902,
+            0.443137255,
+            0.443137255
+          ]
+        }
+      },
+      "component.button.danger-quiet.fg": {
+        "$description": "Destructive button without a fill: text on a plain background",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
+      "component.button.danger-quiet.hover": {
+        "$description": "Destructive button without a fill: ground on hover",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
       "component.button.danger.active": {
         "$description": "Component alias: button.danger.active.",
         "$type": "color",
@@ -28499,6 +29291,19 @@
           "hex": "#064e3b"
         }
       },
+      "semantic.color.selection.border": {
+        "$description": "Dark theme override: selection.border.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.43137254901960786,
+            0.9058823529411765,
+            0.7176470588235294
+          ],
+          "hex": "#6ee7b7"
+        }
+      },
       "semantic.color.selection.fg": {
         "$description": "Dark theme override: selection.fg.",
         "$type": "color",
@@ -28548,6 +29353,18 @@
           ]
         }
       },
+      "semantic.color.status.danger.icon": {
+        "$description": "Dark theme override: status.danger.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.97254902,
+            0.443137255,
+            0.443137255
+          ]
+        }
+      },
       "semantic.color.status.info.bg": {
         "$description": "Dark theme override: status.info.bg.",
         "$type": "color",
@@ -28581,6 +29398,18 @@
             0.878431373,
             0.949019608,
             0.996078431
+          ]
+        }
+      },
+      "semantic.color.status.info.icon": {
+        "$description": "Dark theme override: status.info.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.219607843,
+            0.741176471,
+            0.97254902
           ]
         }
       },
@@ -28620,6 +29449,18 @@
           ]
         }
       },
+      "semantic.color.status.success.icon": {
+        "$description": "Dark theme override: status.success.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.290196078,
+            0.870588235,
+            0.501960784
+          ]
+        }
+      },
       "semantic.color.status.warning.bg": {
         "$description": "Dark theme override: status.warning.bg.",
         "$type": "color",
@@ -28653,6 +29494,18 @@
             0.996078431,
             0.952941176,
             0.780392157
+          ]
+        }
+      },
+      "semantic.color.status.warning.icon": {
+        "$description": "Dark theme override: status.warning.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.984313725,
+            0.749019608,
+            0.141176471
           ]
         }
       },
@@ -28890,6 +29743,14 @@
         "$description": "Semantic role: font.line-height.tight.",
         "$type": "number",
         "$value": 1.2
+      },
+      "semantic.font.title": {
+        "$description": "Title of a panel, dialog or section where heading-small is too large; in comfortable and touch it has the size of body text, so weight carries the hierarchy",
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.0
+        }
       },
       "semantic.font.weight.bold": {
         "$description": "Semantic role: font.weight.bold.",
@@ -29376,6 +30237,14 @@
         "$value": {
           "unit": "px",
           "value": 6
+        }
+      },
+      "semantic.space.control-small-padding-y": {
+        "$description": "Vertical padding of a control of size control-small",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 4
         }
       },
       "semantic.space.field-gap": {
@@ -29620,6 +30489,54 @@
           ]
         }
       },
+      "component.button.danger-quiet.active": {
+        "$description": "Destructive button without a fill: ground while pressed",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.215686275,
+            0.254901961,
+            0.317647059
+          ]
+        }
+      },
+      "component.button.danger-quiet.border": {
+        "$description": "Destructive button without a fill: visible boundary",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.97254902,
+            0.443137255,
+            0.443137255
+          ]
+        }
+      },
+      "component.button.danger-quiet.fg": {
+        "$description": "Destructive button without a fill: text on a plain background",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
+      "component.button.danger-quiet.hover": {
+        "$description": "Destructive button without a fill: ground on hover",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
+          ]
+        }
+      },
       "component.button.danger.active": {
         "$description": "Component alias: button.danger.active.",
         "$type": "color",
@@ -32797,6 +33714,19 @@
           "hex": "#064e3b"
         }
       },
+      "semantic.color.selection.border": {
+        "$description": "Dark theme override: selection.border.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.43137254901960786,
+            0.9058823529411765,
+            0.7176470588235294
+          ],
+          "hex": "#6ee7b7"
+        }
+      },
       "semantic.color.selection.fg": {
         "$description": "Dark theme override: selection.fg.",
         "$type": "color",
@@ -32846,6 +33776,18 @@
           ]
         }
       },
+      "semantic.color.status.danger.icon": {
+        "$description": "Dark theme override: status.danger.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.97254902,
+            0.443137255,
+            0.443137255
+          ]
+        }
+      },
       "semantic.color.status.info.bg": {
         "$description": "Dark theme override: status.info.bg.",
         "$type": "color",
@@ -32879,6 +33821,18 @@
             0.878431373,
             0.949019608,
             0.996078431
+          ]
+        }
+      },
+      "semantic.color.status.info.icon": {
+        "$description": "Dark theme override: status.info.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.219607843,
+            0.741176471,
+            0.97254902
           ]
         }
       },
@@ -32918,6 +33872,18 @@
           ]
         }
       },
+      "semantic.color.status.success.icon": {
+        "$description": "Dark theme override: status.success.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.290196078,
+            0.870588235,
+            0.501960784
+          ]
+        }
+      },
       "semantic.color.status.warning.bg": {
         "$description": "Dark theme override: status.warning.bg.",
         "$type": "color",
@@ -32951,6 +33917,18 @@
             0.996078431,
             0.952941176,
             0.780392157
+          ]
+        }
+      },
+      "semantic.color.status.warning.icon": {
+        "$description": "Dark theme override: status.warning.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.984313725,
+            0.749019608,
+            0.141176471
           ]
         }
       },
@@ -33188,6 +34166,14 @@
         "$description": "Semantic role: font.line-height.tight.",
         "$type": "number",
         "$value": 1.2
+      },
+      "semantic.font.title": {
+        "$description": "Title of a panel, dialog or section where heading-small is too large; in comfortable and touch it has the size of body text, so weight carries the hierarchy",
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.0
+        }
       },
       "semantic.font.weight.bold": {
         "$description": "Semantic role: font.weight.bold.",
@@ -33676,6 +34662,14 @@
           "value": 6
         }
       },
+      "semantic.space.control-small-padding-y": {
+        "$description": "Vertical padding of a control of size control-small",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 4
+        }
+      },
       "semantic.space.field-gap": {
         "$description": "Semantic role: space.field-gap.",
         "$type": "dimension",
@@ -33915,6 +34909,54 @@
             0.996078431,
             0.952941176,
             0.780392157
+          ]
+        }
+      },
+      "component.button.danger-quiet.active": {
+        "$description": "Destructive button without a fill: ground while pressed",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.215686275,
+            0.254901961,
+            0.317647059
+          ]
+        }
+      },
+      "component.button.danger-quiet.border": {
+        "$description": "Destructive button without a fill: visible boundary",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.97254902,
+            0.443137255,
+            0.443137255
+          ]
+        }
+      },
+      "component.button.danger-quiet.fg": {
+        "$description": "Destructive button without a fill: text on a plain background",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.988235294,
+            0.647058824,
+            0.647058824
+          ]
+        }
+      },
+      "component.button.danger-quiet.hover": {
+        "$description": "Destructive button without a fill: ground on hover",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.168627451,
+            0.211764706,
+            0.274509804
           ]
         }
       },
@@ -37095,6 +38137,19 @@
           "hex": "#064e3b"
         }
       },
+      "semantic.color.selection.border": {
+        "$description": "Dark theme override: selection.border.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.43137254901960786,
+            0.9058823529411765,
+            0.7176470588235294
+          ],
+          "hex": "#6ee7b7"
+        }
+      },
       "semantic.color.selection.fg": {
         "$description": "Dark theme override: selection.fg.",
         "$type": "color",
@@ -37144,6 +38199,18 @@
           ]
         }
       },
+      "semantic.color.status.danger.icon": {
+        "$description": "Dark theme override: status.danger.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.97254902,
+            0.443137255,
+            0.443137255
+          ]
+        }
+      },
       "semantic.color.status.info.bg": {
         "$description": "Dark theme override: status.info.bg.",
         "$type": "color",
@@ -37177,6 +38244,18 @@
             0.878431373,
             0.949019608,
             0.996078431
+          ]
+        }
+      },
+      "semantic.color.status.info.icon": {
+        "$description": "Dark theme override: status.info.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.219607843,
+            0.741176471,
+            0.97254902
           ]
         }
       },
@@ -37216,6 +38295,18 @@
           ]
         }
       },
+      "semantic.color.status.success.icon": {
+        "$description": "Dark theme override: status.success.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.290196078,
+            0.870588235,
+            0.501960784
+          ]
+        }
+      },
       "semantic.color.status.warning.bg": {
         "$description": "Dark theme override: status.warning.bg.",
         "$type": "color",
@@ -37249,6 +38340,18 @@
             0.996078431,
             0.952941176,
             0.780392157
+          ]
+        }
+      },
+      "semantic.color.status.warning.icon": {
+        "$description": "Dark theme override: status.warning.icon.",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.984313725,
+            0.749019608,
+            0.141176471
           ]
         }
       },
@@ -37486,6 +38589,14 @@
         "$description": "Semantic role: font.line-height.tight.",
         "$type": "number",
         "$value": 1.2
+      },
+      "semantic.font.title": {
+        "$description": "Title of a panel, dialog or section where heading-small is too large; in comfortable and touch it has the size of body text, so weight carries the hierarchy",
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.0
+        }
       },
       "semantic.font.weight.bold": {
         "$description": "Semantic role: font.weight.bold.",
@@ -37974,6 +39085,14 @@
           "value": 6
         }
       },
+      "semantic.space.control-small-padding-y": {
+        "$description": "Vertical padding of a control of size control-small",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 4
+        }
+      },
       "semantic.space.field-gap": {
         "$description": "Semantic role: space.field-gap.",
         "$type": "dimension",
@@ -38213,6 +39332,54 @@
             0.57254902,
             0.250980392,
             0.054901961
+          ]
+        }
+      },
+      "component.button.danger-quiet.active": {
+        "$description": "Destructive button without a fill: ground while pressed",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "component.button.danger-quiet.border": {
+        "$description": "Destructive button without a fill: visible boundary",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
+          ]
+        }
+      },
+      "component.button.danger-quiet.fg": {
+        "$description": "Destructive button without a fill: text on a plain background",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
+          ]
+        }
+      },
+      "component.button.danger-quiet.hover": {
+        "$description": "Destructive button without a fill: ground on hover",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.952941176,
+            0.956862745,
+            0.964705882
           ]
         }
       },
@@ -41330,6 +42497,19 @@
           "hex": "#d1fae5"
         }
       },
+      "semantic.color.selection.border": {
+        "$description": "Edge or bar of the selected item; the selected ground alone is too close to its surface",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.01568627450980392,
+            0.47058823529411764,
+            0.3411764705882353
+          ],
+          "hex": "#047857"
+        }
+      },
       "semantic.color.selection.fg": {
         "$description": "Light: selection.fg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -41379,6 +42559,18 @@
           ]
         }
       },
+      "semantic.color.status.danger.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.862745098,
+            0.149019608,
+            0.149019608
+          ]
+        }
+      },
       "semantic.color.status.info.bg": {
         "$description": "Light: status.info.bg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -41412,6 +42604,18 @@
             0.02745098,
             0.349019608,
             0.521568627
+          ]
+        }
+      },
+      "semantic.color.status.info.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.011764706,
+            0.411764706,
+            0.631372549
           ]
         }
       },
@@ -41451,6 +42655,18 @@
           ]
         }
       },
+      "semantic.color.status.success.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.082352941,
+            0.501960784,
+            0.239215686
+          ]
+        }
+      },
       "semantic.color.status.warning.bg": {
         "$description": "Light: status.warning.bg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -41484,6 +42700,18 @@
             0.57254902,
             0.250980392,
             0.054901961
+          ]
+        }
+      },
+      "semantic.color.status.warning.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.705882353,
+            0.325490196,
+            0.035294118
           ]
         }
       },
@@ -41721,6 +42949,14 @@
         "$description": "Semantic role: font.line-height.tight.",
         "$type": "number",
         "$value": 1.2
+      },
+      "semantic.font.title": {
+        "$description": "Title of a panel, dialog or section where heading-small is too large; in comfortable and touch it has the size of body text, so weight carries the hierarchy",
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.0
+        }
       },
       "semantic.font.weight.bold": {
         "$description": "Semantic role: font.weight.bold.",
@@ -42122,6 +43358,14 @@
           "value": 6
         }
       },
+      "semantic.space.control-small-padding-y": {
+        "$description": "Vertical padding of a control of size control-small",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 4
+        }
+      },
       "semantic.space.field-gap": {
         "$description": "Semantic role: space.field-gap.",
         "$type": "dimension",
@@ -42361,6 +43605,54 @@
             0.57254902,
             0.250980392,
             0.054901961
+          ]
+        }
+      },
+      "component.button.danger-quiet.active": {
+        "$description": "Destructive button without a fill: ground while pressed",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "component.button.danger-quiet.border": {
+        "$description": "Destructive button without a fill: visible boundary",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
+          ]
+        }
+      },
+      "component.button.danger-quiet.fg": {
+        "$description": "Destructive button without a fill: text on a plain background",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
+          ]
+        }
+      },
+      "component.button.danger-quiet.hover": {
+        "$description": "Destructive button without a fill: ground on hover",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.952941176,
+            0.956862745,
+            0.964705882
           ]
         }
       },
@@ -45478,6 +46770,19 @@
           "hex": "#d1fae5"
         }
       },
+      "semantic.color.selection.border": {
+        "$description": "Edge or bar of the selected item; the selected ground alone is too close to its surface",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.01568627450980392,
+            0.47058823529411764,
+            0.3411764705882353
+          ],
+          "hex": "#047857"
+        }
+      },
       "semantic.color.selection.fg": {
         "$description": "Light: selection.fg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -45527,6 +46832,18 @@
           ]
         }
       },
+      "semantic.color.status.danger.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.862745098,
+            0.149019608,
+            0.149019608
+          ]
+        }
+      },
       "semantic.color.status.info.bg": {
         "$description": "Light: status.info.bg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -45560,6 +46877,18 @@
             0.02745098,
             0.349019608,
             0.521568627
+          ]
+        }
+      },
+      "semantic.color.status.info.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.011764706,
+            0.411764706,
+            0.631372549
           ]
         }
       },
@@ -45599,6 +46928,18 @@
           ]
         }
       },
+      "semantic.color.status.success.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.082352941,
+            0.501960784,
+            0.239215686
+          ]
+        }
+      },
       "semantic.color.status.warning.bg": {
         "$description": "Light: status.warning.bg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -45632,6 +46973,18 @@
             0.57254902,
             0.250980392,
             0.054901961
+          ]
+        }
+      },
+      "semantic.color.status.warning.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.705882353,
+            0.325490196,
+            0.035294118
           ]
         }
       },
@@ -45869,6 +47222,14 @@
         "$description": "Semantic role: font.line-height.tight.",
         "$type": "number",
         "$value": 1.2
+      },
+      "semantic.font.title": {
+        "$description": "Title of a panel, dialog or section where heading-small is too large; in comfortable and touch it has the size of body text, so weight carries the hierarchy",
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.0
+        }
       },
       "semantic.font.weight.bold": {
         "$description": "Semantic role: font.weight.bold.",
@@ -46270,6 +47631,14 @@
           "value": 6
         }
       },
+      "semantic.space.control-small-padding-y": {
+        "$description": "Vertical padding of a control of size control-small",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 4
+        }
+      },
       "semantic.space.field-gap": {
         "$description": "Semantic role: space.field-gap.",
         "$type": "dimension",
@@ -46509,6 +47878,54 @@
             0.57254902,
             0.250980392,
             0.054901961
+          ]
+        }
+      },
+      "component.button.danger-quiet.active": {
+        "$description": "Destructive button without a fill: ground while pressed",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898039216,
+            0.905882353,
+            0.921568627
+          ]
+        }
+      },
+      "component.button.danger-quiet.border": {
+        "$description": "Destructive button without a fill: visible boundary",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
+          ]
+        }
+      },
+      "component.button.danger-quiet.fg": {
+        "$description": "Destructive button without a fill: text on a plain background",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.725490196,
+            0.109803922,
+            0.109803922
+          ]
+        }
+      },
+      "component.button.danger-quiet.hover": {
+        "$description": "Destructive button without a fill: ground on hover",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.952941176,
+            0.956862745,
+            0.964705882
           ]
         }
       },
@@ -49626,6 +51043,19 @@
           "hex": "#d1fae5"
         }
       },
+      "semantic.color.selection.border": {
+        "$description": "Edge or bar of the selected item; the selected ground alone is too close to its surface",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.01568627450980392,
+            0.47058823529411764,
+            0.3411764705882353
+          ],
+          "hex": "#047857"
+        }
+      },
       "semantic.color.selection.fg": {
         "$description": "Light: selection.fg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -49675,6 +51105,18 @@
           ]
         }
       },
+      "semantic.color.status.danger.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.862745098,
+            0.149019608,
+            0.149019608
+          ]
+        }
+      },
       "semantic.color.status.info.bg": {
         "$description": "Light: status.info.bg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -49708,6 +51150,18 @@
             0.02745098,
             0.349019608,
             0.521568627
+          ]
+        }
+      },
+      "semantic.color.status.info.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.011764706,
+            0.411764706,
+            0.631372549
           ]
         }
       },
@@ -49747,6 +51201,18 @@
           ]
         }
       },
+      "semantic.color.status.success.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.082352941,
+            0.501960784,
+            0.239215686
+          ]
+        }
+      },
       "semantic.color.status.warning.bg": {
         "$description": "Light: status.warning.bg; semantic role; verify on its intended background.",
         "$type": "color",
@@ -49780,6 +51246,18 @@
             0.57254902,
             0.250980392,
             0.054901961
+          ]
+        }
+      },
+      "semantic.color.status.warning.icon": {
+        "$description": "Status icon on a plain or status background; never text",
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.705882353,
+            0.325490196,
+            0.035294118
           ]
         }
       },
@@ -50017,6 +51495,14 @@
         "$description": "Semantic role: font.line-height.tight.",
         "$type": "number",
         "$value": 1.2
+      },
+      "semantic.font.title": {
+        "$description": "Title of a panel, dialog or section where heading-small is too large; in comfortable and touch it has the size of body text, so weight carries the hierarchy",
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.0
+        }
       },
       "semantic.font.weight.bold": {
         "$description": "Semantic role: font.weight.bold.",
@@ -50416,6 +51902,14 @@
         "$value": {
           "unit": "px",
           "value": 6
+        }
+      },
+      "semantic.space.control-small-padding-y": {
+        "$description": "Vertical padding of a control of size control-small",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 4
         }
       },
       "semantic.space.field-gap": {

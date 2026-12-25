@@ -141,7 +141,7 @@ def test_clarity_preset_catalog_contrast_and_generated_css() -> None:
     assert cat["clarity"]["name"] == "clarity"
     summary = verify_presets(TOKEN_DIR)
     assert summary["clarity"]["modes"] == 12
-    assert summary["clarity"]["contrastChecks"] == 1392
+    assert summary["clarity"]["contrastChecks"] == 1920
     assert summary["clarity"]["lowestContrast"] >= 3.0
     preset_css_path = TOKEN_DIR / "presets/clarity/preset.css"
     assert preset_css_path.read_text(encoding="utf-8") == build_preset_css(TOKEN_DIR, "clarity")

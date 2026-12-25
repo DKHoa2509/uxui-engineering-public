@@ -14,6 +14,7 @@
   outline-offset: var(--ds-component-focus-offset);
   box-shadow: 0 0 0 var(--ds-component-focus-offset) var(--ds-semantic-color-focus-inner);
 }
+:where(small:not([class])) { font-size: max(var(--ds-semantic-font-caption), .8333em); }
 @media (forced-colors: active) {
   button, input, select, textarea, [data-ds-control] { border-style: solid !important; border-width: var(--ds-semantic-border-control-width) !important; border-color: ButtonText; }
   [data-ds-glass] { background-color: Canvas !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-style: solid; border-width: var(--ds-semantic-border-control-width); border-color: CanvasText; }

@@ -9,7 +9,8 @@ Collected per file in `workers.analyze` from already-parsed `SourceFacts` and ag
   `*-hero` or `*-card` selectors.
 - `darkColorSchemeOverrides`: CSS rules pinning `:root`/`html` to `color-scheme: light` in an App scope
   whose declared `modes.themes` includes `dark`.
-Plus the notes of `review_notes.py`, one item per file.
+Plus the notes of `review_notes.py`, one item per file, and `repeatedComponentBuilds` (`component_builds.py`), counted over the
+run and not per App scope.
 """
 from __future__ import annotations
 
@@ -18,8 +19,10 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from .component_builds import REPEATED_COMPONENT_BUILDS, Build, aggregate_builds, file_builds
 from .facts import DECLARATION, DeclarationFact, ElementFact, SourceFacts
-from .review_notes import REVIEW_NOTES, Notes, aggregate_notes, file_notes
+from .review_notes import MAX_NOTE_LINES, REVIEW_NOTES, Notes, aggregate_notes, file_notes
+from .use_contrast import ScopePalette
 
 CONSISTENCY_SIGNALS_FIELD = "consistencySignals"
 _SHELL_SELECTOR = re.compile(
@@ -45,6 +48,7 @@ class FileSignals:
     page_patterns: tuple[tuple[str, str], ...] = ()  # (suffix, ".selector")
     light_color_schemes: tuple[dict[str, Any], ...] = ()
     notes: Notes = field(default_factory=dict)
+    component_builds: tuple[Build, ...] = ()
 
 
 def empty_consistency_signals() -> dict[str, list[dict[str, Any]]]:
@@ -54,6 +58,7 @@ def empty_consistency_signals() -> dict[str, list[dict[str, Any]]]:
         "repeatedPagePatterns": [],
         "darkColorSchemeOverrides": [],
         **{name: [] for name in REVIEW_NOTES},
+        REPEATED_COMPONENT_BUILDS: [],
     }
 
 
@@ -65,7 +70,8 @@ def _selector_of(context: Sequence[str]) -> str:
     return ""
 
 
-def extract_file_signals(rel: str, facts: SourceFacts, jsx: bool = False) -> FileSignals:
+def extract_file_signals(rel: str, facts: SourceFacts, jsx: bool = False,
+                         palette: ScopePalette | None = None) -> FileSignals:
     """Extract lightweight observational signals from one file's already-parsed facts."""
     has_header = False
     shell_hides: list[dict[str, Any]] = []
@@ -103,7 +109,8 @@ def extract_file_signals(rel: str, facts: SourceFacts, jsx: bool = False) -> Fil
         shell_hides=tuple(shell_hides),
         page_patterns=tuple(sorted(page_patterns)),
         light_color_schemes=tuple(light_schemes),
-        notes=file_notes(facts.facts, jsx),
+        notes=file_notes(facts.facts, jsx, palette),
+        component_builds=file_builds(rel, facts.facts),
     )
 
 
@@ -112,6 +119,7 @@ def aggregate_consistency_signals(
     owner: Mapping[str, str],
     scope_themes: Mapping[str, Sequence[str]],
     icon_paths: Sequence[str] = (),
+    scope_densities: Mapping[str, Sequence[str]] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     """Aggregate per-file signals into deterministic Envelope `consistencySignals`."""
     shell_hides: list[dict[str, Any]] = []
@@ -155,5 +163,8 @@ def aggregate_consistency_signals(
         "multipleShellHeaders": multiple_headers,
         "repeatedPagePatterns": repeated_patterns,
         "darkColorSchemeOverrides": dark_overrides,
-        **aggregate_notes(((s.rel, s.notes) for s in ordered), owner, icon_paths),
+        **aggregate_notes(((s.rel, s.notes) for s in ordered), owner, icon_paths,
+                          scope_densities or {}),
+        REPEATED_COMPONENT_BUILDS: aggregate_builds(((s.rel, s.component_builds) for s in ordered), owner,
+                                                    MAX_NOTE_LINES),
     }

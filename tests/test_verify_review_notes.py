@@ -49,4 +49,5 @@ def test_notes_name_file_and_line_and_change_no_status(enterprise: Path, tmp_pat
 def test_browser_checks_are_not_run_in_every_envelope(enterprise: Path, tmp_path: Path) -> None:  # noqa: F811
     env, _ = _verify(_project(enterprise, tmp_path, {}))
     assert env["status"] == "PASS"
-    assert env["browserChecks"] == [{"ruleId": r, "status": "NOT_RUN"} for r in ("RSP-003", "A11Y-003", "A11Y-004")]
+    browser_rules = ("RSP-003", "A11Y-003", "A11Y-004", "CMP-007", "CMP-009", "RSP-012")
+    assert env["browserChecks"] == [{"ruleId": r, "status": "NOT_RUN"} for r in browser_rules]

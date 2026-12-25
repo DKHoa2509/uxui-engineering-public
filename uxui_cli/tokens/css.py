@@ -24,6 +24,9 @@ _MARKER_LINE = comment_marker_line(GENERATOR, ".css") + "\n"
 # A6-V3: the opaque glass fallback is `!important`, so no app selector, however specific or late, brings translucency
 # back for a user who asked for none, or where the browser cannot blur. The forced-colors control border is `!important`
 # for the same reason: a class that resets the border would leave a button without any visible boundary.
+# ADR 0003: browsers draw `<small>` at 1/1.2 of its parent, so 11.67px in 14px text and 10px in 12px text. The floor only
+# raises (.8333em is what the browser gives) and has no specificity: any unlayered rule of the app wins. It is in no `@layer`, so
+# it wins over an app rule in one: a class on the `<small>` takes it out of the floor.
 RUNTIME_CSS = _MARKER_LINE + (
     "/* Runtime foundation; import alongside tokens.css. */\n"
     "@media (prefers-reduced-motion: reduce) {\n"
@@ -40,6 +43,7 @@ RUNTIME_CSS = _MARKER_LINE + (
     "  outline-offset: var(--ds-component-focus-offset);\n"
     "  box-shadow: 0 0 0 var(--ds-component-focus-offset) var(--ds-semantic-color-focus-inner);\n"
     "}\n"
+    ":where(small:not([class])) { font-size: max(var(--ds-semantic-font-caption), .8333em); }\n"
     "@media (forced-colors: active) {\n"
     "  button, input, select, textarea, [data-ds-control] { border-style: solid !important; border-width: var(--ds-semantic-border-control-width) !important; border-color: ButtonText; }\n"
     "  [data-ds-glass] { background-color: Canvas !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-style: solid; border-width: var(--ds-semantic-border-control-width); border-color: CanvasText; }\n"

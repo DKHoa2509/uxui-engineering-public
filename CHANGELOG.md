@@ -6,6 +6,46 @@
   narrow bar when they keep an accessible name, and asks that no close button on a touch screen is labelled with a key such
   as "Esc". The hints component, overlay and responsive select it.
 
+### Tokens
+
+- Added: `space.control-small-padding-y` (4px). A small button with the normal control padding was taller than
+  `size.control-small` (38 > 36px, compact 35 > 32px). The token build now fails when text, padding and border of a control
+  exceed its size, with a fine or a coarse pointer.
+- Added: `font.title` (16px in every density), `selection.border` (edge of a selected item), `status.*.icon` and
+  `component.button.danger-quiet.*` (destructive button without a fill). The 44 new contrast pairs are optional: a Token bridge
+  gets no new Issue. See `docs/adr/0003-selection-edge-status-icon-control-box.md`.
+- Changed: `runtime.css` keeps a `<small>` without a class at 12px or more. It was 11.67px in compact text. Any unlayered rule
+  of the app wins. The floor is in no cascade layer itself, so it also beats a size your app sets for such a `<small>` inside
+  `@layer`: give the `<small>` a class, or move your rule out of the layer.
+
+### Rules, probe and Skills
+
+Feedback of a product team on alpha.11, checked point by point. All of it is advice (SHOULD).
+
+- Added: `CMP-009` (roles and states of buttons), `INT-006` (who receives what a composer sends), `RSP-012` (an open object on
+  a phone) and, for the profile `saas-erp-crm`, `ENT-005` (a target of visible rows, chosen by the product).
+- Changed: `CMP-002` (one owner per component), `CMP-006` (status colors), `CMP-007` (one height in a row), `NAV-003` (filters
+  leave the first result in view), `A11Y-006` (a tooltip opens only when the pointer moves or a key brings the focus),
+  `FND-004` (16px titles, `<small>`) and `FND-005` (content cut in a one-line frame). `FND-003` names the Check `field-border`.
+- Added: `testing/density-probe.md`, a script for Chromium and WebKit that measures heights in a row, cut content, buttons that
+  look alike, filters that push the results out, stray tooltips and visible rows.
+- Changed: `browserChecks` also lists `CMP-007`, `CMP-009` and `RSP-012` as `NOT_RUN`.
+- Changed: `uxui-build` and `uxui-component` look for an existing part, import it and name its owner. `uxui-build`,
+  `uxui-verify` and `uxui-review` report every `consistencySignals` entry that is not empty, as a note.
+
+### Verify
+
+- Added: the Check `field-border` (`FND-003`): an `input`, `select` or `textarea` whose border on all four sides is the decorative
+  divider color, which nothing holds to 3:1. It can turn a `PASS` into a `FAIL`; use `--ds-component-input-border`. Not reported: an underline, a
+  checkbox, a field that is disabled or read-only (also through `fieldset:disabled`), a border with a side that a rule of the
+  same file turns off or gives another color (not only on hover, on focus or beside an error), and a cascade the file does not decide (the order of two layers).
+- Added, in `consistencySignals`, which never change the status: `dividerButtonBorders`; `dangerTextOffStatus` (the danger status
+  color off its background is nearly white in the dark theme: use `--ds-semantic-color-text-danger`, in a button
+  `--ds-component-button-danger-quiet-fg`); `largeControlSizes` (a 44px control in an app with only the compact density);
+  `repeatedComponentBuilds` (a badge, button, card, dialog, input or table built in two or more CSS files, across App scopes;
+  whole only with `--scope full`). The Envelope schema requires the new keys: update a copy of it together with the CLI.
+- Changed: `uxui verify` without `--json` and `--format` writes one short line per non-empty signal to stderr; stdout is unchanged.
+
 ## 4.0.0-alpha.11 — What a phone shows
 
 Feedback of a product team on alpha.10, checked point by point. The new Checks can raise Issues and turn a `PASS` into a `FAIL`

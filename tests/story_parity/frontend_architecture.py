@@ -24,10 +24,11 @@ WCAG_ADDED = {
     "CMP-003": ["1.4.1"], "CMP-004": ["3.3.2", "4.1.2"], "FND-003": ["1.4.11"],
     "FRM-001": ["1.4.1", "3.3.1", "3.3.2", "3.3.3"],
 }
-# alpha.11 (feedback on alpha.10): eight new Rules; seven older ones say more, and CNT-002 after it. The file
-# has their text before.
+# alpha.11 (feedback on alpha.10): eight new Rules; seven older ones say more. After it: four new Rules
+# (visible density), CNT-002 and eight older ones say more. The file has their text before.
 ALPHA11_RULES = {"CMP-008": "SHOULD", "CNT-005": "SHOULD", "FND-008": "SHOULD", "FND-009": "SHOULD", "NAV-004": "SHOULD",
-                 "RSP-006": "MUST", "RSP-007": "SHOULD", "RSP-008": "SHOULD"}
+                 "RSP-006": "MUST", "RSP-007": "SHOULD", "RSP-008": "SHOULD",
+                 "CMP-009": "SHOULD", "ENT-005": "SHOULD", "INT-006": "SHOULD", "RSP-012": "SHOULD"}
 BEFORE_ALPHA11 = json.loads((Path(__file__).parent / "rules-before-alpha11.json").read_text(encoding="utf-8"))
 ADDED_IDS = (*ARC_IDS, *ALPHA11_RULES)
 ARC_FILE = "core/frontend-architecture.md"
@@ -40,8 +41,9 @@ OLD_DESCRIPTION = (
 RULEBOOK_ROW = ("| [Frontend architecture](core/frontend-architecture.md) | Cấu trúc, chiều import, "
                 "ranh giới module và nguồn UI dùng chung |\n")
 # alpha.8 (docs/adr/0001-status-text-on-page-and-rows.md): 12 more status text pairs. alpha.11: 13 optional pairs
-# (app chrome, error text: docs/adr/0002-app-chrome-and-error-text.md).
-OLD_PAIR_COUNT, PAIR_COUNT = 91, 116
+# (app chrome, error text: docs/adr/0002-app-chrome-and-error-text.md). Next: 44 optional pairs (selection edge,
+# status icons: docs/adr/0003-selection-edge-status-icon-control-box.md).
+OLD_PAIR_COUNT, PAIR_COUNT = 91, 160
 # alpha.8: step 3 tells an application repository apart from the Framework's own source.
 OLD_THEME_STEP = ("3. Thay brand/theme qua [tokens](tokens/README.md), chạy build/verify; "
                   "không sửa generated CSS.\n")

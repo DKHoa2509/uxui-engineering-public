@@ -7,7 +7,7 @@ import traceback
 from typing import Any
 
 from ..kernel import Status, UxuiError, dump_json, error_envelope_fields, exit_code
-from ..verify import envelope_to_sarif
+from ..verify import envelope_to_sarif, review_lines
 
 # Story 3.7: `uxui verify --format`: `json` is the Envelope (as `--json`), `sarif` a SARIF 2.1.0 log of it.
 JSON_FORMAT = "json"
@@ -49,6 +49,12 @@ def emit_context(data: dict[str, Any], *, as_json: bool) -> None:
 def emit_sarif(envelope: dict[str, Any], code: int) -> None:
     """Story 3.7: stdout holds exactly one document, the SARIF log of the verify Envelope (AD-5)."""
     sys.stdout.write(dump_json(envelope_to_sarif(envelope, code)))
+
+
+def emit_review(envelope: dict[str, Any]) -> None:
+    """What `consistencySignals` of a verify Envelope holds, one short line each on stderr (stdout: the Envelope only)."""
+    for line in review_lines(envelope):
+        sys.stderr.write(line + "\n")
 
 
 def emit_uxui_error(e: UxuiError, *, as_json: bool, sarif: bool = False) -> int:

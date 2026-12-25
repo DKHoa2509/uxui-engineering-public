@@ -98,6 +98,28 @@
           "$value": "{semantic.color.action.danger.hover}"
         }
       },
+      "danger-quiet": {
+        "active": {
+          "$description": "Destructive button without a fill: ground while pressed",
+          "$type": "color",
+          "$value": "{semantic.color.bg.active}"
+        },
+        "border": {
+          "$description": "Destructive button without a fill: visible boundary",
+          "$type": "color",
+          "$value": "{semantic.color.action.danger.border}"
+        },
+        "fg": {
+          "$description": "Destructive button without a fill: text on a plain background",
+          "$type": "color",
+          "$value": "{semantic.color.text.danger}"
+        },
+        "hover": {
+          "$description": "Destructive button without a fill: ground on hover",
+          "$type": "color",
+          "$value": "{semantic.color.bg.hover}"
+        }
+      },
       "disabled": {
         "bg": {
           "$description": "Component alias: button.disabled.bg.",

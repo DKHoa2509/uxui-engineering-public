@@ -294,6 +294,11 @@
           "$type": "color",
           "$value": "{primitive.color.brand.100}"
         },
+        "border": {
+          "$description": "Edge or bar of the selected item; the selected ground alone is too close to its surface",
+          "$type": "color",
+          "$value": "{primitive.color.brand.600}"
+        },
         "fg": {
           "$description": "Light: selection.fg; semantic role; verify on its intended background.",
           "$type": "color",
@@ -316,6 +321,11 @@
             "$description": "Light: status.danger.fg; semantic role; verify on its intended background.",
             "$type": "color",
             "$value": "{primitive.color.danger.700}"
+          },
+          "icon": {
+            "$description": "Status icon on a plain or status background; never text",
+            "$type": "color",
+            "$value": "{primitive.color.danger.600}"
           }
         },
         "info": {
@@ -333,6 +343,11 @@
             "$description": "Light: status.info.fg; semantic role; verify on its intended background.",
             "$type": "color",
             "$value": "{primitive.color.info.700}"
+          },
+          "icon": {
+            "$description": "Status icon on a plain or status background; never text",
+            "$type": "color",
+            "$value": "{primitive.color.info.600}"
           }
         },
         "success": {
@@ -350,6 +365,11 @@
             "$description": "Light: status.success.fg; semantic role; verify on its intended background.",
             "$type": "color",
             "$value": "{primitive.color.success.700}"
+          },
+          "icon": {
+            "$description": "Status icon on a plain or status background; never text",
+            "$type": "color",
+            "$value": "{primitive.color.success.600}"
           }
         },
         "warning": {
@@ -367,6 +387,11 @@
             "$description": "Light: status.warning.fg; semantic role; verify on its intended background.",
             "$type": "color",
             "$value": "{primitive.color.warning.700}"
+          },
+          "icon": {
+            "$description": "Status icon on a plain or status background; never text",
+            "$type": "color",
+            "$value": "{primitive.color.warning.600}"
           }
         }
       },
@@ -504,6 +529,11 @@
           "$type": "number",
           "$value": "{primitive.font.line-height.tight}"
         }
+      },
+      "title": {
+        "$description": "Title of a panel, dialog or section where heading-small is too large; in comfortable and touch it has the size of body text, so weight carries the hierarchy",
+        "$type": "dimension",
+        "$value": "{primitive.font.size.16}"
       },
       "weight": {
         "bold": {
@@ -743,6 +773,11 @@
         "$description": "semantic space control-padding-y",
         "$type": "dimension",
         "$value": "{primitive.space.control-padding-y}"
+      },
+      "control-small-padding-y": {
+        "$description": "Vertical padding of a control of size control-small",
+        "$type": "dimension",
+        "$value": "{primitive.space.4}"
       },
       "field-gap": {
         "$description": "Semantic role: space.field-gap.",

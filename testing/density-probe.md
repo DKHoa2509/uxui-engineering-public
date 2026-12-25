@@ -7,11 +7,13 @@ tooltips) and ENT-005 (visible rows).
 
 ## How to run it
 
-1. Render the page in Chromium **and** WebKit at 375×667, 1024×768, 1440×900 and the window your users have, in light and dark, with
-   real data: the row that carries every sign it can have. Wait until nothing moves; keep the pointer off the page.
+1. Render the page in Chromium **and** WebKit at 375×667, 375×812, 1024×768, 1440×900 and the window your users have, in light and
+   dark, with real data: the row that carries every sign it can have. The phone sizes need a touch screen (Playwright:
+   `hasTouch: true, isMobile: true`), so that `(pointer: coarse)` matches; with `coarse: false` they say nothing about a phone.
+   Leave the page at its top, wait until nothing moves and keep the pointer off the page.
 2. Paste the block below in the page (`page.addScriptTag({ content })` or the console), then call
    `uxuiDensity.measure('body', { rows: '<row>', main: '<content>', filters: '<filter bar>', roles: { secondary: '<selector>', danger: '<selector>' } })`.
-   Every option can be left out; what needs it is then not measured. Call it again for each layer: `uxuiDensity.measure('dialog[open]')`.
+   Every option can be left out; what needs it is then not measured. A filter bar that is folded or not in the page is no defect. Call it again for each layer: `uxuiDensity.measure('dialog[open]')`.
 3. Primary button: `const off = uxuiDensity.look('<button>')` while it is off, fill the form, `const ready = uxuiDensity.look('<button>')`,
    then `uxuiDensity.states(off, ready)`.
 4. Tooltips: move the pointer to a control whose press changes the layout, call `uxuiDensity.still()`, press and release **without
@@ -19,10 +21,10 @@ tooltips) and ENT-005 (visible rows).
 
 | List | What it holds | When an entry is fine |
 |---|---|---|
-| `unevenRows` | Controls of one line side by side with different heights | One is larger on purpose, as in a media player |
+| `unevenRows` | Controls of one line side by side with different heights, also a field with its label beside a button | One is larger on purpose, as in a media player |
 | `cutContent` | A box or icon that loses part of its top or bottom in a one-line frame | The frame is moving (ticker, opening panel) |
 | `sameLook` | Two buttons of different role, or one on and one not, painted alike in one region | The difference is an icon or a word: say so |
-| `pushedOut` | Filters above the list, and no whole row on the first screen | The list waits for a first search |
+| `pushedOut` | Filters above the list, and a first row that would fit the window is not whole on the first screen | The list waits for a first search |
 | `states()` | The button off and ready look the same, or off has no shape | Never for the primary button |
 | `strayTooltips()` | A tooltip that opened although the pointer did not move, and what it covers | Never |
 
@@ -48,6 +50,7 @@ window.uxuiDensity = (() => {
   const ONE_LINE = 1.75; // line heights: a lower box holds one line
   const SEEN = 1.1; // contrast ratio below which a ground is not told from what is around it
   const WRAPPED = 1.5; // line heights: taller words stand on two lines or more
+  const FIELD = 3; // line heights a label and a help text add to the control of a field; more is a card or a column
   const STEP = 4; // CSS px between two samples down the window
   const px = value => parseFloat(value) || 0;
   const css = e => getComputedStyle(e);
@@ -103,8 +106,13 @@ window.uxuiDensity = (() => {
     return look.ground === token(e, '--ds-component-button-primary-bg') ? 'primary' : '';
   };
 
-  /** Controls side by side: the only part of a wrapper counts for the wrapper. */
-  const inside = e => { while (!e.matches(CONTROLS) && e.children.length === 1) e = e.children[0]; return e; };
+  /** Controls side by side: the only part of a wrapper counts for the wrapper, and so does the one control of a field. */
+  const inside = e => {
+    while (!e.matches(CONTROLS) && e.children.length === 1) e = e.children[0];
+    if (e.matches(CONTROLS) || e.matches(REGION)) return e;
+    const own = [...e.querySelectorAll(CONTROLS)].filter(drawn); // a field: the label, its one control, perhaps a help text
+    return own.length === 1 && box(e).height - box(own[0]).height <= FIELD * lineOf(e) && !paint(e).shape ? own[0] : e;
+  };
   const lineOf = e => px(css(e).lineHeight) || 1.2 * px(css(e).fontSize);
   const oneLine = e => {
     if (e.matches('input, select')) return true;
@@ -174,15 +182,35 @@ window.uxuiDensity = (() => {
     return [...seen.values()].filter(entry => entry.shaped);
   }
 
-  /** Whole in the window, and not under something else. */
-  const whole = e => {
-    const { left, top, bottom, width } = box(e);
-    if (top < -CUT || bottom > innerHeight + CUT) return false;
-    return [top + 2, (top + bottom) / 2, bottom - 2].every(y => e.contains(document.elementFromPoint(Math.min(Math.max(left + width / 2, 1), innerWidth - 1), y)));
+  /** The part of the box that the frames around it (scroll boxes, folded panels) let through; the window is left out. */
+  const shown = e => {
+    let { left, top, right, bottom } = box(e), { position } = css(e);
+    for (let up = e.parentElement; up && up !== document.body && position !== 'fixed'; up = up.parentElement) {
+      const s = css(up);
+      if (position === 'absolute' && s.position === 'static') continue; // not its containing block: does not clip it
+      position = s.position;
+      if (/^(inline|contents)$/.test(s.display)) continue; // no box to clip with
+      const frame = box(up), x = frame.left + up.clientLeft, y = frame.top + up.clientTop;
+      if (s.overflowX !== 'visible') { left = Math.max(left, x); right = Math.min(right, x + up.clientWidth); }
+      if (s.overflowY !== 'visible') { top = Math.max(top, y); bottom = Math.min(bottom, y + up.clientHeight); }
+    }
+    return { left, top, right, bottom };
   };
-  /** Part of the window height where the element itself is on top, down the middle of it. */
+  /** Middle of the part that can be seen from left to right; null when none can. */
+  const middle = ({ left, right }) => {
+    const from = Math.max(left, 0), to = Math.min(right, innerWidth);
+    return to - from > 1 ? (from + to) / 2 : null;
+  };
+  /** Whole in the window and in its scroll box from top to bottom, and not under something else. */
+  const whole = e => {
+    const { top, bottom } = box(e), part = shown(e), x = middle(part);
+    if (x === null || top < Math.max(part.top, 0) - CUT || bottom > Math.min(part.bottom, innerHeight) + CUT) return false;
+    return [top + 2, (top + bottom) / 2, bottom - 2].every(y => e.contains(document.elementFromPoint(x, y)));
+  };
+  /** Part of the window height where the element itself is on top, down the middle of what is seen of it. */
   const share = e => {
-    const { left, width } = box(e), x = Math.min(Math.max(left + width / 2, 1), innerWidth - 1);
+    const x = middle(shown(e));
+    if (x === null) return 0;
     let mine = 0, all = 0;
     for (let y = STEP / 2; y < innerHeight; y += STEP) { all += 1; if (e.contains(document.elementFromPoint(x, y))) mine += 1; }
     return Math.round(100 * mine / all);
@@ -193,16 +221,23 @@ window.uxuiDensity = (() => {
     return e;
   };
 
+  /** Filters that stand above the list and push its first row out, although the row would fit. Folded or absent: none. */
+  function pushedOut(bar, first) {
+    if (!bar || !first || !drawn(bar) || bar.checkVisibility?.() === false) return [];
+    const { left, top, right, bottom } = shown(bar), row = box(first);
+    if (right - left <= 1 || bottom - top <= 1 || bottom > row.top + UNEVEN || row.height > innerHeight || whole(first)) return [];
+    return [`${name(bar).replace(/ «.*/, '')} ${round(bottom - top)} high, first row at ${round(row.top)} of ${innerHeight}`];
+  }
+
   /** `rows`, `main`, `filters`: selectors. `roles`: { secondary: '.btn-second', danger: '.btn-danger' }. */
   function measure(layer = 'body', { rows = '', main = '', filters = '', roles = {} } = {}) {
     const root = find(layer), controls = looks(root, roles);
     const list = rows ? [...root.querySelectorAll(rows)].filter(drawn) : [], full = list.filter(whole);
-    const heights = list.map(e => box(e).height), bar = filters ? find(filters) : null;
-    const pushed = bar && list.length && !full.length
-      ? [`${name(bar).replace(/ «.*/, '')} ${round(box(bar).height)} high, first row at ${round(box(list[0]).top)} of ${innerHeight}`] : [];
+    const heights = list.map(e => box(e).height);
     return {
+      coarse: matchMedia('(pointer: coarse)').matches,
       unevenRows: unevenRows(root), cutContent: cutContent(root), sameLook: sameLook(controls),
-      pushedOut: pushed,
+      pushedOut: pushedOut(filters ? document.querySelector(filters) : null, list[0]),
       numbers: {
         window: `${innerWidth}×${innerHeight}`, controls: controls.length, shaped: controls.filter(c => c.look.shape).length, regions: regions(controls),
         ...(rows && { rowsWhole: full.length, rowHighest: round(Math.max(0, ...heights)), firstRowAt: list.length ? round(box(list[0]).top) : null }),
@@ -220,12 +255,14 @@ window.uxuiDensity = (() => {
 
   // Tooltips: `still()` with the pointer at rest on a control, press without moving, wait, then `strayTooltips()`.
   const hints = () => [...document.querySelectorAll('[role=tooltip]')].filter(drawn);
-  let rest = null;
+  let rest = null, last = null; // `last`: where the pointer was seen, since the probe is in the page
+  const place = event => `${event.clientX},${event.clientY}`;
+  for (const type of ['pointermove', 'pointerover']) addEventListener(type, event => { last = place(event); }, { capture: true, passive: true });
   function still() {
     rest?.stop();
-    const open = new Map(hints().map(e => [e, text(e)])), seen = { at: null, moved: false };
+    const open = new Map(hints().map(e => [e, text(e)])), seen = { at: last, moved: false };
     const move = event => {
-      const at = `${event.clientX},${event.clientY}`; // a browser also sends this event when the page moves: same place
+      const at = place(event); // a browser also sends this event when the page moves: same place
       if (seen.at !== null && seen.at !== at) seen.moved = true;
       seen.at = at;
     };

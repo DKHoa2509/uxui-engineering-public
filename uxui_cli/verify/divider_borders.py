@@ -5,19 +5,26 @@ The divider is decorative: nothing holds it to the 3:1 a control boundary needs 
 surface). Read are `border` and `border-color` with the divider on every side: an underline or a list line
 (`border-bottom`) is no edge. The other rules of the file that reach the same element count as in the cascade: a side
 without a line and a side whose winning color is another one say nothing. A rule in a media or container query counts only
-for a declaration in the same query. When the order of two `@layer`s decides, nothing is said. Not seen: a class that a
-field or a button has in another file, a color behind a custom property of the repo, `style` and utility classes.
+for a declaration in the same query, a rule under a state (`.field:hover input`) only for one under it (`control_reach`).
+When the order of two `@layer`s decides, nothing is said. Not seen: a class that a field or a button has in another file, a
+color behind a custom property of the repo, `style` and utility classes.
+
+Known limits: a side that one rule turns off and a third one restores says nothing when the file does not show that the
+third one wins; two queries that imply each other but are written differently (`min-width: 50rem`, `min-width: 40rem`)
+are two conditions, so a correction in the wider one is not seen; a reset in a layer that a `@layer a, b;` statement puts
+lower still counts as winning, so nothing is said.
 """
 from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Callable, Iterator, Mapping, Sequence
-from dataclasses import dataclass, replace
+from collections.abc import Hashable, Iterator, Mapping, Sequence
+from dataclasses import dataclass
 
 from .border_sides import BORDER_PROPERTIES, COLOR, Longhand, border_sides, parts
-from .facts import DECLARATION, CssValueToken, DeclarationFact, Fact
-from .selector_parts import SIBLINGS, Compound, Member, members, reaches
+from .control_reach import IsControl, flat, identity, in_use, names, needed, reaches_control, required_names
+from .facts import DECLARATION, AtRuleFact, CssValueToken, DeclarationFact, Fact
+from .selector_parts import Member, members
 from .use_contrast import ScopePalette
 
 _WHOLE = frozenset({"border", "border-color"})
@@ -30,18 +37,12 @@ _CONTROL_ROLES = frozenset({"semantic.color.border.control", "component.input.bo
 _ELSEWHERE = ("print", "forced-colors", "@starting-style")
 _LAYER, _SUPPORTS = "@layer", "@supports"
 _PUNCTUATION = re.compile(r"\s*([:(),<>=])\s*")
-_OFF_STATES = frozenset({"disabled", "read-only"})
-_IN_USE_STATES = frozenset({"enabled", "read-write"})
-_OFF_ATTRIBUTES = ("[disabled", "[readonly", "[aria-disabled", "[aria-readonly")
-# On the subject of another rule these hold for every control in use; what a `:not(…)` leaves out is not read.
-_TAKEN_TO_MATCH = _IN_USE_STATES | {"not"}
-_PAGE_TAGS, _ROOT = frozenset({"html", "body"}), frozenset({"root"})
 
 
 @dataclass(frozen=True)
 class _Rule:
     """One declaration for one selector of its rule: `order` in the file, `layers` and `conditions` around it. `reach`:
-    `member` without what every control in use on every page meets."""
+    `member` without the elements every page has."""
 
     fact: DeclarationFact
     sides: Mapping[Longhand, bool]
@@ -70,39 +71,30 @@ def _elsewhere(f: DeclarationFact) -> bool:
     return any(word in c.lower() for c in f.context[:-1] for word in _ELSEWHERE)
 
 
-def _is_off(c: Compound) -> bool:
-    return bool(c.states & _OFF_STATES or c.excluded & _IN_USE_STATES
-                or any(a.startswith(_OFF_ATTRIBUTES) for a in c.atoms))
-
-
-def _in_use(member: Member) -> bool:
-    """Whether the element can be used: neither it nor an element around it (`fieldset:disabled`) is turned off."""
-    around = (*member[:-1], *(o for c in member for o in c.outside))
-    return not (_is_off(member[-1]) or any(_is_off(c) for c in around if c.after not in SIBLINGS))
-
-
-def _on_every_page(c: Compound) -> bool:
-    return not c.atoms and c.states <= _ROOT and (c.tag is None or c.tag in _PAGE_TAGS)
-
-
-def _reach(member: Member) -> Member:
-    subject = member[-1]
-    return (*(c for c in member[:-1] if not _on_every_page(c)), replace(subject, states=subject.states - _TAKEN_TO_MATCH))
-
-
 def _condition(text: str) -> str:
     return _PUNCTUATION.sub(r"\1", " ".join(text.split())).lower()
 
 
-def _rules(declared: Sequence[DeclarationFact], palette: ScopePalette | None) -> Iterator[_Rule]:
-    for order, f in enumerate(declared):
-        around = f.context[:-1]
-        layers = tuple(" ".join(c.split()) for c in around if c.lower().startswith(_LAYER))
-        conditions = frozenset(_condition(c) for c in around if not c.lower().startswith((_LAYER, _SUPPORTS)))
+def _layered(facts: Sequence[Fact]) -> Iterator[tuple[DeclarationFact, tuple[str, ...]]]:
+    """Each declaration with the layers around it. A layer without a name is named by its block, the last one begun:
+    where one such block holds another, that can take one block for two, which says less."""
+    block = 0
+    for f in facts:
+        if isinstance(f, AtRuleFact) and f.name == _LAYER[1:] and not f.prelude.strip():
+            block += 1
+        elif isinstance(f, DeclarationFact) and f.kind == DECLARATION:
+            layers = (" ".join(c.split()) for c in f.context[:-1] if c.lower().startswith(_LAYER))
+            yield f, tuple(f"{_LAYER} {{{block}}}" if name.lower() == _LAYER else name for name in layers)
+
+
+def _rules(declared: Sequence[tuple[DeclarationFact, tuple[str, ...]]], palette: ScopePalette | None) -> Iterator[_Rule]:
+    for order, (f, layers) in enumerate(declared):
+        conditions = frozenset(_condition(c) for c in f.context[:-1] if not c.lower().startswith((_LAYER, _SUPPORTS)))
         sides = border_sides(f, lambda t: _is_divider(t, palette))
         for m in members(f.context[-1]):
-            if _in_use(m):
-                yield _Rule(f, sides, m, _reach(m), sum(c.weight for c in m), order, layers, conditions)
+            member = flat(m)
+            if in_use(member):
+                yield _Rule(f, sides, member, needed(member), sum(c.weight for c in m), order, layers, conditions)
 
 
 def _wins(a: _Rule, b: _Rule, unsure: bool) -> bool:
@@ -112,23 +104,17 @@ def _wins(a: _Rule, b: _Rule, unsure: bool) -> bool:
     if a.layers != b.layers:
         # Without a layer it wins, with `!important` it loses.
         return unsure if a.layers and b.layers else bool(a.layers) == a.fact.important
-    if _LAYER in a.layers:
-        return unsure  # two layers without a name, or one: the text does not tell
     return (a.weight, a.order) > (b.weight, b.order)
-
-
-def _names(member: Member) -> frozenset[str]:
-    return frozenset().union(*(c.atoms for c in member), (c.tag for c in member if c.tag))
 
 
 def _by_name(rules: Sequence[_Rule]) -> dict[str, list[_Rule]]:
     """The rules under the rarest name an element must have to be reached: a rule is looked up, never compared with every
     other. Of the same selector, place and property only the last one counts."""
-    last = {(r.reach, r.weight, r.layers, r.conditions, r.fact.important, r.fact.property): r for r in rules}
-    count = Counter(name for r in last.values() for name in _names(r.reach))
+    last = {(identity(r.reach), r.weight, r.layers, r.conditions, r.fact.important, r.fact.property): r for r in rules}
+    count = Counter(name for r in last.values() for name in required_names(r.reach))
     out: dict[str, list[_Rule]] = {}
     for r in last.values():
-        out.setdefault(min(_names(r.reach), key=lambda name: (count[name], name), default=""), []).append(r)
+        out.setdefault(min(required_names(r.reach), key=lambda name: (count[name], name), default=""), []).append(r)
     return out
 
 
@@ -146,26 +132,25 @@ def _shown(rule: _Rule, around: Sequence[_Rule]) -> bool:
     return True
 
 
-def divider_borders(facts: Sequence[Fact], is_control: Callable[[Compound], bool],
-                    palette: ScopePalette | None = None) -> list[DeclarationFact]:
+def divider_borders(facts: Sequence[Fact], is_control: IsControl, palette: ScopePalette | None = None) -> list[DeclarationFact]:
     """The declarations that draw the edge of a control with the divider color, one per selector, in source order.
     `palette`: the bridged tokens of the App scope."""
-    declared = [f for f in facts if isinstance(f, DeclarationFact) and f.kind == DECLARATION and f.context
-                and f.property in BORDER_PROPERTIES and not f.context[-1].startswith("@") and not _elsewhere(f)]
-    if not any(_is_divider(t, palette) for f in declared for t in f.value_tokens):
+    declared = [(f, layers) for f, layers in _layered(facts) if f.context and f.property in BORDER_PROPERTIES
+                and not f.context[-1].startswith("@") and not _elsewhere(f)]
+    if not any(_is_divider(t, palette) for f, _ in declared for t in f.value_tokens):
         return []
     rules = list(_rules(declared, palette))
     by_name = _by_name(rules)
-    reached: dict[tuple[Member, frozenset[str]], list[_Rule]] = {}
+    reached: dict[tuple[Hashable, frozenset[str]], list[_Rule]] = {}
     found: dict[str, DeclarationFact] = {}
     for rule in rules:
         subject, selector = rule.member[-1], rule.fact.context[-1]
         if selector in found or subject.pseudo or not (rule.sides and rule.whole and is_control(subject)):
             continue
-        key = (rule.member, rule.conditions)
+        key = (identity(rule.member), rule.conditions)
         if key not in reached:
-            reached[key] = [o for name in (*_names(rule.member), "") for o in by_name.get(name, ())
-                            if o.conditions <= rule.conditions and reaches(o.reach, rule.member)]
+            reached[key] = [o for name in (*names(rule.member), "") for o in by_name.get(name, ())
+                            if o.conditions <= rule.conditions and reaches_control(o.reach, rule.member, is_control)]
         if _shown(rule, reached[key]):
             found[selector] = rule.fact
     return list(found.values())

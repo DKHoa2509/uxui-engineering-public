@@ -44,9 +44,9 @@ def test_a_side_that_keeps_the_divider_is_an_issue(css: str) -> None:
     (f":where(.f, #a) input {{ border-color: {C}; }} {FIELD}", [1]),
     (f":where(.f) input {{ {EDGE} }} input {{ border-color: {C}; }}", []),
     # each `:not()` counts, with its most specific argument
-    (f"input:not(.a):not(.b) {{ border-color: {C}; }} input:not(.c) {{ {EDGE} }}", []),
-    (f"input:not(.a) {{ border-color: {C}; }} input:not(.b):not(.c) {{ {EDGE} }}", [1]),
-    (f"input:not(.x, #y) {{ border-color: {C}; }} input.a.b.c {{ {EDGE} }}", []),
+    (f"input:not([type=radio]):not([type=file]) {{ border-color: {C}; }} input:not(.c) {{ {EDGE} }}", []),
+    (f"input:not([type=radio]) {{ border-color: {C}; }} input:not(.b):not(.c) {{ {EDGE} }}", [1]),
+    (f"input:not([type=radio]#y) {{ border-color: {C}; }} input.a.b.c {{ {EDGE} }}", []),
     # so does `:is()`, also for the alternative that matches
     (f":is(input, #y) {{ border-color: {C}; }} input.a.b.c {{ {EDGE} }}", []),
     # an id is more than any number of classes
@@ -54,7 +54,8 @@ def test_a_side_that_keeps_the_divider_is_an_issue(css: str) -> None:
     (f"#p .a input {{ border-color: {C}; }} .a input{''.join(f'.c{i}' for i in range(11))} {{ {EDGE} }}", [1]),
     (f"input#p {{ border-color: {C}; }} input#p {{ border-color: {C}; }} "
      f"input#p{''.join(f':not(.c{i})' for i in range(2))} {{ {EDGE} }}", [1]),
-], ids=["where-loses", "where-divider", "two-not", "two-not-divider", "not-id", "is-id", "classes", "other-page", "not-more"])
+], ids=["where-loses", "where-divider", "two-not", "two-not-divider", "not-id",
+        "is-id", "classes", "other-page", "not-more"])
 def test_the_more_specific_rule_wins(css: str, found: list[int]) -> None:
     assert _lines(css) == found
 
@@ -73,6 +74,9 @@ def test_a_nested_rule_of_a_disabled_fieldset_is_off() -> None:
 
 @pytest.mark.parametrize("css", [
     f"input:not(:disabled) {{ {EDGE} }}",
+    f"input:not(:enabled:hover) {{ {EDGE} }}",
+    f"[aria-disabled=false] input {{ {EDGE} }}",
+    f"input[aria-readonly=\"false\"] {{ {EDGE} }}",
     f"button:disabled + input {{ {EDGE} }}",  # a neighbour that is off
     f"{FIELD} fieldset:disabled input {{ border-color: {C}; }}",
     f"fieldset input {{ {EDGE} }} fieldset:disabled input {{ border-color: {C}; }}",
@@ -90,6 +94,16 @@ def test_a_field_in_use_keeps_its_issue(css: str) -> None:
     f"@starting-style {{ {FIELD} }}",
     f"@media (min-width: 40rem) {{ {FIELD} }} @MEDIA  (min-width:40REM) {{ input {{ border-color: {C}; }} }}",
     f"@layer a {{ {FIELD} }} @layer b {{ input {{ border: 0; }} }} @layer a {{ input {{ border-style: solid; }} }}",
+    f"input {{ {EDGE} border-style: initial; }}",
+    f"input {{ {EDGE} border-top-style: unset; }}",
+    f"input {{ {EDGE} border-style: revert; }}",
+    *(f"input {{ {EDGE} all: {word}; }}" for word in ("unset", "initial", "revert")),
+    f"input {{ {EDGE} }} input:not(:disabled) {{ border-color: {C}; }}",
+    f"input {{ {EDGE} }} input:not([type=checkbox], [type=radio], textarea) {{ border-color: {C}; }}",
+    f"input:not(.a, .b) {{ {EDGE} }} input:not(.a) {{ border-color: {C} !important; }}",  # the same `:not()`
+    f"input[type=search] {{ {EDGE} }} input:not([type=text]) {{ border-color: {C} !important; }}",
+    f"fieldset input {{ {EDGE} }} fieldset:not(:disabled) input {{ border-color: {C}; }}",
+    f".f:hover input {{ {EDGE} }} .f:hover input {{ border-color: {C}; }}",
     f"@layer {{ .f input {{ {EDGE} }} }} @layer {{ input {{ border-color: {C}; }} }}",  # two layers without a name
     f"input {{ border-color: {D} !important; }} @layer a {{ input {{ border-color: {C} !important; }} }}",
 ])
@@ -98,6 +112,19 @@ def test_a_rule_that_always_applies_corrects_the_divider(css: str) -> None:
 
 
 @pytest.mark.parametrize("css", [
+    f".f input {{ {EDGE} }} .f:focus-within input {{ border-color: {C}; }}",
+    f".f input {{ {EDGE} }} .f:hover input {{ border: 0; }}",
+    f".f input {{ {EDGE} }} .f:has(.error) input {{ border-color: {C}; }}",
+    f".f:has(.a) input {{ {EDGE} }} .f:has(.b) input {{ border-color: {C}; }}",
+    f"{FIELD} :is(.page input) {{ border-color: {C}; }}",
+    f"{FIELD} input:not([type=text]) {{ border-color: {C}; }}",
+    f"{FIELD} input:not(:placeholder-shown) {{ border-color: {C}; }}",
+    f"{FIELD} input:not(.a) {{ border-color: {C}; }}",
+    f"{FIELD} input:not([type=checkbox], .a) {{ border-color: {C}; }}",
+    f"{FIELD} :root:not(.dark) input {{ border-color: {C}; }}",
+    f"input:nth-child(1) {{ {EDGE} }} input:nth-child(2) {{ border-color: {C}; }}",
+    f"@layer {{ input {{ border: 0; }} .f input {{ {EDGE} }} }}",  # one layer, though it has no name
+    f"input {{ all: unset; {EDGE} }}",
     f"{FIELD} body.wide input {{ border-color: {C}; }}",
     f"{FIELD} :root[data-theme=\"dark\"] input {{ border-color: {C}; }}",
     f"{FIELD} @starting-style {{ input {{ border-color: {C}; }} }}",
@@ -108,8 +135,8 @@ def test_a_rule_for_another_state_of_the_page_does_not(css: str) -> None:
 
 
 @pytest.mark.parametrize("selector", [
-    ".app .f{i} input", "x-{i} input", "input:nth-child({i})", ".app .list input:nth-child({i})",
-], ids=["shared-class", "tags", "same-name", "same-classes"])
+    ".app .f{i} input", "x-{i} input", "input:nth-child({i})", ".app .list input:nth-child({i})", "input:not(.a{i})",
+], ids=["shared-class", "tags", "same-name", "same-classes", "not"])
 def test_rules_that_share_a_name_are_read_in_linear_time(selector: str) -> None:
     css = "".join(f"{selector.replace('{i}', str(i))}{{{EDGE}}}" for i in range(RULES))
     start = time.monotonic()

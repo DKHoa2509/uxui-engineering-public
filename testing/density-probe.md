@@ -24,7 +24,7 @@ tooltips) and ENT-005 (visible rows).
 | `unevenRows` | Controls of one line side by side with different heights, also a field with its label beside a button | One is larger on purpose, as in a media player |
 | `cutContent` | A box or icon that loses part of its top or bottom in a one-line frame | The frame is moving (ticker, opening panel) |
 | `sameLook` | Two buttons of different role, or one on and one not, painted alike in one region | The difference is an icon or a word: say so |
-| `pushedOut` | Filters above the list, and a first row that would fit the window is not whole on the first screen | The list waits for a first search |
+| `pushedOut` | Filters straight above the list push its first row out of the first screen: without their height the row would be whole. Filters beside the list, or a banner that pushes it, are not named | The list waits for a first search |
 | `states()` | The button off and ready look the same, or off has no shape | Never for the primary button |
 | `strayTooltips()` | A tooltip that opened although the pointer did not move, and what it covers | Never |
 
@@ -221,11 +221,13 @@ window.uxuiDensity = (() => {
     return e;
   };
 
-  /** Filters that stand above the list and push its first row out, although the row would fit. Folded or absent: none. */
+  /** Filters that stand above the list and push its first row out: without their height it would be whole. Folded or absent: none. */
   function pushedOut(bar, first) {
     if (!bar || !first || !drawn(bar) || bar.checkVisibility?.() === false) return [];
-    const { left, top, right, bottom } = shown(bar), row = box(first);
-    if (right - left <= 1 || bottom - top <= 1 || bottom > row.top + UNEVEN || row.height > innerHeight || whole(first)) return [];
+    const { left, top, right, bottom } = shown(bar), row = box(first), seen = shown(first);
+    if (right - left <= 1 || bottom - top <= 1 || row.height > innerHeight || whole(first)) return [];
+    const above = bottom <= row.top + UNEVEN && Math.min(right, seen.right) - Math.max(left, seen.left) > 1;
+    if (!above || row.bottom - (bottom - top) > innerHeight + CUT) return []; // beside it, or something else pushes the row out
     return [`${name(bar).replace(/ «.*/, '')} ${round(bottom - top)} high, first row at ${round(row.top)} of ${innerHeight}`];
   }
 

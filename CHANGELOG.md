@@ -6,6 +6,17 @@
   narrow bar when they keep an accessible name, and asks that no close button on a touch screen is labelled with a key such
   as "Esc". The hints component, overlay and responsive select it.
 
+### Tokens
+
+- Added: `space.control-small-padding-y` (4px). A small button with the normal control padding was taller than
+  `size.control-small` (38 > 36px, compact 35 > 32px). The token build now fails when text, padding and border of a control
+  exceed its size, with a fine or a coarse pointer.
+- Added: `font.title` (16px in every density), `selection.border` (edge of a selected item), `status.*.icon` and
+  `component.button.danger-quiet.*` (destructive button without a fill). The 44 new contrast pairs are optional: a Token bridge
+  gets no new Issue. See `docs/adr/0003-selection-edge-status-icon-control-box.md`.
+- Changed: `runtime.css` keeps a `<small>` without a class at 12px or more. It was 11.67px in compact text. Any unlayered rule
+  of the app wins.
+
 ## 4.0.0-alpha.11 — What a phone shows
 
 Feedback of a product team on alpha.10, checked point by point. The new Checks can raise Issues and turn a `PASS` into a `FAIL`

@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from ..kernel import load_source_json, require
+from .control_box import check_control_box
 from .sources import Flat, combinations
 
 # WCAG 2.x relative luminance (sRGB): linearisation threshold, divisor, gamma curve, channel weights.
@@ -85,8 +86,8 @@ def _check_hover_visible(mode: str, res: dict[str, Any]) -> None:
 def contrast(token_dir: Path, base: Flat, ov: dict[str, dict[str, Flat]]) -> list[dict[str, Any]]:
     """Check every declared contrast pair in every mode combination; return one row per (pair, mode).
 
-    Each mode must also keep the text role order, readable primary text on glass and a visible hover (no row: not
-    declared pairs)."""
+    Each mode must also keep the text role order, readable primary text on glass, a visible hover and controls
+    that fit their size (no row: not declared pairs)."""
     td = Path(token_dir)
     c = load_source_json(td / "coverage-contract.json")
     pairs = load_source_json(td / "contrast-pairs.json")
@@ -112,6 +113,7 @@ def contrast(token_dir: Path, base: Flat, ov: dict[str, dict[str, Flat]]) -> lis
         _check_text_order(mode, res)
         _check_glass_text(mode, res)
         _check_hover_visible(mode, res)
+        check_control_box(mode, res)
         hit = res["semantic.size.hit-target"]
         require(hit["unit"] == "px" and hit["value"] >= HIT_TARGET_MIN_PX, "Hit target token below package baseline 24px")
         require(res["semantic.size.control-height"]["value"] >= hit["value"], "Control below declared hit target")

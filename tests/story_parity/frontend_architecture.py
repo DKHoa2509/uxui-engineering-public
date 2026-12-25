@@ -40,8 +40,9 @@ OLD_DESCRIPTION = (
 RULEBOOK_ROW = ("| [Frontend architecture](core/frontend-architecture.md) | Cấu trúc, chiều import, "
                 "ranh giới module và nguồn UI dùng chung |\n")
 # alpha.8 (docs/adr/0001-status-text-on-page-and-rows.md): 12 more status text pairs. alpha.11: 13 optional pairs
-# (app chrome, error text: docs/adr/0002-app-chrome-and-error-text.md).
-OLD_PAIR_COUNT, PAIR_COUNT = 91, 116
+# (app chrome, error text: docs/adr/0002-app-chrome-and-error-text.md). Next: 44 optional pairs (selection edge,
+# status icons: docs/adr/0003-selection-edge-status-icon-control-box.md).
+OLD_PAIR_COUNT, PAIR_COUNT = 91, 160
 # alpha.8: step 3 tells an application repository apart from the Framework's own source.
 OLD_THEME_STEP = ("3. Thay brand/theme qua [tokens](tokens/README.md), chạy build/verify; "
                   "không sửa generated CSS.\n")

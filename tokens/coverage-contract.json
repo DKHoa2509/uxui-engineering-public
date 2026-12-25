@@ -816,6 +816,314 @@
       "minimum": 3,
       "optional": true,
       "purpose": "Boundary on app chrome"
+    },
+    {
+      "background": "semantic.color.bg.page",
+      "foreground": "semantic.color.selection.border",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Edge of a selected item"
+    },
+    {
+      "background": "semantic.color.bg.surface",
+      "foreground": "semantic.color.selection.border",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Edge of a selected item"
+    },
+    {
+      "background": "semantic.color.bg.subtle",
+      "foreground": "semantic.color.selection.border",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Edge of a selected item"
+    },
+    {
+      "background": "semantic.color.bg.elevated",
+      "foreground": "semantic.color.selection.border",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Edge of a selected item"
+    },
+    {
+      "background": "semantic.color.bg.hover",
+      "foreground": "semantic.color.selection.border",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Edge of a selected item"
+    },
+    {
+      "background": "semantic.color.selection.bg",
+      "foreground": "semantic.color.selection.border",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Edge of a selected item"
+    },
+    {
+      "background": "semantic.color.chrome.bg",
+      "foreground": "semantic.color.selection.border",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Edge of a selected item"
+    },
+    {
+      "background": "semantic.color.chrome.selected-bg",
+      "foreground": "semantic.color.selection.border",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Edge of a selected item"
+    },
+    {
+      "background": "semantic.color.bg.page",
+      "foreground": "semantic.color.status.success.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.surface",
+      "foreground": "semantic.color.status.success.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.subtle",
+      "foreground": "semantic.color.status.success.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.elevated",
+      "foreground": "semantic.color.status.success.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.hover",
+      "foreground": "semantic.color.status.success.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.active",
+      "foreground": "semantic.color.status.success.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.status.success.bg",
+      "foreground": "semantic.color.status.success.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on its status background"
+    },
+    {
+      "background": "semantic.color.chrome.bg",
+      "foreground": "semantic.color.status.success.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.selection.bg",
+      "foreground": "semantic.color.status.success.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.page",
+      "foreground": "semantic.color.status.warning.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.surface",
+      "foreground": "semantic.color.status.warning.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.subtle",
+      "foreground": "semantic.color.status.warning.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.elevated",
+      "foreground": "semantic.color.status.warning.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.hover",
+      "foreground": "semantic.color.status.warning.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.active",
+      "foreground": "semantic.color.status.warning.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.status.warning.bg",
+      "foreground": "semantic.color.status.warning.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on its status background"
+    },
+    {
+      "background": "semantic.color.chrome.bg",
+      "foreground": "semantic.color.status.warning.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.selection.bg",
+      "foreground": "semantic.color.status.warning.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.page",
+      "foreground": "semantic.color.status.danger.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.surface",
+      "foreground": "semantic.color.status.danger.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.subtle",
+      "foreground": "semantic.color.status.danger.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.elevated",
+      "foreground": "semantic.color.status.danger.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.hover",
+      "foreground": "semantic.color.status.danger.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.active",
+      "foreground": "semantic.color.status.danger.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.status.danger.bg",
+      "foreground": "semantic.color.status.danger.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on its status background"
+    },
+    {
+      "background": "semantic.color.chrome.bg",
+      "foreground": "semantic.color.status.danger.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.selection.bg",
+      "foreground": "semantic.color.status.danger.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.page",
+      "foreground": "semantic.color.status.info.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.surface",
+      "foreground": "semantic.color.status.info.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.subtle",
+      "foreground": "semantic.color.status.info.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.elevated",
+      "foreground": "semantic.color.status.info.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.hover",
+      "foreground": "semantic.color.status.info.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.bg.active",
+      "foreground": "semantic.color.status.info.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.status.info.bg",
+      "foreground": "semantic.color.status.info.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on its status background"
+    },
+    {
+      "background": "semantic.color.chrome.bg",
+      "foreground": "semantic.color.status.info.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
+    },
+    {
+      "background": "semantic.color.selection.bg",
+      "foreground": "semantic.color.status.info.icon",
+      "minimum": 3,
+      "optional": true,
+      "purpose": "Status icon on a plain background"
     }
   ],
   "requiredTokens": [
@@ -831,6 +1139,10 @@
     "component.badge.warning.bg",
     "component.badge.warning.border",
     "component.badge.warning.fg",
+    "component.button.danger-quiet.active",
+    "component.button.danger-quiet.border",
+    "component.button.danger-quiet.fg",
+    "component.button.danger-quiet.hover",
     "component.button.danger.active",
     "component.button.danger.bg",
     "component.button.danger.border",
@@ -1095,19 +1407,24 @@
     "semantic.color.input.readonly-bg",
     "semantic.color.overlay.backdrop",
     "semantic.color.selection.bg",
+    "semantic.color.selection.border",
     "semantic.color.selection.fg",
     "semantic.color.status.danger.bg",
     "semantic.color.status.danger.border",
     "semantic.color.status.danger.fg",
+    "semantic.color.status.danger.icon",
     "semantic.color.status.info.bg",
     "semantic.color.status.info.border",
     "semantic.color.status.info.fg",
+    "semantic.color.status.info.icon",
     "semantic.color.status.success.bg",
     "semantic.color.status.success.border",
     "semantic.color.status.success.fg",
+    "semantic.color.status.success.icon",
     "semantic.color.status.warning.bg",
     "semantic.color.status.warning.border",
     "semantic.color.status.warning.fg",
+    "semantic.color.status.warning.icon",
     "semantic.color.text.danger",
     "semantic.color.text.inverse",
     "semantic.color.text.link",
@@ -1131,6 +1448,7 @@
     "semantic.font.line-height.body",
     "semantic.font.line-height.heading",
     "semantic.font.line-height.tight",
+    "semantic.font.title",
     "semantic.font.weight.bold",
     "semantic.font.weight.medium",
     "semantic.font.weight.regular",
@@ -1176,6 +1494,7 @@
     "semantic.space.card-padding",
     "semantic.space.control-padding-x",
     "semantic.space.control-padding-y",
+    "semantic.space.control-small-padding-y",
     "semantic.space.field-gap",
     "semantic.space.focus-offset",
     "semantic.space.hero-gap",

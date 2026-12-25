@@ -268,6 +268,11 @@
           "$type": "color",
           "$value": "{primitive.color.brand.900}"
         },
+        "border": {
+          "$description": "Dark theme override: selection.border.",
+          "$type": "color",
+          "$value": "{primitive.color.brand.300}"
+        },
         "fg": {
           "$description": "Dark theme override: selection.fg.",
           "$type": "color",
@@ -290,6 +295,11 @@
             "$description": "Dark theme override: status.danger.fg.",
             "$type": "color",
             "$value": "{primitive.color.danger.100}"
+          },
+          "icon": {
+            "$description": "Dark theme override: status.danger.icon.",
+            "$type": "color",
+            "$value": "{primitive.color.danger.400}"
           }
         },
         "info": {
@@ -307,6 +317,11 @@
             "$description": "Dark theme override: status.info.fg.",
             "$type": "color",
             "$value": "{primitive.color.info.100}"
+          },
+          "icon": {
+            "$description": "Dark theme override: status.info.icon.",
+            "$type": "color",
+            "$value": "{primitive.color.info.400}"
           }
         },
         "success": {
@@ -324,6 +339,11 @@
             "$description": "Dark theme override: status.success.fg.",
             "$type": "color",
             "$value": "{primitive.color.success.100}"
+          },
+          "icon": {
+            "$description": "Dark theme override: status.success.icon.",
+            "$type": "color",
+            "$value": "{primitive.color.success.400}"
           }
         },
         "warning": {
@@ -341,6 +361,11 @@
             "$description": "Dark theme override: status.warning.fg.",
             "$type": "color",
             "$value": "{primitive.color.warning.100}"
+          },
+          "icon": {
+            "$description": "Dark theme override: status.warning.icon.",
+            "$type": "color",
+            "$value": "{primitive.color.warning.400}"
           }
         }
       },

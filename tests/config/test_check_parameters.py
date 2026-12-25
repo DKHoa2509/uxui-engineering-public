@@ -29,7 +29,8 @@ CSS, HTML = "css-design-values", "html-document"
 IMG_ALT, CLICK = "img-alt", "click-non-interactive"  # Story 6.5: no parameter either
 SWEEP = "raw-literal-sweep"  # Story 6.9b: no parameter either
 CLASS_CONTRAST, DECLARATION_CONTRAST = "class-contrast", "declaration-contrast"  # Story 7.3b: read `minimum` only
-PHONE = ("viewport-height", "select-appearance", "control-name", "hover-action")  # alpha.11: no parameter either
+# alpha.11 and after: no parameter either
+PHONE = ("viewport-height", "select-appearance", "field-border", "control-name", "hover-action")
 OFF = {"enabled": False, "reason": "covered by the repo's ESLint rule", "replacedBy": "pnpm lint"}
 DECLARATION_KEYS = {"enabled", "reason", "replacedBy"}  # the keys of `checks.<checkId>` that are not parameters
 # Story 7.3a (FR-57): the one parameter, the contrast threshold (`x-uxui-direction` min; read by contrast Checks only).
@@ -155,8 +156,8 @@ def _threshold_literals(tree: ast.AST) -> list[int]:
 def test_ac_tr14_check_modules_hold_no_numeric_threshold_literal() -> None:
     modules = _check_modules()
     assert [p.name for p in modules] == ["class_contrast.py", "click_non_interactive.py", "control_name.py",
-                                         "css_design_values.py", "declaration_contrast.py", "hover_action.py",
-                                         "html_document.py", "img_alt.py", "raw_literal_sweep.py",
+                                         "css_design_values.py", "declaration_contrast.py", "field_border.py",
+                                         "hover_action.py", "html_document.py", "img_alt.py", "raw_literal_sweep.py",
                                          "select_appearance.py", "viewport_height.py"]
     for path in modules:
         assert _threshold_literals(ast.parse(path.read_text(encoding="utf-8"))) == [], path

@@ -18,6 +18,7 @@ from ..engine import CheckOutcome
 from ..facts import SourceFacts
 from . import click_non_interactive, css_design_values, html_document, img_alt
 from . import raw_literal_sweep
+from . import field_border  # feedback on alpha.11
 from . import class_contrast, declaration_contrast  # Story 7.3b
 from . import control_name, hover_action, select_appearance, viewport_height  # feedback on alpha.10
 from .class_contrast import CLASS_CONTRAST_CHECK_ID
@@ -46,6 +47,7 @@ VERIFY_CHECKS: tuple[CheckDecl, ...] = (
     declaration_contrast.CHECK,  # Story 7.3b: `color` and `background-color` of one CSS rule (A11Y-001)
     viewport_height.CHECK,  # `100vh` without `100dvh`/`100svh` (RSP-003)
     select_appearance.CHECK,  # a styled `select` without `appearance: none` (CMP-004)
+    field_border.CHECK,  # a field with the divider color as its border (FND-003)
     control_name.CHECK,  # a button or link without a name (A11Y-005)
     hover_action.CHECK,  # an action shown only on hover (A11Y-002)
 )

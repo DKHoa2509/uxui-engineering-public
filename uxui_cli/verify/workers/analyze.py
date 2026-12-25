@@ -125,8 +125,8 @@ def _analyze(job: ScanJob, item: WorkItem) -> FileWork:
     out.unresolved = unresolved_entry(item.rel, facts, enabled, ADAPTER_BY_SUFFIX.get(suffix))
     out.bridged_uses = count_bridged_uses(facts.facts, job.bridged.get(owner or "", frozenset()),
                                           item.rel in job.definitions)  # Story 7.1a
-    out.signals = extract_file_signals(item.rel, facts, adapter == JSX_ADAPTER)
     ctx = job.context(item.path, item.rel, owner)
+    out.signals = extract_file_signals(item.rel, facts, adapter == JSX_ADAPTER, ctx.contrast)
     skips = ctx.contrast.skips.places if ctx.contrast is not None else []
     skipped = len(skips)
     try:

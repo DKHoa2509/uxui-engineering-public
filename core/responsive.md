@@ -52,4 +52,10 @@ Không bật kiểu bằng `@media not (…)` với truy vấn mới; đặt m�
 
 **Verify:** Rà `consistencySignals.negatedMediaQueries`; mở trang trên WebKit và so với Chromium.
 
+### RSP-012 — SHOULD — Mở một đối tượng trên điện thoại
+
+Khi một đối tượng (hội thoại, đơn, hồ sơ) mở toàn màn trên điện thoại, phần lớn chiều cao dành cho nội dung của nó. Điều hướng chung và thanh tên tổ chức có thể nhường chỗ nếu đầu khung còn tên đối tượng và nút quay lại có nhãn. Báo mất kết nối, lỗi và thiếu quyền vẫn phải thấy. Các đối tượng cùng loại cư xử như nhau ở mọi màn; phần điều hướng còn hiện giữ nguyên thứ tự. Đầu khung và ô soạn ghim không che phần đang focus (`A11Y-002`).
+
+**Verify:** Đo `mainShare` bằng `testing/density-probe.md` ở 375×667 và 375×812 rồi so với mức đã khai; quay lại bằng nút và bằng cử chỉ hoặc nút Back; ngắt mạng khi đối tượng đang mở.
+
 [Quay về Rulebook](../RULEBOOK.md)

@@ -74,8 +74,9 @@ def description_fields(checked_files: list[str] | None, rules_unchecked: int | N
 
 
 BROWSER_CHECKS = "browserChecks"
-# Header rows, touch areas, input text size, covered buttons, reflow: `testing/phone-probe.md` measures them.
-BROWSER_RULE_IDS = ("RSP-003", "A11Y-003", "A11Y-004")
+# Header rows, touch areas, input text size, covered buttons, reflow: `testing/phone-probe.md` measures them. Heights in a
+# row, roles of buttons, room for the open object: `testing/density-probe.md`. ENT-005 is left out: it is of one Profile.
+BROWSER_RULE_IDS = ("RSP-003", "A11Y-003", "A11Y-004", "CMP-007", "CMP-009", "RSP-012")
 
 
 def browser_checks_field() -> list[dict[str, str]]:

@@ -25,7 +25,7 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
-1. Load context (`uxui context --task responsive --json`) focusing on `RSP-001..004` and `A11Y-004`.
+1. Load context (`uxui context --task responsive --json`) focusing on `RSP-001..004`, `RSP-012` and `A11Y-004`.
 2. Use fluid container/grid layouts, `min-height` + block padding (never fixed heights that clip wrapped text), and keyboard-accessible local scroll wrappers for tables.
 3. Run `uxui verify --scope changed --json` and record viewport/zoom verification evidence (mark untested real devices as `NOT_RUN`).
 

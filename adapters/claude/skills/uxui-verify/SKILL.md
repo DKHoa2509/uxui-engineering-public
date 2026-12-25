@@ -27,7 +27,7 @@ metadata:
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`)
 1. Run `uxui doctor --json` to confirm runtime pin and adapter health.
 2. Run `uxui verify --scope changed --json` (or `--scope full --release --json` when checking release readiness).
-3. Report exact command, exit code, checked files, issues, accepted risks, and all `NOT_RUN` / `UNSUPPORTED` dimensions honestly.
+3. Report exact command, exit code, checked files, issues, accepted risks, and all `NOT_RUN` / `UNSUPPORTED` dimensions honestly. Report every non-empty `consistencySignals` entry with its count and files, as notes and not Issues (among them `repeatedComponentBuilds`, `dividerButtonBorders`, `dangerTextOffStatus`, `largeControlSizes`).
 4. Report the verify status as given (PASS, NO_NEW_ISSUES, N/A, PARTIAL, FAIL, NOT_RUN, BLOCKED, ERROR; a status, not a path); never report `NO_NEW_ISSUES` or `PARTIAL` as `PASS`: give `NO_NEW_ISSUES` with its `conformanceGaps` and `PARTIAL` with what was not checked.
 
 ## Write Scope & Approval Policy

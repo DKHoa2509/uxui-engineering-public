@@ -50,7 +50,8 @@ STORY_7_3B_RULES = {"A11Y-001"}
 PHONE_CHECKS = {"viewport-height": "RSP-003", "select-appearance": "CMP-004", "control-name": "A11Y-005",
                 "hover-action": "A11Y-002"}
 PHONE_RULES = {"RSP-003", "CMP-004", "A11Y-002"}
-ALPHA11_MANUAL_RULES = {"RSP-006", "RSP-007", "RSP-008", "CMP-008", "FND-008", "FND-009", "NAV-004", "CNT-005"}
+ALPHA11_MANUAL_RULES = {"RSP-006", "RSP-007", "RSP-008", "CMP-008", "FND-008", "FND-009", "NAV-004", "CNT-005",
+                        "CMP-009", "INT-006", "RSP-012", "ENT-005"}  # the last four: after alpha.11
 MOVED_MESSAGE = "Missing image alt"
 # Story 6.6: a local `@import` is read (no Issue); the sample's `@import url("theme.css")` Issue is gone, nothing else.
 LOCAL_IMPORT_SNIPPET = '@import url("theme.css")'
@@ -147,7 +148,7 @@ def test_story_6_1_rules_not_statically_checked_unchanged_on_reference_consumers
     assert len(ARC_IDS) == 6 and static_ids.isdisjoint(ARC_IDS) and static_ids.isdisjoint(ALPHA11_MANUAL_RULES)
     old_manual = before["rulesNotStaticallyChecked"] - len(STORY_7_3B_RULES)
     assert env["rulesNotStaticallyChecked"] == (old_manual + len(ARC_IDS) - len(PHONE_RULES)
-                                                 + len(ALPHA11_MANUAL_RULES)) == 135
+                                                 + len(ALPHA11_MANUAL_RULES)) == 139
     assert env["checksRun"] == [*before["checksRun"], *STORY_6_5_CHECKS, SWEEP_CHECK, *STORY_7_3B_CHECKS,
                                  *PHONE_CHECKS]
     assert env["status"] == before["status"] == "PASS"

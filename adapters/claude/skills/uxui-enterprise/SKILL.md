@@ -25,7 +25,7 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
-1. Load context (`uxui context --task enterprise --json`) and consult `vendor/rulebook/patterns/data-table.md`, `vendor/rulebook/patterns/dashboard.md`, `vendor/rulebook/patterns/realtime.md`, `vendor/rulebook/patterns/data-operations.md`.
+1. Load context (`uxui context --task enterprise --json`) and consult `vendor/rulebook/patterns/data-table.md`, `vendor/rulebook/patterns/dashboard.md`, `vendor/rulebook/patterns/realtime.md`, `vendor/rulebook/patterns/data-operations.md`. For a list, record the target of whole visible rows and the window size, then measure (`ENT-005`, `vendor/rulebook/testing/density-probe.md`).
 2. Enforce server authority, explicit tenant/branch context, distinct empty/forbidden/stale states, safe partial batch retry, and CSV formula escaping.
 3. Verify with `uxui verify --scope changed --json` and explicitly document backend concurrency/permission E2E tests as `NOT_RUN` until run on staging.
 

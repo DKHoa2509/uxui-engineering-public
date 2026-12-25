@@ -10,9 +10,9 @@ Component có contract tỷ lệ với rủi ro. Minimal: mục đích, API, tok
 
 ### CMP-002 — SHOULD — Tái sử dụng đúng ngữ nghĩa
 
-Ưu tiên Button/Input/Select/Dialog/Toast/Tabs/Table/Badge/Tooltip/Card khi dự án cần; consumer thêm Image/Filter/Search, booking thêm Date/Time/Price. Không bắt buộc đúng 10, không gộp hai component chỉ vì giống hình; tái sử dụng khi hành vi, meaning và evolution phù hợp. Prop-driven và composable có thể cùng tồn tại với quy ước rõ.
+Ưu tiên Button/Input/Select/Dialog/Toast/Tabs/Table/Badge/Tooltip/Card khi dự án cần; consumer thêm Image/Filter/Search, booking thêm Date/Time/Price. Không bắt buộc đúng 10, không gộp hai component chỉ vì giống hình; tái sử dụng khi hành vi, meaning và evolution phù hợp. Prop-driven và composable có thể cùng tồn tại với quy ước rõ. Mỗi component có một nơi sở hữu: nơi khác import bản đó, hoặc thêm biến thể vào nó, không chép CSS hay markup. Khác hành vi thật thì tách và ghi lý do.
 
-**Verify:** Audit trùng lặp theo hành vi; giải thích thay đổi công khai và chi phí migration.
+**Verify:** Audit trùng lặp theo hành vi; giải thích thay đổi công khai và chi phí migration. Ghi đường dẫn nơi sở hữu và số nơi đổi theo khi sửa một chỗ.
 
 ### CMP-003 — MUST — Button và link
 
@@ -34,21 +34,27 @@ Dialog/Drawer/Sheet chọn theo task, không theo breakpoint cứng. Toast là f
 
 ### CMP-006 — SHOULD — Card, badge, media
 
-Card là nhóm nội dung, không biến cả card thành nested interactive. Badge có text, icon khi hữu ích; không giới hạn số loại tùy tiện. Ảnh có alt, aspect/dimensions, responsive; carousel có điều khiển và pause nếu autoplay. Thông tin quyết định hiện đúng vị trí.
+Card là nhóm nội dung, không biến cả card thành nested interactive. Badge có text, icon khi hữu ích; không giới hạn số loại tùy tiện. Ảnh có alt, aspect/dimensions, responsive; carousel có điều khiển và pause nếu autoplay. Thông tin quyết định hiện đúng vị trí. Nhãn mang trạng thái dùng cặp nền và chữ `status-*` kèm chữ nêu trạng thái; màu trung tính dành cho nhãn không mang trạng thái hoặc trạng thái không cần chú ý, như bản nháp. Trong một màn, một màu giữ một nghĩa. Biểu tượng trạng thái nằm trên nền thường dùng `--ds-semantic-color-status-*-icon`.
 
-**Verify:** Check semantic, overflow, mobile, image loading, no JS/slow network; contrast badge.
+**Verify:** Check semantic, overflow, mobile, image loading, no JS/slow network; contrast badge. Xem màn ở thang xám: trạng thái vẫn đọc được bằng chữ; đối tượng đã huỷ, lỗi không lẫn với đối tượng bình thường.
 
 ### CMP-007 — SHOULD — Kích thước mặc định
 
-Control comfortable 44px, compact desktop 36px, touch 48px; small control chỉ dùng khi phù hợp hit area WCAG. Label/body theo density. Không suy ra hit area từ kích thước icon; đừng giảm font cho vừa layout.
+Control comfortable 44px, compact desktop 36px, touch 48px; small control chỉ dùng khi phù hợp hit area WCAG. Label/body theo density. Không suy ra hit area từ kích thước icon; đừng giảm font cho vừa layout. Điều khiển một dòng nằm cạnh nhau dùng cùng một chiều cao; ngoại lệ là ô nhiều dòng, nhãn xuống dòng, checkbox/radio, link trong câu và nút chính cố ý lớn hơn.
 
-**Verify:** Test cả 3 density và zoom; thiết bị cảm ứng không dùng compact mặc định nếu thao tác khó.
+**Verify:** Test cả 3 density và zoom; thiết bị cảm ứng không dùng compact mặc định nếu thao tác khó. Đo `unevenRows` bằng `testing/density-probe.md`, gồm cả ô ngày giờ.
 
 ### CMP-008 — SHOULD — Thứ tự nút trong hộp thoại
 
 Mọi hộp thoại của một sản phẩm xếp nút theo một thứ tự: nút phụ trước, nút chính sau cùng. Thứ tự Tab trùng thứ tự nhìn thấy; không đảo bằng `row-reverse` hay `order`.
 
 **Verify:** Mở từng hộp thoại, so thứ tự nút với nhau và với thứ tự Tab.
+
+### CMP-009 — SHOULD — Vai trò và trạng thái của nút
+
+Mỗi nút có một vai trò: chính, phụ, lặng, nguy hiểm hoặc đang chọn; hai vai trò khác nhau trong cùng một vùng không vẽ giống nhau. Mỗi nhóm việc có nhiều nhất một nút chính tô đậm; vùng chỉ để đọc hoặc để chọn có thể không có nút chính nào. Trong thanh công cụ và đầu khung, nút phụ dùng kiểu lặng: không nền, vẫn nhận ra qua biểu tượng hoặc nhãn, hiện nền khi hover, focus, nhấn hoặc đang mở. Viền vẽ để tạo dáng nút theo `FND-003`. «Đang chọn» chỉ dùng khi thật sự đang bật, có `aria-pressed`, `aria-selected` hoặc `aria-current`, và có dấu hiệu ngoài màu. Mục đang chọn trong một lớp nổi (menu, danh sách) cần thêm viền, vạch hoặc dấu chọn, ví dụ `--ds-semantic-color-selection-border`, vì riêng nền chọn quá nhạt. Tắt là trạng thái, không phải vai trò: nút chính lúc tắt giữ dáng nút với `--ds-component-button-disabled-*` và khác hẳn lúc bấm được; khi nào nên tắt theo `FRM-002`. Nút nguy hiểm đặt trên trang dùng `--ds-component-button-danger-quiet-*` (chữ, viền, hover, nhấn), kiểu tô đặc để dành cho bước xác nhận; chữ nguy hiểm ngoài nút dùng `--ds-semantic-color-text-danger`. Không lấy `status-danger-fg`, màu dành cho chữ trên nền đỏ. Bỏ nền hàng loạt thì nút cảnh báo vẫn phải khác nút trung tính.
+
+**Verify:** Đo `sameLook` và hai trạng thái của nút chính bằng `testing/density-probe.md` ở nền sáng và tối; đọc số nút chính của từng vùng và giải thích vùng có từ hai nút trở lên.
 
 _Illustration withheld pending provenance review: Trạng thái button._
 

@@ -25,8 +25,8 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
-1. Load context (`uxui context --task component --json`) and audit existing components to prevent behavioral duplication (`CMP-002`).
-2. Define proportional contract (`CMP-001`: minimal/interactive/high-risk) covering states, keyboard navigation, ARIA, and semantic tokens.
+1. Load context (`uxui context --task component --json`) and search for the part under its name, synonyms, role and `--ds-component-*` tokens. If one exists, import it, or change or extend it at its owner file; name that file and list the places that change with it; create a new part only when behavior differs, and record why (`CMP-002`).
+2. Define proportional contract (`CMP-001`: minimal/interactive/high-risk) covering states, keyboard navigation, ARIA, semantic tokens, and one role per button with its off state (`CMP-009`).
 3. Implement component with native semantics first, verify with `uxui verify --scope changed --json`, and document manual AT checks as `NOT_RUN` if unexecuted.
 
 ## Write Scope & Approval Policy

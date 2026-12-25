@@ -26,6 +26,12 @@ Nguồn master record, mapping IDs, sync timestamp, pending/failed/conflict; gi�
 
 **Verify:** Test đại diện vai trò, keyboard shortcuts, 1000+ rows, mobile fallback và RUM.
 
+### ENT-005 — SHOULD — Mục tiêu mật độ nhìn thấy
+
+Màn xử lý danh sách nhiều giờ mỗi ngày khai số dòng thấy trọn mong muốn ở cỡ cửa sổ người dùng thật hay dùng, và đo lại khi đổi giao diện. Con số do sản phẩm chọn từ việc cần so sánh trên màn, không có mức chung. Muốn thêm dòng thì giảm khung, đệm và nút có nền trước; không giảm cỡ chữ hay vùng chạm (`CMP-007`, `A11Y-003`).
+
+**Verify:** Đo `rowsWhole`, `rowHighest` và `firstRowAt` bằng `testing/density-probe.md` với dữ liệu có hàng cao nhất; ghi cỡ cửa sổ, số đo trước và sau cạnh mục tiêu.
+
 
 
 [Quay về Rulebook](../RULEBOOK.md)

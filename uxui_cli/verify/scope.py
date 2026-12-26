@@ -25,7 +25,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 
-from ..config import SPARSE_CHECKOUT, SUBMODULE
+from ..config import SPARSE_CHECKOUT, SUBMODULE, is_template_candidate
 from ..kernel import (
     InvalidError,
     UnavailableError,
@@ -210,7 +210,8 @@ def resolve_scope(project_root: Path, scope: str, *, base: str | None = None, ti
     inside = submodule_changes(top, base_commit, timeout, staged=scope == STAGED_SCOPE, index_file=index_file)
     for name in _changed_names(top, scope, base_commit, timeout, index_file) + inside.names:
         rel = _project_rel(name, prefix)
-        if rel is None or not (PurePosixPath(rel).suffix.lower() in UI_SUFFIXES or is_swept(rel)):  # Story 6.9b
+        if rel is None or not (PurePosixPath(rel).suffix.lower() in UI_SUFFIXES or is_swept(rel)  # Story 6.9b
+                               or is_template_candidate(rel)):  # its text decides: `scope_select`
             continue
         if scope == CHANGED_SCOPE and not os.path.lexists(root / rel):
             if base_commit is not None:  # `git diff` leaves deleted files out: this one was never written to disk

@@ -12,10 +12,11 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Any
 
-from .file_kinds import UI_SUFFIXES
+from ..config import is_template_candidate
+from .file_kinds import is_swept
 from .run_selection import RunSelection
 from .scope import ScopeSelection, nfc
 
@@ -66,6 +67,8 @@ def narrow_to_scope(selection: ScopeSelection, root: Path, run: RunSelection, di
     swept: list[str] = []
     outside = 0
     for f in selection.files:
+        if is_template_candidate(f.path) and not run.is_ui(f.path) and not is_swept(f.path):
+            continue  # a template that writes no HTML (`resolve_scope` knows the suffix only)
         present = (f.path in staged) if staged is not None else (root / f.disk).is_file()
         if f.path in targets and present:
             swept.append(f.path)
@@ -74,14 +77,14 @@ def narrow_to_scope(selection: ScopeSelection, root: Path, run: RunSelection, di
         elif run.suspect(f.path):
             not_run.append(f.path)
         elif run.unsupported_suffix(f.path):
-            if PurePosixPath(f.path).suffix.lower() in UI_SUFFIXES:
+            if run.is_ui(f.path):
                 unsupported.append(f.path)
         elif present:
             selected.append((root / f.disk, f.path))
     in_scope = {p for _, p in selected} | set(unsupported) | set(not_run) | set(swept)
-    ui_files = {nfc(rel) for _, rel in disk_selected if PurePosixPath(rel).suffix.lower() in UI_SUFFIXES}
+    ui_files = {nfc(rel) for _, rel in disk_selected if run.is_ui(rel)}
     ui_files |= {nfc(rel) for rel in disk_unsupported}
-    ui_files |= {nfc(rel) for rel in run.not_run if PurePosixPath(rel).suffix.lower() in UI_SUFFIXES}
+    ui_files |= {nfc(rel) for rel in run.not_run if run.is_ui(rel)}
     changed = sorted(in_scope)
     narrow = NarrowScan(selected, unsupported, staged, not_run=not_run, swept=swept, unread=bool(selection.unread))
     narrow.fields = {

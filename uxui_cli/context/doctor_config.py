@@ -57,10 +57,12 @@ def _reads(adapter: str, files: Iterable[str]) -> int:
     return sum(1 for rel in files if PurePosixPath(rel).suffix.lower() in suffixes)
 
 
-def adapter_findings(cfg: Mapping[str, Any], paths: Iterable[str], *, trusted_lock: bool) -> list[dict[str, Any]]:
-    """One `ADAPTER_UNUSABLE` finding per (App scope in scope, Source adapter) reading none of its File UI."""
+def adapter_findings(cfg: Mapping[str, Any], paths: Iterable[str], *, trusted_lock: bool,
+                     templates: frozenset[str] = frozenset()) -> list[dict[str, Any]]:
+    """One `ADAPTER_UNUSABLE` finding per (App scope in scope, Source adapter) reading none of its File UI
+    (`templates`: `ProjectScan.templates`)."""
     out: list[dict[str, Any]] = []
-    for sel in select_ui_files(paths, cfg, trusted_lock=trusted_lock).scopes:
+    for sel in select_ui_files(paths, cfg, trusted_lock=trusted_lock, templates=templates).scopes:
         if not sel.scope.in_scope:
             continue
         unchecked = len(sel.unsupported)

@@ -28,7 +28,7 @@ ALPHA_SKILL_SPECS: list[dict] = [
         "steps": [
             "Run `uxui skills list --json` and `uxui status --json` to inspect installed capabilities and active project pin.",
             "Summarize relevant skills grouped by task (Discovery/Design, Build/Fix, Review/Audit/Verify, Specialized Domains).",
-            "Clearly state what static verify reads: HTML and CSS (`css-html`), JSX/TSX/JS (`jsx`; a file with a dynamic class or style expression or a syntax error is `PARTIAL`). Vue, Svelte, Astro and MDX files are `UNSUPPORTED`, native code is not read: report both as not checked.",
+            "Clearly state what static verify reads: HTML and CSS (`css-html`), JSX/TSX/JS (`jsx`; a file with a dynamic class or style expression or a syntax error is `PARTIAL`). Vue, Svelte, Astro and MDX files and templates that write HTML (PHP, Twig, ERB, ...) are `UNSUPPORTED`; HTML in a string tagged `html`/`svg` or under `template:` and Angular bindings are `PARTIAL`; `innerHTML`, `el.style` and native code are not noticed at all: report all of them as not checked.",
         ],
         "write_scope": "Read-only. Zero filesystem writes.",
         "pos_ex": "\"What UXUI skills are available in this repo?\"",

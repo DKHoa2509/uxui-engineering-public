@@ -18,7 +18,7 @@ from ..context import ContextRequest, DoctorRequest, RulesRequest, StatusRequest
 from ..hosts import InvalidSkillName, SkillReadRequest, SkillsListRequest, run_skill_read, run_skills_list
 from ..kernel import Status, exit_code, is_mcp_arg, mcp_arg_name
 from ..tokens import TokensRequest, run_tokens
-from ..verify import PackageVerify, VerifyRequest, run_verify_request
+from ..verify import SUMMARY_PART, PackageVerify, VerifyRequest, envelope_part, run_verify_request
 
 PROJECT_FIELD = "project"  # request field that takes the project root the server resolved
 # `uxui skills list` prints `runtimeRoot` too; alpha.1 `uxui_skills_list` returned only these.
@@ -77,8 +77,9 @@ def _skill_read(call: ToolCall) -> ToolResult:
 
 
 def _verify(call: ToolCall) -> ToolResult:
-    res, code = run_verify_request(tool_request(VerifyRequest, call), package_verify=call.package_verify,
-                                   trust_catalog=call.trust_catalog)
+    req = tool_request(VerifyRequest, call)
+    res, code = run_verify_request(req, package_verify=call.package_verify, trust_catalog=call.trust_catalog)
+    res = envelope_part(res, req.part or SUMMARY_PART, req.page)  # alpha.13: the whole Envelope can be some MB
     # A finished run (PASS or FAIL) is a result; any other exit code marks the result as an error (alpha.1).
     return res, code not in (exit_code(Status.PASS), exit_code(Status.FAIL))
 

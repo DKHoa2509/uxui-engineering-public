@@ -26,7 +26,7 @@ from .defaults import IMPLICIT_APP_SCOPE_NAME, LEGACY_PATH_KEYS
 from .defaults import DEFAULT_SEEDED_NAMES  # Story 5.7: default file names of the seeded `paths.*` keys
 from .defaults import SEEDED_GENERATED_ROOTS  # `init` seeds only those that exist in the repo
 from .globs import glob_matches
-from .load import CONFIG_PATHS_FIELD, check_config, config_load_errors
+from .load import CONFIG_PATHS_FIELD, check_config, config_invalid, config_load_errors
 from .paths_settings import config_path, config_paths
 from .schema import config_errors, json_pointer
 from .scopes import AppScope, app_scopes, assign_app_scope, declared_scopes, normalize_root
@@ -141,6 +141,7 @@ __all__ = [
     "CONFIG_KEY_DEFAULTS",
     "SEEDED_GENERATED_ROOTS",
     "CONFIG_PATHS_FIELD",
+    "config_invalid",
     "DEFAULT_CLASS_MERGE_FUNCTIONS",
     "DEFAULT_OWNER",
     "EXCLUDE_GLOB",

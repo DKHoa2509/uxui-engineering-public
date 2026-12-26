@@ -18,7 +18,7 @@ ARG_METADATA_KEY = "uxui.requestArg"  # key of `dataclasses.field(metadata=...)`
 # `CLI_ONLY_FLAGS`. A flag listed here that a command does not have yet is simply never looked up.
 TRANSPORT_CLI_ONLY_FLAGS: Mapping[str, str] = MappingProxyType({
     "--json": "MCP always returns the Envelope as JSON",
-    "--format": "MCP always returns the Envelope as JSON",
+    "--format": "MCP always returns JSON; `part` of uxui_verify says how much of the Envelope",
     "--verbose": "global flag: diagnostics go to stderr, never into a result",
 })
 

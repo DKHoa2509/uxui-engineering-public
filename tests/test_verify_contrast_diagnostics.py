@@ -113,7 +113,7 @@ def test_a6_t3_items_are_capped_ordered_and_counted_before_the_cap() -> None:
 def test_a6_t3_cli_and_mcp_give_the_same_envelope(enterprise: Path, tmp_path: Path, redact: bool) -> None:  # noqa: F811
     repo = two_app_repo(enterprise, tmp_path / "r", alpha=UNRESOLVED_CSS, beta=CLEAN_CSS + ".x { color: #ff0000; }\n")
     cli, code = run_verify_request(VerifyRequest(project=repo, redact_paths=redact))
-    mcp, is_error = UxuiMcpServer(repo)._call_tool("uxui_verify", {"redactPaths": redact})
+    mcp, is_error = UxuiMcpServer(repo)._call_tool("uxui_verify", {"redactPaths": redact, "part": "full"})
     assert (code, is_error) == (1, False)  # `beta` has a raw color: FAIL is a finished run
     for env in (cli, mcp):
         for key in VOLATILE:

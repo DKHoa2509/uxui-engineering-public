@@ -70,7 +70,8 @@ def mcp_verify(repo: Path, **kw: Any) -> dict[str, Any]:
     reqs = [
         {"jsonrpc": "2.0", "id": 1, "method": "initialize",
          "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}},
-        {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "uxui_verify", "arguments": {"scope": "full"}}},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "uxui_verify",
+                                                                           "arguments": {"scope": "full", "part": "full"}}},
     ]
     proc = run_cli("mcp", "serve", "--project", repo, input_text="\n".join(json.dumps(r) for r in reqs) + "\n",
                    timeout=60, **kw)

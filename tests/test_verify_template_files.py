@@ -12,6 +12,7 @@ import pytest
 
 from tests.app_scope_repos import (enterprise_fixture, git_commit_all, read_config, release_repo, scope_excluded, verify,
                                    write_config)
+from uxui_cli.config import convert_config
 
 UNSUPPORTED = "UNSUPPORTED_SOURCE_FILE"
 UNANALYZED = "CLASS_EXPRESSION_UNANALYZED"
@@ -128,7 +129,8 @@ def test_html_in_strings_is_partial_and_named_whatever_the_adapters(
         enterprise: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str], adapters: list[str], workers: int) -> None:
     repo = _repo(enterprise, tmp_path, {"src/a.ts": LIT, "src/b.component.ts": COMPONENT, "src/plain.ts": "export const x = 1;\n",
                                         "src/b.component.spec.ts": COMPONENT})
-    write_config(repo, {**read_config(repo), "adapters": adapters, "verify": {"workers": workers}})
+    cfg = convert_config(read_config(repo))[0]  # `verify` is a key of schema 2
+    write_config(repo, {**cfg, "adapters": adapters, "verify": {"workers": workers}})
     for _ in range(2):  # a warm verify cache says the same
         code, env = verify(capsys, repo)
         assert (code, env["status"], env["reasonCode"], env["issues"]) == (0, "PARTIAL", UNANALYZED, []), env

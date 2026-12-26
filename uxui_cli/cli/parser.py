@@ -12,7 +12,7 @@ from ..context import RULE_LEVELS
 from ..frameworkdata import TOKEN_EXPORT_FORMATS
 from ..kernel import VERSION
 from ..mcp import MAX_LINE_BYTES
-from ..verify import VERIFY_SCOPES
+from ..verify import VERIFY_PARTS, VERIFY_SCOPES
 from .output import OUTPUT_FORMATS
 
 VERBOSE_HELP = "Write a detailed diagnostic (traceback) of an internal error to stderr; stdout is unchanged"
@@ -167,7 +167,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_ver.add_argument("--app-scope", dest="app_scope", default=_UNSET, help=APP_SCOPE_VERIFY_HELP)  # Story 5.4
     p_ver.add_argument("--json", action="store_true")
     p_ver.add_argument("--format", choices=OUTPUT_FORMATS, default=None,  # Story 3.7
-                       help="json: the Envelope (as --json); sarif: a SARIF 2.1.0 log carrying the run status")
+                       help="json: the Envelope (as --json); sarif: a SARIF 2.1.0 log carrying the run status; "
+                            "summary: status, gaps, counts and the first Issues as JSON, under 12 KB")
+    p_ver.add_argument("--part", choices=VERIFY_PARTS, default=_UNSET,  # alpha.13
+                       help="Only the summary, or one list of the Envelope page by page (default: the whole Envelope)")
+    p_ver.add_argument("--page", type=int, default=_UNSET, help="Page of the list --part names, from 1")
     p_ver.add_argument("--verbose", action="store_true", default=argparse.SUPPRESS, help=VERBOSE_HELP)
 
     # rules

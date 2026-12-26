@@ -27,7 +27,7 @@ CALLS: list[tuple[str, dict[str, Any]]] = [
     ("uxui_rules", {"level": "MUST", "task": "tokens"}),
     ("uxui_skills_list", {}),
     ("uxui_skill_read", {"skillName": "uxui-audit"}),
-    ("uxui_verify", {"scope": "full"}),
+    ("uxui_verify", {"scope": "full", "part": "full"}),
     ("uxui_tokens", {}),
 ]
 URIS = ("uxui://rulebook", "uxui://rule-index", "uxui://skills", "uxui://config")

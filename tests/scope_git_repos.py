@@ -54,5 +54,6 @@ def verify_env(capsys: pytest.CaptureFixture[str], project: Path, *argv: str) ->
 
 
 def mcp_verify_env(project: Path, **args: Any) -> dict[str, Any]:
-    payload, _is_error = mcp.UxuiMcpServer(project)._call_tool("uxui_verify", args)
+    """The whole Envelope (alpha.13: the tool's default is the summary)."""
+    payload, _is_error = mcp.UxuiMcpServer(project)._call_tool("uxui_verify", {"part": "full", **args})
     return payload

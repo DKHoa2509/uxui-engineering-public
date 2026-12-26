@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from ..config import DEFAULT_VERIFY_GIT_TIMEOUT_SECONDS, PROJECT_CONFIG_FILE
+from ..config import CONFIG_PATHS_FIELD, DEFAULT_VERIFY_GIT_TIMEOUT_SECONDS, PROJECT_CONFIG_FILE
 from ..kernel import VERSION, UnavailableError, UxuiError, now_utc, platform_info
 from ..tokens import TOKEN_BRIDGE_ERRORS_FIELD
 from .baseline import BASELINE_ERRORS_FIELD
@@ -21,7 +21,8 @@ from .sweep import TokenFile
 
 
 # Entries of an invalid input file: Token bridge (Story 7.1a), Baseline (Story 7.4). `run_verify` copies them.
-ERROR_DETAIL_FIELDS = (TOKEN_BRIDGE_ERRORS_FIELD, BASELINE_ERRORS_FIELD)
+# alpha.13: `configPaths`, the config keys a refused `--release` or Tailwind path names.
+ERROR_DETAIL_FIELDS = (TOKEN_BRIDGE_ERRORS_FIELD, BASELINE_ERRORS_FIELD, CONFIG_PATHS_FIELD)
 
 
 def _report_fields(e: UxuiError) -> dict[str, Any]:

@@ -1013,6 +1013,33 @@
       ],
       "type": "object"
     },
+    "releaseBlockers": {
+      "description": "Only in the Envelope of a `--release` run refused for something other than an error: per conformance gap or Reason code, the keys of `design.config.json` that change it (empty when none does) and what to do. Explains the status, changes nothing.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "configKeys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "fix": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reasonCode",
+          "configKeys",
+          "fix"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "browserChecks": {
       "description": "Rules that only a browser on the rendered page can check (phones: RSP-003, A11Y-003, A11Y-004, RSP-006, RSP-007; density: CMP-007, CMP-009, RSP-012). verify starts no browser, so each is NOT_RUN: a PASS says nothing about them. Informational: changes no status, Reason code or gap. `testing/phone-probe.md` and `testing/density-probe.md` of the Runtime measure them.",
       "items": {

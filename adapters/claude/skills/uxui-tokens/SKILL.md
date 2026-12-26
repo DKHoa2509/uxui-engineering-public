@@ -4,7 +4,7 @@ description: "Design, audit or update 3-layer DTCG design tokens (primitive -> s
 disable-model-invocation: true
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.12"
+  version: "4.0.0-alpha.13"
   release: "beta"
   mode: "explicit-write"
   defaultTaskHint: "tokens"
@@ -26,11 +26,11 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
-1. Load context (`uxui context --task tokens --json`) and inspect `vendor/rulebook/tokens/README.md`, `vendor/rulebook/tokens/modes.json`, and `vendor/rulebook/tokens/coverage-contract.json`.
+1. Inspect `vendor/rulebook/tokens/README.md`, `vendor/rulebook/tokens/modes.json`, and `vendor/rulebook/tokens/coverage-contract.json`.
 2. Propose token RFC documenting semantic role, layer compliance (no primitive leak), contrast pairs, and compatibility impact (SemVer).
 3. In a consumer repo: map the repo's own tokens to Framework roles in the Token bridge (`governance/token-bridge.json`, format in `vendor/rulebook/governance/token-bridge.md`), run `uxui doctor --json` for `tokenBridgeDigest`, and leave `approvedDigest` to a reviewer who is not the owner. A new brand, theme or role is a request to the Framework maintainers.
 4. In the Framework source repository only: change the JSON source tokens, run the token build and the full contrast verification, and verify zero generated drift.
-5. Finish with `uxui verify --scope full --json`; a repo that uses a Token bridge gets `NO_NEW_ISSUES` at best, never `PASS`.
+5. Finish with `uxui verify --scope full --format summary`; a repo that uses a Token bridge gets `NO_NEW_ISSUES` at best, never `PASS`.
 
 ## Write Scope & Approval Policy
 - Consumer repo: the Token bridge and the app's own token files, when authorized; never any file under `vendor/rulebook/`. Framework source repository: the JSON token sources only, never generated CSS.
@@ -38,7 +38,7 @@ metadata:
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- Run `uxui verify` once, after the last edit or before the report, with the scope the steps above give.
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

@@ -44,9 +44,11 @@ APP_SCOPE_DETAIL_FIELD = "appScopeDetail"
 DETAIL_SUMMARY, DETAIL_APP_SCOPE = "summary", "app-scope"
 
 
-def ui_file_counts(cfg: Mapping[str, Any], paths: Iterable[str], *, trusted_lock: bool) -> dict[str, int]:
+def ui_file_counts(cfg: Mapping[str, Any], paths: Iterable[str], *, trusted_lock: bool,
+                   templates: frozenset[str] = frozenset()) -> dict[str, int]:
     """App scope name -> number of File UI its Checks read (`config.select_ui_files`)."""
-    return {s.scope.name: len(s.files) for s in select_ui_files(paths, cfg, trusted_lock=trusted_lock).scopes}
+    selection = select_ui_files(paths, cfg, trusted_lock=trusted_lock, templates=templates)
+    return {s.scope.name: len(s.files) for s in selection.scopes}
 
 
 def _workspace_holds(directory: str, root: str) -> bool:
@@ -94,13 +96,13 @@ def _trim_profiles(report: list[dict[str, Any]], app_scope: str | None) -> list[
 
 
 def trim_app_scopes(result: dict[str, Any], *, loaded: Mapping[str, Any] | None, paths: list[str], trusted_lock: bool,
-                    app_scope: str | None) -> dict[str, Any]:
+                    app_scope: str | None, templates: frozenset[str] = frozenset()) -> dict[str, Any]:
     """`result` of `resolve_context` with `config` / `detectedStack` / `appScopeProfiles` cut as the module text says (`loaded`: the
     config as converted in memory, None when absent or invalid; `paths`: project-relative POSIX paths)."""
     raw = result.get(CONFIG_FIELD)
     if loaded is None or not isinstance(raw, dict) or not declared_scopes(loaded):
         return result
-    counts = ui_file_counts(loaded, paths, trusted_lock=trusted_lock) if app_scope is None else {}
+    counts = ui_file_counts(loaded, paths, trusted_lock=trusted_lock, templates=templates) if app_scope is None else {}
     return {**result, CONFIG_FIELD: _trim_config(raw, loaded, counts, app_scope),
             STACK_FIELD: _trim_stack(result[STACK_FIELD], loaded, app_scope),
             APP_SCOPE_PROFILES_KEY: _trim_profiles(result[APP_SCOPE_PROFILES_KEY], app_scope),

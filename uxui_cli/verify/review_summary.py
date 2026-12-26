@@ -13,6 +13,8 @@ _ADVICE = {
     "dangerTextOffStatus": "use --ds-semantic-color-text-danger, in a button --ds-component-button-danger-quiet-fg",
     "dividerButtonBorders": "the divider color is decorative, nothing holds it to 3:1",
     "largeControlSizes": "compact controls are lower for a mouse and 44px for a finger by themselves",
+    "stickyWithoutScrollPadding": "give the box that scrolls a scroll-padding as high as the bar",
+    "wordBreakOnRoot": "set it on the text that needs it",
     REPEATED_COMPONENT_BUILDS: "build it once and import it",
 }
 

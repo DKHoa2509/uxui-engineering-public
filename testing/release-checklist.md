@@ -3,7 +3,7 @@
 - [ ] PR gate đạt, regression suite thực thi, fixtures synthetic/được phép, environment và version ghi rõ.
 - [ ] Critical flows end-to-end với server thực/staging: timeout, retry, permission, duplicate, reconciliation; không P0/P1 chưa xử lý theo gate.
 - [ ] Accessibility A/AA theo phạm vi, manual keyboard/screen reader và zoom, test mobile/native nếu cam kết; không tuyên bố compliance từ điểm axe/Lighthouse.
-- [ ] Performance lab baseline, field sample nếu có, p75 CWV, p95 nghiệp vụ; thiếu dữ liệu ghi NOT RUN/insufficient.
+- [ ] Performance lab baseline, field sample nếu có, p75 CWV, p95 nghiệp vụ; thiếu dữ liệu ghi `NOT_RUN`/insufficient.
 - [ ] Usability theo task và nhóm đại diện khi đổi luồng quan trọng; sample/limitations, findings và iteration.
 - [ ] Public SEO, content source/currency/locale/timezone, privacy/retention theo scope.
 - [ ] Migration, dependency, rollback, monitoring, feature flags, runbook và owner; AI eval/handoff/approval nếu có AI.

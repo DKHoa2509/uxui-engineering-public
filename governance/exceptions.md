@@ -63,7 +63,7 @@ Còn mục có hiệu lực thì run cao nhất là `NO_NEW_ISSUES` (`EXCEPTIONS
 
 ### EXC-003 — MUST — Release gate và severity
 
-P0: mất dữ liệu, unauthorized disclosure, giao dịch sai nghiêm trọng, critical path không thể dùng; stop release. P1: task quan trọng bị cản trở hoặc requirement MUST fail; fix trước release trừ exception hợp lệ cho nội bộ. P2: vấn đề nhỏ/SHOULD; backlog theo risk. NOT RUN không được đánh PASS; N/A có lý do.
+P0: mất dữ liệu, unauthorized disclosure, giao dịch sai nghiêm trọng, critical path không thể dùng; stop release. P1: task quan trọng bị cản trở hoặc requirement MUST fail; fix trước release trừ exception hợp lệ cho nội bộ. P2: vấn đề nhỏ/SHOULD; backlog theo risk. NOT_RUN không được đánh PASS; N/A có lý do.
 
 **Verify:** Triage bằng reproduction, scope, evidence, owner; release decision ghi rõ remaining risk.
 

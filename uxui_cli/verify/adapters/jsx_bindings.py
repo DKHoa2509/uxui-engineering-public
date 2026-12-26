@@ -2,7 +2,7 @@
 
 `const opens = { 'aria-expanded': open }` then `<button {...opens}>`: the props are read as if they were written on the
 element. A name is followed only when every binding of that name in the file is a `const` with an object literal (or a
-choice between object literals) of static keys: a parameter, a `let`, a destructured name or an import of the same name,
+choice between object literals) of static keys (`entries`), or with a function (`function_text`): a parameter, a `let`, a destructured name or an import of the same name,
 in whatever scope, makes it unknown, so a shadowed constant is never mistaken for the one used.
 """
 from __future__ import annotations
@@ -19,6 +19,7 @@ _IDENTIFIERS = frozenset({"identifier", "shorthand_property_identifier_pattern"}
 _PATTERNS = frozenset({"object_pattern", "array_pattern", "required_parameter", "optional_parameter", "rest_pattern",
                        "import_clause", "catch_clause"})
 _DECLARED = frozenset({"function_declaration", "class_declaration", "generator_function_declaration", "enum_declaration"})
+_FUNCTIONS = frozenset({"arrow_function", "function_expression"})
 
 Entry = tuple[str, Any]
 Prop = tuple[str, str, Any]  # name, value as an expression, node
@@ -43,7 +44,8 @@ class LocalObjects:
 
     def __init__(self, root: Any, src: SourceText) -> None:
         self._root, self._src = root, src
-        self._entries: dict[str, list[Entry] | None] | None = None
+        self._bound: dict[str, list[Any]] | None = None  # name -> the value of each binding, None for no `const`
+        self._entries: dict[str, list[Entry] | None] = {}
         self._props: dict[str, tuple[Prop, ...] | None] = {}
 
     def props(self, name: str) -> tuple[Prop, ...] | None:
@@ -57,13 +59,23 @@ class LocalObjects:
 
     def entries(self, name: str) -> list[Entry] | None:
         """Every entry the constant `name` may hold, None when it is not a followed constant (module text)."""
-        if self._entries is None:
-            self._entries = {}
+        if name not in self._entries:
+            read = [self._object(value) if value is not None else None for value in self._values(name)]
+            self._entries[name] = None if not read or None in read else [e for part in read for e in part or ()]
+        return self._entries[name]
+
+    def function_text(self, name: str) -> str | None:
+        """The text of the function the one `const` called `name` holds; None for any other name (module text)."""
+        values = self._values(name)
+        value = values[0] if len(values) == 1 else None
+        return self._src.text(value) if value is not None and value.type in _FUNCTIONS else None
+
+    def _values(self, name: str) -> list[Any]:
+        if self._bound is None:
+            self._bound = {}
             for bound, value in self._bindings():
-                read = self._object(value) if value is not None else None
-                known = self._entries.get(bound, [])
-                self._entries[bound] = None if read is None or known is None else [*known, *read]
-        return self._entries.get(name)
+                self._bound.setdefault(bound, []).append(value)
+        return self._bound.get(name, [])
 
     def _bindings(self) -> Iterator[tuple[str, Any]]:
         """(name, value node of a `const`; None for any other binding)."""

@@ -3,7 +3,7 @@ name: uxui-banner
 description: "Design or implement marketing heroes, promotional/category banners and responsive art direction with HTML text overlays, focal points, contrast and LCP/CLS budgets. Use when the task is a hero or banner. Do not use for app UI, data screens or backend work."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.12"
+  version: "4.0.0-alpha.13"
   release: "beta"
   mode: "write"
   defaultTaskHint: "banner"
@@ -25,10 +25,13 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
-1. Load context (`uxui context --task banner --json`) and read `vendor/rulebook/patterns/media-banner.md` (`MED-*`) and `vendor/rulebook/profiles/landing-content.md` (`LND-*`).
-2. Separate CSS display dimensions from source pixel dimensions; use `<picture>`/`srcset`/`sizes`, reserved dimensions, and HTML heading/CTA instead of text baked into images.
-3. Landing hero: follow the landing section of `vendor/rulebook/profiles/landing-content.md` — one focal point and one primary CTA with a real destination; build it opaque first, then add effects; give stacked Vietnamese diacritics room in the heading.
-4. Verify reflow, CTA bounds, contrast over real imagery, and `uxui verify --scope changed --json`; mark real-image crop/LCP as `NOT_RUN` if only synthetic assets exist.
+1. Ask first whether the product has a hero or a banner (look at its routes and pages). None: record N/A with that reason and stop.
+2. Read `vendor/rulebook/patterns/media-banner.md` (`MED-*`) and `vendor/rulebook/profiles/landing-content.md` (`LND-*`).
+3. Separate CSS display dimensions from source pixel dimensions; use `<picture>`/`srcset`/`sizes`, reserved dimensions, and HTML heading/CTA instead of text baked into images.
+4. Landing hero: follow the landing section of `vendor/rulebook/profiles/landing-content.md` — one focal point and one primary CTA with a real destination; build it opaque first, then add effects; give stacked Vietnamese diacritics room in the heading.
+5. Verify reflow, CTA bounds, contrast over real imagery, and `uxui verify --scope changed --json`; mark real-image crop/LCP as `NOT_RUN` if only synthetic assets exist.
+
+**Look only (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`).** When the request is to look, check, compare or specify, change no file: skip the steps that edit, run `uxui verify` only for a check of existing code, and report the findings or the specification.
 
 ## Write Scope & Approval Policy
 - Authorized hero/banner markup, styles, and media assets.
@@ -36,7 +39,7 @@ metadata:
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- Run `uxui verify` once, after the last edit or before the report, with the scope the steps above give.
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

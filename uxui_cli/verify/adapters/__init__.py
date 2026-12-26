@@ -18,15 +18,19 @@ from .jsx_parse import (ADAPTER_DEPENDENCY_MISSING, TSX_GRAMMAR, TYPESCRIPT_GRAM
                         clear_parser_cache, grammar_for)
 # Story 6.9b: what the `raw-literal-sweep` lexer shares with the JSX/TSX and CSS adapters (positions, parsing).
 from .css import CUSTOM_PROPERTY_PREFIX, declared_name
-from .css_at_rules import THEME_AT, theme_content
+from .css_at_rules import THEME_AT, known_at_rule, theme_content
+from .html_marks import HOLE
 from .css_nesting import NESTING_TOO_DEEP_MESSAGE
 from .jsx_css import PLACEHOLDER, REACT_UNITLESS, css_property
-from .jsx_callee import callee
+from .jsx_callee import callee, is_text_method
+from .class_tokens import MODULE_CLASS_MESSAGE, TERNARY_CHOICE
+from .jsx_values import LocalValues, is_css_module
+from .jsx_markup import markup_diagnostics
 from .jsx_operands import operands
 from .jsx_props import CLASS_MARKERS
 from .jsx_type_arguments import typed_templates
 from .jsx_parse import (COLUMN_BASE, LINE_BASE, Position, SourceText, has_real_syntax_error,
-                        is_ts_export_type_star_error, language, parse_tree)
+                        is_ts_export_type_star_error, language, parse_tree, walk)
 
 # A Source adapter: (file text, project-relative path) -> facts.
 SourceAdapter = Callable[[str, str], SourceFacts]
@@ -43,8 +47,15 @@ FACT_KINDS_BY_SUFFIX: Mapping[str, frozenset[str]] = {CSS_EXT: CSS_FACT_KINDS, H
                                                       **{ext: JSX_FACT_KINDS for ext in (*JSX_EXT, *TS_EXT)}}
 
 __all__ = [
+    "markup_diagnostics",
     "CLASS_MARKERS",
     "callee",
+    "is_text_method",
+    "walk",
+    "LocalValues",
+    "is_css_module",
+    "MODULE_CLASS_MESSAGE",
+    "TERNARY_CHOICE",
     "COLUMN_BASE",
     "CUSTOM_PROPERTY_PREFIX",
     "LINE_BASE",
@@ -63,6 +74,7 @@ __all__ = [
     "is_important",
     "is_non_design",
     "is_ts_export_type_star_error",
+    "known_at_rule",
     "language",
     "parse_tree",
     "ResolvedClass",
@@ -86,6 +98,7 @@ __all__ = [
     "CSS_FACT_KINDS",
     "ConsumerHtml",
     "FACT_KINDS_BY_SUFFIX",
+    "HOLE",
     "HTML_ADAPTER",
     "HTML_FACT_KINDS",
     "SourceAdapter",

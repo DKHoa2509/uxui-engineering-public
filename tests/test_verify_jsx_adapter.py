@@ -161,14 +161,15 @@ def test_story_6_3_style_constructs_are_facts_or_counted(text: str, facts: list[
 CLASS_PROP_GOLDEN = {
     "className": (["p-4", "text-[11px]"], 0),
     "class": (["p-4", "text-[11px]"], 0),
-    "classNames": ([], 1),
-    "iconClassName": ([], 1),
+    # Alpha.13: every class key is read, not only the element's own.
+    "classNames": (["p-4", "text-[11px]"], 0),
+    "iconClassName": (["p-4", "text-[11px]"], 0),
 }
 
 
 def test_story_6_3_class_prop_forms_come_from_the_config_defaults() -> None:
     assert set(CLASS_PROP_NAMES) | {"icon" + CLASS_PROP_SUFFIX} == set(CLASS_PROP_GOLDEN)
-    assert set(READ_CLASS_PROPS) == {k for k, (tokens, _) in CLASS_PROP_GOLDEN.items() if tokens}
+    assert set(READ_CLASS_PROPS) <= {k for k, (tokens, _) in CLASS_PROP_GOLDEN.items() if tokens}
 
 
 @pytest.mark.parametrize("prop", sorted(CLASS_PROP_GOLDEN))

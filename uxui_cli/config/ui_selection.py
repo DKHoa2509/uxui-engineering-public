@@ -4,7 +4,9 @@
 (`doctor`, `uxui context`) calls it to count, without importing `verify`. Input: every project-relative POSIX path of
 the project (the caller lists them: tracked files always, untracked ones unless a tracked `.gitignore` ignores them)
 and a loaded config. File UI are the paths whose suffix (case-insensitive) is in `UI_FILE_SUFFIXES`; the config never
-changes that list. Pure: no file is read.
+changes that list. Pure: no file is read. A template that writes HTML (`.php`, `.erb`, ...) is File UI too, but only its text
+tells: the caller reads and passes the ones that are (`templates`, from `template_files.template_ui_files`); no Source adapter
+reads them, so they are `unsupported`, or `uncovered` like any other File UI the declarations leave out.
 
 Every File UI the repo's own declarations leave unchecked is listed in `uncovered` by detail code: outside every
 `sourceRoots` of an App scope, in an App scope with `inScope: false`, matched by a repo `excludeGlobs` glob, under
@@ -23,7 +25,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
-from typing import Any, Iterable, Mapping
+from typing import Any, Collection, Iterable, Mapping
 
 from ..frameworkdata import in_project_runtime_dir
 from .defaults import CONFIG_KEY_DEFAULTS, SOURCE_ADAPTER_SUFFIXES, SVG_ASSET_SUFFIX, UI_FILE_SUFFIXES
@@ -139,9 +141,10 @@ class Placer:
 def select_ui_files(project_paths: Iterable[str], cfg: Mapping[str, Any], *, trusted_lock: bool,
                     nested_repos: Iterable[str] = (), imports: ImportGraph | None = None,
                     unknown_imports: bool = False, placer: Placer | None = None,
-                    reached: frozenset[str] | None = None) -> UiSelection:
+                    reached: frozenset[str] | None = None, templates: Collection[str] = ()) -> UiSelection:
     """File UI per App scope of a schema-valid `cfg` (see the module text). Output lists are sorted. `placer` and
-    `reached` (`imported_framework_files` of `imports`): the caller's own, for the same config, Lock trust and graph."""
+    `reached` (`imported_framework_files` of `imports`): the caller's own, for the same config, Lock trust and
+    graph. `templates`: the paths of template files known to write HTML (module text)."""
     reached = imported_framework_files(imports or {}) if reached is None else reached
     scopes = app_scopes(cfg)
     per_scope = {s.name: ScopeUiFiles(s) for s in scopes}
@@ -149,7 +152,7 @@ def select_ui_files(project_paths: Iterable[str], cfg: Mapping[str, Any], *, tru
     place_of = placer or Placer(scopes, generated, trusted_lock=trusted_lock)
     uncovered: dict[str, list[str]] = {}
     framework_excluded: list[str] = []
-    for rel in sorted({normalize_root(p) for p in project_paths if is_ui_file(p)}):
+    for rel in sorted({normalize_root(p) for p in project_paths if is_ui_file(p) or p in templates}):
         place = place_of(rel)
         if place.runtime:
             continue

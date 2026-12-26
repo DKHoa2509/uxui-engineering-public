@@ -1,11 +1,11 @@
-# Install or update UXUI Engineering 4.0.0-alpha.12
+# Install or update UXUI Engineering 4.0.0-alpha.13
 
 Install the **CLI** once. Then initialize **new** projects or update the pinned **Runtime** of each **existing**
 project separately. You do not need a source checkout, a release build or a new Baseline.
 
 ## 1. Install the matching CLI first
 
-Use the [official v4.0.0-alpha.12 prerelease](https://github.com/DKHoa2509/uxui-engineering-public/releases/tag/v4.0.0-alpha.12).
+Use the [official v4.0.0-alpha.13 prerelease](https://github.com/DKHoa2509/uxui-engineering-public/releases/tag/v4.0.0-alpha.13).
 Download the wheel (`uxui_engineering-*.whl`), the consumer ZIP and `SHA256SUMS.txt` from **that same release** into an
 empty directory. Do not use GitHub's automatic source ZIP. A checksum file from an untrusted mirror is not proof of
 origin.
@@ -15,7 +15,7 @@ shell open. Use a new environment outside the project.
 
 ```bash
 set -e
-TARGET=4.0.0-alpha.12
+TARGET=4.0.0-alpha.13
 WHEEL="$(ls uxui_engineering-*-py3-none-any.whl)"
 ZIP="uxui-engineering-$TARGET-consumer.zip"
 SHA256="$(python3 - "$WHEEL" "$ZIP" <<'PY'
@@ -105,6 +105,21 @@ after review, with the same project and files:
 Confirm the `installedVersion`, the matching pin, no managed drift and the expected Hosts. A new version can report
 Issues the old one missed: read the [changelog](../CHANGELOG.md) and review them before you update CI. Compare the diff
 with your backup, including custom text, config and token exports. A package check does not certify a project or a Host.
+
+**The Checks come with the CLI, the Rules with the Runtime.** `verify` runs the Checks of the installed CLI on any pinned Runtime,
+so a new CLI can report more on a project whose Runtime did not change, and two people with different CLIs can get different
+results. Use one CLI version in CI and on every machine.
+
+**More Issues after an update.** To tell new findings from new mistakes: run `verify --scope full` with the old CLI and keep the
+result, update, run it again on the same commit. What only the second run names was there before. Fix it, or accept it and write the
+Baseline again with `uxui baseline --rewrite --dry-run`, then `--apply`. Do not rewrite the Baseline in the same commit as a change of the UI:
+the new mistakes would be hidden with the old ones.
+
+**Sizes that follow the pointer.** Where the main pointer is a finger (`@media (pointer: coarse)`), `tokens.css` raises
+`--ds-semantic-size-control-height`, `--ds-semantic-size-control-small` and `--ds-semantic-size-hit-target` to 44px and the font of
+controls to 16px. The tokens built on them follow, `--ds-component-table-row-height` too, so a table row, a toolbar or a `calc()` that uses one
+is higher on a tablet than with a mouse. After an update measure a dense screen at 1024×768 with touch and with a mouse
+(`vendor/rulebook/testing/density-probe.md`): a toolbar that takes a second row or a list that shows fewer whole rows needs room, not a raw value.
 
 **Windows clones.** Git for Windows usually converts line endings (`core.autocrlf=true`). This CLI
 accepts such a clone as it is. The Runtime is pinned by its bytes, so with the alpha.8 CLI or an older one `verify`

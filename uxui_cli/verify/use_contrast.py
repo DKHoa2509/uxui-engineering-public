@@ -23,7 +23,7 @@ from typing import Any
 
 from ..config import CONTRAST_MINIMUM_FLOOR, app_scopes, check_minimums
 from ..kernel import load_source_json
-from ..tokens import BACKDROP_ROLE, ContrastPair, Rgba, ScopeTokens, contrast_pairs, framework_colors
+from ..tokens import BACKDROP_ROLE, ContrastPair, Rgba, ScopeTokens, contrast_pairs, framework_colors, parse_color
 from .contrast_diagnostics import TOKEN_UNRESOLVED, USE_CONTRAST_PLACES, Unevaluated
 from .engine import CheckOutcome
 from .facts import Fact
@@ -33,6 +33,11 @@ CONTRAST_PAIRS_FILE = "contrast-pairs.json"
 CLASS_CONTRAST_NOT_EVALUATED = "classContrastNotEvaluated"
 USE_CONTRAST_NOT_RUN = "useContrastNotRun"
 NO_MINIMUM = 0.0
+_CHANNEL = 255  # colors are compared as a browser stores them
+
+
+def _eight_bit(color: Rgba) -> tuple[int, ...]:
+    return tuple(round(c * _CHANNEL) for c in (color.r, color.g, color.b, color.a))
 
 
 @dataclass
@@ -93,6 +98,18 @@ class ScopePalette:
             return self.derived[name].get(theme)
         found = self._framework(theme).get(name)
         return found[1] if found else None
+
+    def has_color(self, literal: str) -> bool:
+        """A color written out equals the value of a token of the App scope, in some theme."""
+        color = parse_color(literal)
+        return color is not None and _eight_bit(color) in self._values
+
+    @cached_property
+    def _values(self) -> frozenset[tuple[int, ...]]:
+        names = {*self.mapping, *(n for t in self.framework.values() for n in t)}
+        found = [self.color(n, t) for t in self.themes for n in names]
+        own = [c for colors in self.framework.values() for _, c in colors.values()]
+        return frozenset(_eight_bit(c) for c in (*found, *own) if c is not None)
 
     def page(self, theme: str) -> Rgba | None:
         """The `semantic.color.bg.page` color: its bridged token, else the Framework value."""

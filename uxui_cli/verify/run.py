@@ -30,7 +30,7 @@ from .class_results import TS_FILES_PREFILTERED, class_result_fields, place_clas
 from .file_results import envelope_file_fields, put_file_fields_last
 from .index_view import IndexView, index_view
 from .describe import description_fields, measurement_fields, runtime_rule_count
-from .outcome import result_fields, run_error_envelope, run_outcome, scope_error_envelope
+from .outcome import PACKAGE_ENVELOPE_MODE, result_fields, run_error_envelope, run_outcome, scope_error_envelope
 from .runtime_gate import RUNTIME_TRUST_FIELD, apply_runtime_fields, release_lock_refusal
 from .release_scope import FULL_SCOPE, INVALID_SCOPE, release_scope_refusal
 from .scope import NARROW_SCOPES, STAGED_SCOPE, ScopeSelection, project_root_field, resolve_scope
@@ -51,7 +51,6 @@ BASE_NEEDS_NARROW_MESSAGE = "--base applies to --scope changed or --scope staged
 UNKNOWN_SCOPE_MESSAGE = "Unknown scope {scope!r}; use full, changed or staged"
 # Story 3.5 (AD-5): every verify Envelope says which project root its status is about, relative to the git root.
 PROJECT_ROOT_FIELD = "projectRoot"
-PACKAGE_ENVELOPE_MODE = "package"
 # Envelope fields of a `changed`/`staged` run (the Scope file it checked), added after the Story 3.4b fields.
 NARROW_COUNT_FIELDS = ("scopeFileCount", "changedFiles", "changedFilesOutsideAppScope", "issuesOutsideScope")
 
@@ -192,7 +191,7 @@ def _run_verify(
         # Story 3.3: `--release` certifies a pinned Runtime; config checks that need none come first.
         refusal = release_lock_refusal(root, cfg)
         if refusal is not None:
-            return run_error_envelope(*refusal, scope=scope, release=release)
+            return run_error_envelope(refusal.reason_code, str(refusal), scope=scope, release=release, fields=refusal.fields)
 
     # Story 3.3 (AD-4): the one gate to Runtime data. No Lock: the CLI's own payload, `packagePath` ignored.
     try:

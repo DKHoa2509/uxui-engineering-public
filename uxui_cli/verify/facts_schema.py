@@ -9,6 +9,7 @@ from typing import Any
 
 import jsonschema
 
+from .click_paths import KEYBOARD_STATES
 from .control_names import CONTENT_STATES
 from .facts import (
     AT_RULE,
@@ -79,9 +80,12 @@ FACTS_JSON_SCHEMA: dict[str, Any] = {
                     "type": "array", "items": {"type": "array", "prefixItems": [{"type": "string"},
                                                                                 {"type": ["string", "null"]}],
                                                "minItems": 2, "maxItems": 2}}, "parentId": _POSITION,
-                    "content": {"enum": list(CONTENT_STATES)}}, ["tag", "attributes", "elementId"]),
+                    "content": {"enum": list(CONTENT_STATES)},
+                    "keyboard": {"enum": list(KEYBOARD_STATES)}}, ["tag", "attributes", "elementId"]),
                 _kind(CLASS_TOKEN, {"raw": {"type": "string"}, "elementId": _POSITION,
                                     "variants": {"type": "array", "items": {"type": "string"}},
+                                    "choice": {"type": "array", "minItems": 1, "items": {
+                                        "type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}},
                                     "alpha": {"type": "number", "minimum": 0, "maximum": 1},
                                     "declarations": {"type": ["array", "null"], "items": {
                                         "type": "object", "additionalProperties": False,
@@ -116,7 +120,8 @@ def fact_json(fact: Fact) -> dict[str, Any]:
                    preludeTokens=[_token_json(t) for t in fact.prelude_tokens])
     elif isinstance(fact, ElementFact):
         out.update(tag=fact.tag, attributes=[list(a) for a in fact.attributes], elementId=fact.element_id)
-        out.update({k: v for k, v in (("parentId", fact.parent_id), ("content", fact.content)) if v is not None})
+        out.update({k: v for k, v in (("parentId", fact.parent_id), ("content", fact.content),
+                                                ("keyboard", fact.keyboard)) if v is not None})
     elif isinstance(fact, ClassTokenFact):
         out.update(raw=fact.raw, declarations=None if fact.declarations is None else
                    [{"property": p, "value": v} for p, v in fact.declarations], variants=list(fact.variants))
@@ -124,6 +129,8 @@ def fact_json(fact: Fact) -> dict[str, Any]:
             out["elementId"] = fact.element_id
         if fact.alpha is not None:
             out["alpha"] = fact.alpha
+        if fact.choice:
+            out["choice"] = [list(c) for c in fact.choice]
     return out
 
 

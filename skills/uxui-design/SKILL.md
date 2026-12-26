@@ -3,7 +3,7 @@ name: uxui-design
 description: "Design a new screen, flow or UX specification covering states, accessibility, tokens, content truth and failure paths before coding. Use when the user asks for a UI design or spec before implementation. Do not use to write application code unless explicitly asked, or for backend work."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.12"
+  version: "4.0.0-alpha.13"
   release: "alpha"
   mode: "read-only"
   defaultTaskHint: "design"
@@ -25,7 +25,7 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`)
-1. Resolve project context (`uxui context --task design --json`) and relevant pattern docs in `vendor/rulebook/patterns/`.
+1. Read the relevant pattern docs in `vendor/rulebook/patterns/`.
 2. Shared Layout Primitives First: before specifying a new route in an app with existing routes, inventory shared primitives (`Shell`, `PageHero`, `Card` and `Surface`, `Section`, `Table`, `FormField`, `Action`); if missing on a multi-route app, define shared primitives before page-local styles (`ARC-006`).
 3. Define user task, source authority, happy path, and all failure states (empty, loading, error, forbidden, offline/stale, pending, partial).
 4. Map semantic/component tokens, responsive reflow (320px–1440px), keyboard/focus order, and WCAG 2.2 AA acceptance criteria.
@@ -38,7 +38,7 @@ metadata:
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- This Skill changes and checks nothing: do not run `uxui verify` for it.
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

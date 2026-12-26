@@ -38,6 +38,7 @@ class SweepFact(DeclarationFact):
     match_rule: str = ""
     token_refs: tuple[str, ...] | None = None
     app_scope: str | None = None
+    platform: bool = False  # a color the web platform wants written out: right when it is a token value
 
 
 def approved_tokens(known: frozenset[str]) -> frozenset[str]:
@@ -52,6 +53,8 @@ def sweep_issues(facts: Sequence[Fact], diagnostics: Sequence[Diagnostic], ctx: 
             continue
         if f.token_refs is not None and all(r in approved for r in f.token_refs):
             continue  # AD-11: a colour function of approved tokens is token use
+        if f.platform and ctx.contrast is not None and ctx.contrast.has_color(f.literal):
+            continue  # alpha.13: `theme-color` and its like take no `var()`
         if ctx.token_definitions and f.property.startswith(CUSTOM_PROPERTY_PREFIX):
             continue  # Story 7.1a (AD-14): a custom property of a `tokenSources` file of a bridge in use defines a token
         issues.append({"file": f.file, "line": f.line, "column": f.column, "property": f.property, "value": f.value,

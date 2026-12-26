@@ -1,8 +1,8 @@
-# UXUI Engineering Framework v4 (`4.0.0-alpha.12`)
+# UXUI Engineering Framework v4 (`4.0.0-alpha.13`)
 
 Agent-native, deterministic UX/UI engineering framework upgraded directly from Universal UX/UI Rulebook `v3.0.0-rc.1`. Install once, initialize any repository without overwriting existing files, discover 18 portable skills across coding agents, verify deterministically without an AI model, and optionally connect via a strictly **read-only local MCP server** (per-repo or global).
 
-> **Status:** Public source, alpha pilot candidate. CLI and package version `4.0.0-alpha.12` (see [CHANGELOG.md](CHANGELOG.md)). This is a prerelease, not a production release or a claim of complete roadmap coverage. CI: `.github/workflows/verify.yml` (`ubuntu-latest`, `macos-latest`, `windows-latest` × Python `3.11` & `3.13` on pull requests and `main`).
+> **Status:** Public source, alpha pilot candidate. CLI and package version `4.0.0-alpha.13` (see [CHANGELOG.md](CHANGELOG.md)). This is a prerelease, not a production release or a claim of complete roadmap coverage. CI: `.github/workflows/verify.yml` (`ubuntu-latest`, `macos-latest`, `windows-latest` × Python `3.11` & `3.13` on pull requests and `main`).
 
 ---
 
@@ -94,6 +94,17 @@ status, because exit 0 is not always `PASS`.
 | `NOT_RUN` | Nothing could be checked: no supported file, a timeout, git missing | 3 | 3 |
 | `BLOCKED` | Refused for safety: changed or untrusted Runtime, pin mismatch, unfinished transaction | 4 | 4 |
 
+The full JSON of a large project is hundreds of KB. `--format summary` prints the same status and exit code, the gaps, the
+counts and the first 20 Issues in under 12 KB; its `cut` says how much of each list is left out, and `--part issues --page 2`
+(or `partialFiles`, `unsupportedFiles`, ...) reads that list 50 entries at a time. MCP `uxui_verify` returns the summary unless
+`part` asks for more. When `--release` refuses, `configPaths` or `releaseBlockers` names the keys of `design.config.json` to change.
+
+**What verify does not read.** Markup it finds and cannot read is `PARTIAL`, never `PASS`: `.vue`, `.svelte`, `.astro` and
+`.mdx` files, template files that write HTML (`.php`, `.twig`, `.erb`, `.hbs`, `.cshtml` and the like; one without an HTML tag
+outside its code is not counted), HTML in a string tagged `html` or `svg` or under a `template:` key, and Angular bindings such as
+`[ngClass]`. It does **not** notice HTML built in other ways: `innerHTML`, `el.style.x = ...`, or a template kept in a constant.
+Review those by hand.
+
 `reasonCode` says why. Static checks cover part of the Rules; `rulesNotStaticallyChecked` counts the rest, which still
 need a person or a browser test.
 
@@ -167,8 +178,8 @@ rollback backups.
 # (exit 3, NOT_A_FRAMEWORK_CHECKOUT).
 # The release wheel is built from the git export of HEAD, never from the checkout (needs build==1.2.2,
 # setuptools==80.9.0); `--wheel` checks every wheel file against the commit and adds it to SHA256SUMS.txt.
-WHEEL="$(python tools/build_release_wheel.py --version 4.0.0-alpha.12 --out dist/wheel-4.0.0-alpha.12)"
-$UXUI release build --version 4.0.0-alpha.12 --wheel "$WHEEL" --out dist/v4.0.0-alpha.12 --json
+WHEEL="$(python tools/build_release_wheel.py --version 4.0.0-alpha.13 --out dist/wheel-4.0.0-alpha.13)"
+$UXUI release build --version 4.0.0-alpha.13 --wheel "$WHEEL" --out dist/v4.0.0-alpha.13 --json
 ```
 
 **Inspect and preview.** Stop on drift, a checksum error, or an unexpected plan.
@@ -177,16 +188,16 @@ $UXUI release build --version 4.0.0-alpha.12 --wheel "$WHEEL" --out dist/v4.0.0-
 # Inspect current pin; set SHA256 to the expected consumer ZIP hash from the verified release.
 $UXUI status --project /path/to/your-repo --json
 # Dry-run first. Review managed changes before running the separate --apply command.
-$UXUI update --project /path/to/your-repo --to 4.0.0-alpha.12 \
-  --artifact /path/to/uxui-engineering-4.0.0-alpha.12-consumer.zip \
+$UXUI update --project /path/to/your-repo --to 4.0.0-alpha.13 \
+  --artifact /path/to/uxui-engineering-4.0.0-alpha.13-consumer.zip \
   --sha256 "${SHA256:?set the verified consumer ZIP hash}" --dry-run --json
 ```
 
 **Apply only after review.** Check the new pin and audit context.
 
 ```bash
-$UXUI update --project /path/to/your-repo --to 4.0.0-alpha.12 \
-  --artifact /path/to/uxui-engineering-4.0.0-alpha.12-consumer.zip \
+$UXUI update --project /path/to/your-repo --to 4.0.0-alpha.13 \
+  --artifact /path/to/uxui-engineering-4.0.0-alpha.13-consumer.zip \
   --sha256 "${SHA256:?set the verified consumer ZIP hash}" --apply --json
 
 $UXUI status --project /path/to/your-repo --json
@@ -210,7 +221,7 @@ $UXUI uninstall --project /path/to/your-repo --dry-run --json
 
 ## 3. Optional Read-Only MCP Server (Per-Repo or Global)
 
-Core CLI and skills have **zero dependency on MCP** (`D-08`). If you want AI hosts (Claude Code, Codex, Gemini CLI, Antigravity, Cursor) to query rules, context, skills, tokens, and deterministic verification over MCP, connect the built-in strictly **read-only stdio MCP server**. `uxui_verify` runs the verify engine of the installed CLI and reads `vendor/rulebook/` as data only; it never executes a file of the checked repository (audit `MV-01`, closed):
+Core CLI and skills have **zero dependency on MCP** (`D-08`). If you want AI hosts (Claude Code, Codex, Gemini CLI, Antigravity, Cursor) to query rules, context, skills, tokens, and deterministic verification over MCP, connect the built-in strictly **read-only stdio MCP server**. `uxui_verify` runs the verify engine of the installed CLI and reads `vendor/rulebook/` as data only; it never executes a file of the checked repository (audit `MV-01`, closed). It returns a summary; its `part` and `page` arguments read a list of the result page by page, or all of it:
 
 - **Per-repo (Recommended — strictest path boundary):** Put `.mcp.json` (or `.cursor/mcp.json`) inside the target repository with `"--project", "/path/to/your-repo"`.
 - **Global (Multi-repo):** Register once in your host's global MCP config with `"--project", "/path/to/your-workspace-root"` (or add `"--allow-external-paths"`). Agents pass `projectPath` per call and each repo still resolves its own pinned `design.config.json` and `vendor/rulebook/`.

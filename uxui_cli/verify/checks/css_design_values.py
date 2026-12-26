@@ -17,7 +17,8 @@ default `0`, `1px`, `-1px`, `100%`, `100vh`, `100dvh`, `100svh`) is no raw-lengt
 `checks.raw-length-value.structuralValues` is one (`0` and `100%`, never Issues before, only then). Each Issue on one
 value token carries its canonical `literal` (`css_literals.literal_text`), which a register `value` is compared with.
 Audit 2026-12-22: a color name inside a function that takes colors (`drop-shadow()`, a gradient) is raw whatever the
-property (item 25); an at-rule not read is named, only an `@import` is told to be a local link (item 29).
+property (item 25); an at-rule written wrongly is named, only an `@import` is told to be a local link (item 29). One whose
+name nobody knows is no Issue: the CSS adapter counts it, the file is partly checked.
 """
 from __future__ import annotations
 
@@ -32,7 +33,7 @@ from typing import Any
 import tinycss2
 import tinycss2.color3
 
-from ..adapters import CSS_ADAPTER, HTML_ADAPTER, JSX_ADAPTER, css_facts, value_tokens
+from ..adapters import CSS_ADAPTER, HTML_ADAPTER, JSX_ADAPTER, css_facts, known_at_rule, value_tokens
 from ..css_literals import LengthKey, font_floor, length_key, literal_text
 from ..facts import (AT_RULE, CLASS_TOKEN, CUSTOM_PROPERTY, DECLARATION, PARSE_ERROR, AtRuleFact, ClassTokenFact,
                      CssValueToken, DeclarationFact, Diagnostic, Fact)
@@ -79,6 +80,7 @@ MEDIA_BREAKPOINT_MESSAGE = "Media query width is not a breakpoint token (primiti
 # tinycss2 compares names ASCII-case-insensitively (`lower_name`, `lower_value`); so does this Check.
 _ASCII_LOWER = str.maketrans(string.ascii_uppercase, string.ascii_lowercase)
 
+_INITIAL_VALUE = "initial-value"
 AddIssue = Callable[..., None]  # (line, column, property, value, message, literal=None)
 LITERAL_FIELD = "literal"  # Story 6.9: canonical text of the value token an Issue names
 
@@ -114,8 +116,9 @@ def css_design_value_issues(facts: Sequence[Fact], diagnostics: Sequence[Diagnos
             add(item.line, item.column, _PARSE_PROPERTY, "", item.message)
         elif isinstance(item, AtRuleFact):
             if not item.supported:
-                add(item.line, item.column, "@" + item.name, item.prelude, UNSUPPORTED_IMPORT_MESSAGE
-                    if item.name == _IMPORT_AT else UNSUPPORTED_AT_RULE_MESSAGE.format(item.name))
+                if known_at_rule(item.name):
+                    add(item.line, item.column, "@" + item.name, item.prelude, UNSUPPORTED_IMPORT_MESSAGE
+                        if item.name == _IMPORT_AT else UNSUPPORTED_AT_RULE_MESSAGE.format(item.name))
             elif item.name in MEDIA_AT_RULES:
                 _media_issues(item, ctx.breakpoints, add)
         elif isinstance(item, DeclarationFact):
@@ -157,6 +160,8 @@ def _declaration_issues(fact: DeclarationFact, ctx: CheckContext, add: AddIssue,
         for t in tokens:
             _framework_var_issues(t, lambda why, t=t: add(t.line, t.column, prop, val, why), known)
         return
+    if prop == _INITIAL_VALUE and ctx.contrast is not None and ctx.contrast.has_color(val):
+        return  # `@property` takes no `var()`: a token value is right there
     # Local custom properties may otherwise conceal raw literals.
     design_len = bool(DESIGN_LENGTH.fullmatch(prop)) or prop.startswith("--") or prop in EXTRA_LENGTH_PROPERTIES
     named_prop = prop.startswith("--") or any(s in prop for s in COLOR_PROPERTY_PARTS)

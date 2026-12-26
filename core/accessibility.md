@@ -10,9 +10,9 @@ WCAG 1.4.3: chữ thường ≥4.5:1, chữ lớn ≥3:1 (18pt hoặc 14pt đậ
 
 ### A11Y-002 — MUST — Bàn phím và focus
 
-Mọi chức năng cần thao tác bàn phím, không bẫy focus ngoài modal đúng nghĩa; focus nhìn thấy, theo thứ tự có nghĩa và không bị che hoàn toàn (2.4.11). Cung cấp cơ chế bỏ qua nhóm nội dung lặp như skip link; không lạm dụng tabindex dương. Shortcut một ký tự phải có cách tắt, đổi hoặc chỉ hoạt động khi focus. Hành động chỉ hiện khi rê chuột phải luôn hiện hoặc có lối khác trên thiết bị không rê được, và phải hiện khi nhận focus. Kiểu `:hover` đặt trong `@media (hover: hover)`, vì trên màn cảm ứng nó dính lại sau khi chạm.
+Mọi chức năng cần thao tác bàn phím, không bẫy focus ngoài modal đúng nghĩa; focus nhìn thấy, theo thứ tự có nghĩa và không bị che hoàn toàn (2.4.11). Thanh dính ở đầu hay đáy không được che phần tử đang focus: đặt `scroll-padding` trên khung cuộn thật; `scroll-margin` trên từng phần tử không đủ trên WebKit. Cung cấp cơ chế bỏ qua nhóm nội dung lặp như skip link; không lạm dụng tabindex dương. Shortcut một ký tự phải có cách tắt, đổi hoặc chỉ hoạt động khi focus. Hành động chỉ hiện khi rê chuột phải luôn hiện hoặc có lối khác trên thiết bị không rê được, và phải hiện khi nhận focus. Kiểu `:hover` đặt trong `@media (hover: hover)`, vì trên màn cảm ứng nó dính lại sau khi chạm.
 
-**Verify:** Tab/Shift+Tab, Enter/Space, Escape, điều hướng widget; thử sticky header/footer, zoom; xác minh focus còn nhìn thấy khi route/DOM đổi; trên thiết bị `(hover: none)` mọi hành động vẫn thấy và chạm được.
+**Verify:** Tab/Shift+Tab, Enter/Space, Escape, điều hướng widget; thử sticky header/footer, zoom (`hidden` của `testing/focus-probe.md` rỗng); xác minh focus còn nhìn thấy khi route/DOM đổi; trên thiết bị `(hover: none)` mọi hành động vẫn thấy và chạm được.
 
 ### A11Y-003 — MUST — Target size
 
@@ -34,9 +34,9 @@ Chữ phóng 200% không mất nội dung/chức năng; web reflow tại chiều
 
 ### A11Y-006 — MUST — Dialog, tooltip, popup
 
-Modal có title accessible, focus khởi tạo hợp lý, nội dung ngoài inert, Tab trong modal, đóng trả về trigger hoặc vị trí hợp lý nếu trigger biến mất. Non-modal không trap. Tooltip/hover content đáp ứng dismissible, hoverable, persistent theo 1.4.13; thông tin thiết yếu không giấu ở tooltip. Tooltip nên chỉ mở khi con trỏ thật sự di chuyển tới hoặc khi focus bằng phím, không mở vì bố cục đổi dưới con trỏ đứng yên, và không che điều khiển kế tiếp của việc đang làm.
+Modal có title accessible, focus khởi tạo hợp lý, nội dung ngoài inert, Tab trong modal, đóng trả về trigger hoặc vị trí hợp lý nếu trigger biến mất. Non-modal không trap. Khi focus rời lớp nổi không modal thì nên đóng lớp, hoặc lớp không che điều khiển kế tiếp. Tooltip/hover content đáp ứng dismissible, hoverable, persistent theo 1.4.13; thông tin thiết yếu không giấu ở tooltip. Tooltip nên chỉ mở khi con trỏ thật sự di chuyển tới hoặc khi focus bằng phím, không mở vì bố cục đổi dưới con trỏ đứng yên, và không che điều khiển kế tiếp của việc đang làm.
 
-**Verify:** Test Escape/close, Tab vòng, screen reader, modal dài/confirm nguy hiểm, hover và zoom. Bấm mà không di chuột rồi gọi `strayTooltips()` của `testing/density-probe.md`.
+**Verify:** Test Escape/close, Tab vòng, screen reader, modal dài/confirm nguy hiểm, hover và zoom; `leftOpen` của `testing/focus-probe.md` rỗng. Bấm mà không di chuột rồi gọi `strayTooltips()` của `testing/density-probe.md`.
 
 ### A11Y-007 — MUST — Form và status
 
@@ -58,7 +58,7 @@ Cung cấp captions, audio description hoặc alternative phù hợp theo loại
 
 ### A11Y-010 — MUST — Kiểm tra có bằng chứng
 
-Automated axe/Lighthouse chỉ bao phủ một phần; không dùng điểm 100 làm chứng nhận. Manual review toàn bộ A/AA liên quan theo quickref và test AT thực; các criterion chưa kiểm tra ghi NOT RUN, không PASS. Phải kiểm tra consistent navigation, consistent help, error prevention, title/lang, media và các criterion còn lại khi áp dụng.
+Automated axe/Lighthouse chỉ bao phủ một phần; không dùng điểm 100 làm chứng nhận. Manual review toàn bộ A/AA liên quan theo quickref và test AT thực; các criterion chưa kiểm tra ghi `NOT_RUN`, không PASS. Phải kiểm tra consistent navigation, consistent help, error prevention, title/lang, media và các criterion còn lại khi áp dụng.
 
 **Verify:** Lập [checklist criterion](../testing/accessibility-checklist.md); lưu browser/AT/version, URL, bước tái hiện và kết quả; release không tuyên bố conformance khi thiếu bằng chứng.
 

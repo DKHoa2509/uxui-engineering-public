@@ -3,7 +3,7 @@ name: uxui-responsive
 description: "Design, implement or verify responsive layouts: 320px–1440px reflow, 200% text resize, safe areas and local horizontal scroll regions without page-level overflow. Use when the task is about responsive layout or reflow. Do not use for backend work or non-layout visual changes."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.12"
+  version: "4.0.0-alpha.13"
   release: "beta"
   mode: "write"
   defaultTaskHint: "responsive"
@@ -25,9 +25,11 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
-1. Load context (`uxui context --task responsive --json`) focusing on `RSP-001..004`, `RSP-012` and `A11Y-004`.
+1. Start from `RSP-001..008`, `RSP-012` and `A11Y-004`.
 2. Use fluid container/grid layouts, `min-height` + block padding (never fixed heights that clip wrapped text), and keyboard-accessible local scroll wrappers for tables.
-3. Run `uxui verify --scope changed --json` and record viewport/zoom verification evidence (mark untested real devices as `NOT_RUN`).
+3. Run `uxui verify --scope changed --json` and measure the touched screens in a browser with `vendor/rulebook/testing/phone-probe.md`, `vendor/rulebook/testing/density-probe.md` and `vendor/rulebook/testing/focus-probe.md` at the sizes of `vendor/rulebook/testing/test-matrix.md`; a size, engine or real device that was not run is `NOT_RUN`.
+
+**Look only (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`).** When the request is to look, check, compare or specify, change no file: skip the steps that edit, run `uxui verify` only for a check of existing code, and report the findings or the specification.
 
 ## Write Scope & Approval Policy
 - Authorized layout CSS and HTML/component markup.
@@ -35,7 +37,7 @@ metadata:
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- Run `uxui verify` once, after the last edit or before the report, with the scope the steps above give.
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

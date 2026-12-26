@@ -28,7 +28,7 @@ from .css_design_values import (CSS_CHECK_ID, DESIGN_RULE_ID, LITERAL_FIELD, css
 from .declaration import STATIC_TIER, CheckContext, CheckDecl
 from .declaration_contrast import DECLARATION_CONTRAST_CHECK_ID
 from .contrast_use import rule_places
-from .html_document import HTML_CHECK_ID, HTML_RULE_ID
+from .html_document import HTML_CHECK_ID, HTML_RULE_ID, lost_links
 from .img_alt import IMG_ALT_CHECK_ID
 from .raw_literal_sweep import (MATCH_RULE_FIELD, SWEEP_CHECK_ID, SweepFact, approved_tokens,  # Story 6.9b
                                 sweep_issues)
@@ -39,7 +39,7 @@ RULE_NOT_IN_RUNTIME = "RULE_NOT_IN_RUNTIME"
 # a Check; no CLI flag or config key does.
 VERIFY_CHECKS: tuple[CheckDecl, ...] = (
     css_design_values.CHECK,  # raw colour and length literals, unknown tokens, unsupported at-rules (FND-001)
-    html_document.CHECK,  # IDs, references, inline handlers/CSS/scripts, modes, links of HTML (A11Y-005)
+    html_document.CHECK,  # IDs, references and anchors of HTML (A11Y-005), modes of a scope (FND-007)
     img_alt.CHECK,  # Story 6.5: `<img>` without `alt`, HTML and JSX/TSX (A11Y-005)
     click_non_interactive.CHECK,  # Story 6.5: click handler on a non-interactive element, HTML and JSX/TSX (A11Y-005)
     raw_literal_sweep.CHECK,  # Story 6.9b: raw literals in every git-listed code and style file (FND-001)
@@ -89,8 +89,14 @@ def run_checks(source: SourceFacts, adapter_kinds: Collection[str], checks: Iter
     adapter = _adapter_of(source.file)
     for check in checks:
         if check.fact_kinds & frozenset(adapter_kinds) and check.applies_to(adapter):
-            issues.extend(check.run(source.of_kinds(check.fact_kinds), source.diagnostics, ctx))
+            issues.extend(_once(check.run(source.of_kinds(check.fact_kinds), source.diagnostics, ctx)))
     return issues
+
+
+def _once(issues: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """A class of a constant is a fact of each element that uses it: what is wrong with it is said once, where it is
+    written."""
+    return list({repr(sorted(i.items())): i for i in issues}.values())
 
 
 def _adapter_of(rel: str) -> str | None:
@@ -139,7 +145,6 @@ __all__ = [
     "LITERAL_FIELD",
     "HTML_CHECK_ID",
     "HTML_RULE_ID",
-    "MAX_COLOR_VALUE_LENGTH",
     "IMG_ALT_CHECK_ID",
     "RULE_NOT_IN_RUNTIME",
     "STATIC_TIER",

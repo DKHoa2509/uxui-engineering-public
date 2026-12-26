@@ -3,7 +3,6 @@ name them, and the guide, its checker and CI agree on what `testing/density-prob
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +15,7 @@ from uxui_cli.rules import mandatory_floor
 ROOT = Path(__file__).resolve().parents[1]
 NEW_RULES = {"CMP-009": ["all"], "INT-006": ["all"], "RSP-012": ["all"], "ENT-005": ["saas-erp-crm"]}
 PROBE = "testing/density-probe.md"
+CODE = "testing/density-probe.js"
 PROBE_RULES = ("CMP-007", "CMP-009", "FND-005", "NAV-003", "A11Y-006", "RSP-012", "ENT-005")
 RESULTS = ("unevenRows", "cutContent", "sameLook", "pushedOut", "strayTooltips",
            "rowsWhole", "rowHighest", "firstRowAt", "mainShare")
@@ -53,8 +53,7 @@ def test_context_reaches_the_new_rules(
 
 
 def test_rules_that_name_a_result_of_the_probe_name_a_real_one() -> None:
-    guide = _read(PROBE)
-    [code] = re.findall(r"```js\n(.*?)```", guide, re.S)
+    guide, code = _read(PROBE), _read(CODE)
     assert [r for r in RESULTS if r not in code or f"`{r}" not in guide] == []
     assert [r for r in PROBE_RULES if r not in guide] == []
     texts = {r["id"]: r["verify"] for r in _index()["rules"]}
@@ -63,7 +62,7 @@ def test_rules_that_name_a_result_of_the_probe_name_a_real_one() -> None:
 
 def test_ci_runs_the_probe_on_the_reference_consumers() -> None:
     assert 'python tools/density_probe_check.py --fixtures "$RUNNER_TEMP/consumers"' in _read(".github/workflows/verify.yml")
-    assert f'PROBE = "{PROBE}"' in _read("tools/density_probe_check.py")
+    assert f'PROBE = "{CODE}"' in _read("tools/density_probe_check.py")
 
 
 @pytest.mark.parametrize("skill", ["uxui-build", "uxui-component"])

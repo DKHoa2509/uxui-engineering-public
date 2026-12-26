@@ -33,8 +33,9 @@ def _scope_modes(cfg: Mapping[str, Any] | None, key: str) -> dict[str, tuple[str
 def run_measures(cache_on: bool, tally: CacheTally, view: IndexView | None, works: Mapping[str, FileWork],
                  partial: Sequence[Mapping[str, Any]], not_run: Sequence[Mapping[str, Any]],
                  unsupported: Iterable[str], *, owner: Mapping[str, str] | None = None,
-                 cfg: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """`tally`: the cache items the run looked up before its files were analysed (import graph, Baseline)."""
+                 cfg: Mapping[str, Any] | None = None, whole: bool = True) -> dict[str, Any]:
+    """`tally`: the cache items the run looked up before its files were analysed (import graph, Baseline);
+    `whole`: the run read every file, not only the changed ones."""
     run = CacheTally()
     run.add(tally)
     run.count_all(w.cache_hit for w in works.values())
@@ -45,4 +46,4 @@ def run_measures(cache_on: bool, tally: CacheTally, view: IndexView | None, work
             FILE_CODE_SOURCES: file_code_sources(partial, not_run, unsupported, works),
             CONSISTENCY_SIGNALS_FIELD: aggregate_consistency_signals(sigs, owner or {}, _scope_modes(cfg, "themes"),
                                                                       icon_set_paths(cfg),
-                                                                      _scope_modes(cfg, "densities"))}
+                                                                      _scope_modes(cfg, "densities"), whole)}

@@ -28,6 +28,8 @@ from ..fingerprint import SNIPPET_FIELD
 from ..safe_read import SafeRead, read_project_file, too_large_reason
 from ..scope import NAME_NOT_UTF8_REASON, is_utf8_name
 from ..source_text import source_text
+from ..unread_markup import NOT_READ, merged_not_read
+from ..use_contrast import ScopePalette
 from .scan import SWEEP_MAX_FILE_BYTES, TokenFile, long_line_reason, sweep_file
 
 SWEPT_FILE_COUNT = "sweptFileCount"
@@ -60,16 +62,19 @@ class SweptSummary:
     recovered: bool = False
     not_run: bool = False
     sources: dict[str, list[str]] = field(default_factory=dict)  # Story 7.6a: file Reason code -> lexer or adapter
+    not_read: list[str] = field(default_factory=list)  # `unread_markup`
 
 
 def summarize(root: Path, text: str, rel: str, owner: str | None, structural: frozenset[LengthKey],
-              adapter: SourceAdapter | None, known: frozenset[str], definitions: bool = False) -> SweptSummary:
+              adapter: SourceAdapter | None, known: frozenset[str], definitions: bool = False,
+              contrast: ScopePalette | None = None) -> SweptSummary:
     """Sweep one file and keep only what the run needs (`adapter`: see `scan.sweep_file`; `definitions`: a
     `tokenSources` file of a Token bridge in use, Story 7.1a)."""
     swept = sweep_file(text, rel, owner, structural, adapter)
-    issues = sweep_issues(swept.facts, (), CheckContext(root, root / rel, known=known, token_definitions=definitions))
+    issues = sweep_issues(swept.facts, (), CheckContext(root, root / rel, known=known, token_definitions=definitions,
+                                                         contrast=contrast))
     return SweptSummary(PurePosixPath(rel).suffix.lower(), issues, swept.unanalyzed, swept.recovered, swept.not_run,
-                        swept.sources)
+                        swept.sources, swept.not_read)
 
 
 def merge_issues(swept: SweptSummary | None, raw: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -85,9 +90,11 @@ def merge_partial(rel: str, swept: SweptSummary | None, entry: dict[str, Any] | 
     codes = list(entry["reasonCodes"]) if entry is not None else []
     count = (entry[UNANALYZED_CLASS_EXPRESSIONS] if entry is not None else 0) + len(swept.unanalyzed)
     wanted = [c for c, on in ((_PARSE, swept.recovered or _PARSE in codes), (_UNANALYZED, count > 0)) if on]
+    named = merged_not_read(entry.get(NOT_READ, ()) if entry is not None else (), swept.not_read)
     return {"file": rel, "status": Status.PARTIAL.value, "reasonCode": wanted[0], "reasonCodes": wanted,
             UNANALYZED_CLASS_EXPRESSIONS: count,
-            LINES: partial_lines([*(entry[LINES] if entry is not None else ()), *swept.unanalyzed])}
+            LINES: partial_lines([*(entry[LINES] if entry is not None else ()), *swept.unanalyzed]),
+            **({NOT_READ: named} if named else {})}
 
 
 @dataclass

@@ -22,6 +22,24 @@ TEXT_MINIMUM = 4.5  # WCAG 2.2 SC 1.4.3, normal text
 CHANNEL = 255
 
 
+# Items that are selected or on, one that is off, and native fields: computed outline at rest and with the focus, computed border.
+SELECTED = '''() => {
+  const box = document.createElement('div');
+  box.innerHTML = '<button aria-pressed="true">a</button><div role="tab" tabindex="0" aria-selected="true">b</div>'
+    + '<div role="switch" tabindex="0" aria-checked="true">c</div><a href="#x" aria-current="page">d</a><button aria-pressed="false">e</button>'
+    + ['checkbox', 'radio', 'range', 'color', 'file', 'text'].map(t => `<input type="${t}" aria-label="${t}">`).join('');
+  document.body.append(box);
+  const items = [...box.children], on = items.slice(0, 4), off = items[4], fields = items.slice(5);
+  for (const e of [...on, off]) e.style.outline = 'none';
+  const outline = e => { const s = getComputedStyle(e); return s.outlineStyle === 'none' ? 'none' : `${s.outlineStyle} ${s.outlineWidth}`; };
+  const border = e => { const s = getComputedStyle(e); return [s.borderTopStyle, s.borderTopWidth]; };
+  const found = { rest: on.map(outline), off: outline(off), native: fields.slice(0, 5).map(border), field: border(fields[5]),
+    focused: on.map(e => { e.focus({ focusVisible: true }); return outline(e); }) };
+  box.remove();
+  return found;
+}'''
+
+
 def reference_checks(browser, fixtures, check, open_fixture):
     def page(name, mutations=None):
         ctx, p, _ = open_fixture(browser, fixtures[name], mutations=mutations); return ctx, p
@@ -41,6 +59,11 @@ def _preferences(page, fixtures, check):
           'Delays and backdrop motion by default; none of them when reduced', [normal, reduced])
     ctx, p = page('marketing'); p.emulate_media(forced_colors='active'); seen = p.evaluate(BORDER, '#booking button'); ctx.close()
     check('V-10-positive', 'forced colors submit button', seen[0] == 'solid' and seen[1] != '0px', 'Boundary drawn although an app class sets border-style: none', seen)
+    ctx, p = page('marketing'); usual = p.evaluate(SELECTED); p.emulate_media(forced_colors='active'); forced = p.evaluate(SELECTED); ctx.close()
+    check('V-10-positive', 'forced colors selected items', forced['rest'] == ['solid 3px']*4 and forced['focused'] == ['double 6px']*4 and forced['off'] == 'none',
+          'What is selected or on has an outline, double with the focus, although the app sets outline: none; what is off has none', forced)
+    check('V-10-positive', 'forced colors native marks', forced['native'] == usual['native'] and forced['field'][0] == 'solid',
+          'A checkbox, radio, slider, color and file field keep the border of the browser; a text field has one', [usual['native'], forced['native'], forced['field']])
 
 
 def _contrast(foreground, background):

@@ -1,5 +1,113 @@
 # Changelog
 
+## 4.0.0-alpha.13 — Only what is wrong, and what was not read
+
+Feedback of a product team on alpha.12 and three independent audits. No new Rule, no new Check, no token value changed. Results can
+change in both directions, so preview with `uxui verify --scope full` before updating CI, and read "More Issues after an update" in the
+upgrade guide.
+
+**What can turn a passing repo into a failing one:**
+
+- a raw class between two template marks (`class="{% if on %}text-red-500{% endif %}"`);
+- a raw value inside `@variant` or `@plugin`;
+- `appearance: none` on a `select` that is set only inside a narrower `@media`, `@container` or `@scope`;
+- a raw class under a `className` key of an object, or in a constant or lookup table of the same file.
+
+**What can turn `PASS` or `NO_NEW_ISSUES` into `PARTIAL`:** template files, HTML in strings and Angular bindings, which no Check reads. An
+ordinary run still exits 0; `--release` refuses.
+
+**Baseline:** Issues about themes and modes moved from the page Check's old Rule to `FND-007` and have a new fingerprint. Preview with
+`uxui baseline --rewrite --dry-run`, then `--apply`.
+
+**Copies of the Envelope schema** must be updated together with the CLI: `consistencySignals` has four new keys
+(`localLinksToReview`, `controlNamesFromData`, `stickyWithoutScrollPadding`, `wordBreakOnRoot`).
+
+**MCP:** `uxui_verify` now returns a summary. A client that reads the whole result passes `part: "full"`.
+
+### Verify: fewer false findings
+
+- Fixed: `html-document` no longer stops the run on an attribute without a value (`<a href>`, `<img src>`). It keeps to double IDs,
+  references to missing IDs and broken `#` links. Inline scripts and styles, external resources and structured data are no Issue
+  any more; a relative link without a file is the note `localLinksToReview`. Themes and modes are judged only in an app that uses
+  Framework tokens.
+- Fixed: HTML with template marks (Jinja, Django, Liquid, Handlebars, ERB, Go) is read around the marks. Classes of both branches
+  are checked; an ID, name or class a mark writes is unknown and makes the file `PARTIAL`, not an Issue.
+- Fixed: the at-rules of Tailwind (`@custom-variant`, `@variant`, `@plugin`, `@source`, `@slot`, `@reference`, `@screen`) and
+  `@font-feature-values`, `@font-palette-values`, `@color-profile` and `@custom-selector` are known. The default `globals.css` of shadcn/ui no longer fails. An
+  unknown at-rule makes the file `PARTIAL`. `@custom-media` is resolved across the `.css` files of an App scope.
+- Fixed: `click-non-interactive` accepts another way to the same action by keyboard when the file shows it, and says `PARTIAL` when
+  the file cannot tell.
+- Fixed: `select-appearance` sees an `appearance: none` in another file of the App scope.
+- Changed: an empty button with a static `hidden`, or inside `<template>`, is a note. Buttons named by data (`{label}`) are only
+  counted (`controlNamesFromData`).
+- Fixed: `verify` leaves `.git/index` untouched.
+
+### Verify: JSX and TSX
+
+- Added: constants, lookup tables, static branches of a template and nested merge calls of the same file are read, and their
+  classes count for the element that uses them. A forwarded `className`, the body of a `cn()` helper and a class of a CSS module in
+  the project no longer make a file `PARTIAL`. On five real projects the files that were only partly checked for this went
+  from 178 to 108, 188 to 118, 183 to 127, 232 to 205 and 23 to 8, while more real raw classes were found.
+- Changed: a dynamic value counts as not read only where a bare number or color name would itself be an Issue. `sizes`, `media`
+  and `rootMargin` are no design lengths. A color the platform wants raw (`theme-color`, manifest, `initial-value`) is fine
+  when it equals a token.
+- Still not decided: `{...rest}`, constants imported from another file, an exported table another file changes, and the contrast of a
+  text color passed as `className` with the background of the component it lands in.
+
+### Verify: what was not read, and a short result
+
+- Added: template files that write HTML (`.php`, `.twig`, `.erb`, `.hbs`, `.cshtml` and others) are `UNSUPPORTED`; one without an HTML
+  tag outside its code is not counted. HTML in a string tagged `html` or `svg` or under a `template:` key, and Angular class, style and
+  click bindings, make the file `PARTIAL`, named in `partialFiles[].notRead`. `innerHTML`, `el.style` and a template kept in a
+  constant are still not noticed.
+- Added: `uxui verify --format summary` gives the status, gaps, counts and first 20 Issues in under 12 KB; `--part` and `--page` read one
+  list of the result page by page. The full JSON stays the default of the CLI.
+- Added: a refused `--release` names the keys of `design.config.json` to change (`configPaths`, `releaseBlockers`).
+- Changed: `init` proposes every first-level directory that holds UI files as `sourceRoots`, not only `src`.
+- Changed: `browserChecks` also lists `RSP-006` and `RSP-007`.
+- Added, in `consistencySignals`, which never change the status: `stickyWithoutScrollPadding` (a bar at the top or the bottom of an app
+  without any `scroll-padding`; only with `--scope full`) and `wordBreakOnRoot` (`overflow-wrap: anywhere` or `word-break: break-all` for the
+  whole page).
+
+### Browser probes
+
+- Changed: the probes are script files that ship with the Runtime: `testing/phone-probe.js`, `testing/density-probe.js` and the new
+  `testing/focus-probe.js`, each loaded after `testing/probe-base.js` with `page.evaluate`. The guides no longer hold a copy. The Runtime
+  stays free of any other code: only these four page scripts are allowed, by exact path and without an execute bit.
+- Added: the focus probe walks a page with Tab and Shift+Tab and names elements that take the focus while fully covered, and layers
+  that are not modal and stay open.
+- Added: the phone probe measures a dialog or sheet under the virtual keyboard (`layerInKeyboard`), puts the keyboard down again
+  (`resetKeyboard`) and counts the rows of button bars (`bars`).
+- Changed: the density probe reports the ground that is really painted. A dark run on a light ground is `NOT_RUN`. What a probe could
+  not measure is `null` or listed in `notRun`, never an empty pass.
+- Added: lists for a person to judge, under `toReview`: `standaloneLinks`, `brokenWords`, `fieldEdges`, `notDrawn`, `notReached`.
+- Changed: screen sizes stand in `testing/test-matrix.md` only, with 1024×768 touch added. CI runs the probes in Chromium,
+  Firefox and WebKit.
+
+### `runtime.css`
+
+- Added: in forced colors, what is selected or on (`aria-pressed`, `aria-selected`, `aria-checked`, `aria-current`) has an outline inside its
+  box, double while it has the focus.
+- Fixed: in forced colors a checkbox, radio, slider, file or color field keeps the border of the browser.
+
+### Rules and Skills
+
+- Changed (MUST, a clearer sentence): `A11Y-002` (a bar at the top or the bottom does not cover the focus: `scroll-padding` on the box that
+  scrolls), `RSP-006` (dialogs and sheets with a field under the virtual keyboard), `CMP-005` (a collapsed area hides no error),
+  `SEC-005` (the version sent is the one the form was opened with), `RTL-001` (freshness per screen), `FDB-001` (a list that failed
+  to load is not shown as empty).
+- Changed (SHOULD or advice): `INT-004`, `CNT-002`, `FRM-002`, `FRM-003`, `RSP-012`, `A11Y-006`, `FND-004`; new cases to test in `DSH-001`,
+  `DSH-003`, `NAV-003` and `RSP-001`.
+- Changed: all 55 WCAG 2.2 A/AA criteria are mapped to an `A11Y-*` Rule. The mandatory floor holds the same Rules as before.
+- Changed: a Skill names one `context` command. The Skills for themes, components, responsive, banners, enterprise and AI have a path that only looks;
+  `uxui-ai`, `uxui-banner` and `uxui-enterprise` ask first whether the product has such a screen. Full runs are read as a summary first.
+  `uxui-help` says what static verify cannot decide.
+- Changed: `--task` knows `chat`, `select`, `date`, `focus`, `keyboard`, `mobile` and `phone` on their own, and `copilot`, `realtime`, `inbox` and more
+  phrases.
+
+- **Upgrade:** Install the matching CLI, preview the consumer update, then run `uxui verify --scope full`. Existing projects keep
+  their current pin until explicitly updated.
+
 ## 4.0.0-alpha.12 — Visible density and copied parts
 
 Most entries answer the feedback of a product team on alpha.11. The new Check `field-border` can turn a `PASS` into a `FAIL` in a

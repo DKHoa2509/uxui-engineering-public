@@ -35,7 +35,7 @@ AC2_TSX = ("export const B = ({ f, g }) => (\n"
            "  <main>\n"
            "    <div onClick={f}>x</div>\n"
            "    <span onClick={f} role=\"button\" tabIndex={0} onKeyDown={g}>y</span>\n"
-           "    <button onClick={f}>z</button>\n"
+           "    <button onClick={g}>z</button>\n"  # alpha.13: with `f` the button would give the div its keyboard way
            "  </main>\n"
            ");\n")
 SPREAD_FIXTURES = {

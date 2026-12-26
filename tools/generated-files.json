@@ -516,6 +516,10 @@
     "tokens/tokens.json": {
       "generator": "tools/build_tokens.py",
       "marker": "dtcg-extensions"
+    },
+    "workflows/workflow-contracts.json": {
+      "generator": "tools/stamp_version.py",
+      "marker": "none-stamped"
     }
   },
   "generators": [

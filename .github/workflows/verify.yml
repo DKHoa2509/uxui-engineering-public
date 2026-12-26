@@ -200,12 +200,11 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # The phone probe of `testing/phone-probe.md` (RSP-003, A11Y-003, RSP-006) in Chromium and WebKit: clean on the
-  # Reference consumers, and it names the defects of a broken page (tools/phone_probe_check.py).
-  # Then the density probe of `testing/density-probe.md`, in the same way (tools/density_probe_check.py).
+  # The three browser probes of `testing/` in Chromium, Firefox and WebKit: clean on the Reference consumers, and each names
+  # the defects of a broken page (tools/phone_probe_check.py, tools/density_probe_check.py, tools/focus_probe_check.py).
   phone-probe:
     runs-on: ubuntu-24.04  # same reason as browser-and-negative
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       PYTHONUTF8: "1"
     steps:
@@ -215,11 +214,11 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - name: Install locked dependencies, both browsers & uxui CLI
+      - name: Install locked dependencies, the three browsers & uxui CLI
         run: |
           python -m pip install --require-hashes --only-binary :all: -r tools/locks/browser.txt
           python -m pip install --no-deps --no-build-isolation -e .
-          python -m playwright install --with-deps chromium webkit
+          python -m playwright install --with-deps chromium firefox webkit
       - name: Stage the Reference consumers
         run: |
           python tools/release.py --out "$RUNNER_TEMP/dist"
@@ -227,11 +226,14 @@ jobs:
           python tools/stage_consumers.py --dist "$RUNNER_TEMP/dist/consumer" --out "$RUNNER_TEMP/consumers"
       - name: Allow the Chromium sandbox
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - name: Run the phone probe
+      - name: Run the phone probe (RSP-003, RSP-006, RSP-007, A11Y-003)
         run: python tools/phone_probe_check.py --fixtures "$RUNNER_TEMP/consumers"
       - name: Run the density probe (CMP-007, CMP-009, FND-005, NAV-003, A11Y-006)
         if: ${{ !cancelled() }}
         run: python tools/density_probe_check.py --fixtures "$RUNNER_TEMP/consumers"
+      - name: Run the focus probe (A11Y-002, A11Y-006)
+        if: ${{ !cancelled() }}
+        run: python tools/focus_probe_check.py --fixtures "$RUNNER_TEMP/consumers"
 
   # Story 1.7 (FR-19, AD-3; audit TP-01): build the wheel after the payload generator, check its contents,
   # install it into a clean venv and run `verify --package`, `init --dry-run`, `skills list` from a temporary

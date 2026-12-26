@@ -5,16 +5,20 @@ file around it, what may name a button or link (`jsx_content.py`), and the props
 from __future__ import annotations
 
 from collections.abc import Collection
+from dataclasses import replace
 from typing import Any
 
 from ...config import CLASS_PROP_NAMES, CLASS_PROP_SUFFIX, DESIGN_VALUE_PROPS
 from ..a11y_elements import SPREAD_PROP
+from ..click_paths import CLICK_UNDECIDED_MESSAGE, REACHED, ClickFile, click_paths
 from ..control_names import NAMED_FROM_CONTENT
+from ..facts import UNANALYZED_EXPRESSION, Diagnostic, ElementFact
 from .jsx_bindings import LocalObjects, Prop
 from .jsx_content import content_state
 from .jsx_parse import SourceText
-from .jsx_props import PropsReader
+from .jsx_class_keys import ClassKeyReader
 
+A11Y_UNANALYZED_MESSAGE = "Accessibility prop value not analyzable statically; its element was not decided (partly checked)"
 STYLE_PROP = "style"
 OPENING_TAG = "jsx_opening_element"
 # Characters all followed spreads of one file may add to its facts; past it a spread is an unanalyzed expression again.
@@ -23,22 +27,47 @@ MAX_SPREAD_CHARS = 1_000_000
 _READ_PROPS = frozenset({*CLASS_PROP_NAMES, *DESIGN_VALUE_PROPS, STYLE_PROP})
 
 
-class ElementReader(PropsReader):
+class ElementReader(ClassKeyReader):
     """The props reader that also knows where the walk is."""
 
     def __init__(self, src: SourceText, file: str, merge_functions: Collection[str], root: Any) -> None:
-        super().__init__(src, file, merge_functions)
+        super().__init__(src, file, merge_functions, root)
         self._entered: Any = None  # the last `jsx_element` seen
         self._around: list[tuple[int, int]] = []  # (end byte, element id) of the elements around the walk
         self.objects = LocalObjects(root, src)
         self._spread_left = MAX_SPREAD_CHARS
+        self._trees: dict[int, int] = {}  # element id -> the tree it stands in: one outermost element or fragment
+        self._tree = 0
+        self._tree_end = 0
+        self._open_clicks: dict[int, list[Any]] = {}  # element id -> props that keep its click from being decided
 
     def enter_element(self, node: Any) -> None:
         """A `jsx_element`, seen right before its opening tag."""
         self._entered = node
+        self._enter_tree(node)
+
+    def _enter_tree(self, node: Any) -> None:
+        if node.start_byte >= self._tree_end:
+            self._tree, self._tree_end = self._tree + 1, node.end_byte
+
+    def finish_clicks(self) -> None:
+        """How a keyboard gets to the action of each click handler (`click_paths`), known once every element was read."""
+        elements = [f for f in self.facts if isinstance(f, ElementFact)]
+        paths = click_paths(elements, ClickFile(True, self._trees, self.objects.function_text))
+        for element_id, props in self._open_clicks.items():
+            if paths.found.get(element_id) != REACHED:
+                for prop in props:
+                    self.note(UNANALYZED_EXPRESSION, prop, A11Y_UNANALYZED_MESSAGE)
+        self.diagnostics.extend(Diagnostic(UNANALYZED_EXPRESSION, self.file, el.line, el.column, el.snippet,
+                                           CLICK_UNDECIDED_MESSAGE) for el in elements if el.element_id in paths.undecided)
+        if paths.found:
+            self.facts = [replace(f, keyboard=paths.found.get(f.element_id)) if isinstance(f, ElementFact) else f
+                          for f in self.facts]
 
     def parent_of(self, tag: Any, element_id: int) -> int | None:
         """The nearest element around `tag`; one with children is around what comes before its end."""
+        self._enter_tree(tag)
+        self._trees[element_id] = self._tree
         while self._around and self._around[-1][0] <= tag.start_byte:
             self._around.pop()
         parent = self._around[-1][1] if self._around else None

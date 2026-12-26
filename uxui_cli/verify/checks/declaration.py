@@ -45,6 +45,10 @@ class CheckContext:
     token_definitions: bool = False
     # Story 7.3b: the token colors of the file's App scope the per-use contrast Checks read (None: not computed).
     contrast: ScopePalette | None = None
+    # Plan alpha.13 (`project_css.ProjectCss`): selectors other files of the App scope give `appearance: none`, and
+    # whether the App scope uses Framework tokens at all.
+    appearance: tuple[str, ...] = ()
+    framework: bool = True
 
 
 # (facts of the declared kinds, diagnostics of the file, context) -> Issues.

@@ -32,7 +32,7 @@ TOOL_REQUESTS: dict[str, tuple[str, type]] = {
     "uxui_rules": ("Query canonical UX/UI rules filtered by profile, task, MUST/SHOULD/MAY level, or specific rule ID.", RulesRequest),
     "uxui_skills_list": ("List all discoverable portable UXUI skills, their triggers, and release tier.", SkillsListRequest),
     "uxui_skill_read": ("Read a specific canonical SKILL.md instruction document by validated skill name (e.g. 'uxui-audit', 'uxui-build').", SkillReadRequest),
-    "uxui_verify": ("Run deterministic read-only verification (package or consumer mode) and return exact PASS/FAIL/NOT_RUN/N/A evidence without modifying project files.", VerifyRequest),
+    "uxui_verify": ("Run deterministic read-only verification (package or consumer mode) and return exact PASS/FAIL/NOT_RUN/N/A evidence without modifying project files. Returns a summary; ask for more with part and page.", VerifyRequest),
     "uxui_tokens": ("Inspect available design token modes (themes, densities, brands), contrast pair count, and token bundle summary.", TokensRequest),
 }
 # alpha.1 argument descriptions (tool → argument → text); presentation only.
@@ -45,7 +45,10 @@ ARG_DESCRIPTIONS: dict[str, dict[str, str]] = {
     "uxui_skill_read": {"skillName": "Lowercase hyphenated skill name, e.g. uxui-audit"},
     "uxui_verify": {"base": "Git revision a changed/staged Scope is taken against",  # Story 3.5
                     "redactPaths": "Every path of the Envelope relative to the project root",  # Story 3.6
-                    "appScope": "Run the Checks of this App scope only (Story 5.4)"},
+                    "appScope": "Run the Checks of this App scope only (Story 5.4)",
+                    "part": "What to return: summary (default, under 12 KB; `cut` counts what is left out), one list of the "
+                            "Envelope by page, or full (the whole Envelope, some MB for a large project)",
+                    "page": "Page of the list named by part, from 1 (50 entries each; pageCount says how many)"},
 }
 
 

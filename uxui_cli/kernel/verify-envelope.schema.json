@@ -247,7 +247,7 @@
       "type": "array"
     },
     "partialFiles": {
-      "description": "Story 6.3: the files counted in `partiallyCheckedFiles`: `{file, status: PARTIAL, reasonCode, reasonCodes, unanalyzedClassExpressions, lines}`; `lines`: where the expressions not read are (at most 50).",
+      "description": "Story 6.3: the files counted in `partiallyCheckedFiles`: `{file, status: PARTIAL, reasonCode, reasonCodes, unanalyzedClassExpressions, lines, notRead}`; `lines`: where the expressions not read are (at most 50); `notRead` (only when there is some): the markup not read, by name (HTML in a template string, an Angular binding).",
       "items": {
         "properties": {
           "file": {
@@ -273,6 +273,12 @@
             "items": {
               "minimum": 1,
               "type": "integer"
+            },
+            "type": "array"
+          },
+          "notRead": {
+            "items": {
+              "type": "string"
             },
             "type": "array"
           }
@@ -766,7 +772,7 @@
       "type": "object"
     },
     "consistencySignals": {
-      "description": "Informational cross-route visual/shell consistency signals (ARC-006, G-01/G-05) and per-file review notes (`count`, first 20 `lines`) on what a static Check cannot decide: control names, hover-only parts, hover styles outside `@media (hover: hover)`, primary button backgrounds, negated media queries, hand-drawn icons, divider-colored button borders, danger status text off its background, large controls in a compact App scope; and components built in several CSS files; never changes status, exitCode or conformanceGaps.",
+      "description": "Informational cross-route visual/shell consistency signals (ARC-006, G-01/G-05) and per-file review notes (`count`, first 20 `lines`) on what a static Check cannot decide: control names, hover-only parts, hover styles outside `@media (hover: hover)`, primary button backgrounds, negated media queries, hand-drawn icons, divider-colored button borders, danger status text off its background, large controls in a compact App scope, relative links without a file; how many control names come from data; and components built in several CSS files; never changes status, exitCode or conformanceGaps.",
       "additionalProperties": false,
       "properties": {
         "shellHideRules": {
@@ -794,6 +800,20 @@
           "type": "array"
         },
         "controlNamesToReview": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "controlNamesFromData": {
+          "description": "Per App scope, buttons and links named only by a value the page writes (`<button>{label}</button>`): taken for named, counted.",
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "localLinksToReview": {
+          "description": "Relative links of an HTML page to a file the project does not have; a build or a server may make it.",
           "items": {
             "type": "object"
           },
@@ -852,6 +872,20 @@
         },
         "repeatedComponentBuilds": {
           "description": "Components (badge, button, card, dialog, input, table) that rules of two or more CSS files of the run build from its tokens (CMP-002, ARC-004): `component`, `fileCount`, `files` (`appScope`, `file`, first 20 `lines` and `selectors`). Counted across App scopes; whole only with --scope full, because a narrow scope reads only the changed files.",
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "wordBreakOnRoot": {
+          "description": "`overflow-wrap: anywhere` or `word-break: break-all` for the whole page (`html`, `body`, `*`): short words break in every narrow box.",
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "stickyWithoutScrollPadding": {
+          "description": "App scopes with a bar that stays at the top or the bottom and no `scroll-padding` anywhere: an element that takes the focus may end up under it (A11Y-002). At most one item per App scope; empty unless --scope full.",
           "items": {
             "type": "object"
           },
@@ -1007,8 +1041,35 @@
       ],
       "type": "object"
     },
+    "releaseBlockers": {
+      "description": "Only in the Envelope of a `--release` run refused for something other than an error: per conformance gap or Reason code, the keys of `design.config.json` that change it (empty when none does) and what to do. Explains the status, changes nothing.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "configKeys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "fix": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reasonCode",
+          "configKeys",
+          "fix"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "browserChecks": {
-      "description": "Rules that only a browser on the rendered page can check (phones: RSP-003, A11Y-003, A11Y-004; density: CMP-007, CMP-009, RSP-012). verify starts no browser, so each is NOT_RUN: a PASS says nothing about them. Informational: changes no status, Reason code or gap. `testing/phone-probe.md` and `testing/density-probe.md` of the Runtime measure them.",
+      "description": "Rules that only a browser on the rendered page can check (phones: RSP-003, A11Y-003, A11Y-004, RSP-006, RSP-007; density: CMP-007, CMP-009, RSP-012). verify starts no browser, so each is NOT_RUN: a PASS says nothing about them. Informational: changes no status, Reason code or gap. `testing/phone-probe.md` and `testing/density-probe.md` of the Runtime measure them.",
       "items": {
         "additionalProperties": false,
         "properties": {

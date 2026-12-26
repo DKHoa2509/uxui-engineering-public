@@ -48,7 +48,9 @@ def test_story_6_1_facts_schema_is_versioned_with_five_kinds() -> None:
     # Story 6.3: two diagnostic kinds of the JSX/TSX adapter; Story 6.4: `class_token.variants`, `unresolved-class`.
     # 7: more at-rules are read; classes outside a JSX attribute, variants configs, HTML class bindings.
     # 8 (alpha.11): what is inside a button or link, the parent of an element.
-    assert FACTS_SCHEMA_VERSION == 8
+    # 9 (alpha.13): `element.keyboard`, `content` "data", template marks, Tailwind v4 at-rules.
+    # 10 (alpha.13): `class_token.choice`, the condition or table index a class depends on.
+    assert FACTS_SCHEMA_VERSION == 10
     assert FACT_KINDS == ("declaration", "class_token", "element", "at_rule", "custom_property")
     assert FACTS_JSON_SCHEMA["properties"]["schemaVersion"] == {"const": FACTS_SCHEMA_VERSION}
     fact = FACTS_JSON_SCHEMA["$defs"]["fact"]

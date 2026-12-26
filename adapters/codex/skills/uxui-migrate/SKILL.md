@@ -4,7 +4,7 @@ description: "Plan and execute controlled legacy UI or rulebook migrations (v1/v
 disable-model-invocation: true
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.12"
+  version: "4.0.0-alpha.13"
   release: "beta"
   mode: "explicit-write"
   defaultTaskHint: "migrate"
@@ -28,7 +28,7 @@ metadata:
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
 1. Run `uxui status --json`, then preview: `uxui update --to <version> --artifact <consumer-zip> --sha256 <hash> --dry-run --json` for an installed repo, or `uxui init --dry-run --json` for a new one. Take the hash from the verified `SHA256SUMS.txt` of the intended release, never from the ZIP you are about to install.
 2. Inventory legacy tokens, exceptions, custom brands, and active routes; preserve `vendor/rulebook/tokens/tokens.css` compatibility paths.
-3. Apply migration only after explicit authorization; verify zero broken imports, run `uxui verify --scope full --json`, and confirm rollback readiness.
+3. Apply migration only after explicit authorization; verify zero broken imports, run `uxui verify --scope full --format summary`, and confirm rollback readiness.
 
 ## Write Scope & Approval Policy
 - Authorized migration targets only; never silently overwrite modified customer files or delete exceptions.
@@ -36,7 +36,7 @@ metadata:
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- Run `uxui verify` once, after the last edit or before the report, with the scope the steps above give.
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

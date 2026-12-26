@@ -3,7 +3,7 @@
 Policy order of `uxui context` and of Rule `EXC-001`: the mandatory floor (law and Host policy, then the Rules below)
 -> Project rules (`projectRules` of the config) -> every other Framework Rule. The Rules of the floor are computed from
 the Rule index of the opened Runtime, never from a written list of Rule IDs: every security Rule (`SEC-*`), every
-accessibility Rule (`A11Y-*`, even one with an empty `wcag` such as `A11Y-010`) and every Rule with a non-empty `wcag`
+accessibility Rule (`A11Y-*`, even one with an empty `wcag`) and every Rule with a non-empty `wcag`
 mapping (such as `AUT-001`, `MED-002`, `RSP-001`). Pure.
 """
 from __future__ import annotations

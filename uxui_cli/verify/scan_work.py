@@ -63,9 +63,13 @@ def work_items(selected: Sequence[tuple[Path, str]], sweep: SweepRun,
     return items
 
 
+# Raise it when a Source adapter reads the same text differently while the version stays (a checkout between two releases).
+ADAPTER_REVISION = 1
+
+
 def _key_base(cfg: Mapping[str, Any], runtime_digest: str, parsers: Sequence[str]) -> str:
     config = json.dumps(cfg, sort_keys=True, default=str)
-    parts = [VERSION, FACTS_SCHEMA_VERSION, list(parsers), runtime_digest, hashlib.sha256(config.encode("utf-8")).hexdigest()]
+    parts = [VERSION, ADAPTER_REVISION, FACTS_SCHEMA_VERSION, list(parsers), runtime_digest, hashlib.sha256(config.encode("utf-8")).hexdigest()]
     return hashlib.sha256(json.dumps(parts).encode("utf-8")).hexdigest()
 
 

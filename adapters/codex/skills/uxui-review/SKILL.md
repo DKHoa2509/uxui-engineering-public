@@ -3,7 +3,7 @@ name: uxui-review
 description: "Review a UI pull request or diff against pinned UX/UI rules, reporting severity (P0/P1/P2), rule IDs, file paths and deterministic check results. Use when the user asks to review UI changes. Do not use to modify code or to review backend-only diffs; strictly read-only."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.12"
+  version: "4.0.0-alpha.13"
   release: "alpha"
   mode: "read-only"
   defaultTaskHint: "review"
@@ -25,7 +25,7 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`)
-1. Resolve context (`uxui context --json`) and inspect the target diff.
+1. Inspect the target diff.
 2. Run `uxui verify --scope changed --json` to gather deterministic lint/HTML/token findings and `consistencySignals`.
 3. Evaluate semantic UX/a11y/security risks (state machine gaps, focus traps, server authority, contrast, responsive overflow). When a PR adds a route or edits page-level CSS, compare shell, hero and surface consistency against at least one existing reference route in the same App scope (or report `Visual Cross-Route Consistency: NOT_RUN`).
 4. Check the touched screens at 320, 375 and 844x390 in Chromium and WebKit: number of rows in the header, touch areas, input font size, last button of a dialog (`vendor/rulebook/testing/phone-probe.md` measures them). Controls of one row with different heights, cut content, two button roles painted alike, filters that push the results out, and visible rows: `vendor/rulebook/testing/density-probe.md`. Report what was not run as `NOT_RUN`.
@@ -39,7 +39,7 @@ metadata:
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- Run `uxui verify` once, after the last edit or before the report, with the scope the steps above give.
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

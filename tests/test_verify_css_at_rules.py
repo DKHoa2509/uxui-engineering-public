@@ -10,7 +10,7 @@ Fixtures: the staged Reference consumer `enterprise` (clean: `PASS`) with the AC
 - AC 5: a real syntax error (unclosed bracket) stays rejected (negative regression case `V-04`).
 - Track rule (never weaken `PASS`): what the adapter cannot analyze is counted, never accepted as checked: an unread
   media width or Tailwind theme function is `CLASS_EXPRESSION_UNANALYZED`, an unresolved `@apply` class
-  `TAILWIND_CLASS_UNRESOLVED`; an at-rule it does not read keeps the alpha.1 Issue.
+  `TAILWIND_CLASS_UNRESOLVED`; an at-rule nobody knows makes the file partly checked (alpha.13).
 """
 from __future__ import annotations
 
@@ -172,10 +172,7 @@ def test_story_6_6_at_rule_not_read_keeps_the_alpha1_issue(css: str) -> None:
 
 # --- Audit 2026-12-22, items 20 and 29 --------------------------------------------------------------------------------
 
-@pytest.mark.parametrize(("css", "name"), [("@custom-variant dark (&:is(.dark *));\n", "custom-variant"),
-                                           ("@font-feature-values Font One { @styleset { a: 1; } }\n",
-                                            "font-feature-values"),
-                                           ("@top-center { opacity: 1; }\n", "top-center"),
+@pytest.mark.parametrize(("css", "name"), [("@top-center { opacity: 1; }\n", "top-center"),
                                            (".a { @top-center { opacity: 1; } }\n", "top-center"),
                                            ('@charset "utf-8" { }\n', "charset")])
 def test_an_unsupported_at_rule_is_named_and_not_called_an_import(css: str, name: str) -> None:
@@ -186,6 +183,11 @@ def test_an_unsupported_at_rule_is_named_and_not_called_an_import(css: str, name
                                  "@view-transition { navigation: auto; }\n",
                                  '@counter-style tick { system: cyclic; symbols: "x"; suffix: " "; }\n',
                                  "@position-try --below { position-area: bottom; }\n",
+                                 "@custom-variant dark (&:is(.dark *));\n", '@plugin "x";\n', '@source "../a";\n',
+                                 '@source not inline("p-4");\n', '@reference "./a.css";\n', "@slot;\n",
+                                 "@custom-selector :--h h1, h2;\n", "@custom-media --phone (width < 48rem);\n",
+                                 "@font-feature-values Font One { @styleset { a: 1; } }\n",
+                                 "@variant dark { .a { opacity: 1; } }\n", "@screen md { .a { opacity: 1; } }\n",
                                  "@page { size: A4; @top-center { content: \"x\"; } }\n",
                                  "@page :first { @bottom-right-corner { content: none; } }\n"])
 def test_standard_at_rules_give_no_issue(css: str) -> None:
@@ -194,10 +196,20 @@ def test_standard_at_rules_give_no_issue(css: str) -> None:
     assert css_issues(css, set(), "s.css", BREAKPOINTS) == []
 
 
-@pytest.mark.parametrize("css", ["@position-try --b { width: 13px; }\n", "@page { @top-center { width: 13px; } }\n"])
+@pytest.mark.parametrize("css", ["@position-try --b { width: 13px; }\n", "@page { @top-center { width: 13px; } }\n",
+                                 "@variant dark { .a { width: 13px; } }\n", '@plugin "x" { --a: 13px; }\n',
+                                 "@screen md { .a { width: 13px; } }\n", "@custom-variant x { .a { width: 13px; } }\n"])
 def test_the_blocks_of_these_at_rules_are_checked(css: str) -> None:
     assert [i["message"] for i in css_issues(css, set(), "s.css", BREAKPOINTS)] == [
         "Raw design length; token or reviewed structural exception required"]
+
+
+@pytest.mark.parametrize(("css", "said"), [
+    ("@tokens x;\n", "At-rule @tokens is not known"), ("@mixin a { .b { color: #f00; } }\n", "At-rule @mixin is not known"),
+    ('@source inline("bg-red-500");\n', "@source inline()")])
+def test_an_at_rule_nobody_knows_is_counted_and_no_issue(css: str, said: str) -> None:
+    assert css_issues(css, set(), "s.css", BREAKPOINTS) == []
+    assert [said in d.message for d in css_facts(css, "s.css").diagnostics] == [True]
 
 
 def test_a_theme_namespace_reset_is_no_parse_error_of_the_sweep(

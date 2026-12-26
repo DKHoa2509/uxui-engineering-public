@@ -3,7 +3,7 @@ name: uxui-help
 description: "List UXUI Engineering skills, workflows, CLI commands and capability boundaries for this project. Use when the user asks what UXUI Engineering can do or which skill fits a task. Do not use to design, code, verify or change the lifecycle; read-only."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.12"
+  version: "4.0.0-alpha.13"
   release: "alpha"
   mode: "read-only"
   defaultTaskHint: "help"
@@ -27,7 +27,8 @@ metadata:
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`)
 1. Run `uxui skills list --json` and `uxui status --json` to inspect installed capabilities and active project pin.
 2. Summarize relevant skills grouped by task (Discovery/Design, Build/Fix, Review/Audit/Verify, Specialized Domains).
-3. Clearly state what static verify reads: HTML and CSS (`css-html`), JSX/TSX/JS (`jsx`; a file with a dynamic class or style expression or a syntax error is `PARTIAL`). Vue, Svelte, Astro and MDX files are `UNSUPPORTED`, native code is not read: report both as not checked.
+3. Clearly state what static verify reads: HTML and CSS (`css-html`), JSX/TSX/JS (`jsx`; a file with a dynamic class or style expression or a syntax error is `PARTIAL`). Vue, Svelte, Astro and MDX files and templates that write HTML (PHP, Twig, ERB, ...) are `UNSUPPORTED`; HTML in a string tagged `html`/`svg` or under `template:` and Angular bindings are `PARTIAL`; `innerHTML`, `el.style`, a template kept in a constant and native code are not noticed at all: report all of them as not checked.
+4. Say what static verify cannot decide in a file it reads: raw values in Vue, Svelte, Astro and MDX files are still swept although the file is `UNSUPPORTED`; the click Check reads `onClick` only, not other handlers; a text color passed as `className` or kept in a CSS module is not paired with the background of the component it lands in; a class table that is exported can be changed by another file.
 
 ## Write Scope & Approval Policy
 - Read-only. Zero filesystem writes.
@@ -35,7 +36,7 @@ metadata:
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- This Skill changes and checks nothing: do not run `uxui verify` for it.
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

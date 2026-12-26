@@ -12,7 +12,9 @@ from typing import Any, ClassVar
 from ..frameworkdata import TrustCatalog
 from ..kernel import TRANSPORT_CLI_ONLY_FLAGS, find_repo_root, request_arg
 from .config_source import redaction_paths
+from .envelope_pages import FIRST_PAGE, VERIFY_PARTS, check_page
 from .redact import redact_envelope, redact_error
+from .release_blockers import add_release_blockers
 from .run import PackageVerify, run_verify
 
 # Values `--scope` / `scope` accept; release verification needs `full` (`--scope staged --release` is
@@ -39,12 +41,17 @@ class VerifyRequest:
     # scope in scope. Refused with `--release` (`INVALID_SCOPE`), unknown (`UNKNOWN_APP_SCOPE`) or `inScope: false`
     # (`APP_SCOPE_OUT_OF_SCOPE`).
     app_scope: str | None = None
+    # alpha.13: what of the Envelope to return (`envelope_pages`), and which page of a list. None: the whole Envelope on the
+    # CLI (scripts read it), the summary over MCP (an agent reads it). The run is the same; the front end takes the part.
+    part: str | None = field(default=None, metadata=request_arg(choices=VERIFY_PARTS))
+    page: int = FIRST_PAGE
 
 
 def run_verify_request(req: VerifyRequest, *, package_verify: PackageVerify | None = None,
                        trust_catalog: TrustCatalog | None = None) -> tuple[dict[str, Any], int]:
     """(Envelope, exit code) of one verify run. `package_verify` and `trust_catalog` (Story 3.3, AD-4: from the console
     entry point) are wiring from `cli`, not request parameters."""
+    check_page(req.page)
     try:
         envelope, code = run_verify(req.project, scope=req.scope, release=req.release, package_mode=req.package_mode,
                                     config_rel=req.config_rel, package_verify=package_verify, base=req.base,
@@ -54,6 +61,7 @@ def run_verify_request(req: VerifyRequest, *, package_verify: PackageVerify | No
             root = find_repo_root(req.project)
             redact_error(e, root, redaction_paths(root, req.config_rel))
         raise
+    add_release_blockers(envelope)  # alpha.13: what to change when `--release` refuses
     if req.redact_paths:
         root = find_repo_root(req.project)  # Story 5.7: also the files an external config names
         envelope = redact_envelope(envelope, root, redaction_paths(root, req.config_rel))

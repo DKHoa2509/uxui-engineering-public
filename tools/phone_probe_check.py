@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Run `testing/phone-probe.md` in Chromium and WebKit: the staged Reference consumers are clean on a phone, and a page with
-known defects is reported defect by defect. Prints one line per case; exit 1 when a case fails, 3 without a browser.
+"""Run `testing/phone-probe.js` in Chromium, Firefox and WebKit: the staged Reference consumers are clean on a phone, and a page
+with known defects is reported defect by defect. Prints one line per case; exit 1 when a case fails, 3 without a browser.
 """
 from __future__ import annotations
 
@@ -11,107 +11,153 @@ from pathlib import Path
 from typing import Any
 
 from browser_smoke import open_fixture
-from common import ROOT, read
+from probe_page import Check, Engine, load, run, sizes
 
-ENGINES = ("chromium", "webkit")
-PROBE = "testing/phone-probe.md"
-PHONES = ((320, 640), (375, 667), (844, 390), (375, 400))  # the sizes the guide names
-# `bypass_csp`: the fixture page forbids inline script, the probe is one.
-TOUCH = {"has_touch": True, "is_mobile": True, "bypass_csp": True}
-CLEAN = ("small", "smallText", "covered", "overflow")
-DEFECTS = """<!DOCTYPE html><meta name=viewport content="width=device-width, initial-scale=1"><style>
+PROBE = "testing/phone-probe.js"
+COLUMN = "Điện thoại"
+KEYBOARD_COLUMN = "Bàn phím để lại"
+CLEAN = ("small", "smallText", "covered", "overflow", "notRun")
+VIEWPORT = '<!DOCTYPE html><meta name=viewport content="width=device-width, initial-scale=1">'
+DEFECTS = VIEWPORT + """<style>
 body{margin:0} button{width:60px;height:48px} .bar{position:fixed;inset:auto 0 0;height:80px;background:#fff}
 .sheet{position:fixed;top:0;left:0;height:900px;overflow:hidden;background:#fff}</style>
 <header><button>A</button><button style="display:block">B</button></header>
 <button id=tiny style="width:30px;height:30px">x</button><input id=field style="font-size:14px;height:48px">
+<div id=flip role=switch tabindex=0 style="width:36px;height:20px">On</div>
 <div class=sheet hidden><button id=last style="margin-top:820px">OK</button></div>
 <button id=under style="position:fixed;bottom:10px;left:10px">C</button><div class=bar></div>"""
-COMPOSER = """<!DOCTYPE html><meta name=viewport content="width=device-width, initial-scale=1"><style>body{margin:0}
+# Every button here is too small, and none can be seen.
+UNSEEN = VIEWPORT + """<style>button{width:30px;height:30px}</style>
+<div style="clip-path:inset(50%)"><button>a</button></div><div style="position:absolute;clip:rect(0,0,0,0)"><button>b</button></div>
+<div style="opacity:0"><button>c</button></div><div style="visibility:hidden"><button>d</button></div>
+<div style="content-visibility:hidden"><button>e</button></div><details><summary style="height:48px">More</summary><button>f</button></details>
+<button style="clip-path:circle(0)">g</button>"""
+SEEN = VIEWPORT + """<style>button{width:30px;height:30px}</style><div style="clip-path:inset(1px round 4px)"><button id=a>a</button></div>
+<div style="content-visibility:auto"><button id=b>b</button></div><div style="clip:rect(0,0,0,0)"><button id=c>c</button></div>"""
+TEXTS = VIEWPORT + """<style>p{font:16px/24px monospace;width:60px} .any{overflow-wrap:anywhere}</style>
+<p id=cut class=any>Settings</p><p id=shy>Sett&shy;ings</p><p id=mail class=any>someone@example.com</p><p id=two>one two six</p>
+<p style="width:auto"><a id=alone href=#a>More</a></p><p style="width:auto">Read the <a id=inside href=#b>terms</a> first.</p>"""
+TOOLS = VIEWPORT + """<style>#tools{display:flex;flex-wrap:wrap;width:250px} button{width:48px;height:48px;padding:0}
+@media (pointer:coarse){button{width:60px}}</style><div id=tools class=tools>""" + "<button>A</button>" * 5 + "</div>"
+COMPOSER = VIEWPORT + """<style>body{margin:0}
 .app{position:fixed;inset:0 0 auto;height:100dvh;display:flex;flex-direction:column} .fill{flex:1}</style>
 <div class=app><h1 id=title>T</h1><div class=fill></div><textarea id=field></textarea></div>"""
-FOLLOW = """() => {const v = visualViewport, a = document.querySelector('.app');
-  v.addEventListener('resize', () => {a.style.height = v.height + 'px'; a.style.top = v.offsetTop + 'px'})}"""
-KEYBOARD = (331, 336)  # what is left of a 375x667 window, and how far Safari slides the page
+# A long form in an app: the field stands below what the keyboard leaves until the box around it is scrolled.
+FORM = VIEWPORT + """<style>body{margin:0} .app{position:fixed;inset:0 0 auto;height:100dvh;overflow:%s}</style>
+<div class=app><div style="height:550px"></div><input id=field><div style="height:600px"></div></div>"""
+SHEET = VIEWPORT + """<style>body{margin:0} .app{position:fixed;inset:0 0 auto;height:100dvh;overflow:auto;background:#fff}
+#bar{position:sticky;bottom:0;height:60px;background:#ddd}</style><div class=app id=sheet><div style="height:500px"></div>
+<input id=field style="height:44px"><div style="height:300px"></div><button id=done>Save</button><div style="height:80px"></div><div id=bar></div></div>"""
+FOLLOW = """slides => {const v = visualViewport, a = document.querySelector('.app');
+  v.addEventListener('resize', () => {a.style.height = v.height + 'px'; if (slides) a.style.top = v.offsetTop + 'px'})}"""
 PARTS = ["#title", "#field"]
 
 
-def probe_code() -> str:
-    [code] = re.findall(r"```js\n(.*?)```", read(ROOT / PROBE), re.S)
-    return f"() => {{ {code} }}"
-
-
-def _measure(page: Any, layer: str = "body") -> dict[str, Any]:
-    result: dict[str, Any] = page.evaluate("layer => uxuiPhone.measure(layer)", layer)
+def _measure(page: Any, layer: str = "body", bars: str = "") -> dict[str, Any]:
+    result: dict[str, Any] = page.evaluate("([layer, bars]) => uxuiPhone.measure(layer, 'header', bars)", [layer, bars])
     return result
 
 
-def _consumers(browser: Any, fixtures: Path, code: str, check: Any) -> None:
+def _ids(entries: list[str]) -> list[str]:
+    return re.findall(r"#(\w+) «", " ".join(re.sub(r" under .*", "", entry) for entry in entries))
+
+
+def _consumers(engine: Engine, fixtures: Path, check: Check) -> None:
     for name in ("enterprise", "marketing"):
-        for width, height in PHONES:
-            ctx, page, _log = open_fixture(browser, fixtures / name, width, height, **TOUCH)
-            page.evaluate(code)
+        for size in sizes(COLUMN):
+            ctx, page, _log = open_fixture(engine.browser(size.touch), fixtures / name, size.width, size.height, **engine.context(size.touch))
+            load(page, PROBE)
             seen = {"body": _measure(page)}
             if name == "enterprise":
                 page.locator("#dialog-open").click()
                 seen["#modal"] = _measure(page, "#modal")
             for layer, result in seen.items():
-                check(f"{name} {width}x{height} {layer}", result["coarse"] and result["controls"] > 0
-                      and not any(result[key] for key in CLEAN), result)
+                check(f"{name} {size.label} {layer}", result["coarse"] and result["controls"] > 0
+                      and not any(result[key] for key in CLEAN) and not any(result["toReview"].values()), result, show=True)
+            if name == "enterprise" and size.keyboard:
+                lost = page.evaluate("height => uxuiPhone.layerInKeyboard('#modal', height, '#modal-note', ['#modal-choice', '#modal-cancel'])",
+                                     size.keyboard)
+                check(f"{name} {size.label} #modal with a keyboard that leaves {size.keyboard}", lost == [], lost, show=True)
             ctx.close()
 
 
-def _defects(browser: Any, code: str, check: Any) -> None:
-    ctx = browser.new_context(viewport={"width": 375, "height": 400}, **TOUCH)
-    page = ctx.new_page()
-    page.set_content(DEFECTS)
-    page.evaluate(code)
-    found = _measure(page)
-    ids = {key: re.findall(r"#(\w+) «", " ".join(re.sub(r" under .*", "", item) for item in found[key])) for key in CLEAN}
-    check("defects are named", (ids["small"], ids["smallText"], ids["covered"], found["rows"])
-          == (["tiny"], ["field"], ["under"], 2), found)
-    page.evaluate("document.querySelector('.sheet').hidden = false")
-    sheet = _measure(page, ".sheet")
-    check("last button of a layer taller than the screen", len(sheet["covered"]) == 1, sheet)
-    ctx.close()
-    for follows in (False, True):
-        ctx = browser.new_context(viewport={"width": 375, "height": 667}, **TOUCH)
-        page = ctx.new_page()
-        page.set_content(COMPOSER)
-        if follows:
-            page.evaluate(FOLLOW)
-        page.evaluate(code)
-        page.evaluate("([height, top]) => uxuiPhone.keyboard(height, top)", list(KEYBOARD))
-        lost = page.evaluate("parts => uxuiPhone.inKeyboardView(parts)", PARTS)
-        check(f"keyboard, page {'follows' if follows else 'ignores'} visualViewport",
-              lost == [] if follows else "#title" in lost, lost)
-        ctx.close()
+def _defects(engine: Engine, check: Check) -> None:
+    with engine.page(375, 400, True, DEFECTS) as page:
+        load(page, PROBE)
+        found = _measure(page)
+        ids = {key: _ids(found[key]) for key in ("small", "smallText", "covered")}
+        check("defects are named", (ids["small"], ids["smallText"], ids["covered"], found["rows"], found["bars"])
+              == (["tiny", "flip"], ["field"], ["under"], 2, None), found)
+        page.evaluate("document.querySelector('.sheet').hidden = false")
+        sheet = _measure(page, ".sheet")
+        check("last button of a layer taller than the screen", len(sheet["covered"]) == 1, sheet)
+    with engine.page(375, 667, True, UNSEEN) as page:
+        load(page, PROBE)
+        found = _measure(page)
+        check("controls that cannot be seen are left out", found["small"] == [] and found["controls"] == 1 and found["rows"] is None, found)
+    with engine.page(375, 667, True, SEEN) as page:
+        load(page, PROBE)
+        found = _measure(page)
+        check("controls that only look hidden are measured", _ids(found["small"]) == ["a", "b", "c"], found)
+    with engine.page(375, 667, True, TEXTS) as page:
+        load(page, PROBE)
+        review = _measure(page)["toReview"]
+        check("lone links and broken words are listed", _ids(review["standaloneLinks"]) == ["alone"]
+              and "WCAG 2.5.8" in review["standaloneLinks"][0] and _ids(review["brokenWords"]) == ["cut"], review)
+    for touch, rows in ((True, 2), (False, 1)):
+        with engine.page(1024, 768, touch, TOOLS) as page:
+            load(page, PROBE)
+            found = _measure(page, bars=".tools")
+            check(f"rows of a bar of buttons, touch {touch}", [bar["rows"] for bar in found["bars"]] == [rows], found)
+            check(f"a run without touch says so, touch {touch}", (found["notRun"] == []) is touch, found["notRun"])
+            nothing = _measure(page, bars=".none")
+            check("bars that are not there", nothing["bars"] is None and any("bars" in item for item in nothing["notRun"]), nothing)
+
+
+def _keyboards(engine: Engine, check: Check) -> None:
+    for size in (s for s in sizes(KEYBOARD_COLUMN) if s.keyboard):
+        slide = size.height - size.keyboard
+        for follows in (False, True):
+            title = f"{size.label}, page {'follows' if follows else 'ignores'} visualViewport"
+            with engine.page(size.width, size.height, True, COMPOSER) as page:
+                if follows:
+                    page.evaluate(FOLLOW, True)
+                load(page, PROBE)
+                page.evaluate("([height, top]) => uxuiPhone.keyboard(height, top)", [size.keyboard, slide])
+                lost = page.evaluate("parts => uxuiPhone.inKeyboardView(parts)", PARTS)
+                check(f"keyboard {title}", lost == [] if follows else "#title" in lost, lost)
+                page.evaluate("uxuiPhone.resetKeyboard()")
+                after = page.evaluate("[visualViewport.height, visualViewport.offsetTop, Object.keys(visualViewport).length]")
+                check(f"keyboard down again {title}", after == [size.height, 0, 0], after)
+        for overflow in ("auto", "hidden"):
+            with engine.page(size.width, size.height, True, FORM % overflow) as page:
+                page.evaluate(FOLLOW, True)
+                load(page, PROBE)
+                page.evaluate("document.querySelector('#field').focus({ preventScroll: true })")
+                page.evaluate("([height, top]) => uxuiPhone.keyboard(height, top)", [size.keyboard, slide])
+                lost = page.evaluate("uxuiPhone.inKeyboardView(['#field'])")
+                check(f"keyboard {size.label}, field in a box with overflow {overflow}", lost == ([] if overflow == "auto" else ["#field"]), lost)
+        for title, slides, places in (("follows", True, set()), ("ignores the slide", False, {slide}), ("ignores the keyboard", None, {0, slide})):
+            with engine.page(size.width, size.height, True, SHEET) as page:
+                if slides is not None:
+                    page.evaluate(FOLLOW, slides)
+                load(page, PROBE)
+                lost = page.evaluate("height => uxuiPhone.layerInKeyboard('#sheet', height, '#field', ['#done'])", size.keyboard)
+                check(f"sheet {size.label} {title}", {int(n) for n in re.findall(r"with (\d+) to", " ".join(lost))} == places
+                      and (not places or "#sheet" in lost[0]), lost)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixtures", type=Path, required=True, help="directory of the staged Reference consumers")
     fixtures = parser.parse_args().fixtures
-    try:
-        from playwright.sync_api import sync_playwright
-    except ImportError as error:
-        print("NOT_RUN", error)
-        return 3
-    failed: list[str] = []
-    code = probe_code()
-    with sync_playwright() as playwright:
-        for engine in ENGINES:
-            browser = getattr(playwright, engine).launch()
 
-            def check(name: str, ok: bool, seen: Any, engine: str = engine) -> None:
-                print("PASS" if ok else "FAIL", engine, name, "" if ok else seen, flush=True)
-                if not ok:
-                    failed.append(f"{engine} {name}")
+    def cases(engine: Engine, check: Check) -> None:
+        _consumers(engine, fixtures, check)
+        _defects(engine, check)
+        _keyboards(engine, check)
 
-            _consumers(browser, fixtures, code, check)
-            _defects(browser, code, check)
-            browser.close()
-    print(f"{len(failed)} failed")
-    return 1 if failed else 0
+    return run(cases)
 
 
 if __name__ == "__main__":

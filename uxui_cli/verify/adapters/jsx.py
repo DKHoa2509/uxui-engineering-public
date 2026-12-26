@@ -17,11 +17,11 @@ A pure function of the file text: it never reads the disk and never runs the cod
   `jsx_type_arguments.py`) and of an object given to `css(…)` /
   `styled.*(…)`.
 - Diagnostics: `unanalyzed-expression` for each class or style expression it cannot read statically (a dynamic class
-  value, any other class prop such as `classNames` or `iconClassName`, a spread prop, `style={box}`, a non-literal
+  value, wherever a class key is written (`jsx_class_keys.py`), a spread prop, `style={box}`, a non-literal
   style entry or spread, a template with substitutions or
   after `<…>` that is not proved to be type arguments, a non-literal `fill`/`stroke`/`color`, a non-static argument
   of a class-merge call; Story 6.5: a `role`, `tabIndex` or `input` `type` expression that keeps the element Check
-  `click-non-interactive` from deciding an element, `a11y_elements.click_access`); `unresolved-class` for each Tailwind class not resolved; `recovered-parse-error`
+  `click-non-interactive` from deciding an element, `a11y_elements.click_access`; HTML in a string, `jsx_markup.py`); `unresolved-class` for each Tailwind class not resolved; `recovered-parse-error`
   for each syntax error `tree-sitter` recovered from. Nothing inside an error node gives a fact. Neither is an Issue:
   the engine gives the file `CLASS_EXPRESSION_UNANALYZED` / `PARSE_ERROR_RECOVERED` (partly checked, AD-11).
 
@@ -39,21 +39,24 @@ from ..a11y_elements import SPREAD_PROP, Verdict, click_access
 from ..facts import (CLASS_TOKEN, CUSTOM_PROPERTY, DECLARATION, ELEMENT, FIRST_ELEMENT_ID, RECOVERED_PARSE_ERROR,
                      UNANALYZED_EXPRESSION, ElementFact, SourceFacts)
 from ..snippet import snippet_text
-from .jsx_callee import callee
+from .jsx_callee import callee, is_text_method
+from .jsx_class_keys import KEY_NODES
 from .jsx_content import ELEMENT as JSX_ELEMENT
 from .jsx_css import PLACEHOLDER, css_property, declaration, declaration_list_facts, number_value, template_facts
 from .jsx_parse import (Position, SourceText, grammar_for, has_real_syntax_error, is_ts_export_type_star_error,
                         parse_tree, walk)
 from .jsx_elements import OPENING_TAG, STYLE_PROP, ElementReader
+from .jsx_markup import markup_places, may_hold_markup
 from .jsx_props import ASSIGNMENTS
 from .jsx_type_arguments import OPENING_NODES, TEMPLATE, typed_templates
 
+# `rel` of the link whose color a browser wants written out.
+MASK_ICON = "mask-icon"
 # Fact kinds this adapter emits.
 JSX_FACT_KINDS = frozenset({DECLARATION, CUSTOM_PROPERTY, CLASS_TOKEN, ELEMENT})
 # The emotion call whose object arguments are styles.
 CSS_CALL = "css"
 RECOVERED_MESSAGE = "Syntax the grammar could not parse; the rest of the file was read (partly checked)"
-A11Y_UNANALYZED_MESSAGE = "Accessibility prop value not analyzable statically; its element was not decided (partly checked)"
 _TAGS = (OPENING_TAG, "jsx_self_closing_element")
 
 
@@ -88,11 +91,11 @@ class _Reader(ElementReader):
                 else:  # a local constant without a class or style key: read as props written here
                     attributes.extend((name, text) for name, text, _ in known)
                     nodes.update((name, attr) for name, _, _ in known)
-        # Story 6.5: a prop value the element Checks need but cannot read statically is counted like a class expression.
+        # Story 6.5: a prop value the element Checks need but cannot read statically is counted like a class expression
+        # (`finish_clicks`, once the whole file was read).
         verdict, undecided = click_access(self.src.text(name), attributes, jsx=True)
         if verdict is Verdict.UNKNOWN:
-            for prop in undecided:
-                self.note(UNANALYZED_EXPRESSION, nodes[prop], A11Y_UNANALYZED_MESSAGE)
+            self._open_clicks[element_id] = [nodes[prop] for prop in undecided]
         # Facts are sorted by position at the end: the element (at `<`) comes before the facts of its props.
         self.facts.append(ElementFact(ELEMENT, self.file, at.line, at.column, snippet_text(self.src.text(node)),
                                       self.src.text(name), tuple(attributes), element_id, self.parent_of(node, element_id),
@@ -109,16 +112,23 @@ class _Reader(ElementReader):
             if self.class_value(_expression(value), element_id):
                 self.unanalyzed(value)
         elif name in CLASS_PROP_NAMES or name.endswith(CLASS_PROP_SUFFIX):
-            self.unanalyzed(value)
+            self.written_class(_expression(value))
         elif name == STYLE_PROP:
             self._style_value(value)
         elif name in DESIGN_VALUE_PROPS:
             literal = self._literal(name, _expression(value))
             if literal is None:
                 self.unanalyzed(value)
-            else:
+            elif not self._mask_icon(name, attr):  # its color must be raw: the sweep compares it with the tokens
                 self.facts.append(declaration(self.file, name, literal[0], self.src.start(attr), literal[1]))
         return name, text
+
+    def _mask_icon(self, name: str, attr: Any) -> bool:
+        """`<link rel="mask-icon" color="#…">`."""
+        tag = attr.parent
+        if name != "color" or self.src.text(tag.child_by_field_name("name")) != "link":
+            return False
+        return any(self.raw_attribute(a) == ("rel", MASK_ICON) for a in tag.children_by_field_name("attribute"))
 
     # --- style values -----------------------------------------------------------------------------------------
 
@@ -157,7 +167,9 @@ class _Reader(ElementReader):
         return None
 
     def _literal(self, key: str | None, node: Any) -> tuple[str, Position] | None:
-        """(CSS value, position of its text) of a literal string, template without substitution or number."""
+        """(CSS value, position of its text) of a literal string, template without substitution or number, or of the one
+        `const` of the file that holds such a string."""
+        node = self.values.text(node) or node
         if node is None:
             return None
         if node.type == "string":
@@ -180,7 +192,10 @@ class _Reader(ElementReader):
         if function is None or arguments is None:
             return
         self.props_call(function, arguments)
+        self.component_call(function, arguments)
         found = callee(function, self.src)
+        if is_text_method(function, found):
+            return  # `css.includes(s)`: a text or a list called `css`
         if arguments.type == "template_string":
             if self.style_tag(function):
                 self._template(arguments)
@@ -244,9 +259,13 @@ def jsx_facts(text: str, file: str,
             # A call inside another class-merge call is read with that one (the walk goes in source order).
             if node.start_byte >= merge_end and reader.merge_name(node) is not None:
                 merge_end = node.end_byte
-                reader.merge_call(node, reader.element_of(node))
+                if node.start_byte not in reader.read_calls:
+                    reader.merge_call(node, reader.element_of(node))
         elif node.type in ASSIGNMENTS:
             reader.class_assignment(node)
+        elif node.type in KEY_NODES:
+            if node.start_byte >= merge_end:  # a variants config is read with its call
+                reader.class_key_node(node)
         elif node.type == "jsx_attribute":
             reader.enter_attribute(node)
         elif node.type in OPENING_NODES:
@@ -256,9 +275,11 @@ def jsx_facts(text: str, file: str,
         if node.type == "ERROR":  # its content gives no fact, but may be the tag of the template after it
             opening.extend(n for n in walk(node, into_errors=True) if n.type in OPENING_NODES)
     reader.typed_templates(opening, templates, grammar)
+    reader.diagnostics.extend(markup_places(tree.root_node, src, file) if may_hold_markup(text) else ())  # HTML in strings
     if has_real_syntax_error(tree.root_node, src, file) and not any(
             d.kind == RECOVERED_PARSE_ERROR for d in reader.diagnostics):
         reader.note(RECOVERED_PARSE_ERROR, tree.root_node, RECOVERED_MESSAGE)
+    reader.finish_clicks()
     facts = sorted(reader.facts, key=lambda f: (f.line, f.column))
     diagnostics = sorted(reader.diagnostics, key=lambda d: (d.line, d.column))
     return SourceFacts(file, tuple(facts), tuple(diagnostics))

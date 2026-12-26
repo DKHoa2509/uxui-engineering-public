@@ -8,4 +8,4 @@
 - [ ] Consumer static checks + interaction/regression evidence attached
 - [ ] A11y worksheet per criterion and relevant security/integrity tests
 - [ ] Budget measurement, risk/exception owner and expiry
-- [ ] Required NOT RUN/FAIL disclosed; no unsupported conformance claim
+- [ ] Required `NOT_RUN`/FAIL disclosed; no unsupported conformance claim

@@ -965,7 +965,7 @@
         }
       ],
       "snippet": "@font-feature-values Font One",
-      "supported": false
+      "supported": true
     },
     {
       "column": 1,
@@ -1075,5 +1075,5 @@
     }
   ],
   "file": "sample.css",
-  "schemaVersion": 8
+  "schemaVersion": 10
 }

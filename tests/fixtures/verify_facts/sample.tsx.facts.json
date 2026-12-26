@@ -73,22 +73,6 @@
       "snippet": "{c}"
     },
     {
-      "column": 25,
-      "file": "sample.tsx",
-      "kind": "unanalyzed-expression",
-      "line": 14,
-      "message": "Class or style expression not analyzable statically (partly checked)",
-      "snippet": "\"bg-[#123456]\""
-    },
-    {
-      "column": 51,
-      "file": "sample.tsx",
-      "kind": "unanalyzed-expression",
-      "line": 14,
-      "message": "Class or style expression not analyzable statically (partly checked)",
-      "snippet": "{{ root: 'x' }}"
-    },
-    {
       "column": 30,
       "file": "sample.tsx",
       "kind": "unanalyzed-expression",
@@ -460,6 +444,31 @@
       "tag": "Icon"
     },
     {
+      "column": 26,
+      "declarations": [
+        {
+          "property": "background-color",
+          "value": "#123456"
+        }
+      ],
+      "file": "sample.tsx",
+      "kind": "class_token",
+      "line": 14,
+      "raw": "bg-[#123456]",
+      "snippet": "bg-[#123456]",
+      "variants": []
+    },
+    {
+      "column": 61,
+      "declarations": null,
+      "file": "sample.tsx",
+      "kind": "class_token",
+      "line": 14,
+      "raw": "x",
+      "snippet": "x",
+      "variants": []
+    },
+    {
       "attributes": [
         [
           "style",
@@ -601,5 +610,5 @@
     }
   ],
   "file": "sample.tsx",
-  "schemaVersion": 8
+  "schemaVersion": 10
 }

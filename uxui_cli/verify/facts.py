@@ -17,7 +17,9 @@ Five fact kinds: `declaration`, `class_token`, `element`, `at_rule`, `custom_pro
   prelude, like `valueTokens`: a Check reads a media query's width conditions without parsing CSS).
 - `element`: one start tag; `tag`, `attributes` (as written, in order, a valueless one has `None`), `elementId`, and since
   schema 8 `parentId` (the nearest element of the same file around it, absent at the top) and `content` (`button` and `a`
-  only: `named`, `unknown` or `none`, `control_names.py`).
+  only: `named`, `data`, `unknown` or `none`, `control_names.py`); since schema 9 `keyboard` (an element with a click
+  handler that is no control: `reached`, `not-shown`, absent when the file shows no other way, `click_paths.py`). In HTML
+  what a template mark writes is U+FFFC characters, a mark in the place of an attribute is a spread (`...`).
 - `class_token`: one class of a `class`/`className` value, of a class-merge call (`cn()`, `cva()` ...) or, since
   Story 6.6, of a CSS `@apply`; `raw` (the
   class as written), `declarations` (the resolved CSS declarations, `None` when the class sets no color or length the
@@ -25,7 +27,9 @@ Five fact kinds: `declaration`, `class_token`, `element`, `at_rule`, `custom_pro
   `variants` (since schema 3, Story
   6.4: `hover`, `md`, ... in order), `alpha` (0–1, only for a class with an opacity modifier) and `elementId` (the
   ordinal of the element holding it in the file, 1-based: every class of one element shares it; `None` for a class
-  outside any JSX element, e.g. `cva()` in a `.ts` file or `@apply` in CSS).
+  outside any JSX element, e.g. `cva()` in a `.ts` file or `@apply` in CSS); since schema 10 `choice`: what the class
+  depends on, (condition or table index as written, branch or entry) pairs, empty for a class that is always there. A
+  class of a constant is a fact of each element that uses it, at the place it is written.
 
 A file-level `Diagnostic` is not a fact: `SourceFacts.diagnostics` carries it beside the facts. Kinds: `parse-error`
 (CSS: an Issue of the CSS Check), and since schema version 2 (Story 6.3, AD-11) `recovered-parse-error` (JS/TS:
@@ -51,7 +55,9 @@ from dataclasses import dataclass, field
 # 7: same fields; class facts of element factories, `.attrs()`, the DOM, variants configs and HTML class bindings; more
 # at-rules are `supported` and give the facts of their block (`@counter-style`, `@page` margin boxes ...).
 # 8: `element.parentId` (the element of the file around it) and `element.content` (what may name a button or link).
-FACTS_SCHEMA_VERSION = 8
+# 9: `element.keyboard`, `content` may be `data`; marks of a template language in HTML; at-rules of Tailwind v4 are read.
+# 10: `class_token.choice`; classes of local constants, templates and class keys outside elements are read.
+FACTS_SCHEMA_VERSION = 10
 
 DECLARATION = "declaration"
 CLASS_TOKEN = "class_token"
@@ -128,6 +134,7 @@ class ElementFact(Fact):
     element_id: int = FIRST_ELEMENT_ID
     parent_id: int | None = None
     content: str | None = None
+    keyboard: str | None = None
 
 
 @dataclass(frozen=True)
@@ -137,6 +144,7 @@ class ClassTokenFact(Fact):
     alpha: float | None = None
     element_id: int | None = FIRST_ELEMENT_ID
     variants: tuple[str, ...] = ()
+    choice: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
         super().__post_init__()

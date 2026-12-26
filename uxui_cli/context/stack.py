@@ -1,11 +1,12 @@
 """Stack detection of a Consumer repo from package manifests and workspaces (Story 5.2; FR-24; audit MV-11, TR-01..03).
 
 `detect_stack` walks the repo once (`stack_scan`), lists the workspaces with `config.list_workspaces`, and proposes one
-App scope per workspace with UI (a UI framework dependency or a File UI under it): its `src` path, frameworks, the
+App scope per workspace with UI (a UI framework dependency or a File UI under it): the directories that hold it, frameworks, the
 Tailwind version its `package.json` declares, component libraries, and the Profiles `config.detect_profiles` finds.
 A repo without workspaces is one App scope read from the root `package.json`. A directory in no workspace (for
 example a vendored sample with its own `package.json`) is never proposed as `sourceRoots`.
-`hasUi` needs UI evidence: a File UI or a UI framework; script files alone are none.
+`hasUi` needs UI evidence: a File UI by suffix or a UI framework; script files alone are none, nor are template files that
+write HTML (a mail service has them). In a project with a UI those templates are File UI like any other (`ProjectScan.is_ui`).
 The alpha.1 fields (`hasUi`, `suggestedProfile`, `frameworks`, `uiExtensions`, ...) stay; the 500-file cap and its
 `filesScanned` / `boundedScanCapped` fields are gone. `cli` passes the result to `lifecycle.init_project` (AD-6).
 Story 5.3 (E2E-03): each App scope adds `uiExtensions` / `unsupportedExtensions` (File UI suffixes under its source
@@ -20,7 +21,8 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Mapping, Sequence
 
 from ..config import (FRAMEWORK_PROFILES, IMPLICIT_APP_SCOPE_NAME, SECONDARY_SOURCE_DIRS, SEEDED_GENERATED_ROOTS,
-                      SHADCN_MANIFEST_FILE, Workspace, dependency_names, detect_profiles, is_ui_file, list_workspaces, unsupported_suffixes,
+                      SHADCN_MANIFEST_FILE, Workspace, dependency_names, detect_profiles, in_framework_globs, is_ui_file,
+                      list_workspaces, unsupported_suffixes,
                       workspace_patterns)
 from ..kernel import InvalidError
 from .stack_scan import ROOT_DIR, ProjectScan, scan_project
@@ -96,17 +98,24 @@ def _scope_name(ws: Workspace, taken: set[str]) -> str:
 
 
 def _source_roots(ws: Workspace, ui_files: Sequence[str], dirs: set[str]) -> list[str]:
-    """`src` when it holds the File UI (or there is none yet), else the workspace. The project root itself is never a
-    good source root (it holds the Runtime and `generatedRoots`), so a project without `src/` (Next.js with `app/`,
-    `components/`) gets its first-level directories that hold File UI; `.` only when all File UI lie at the root."""
-    src = SOURCE_DIR if ws.path == ROOT_DIR else f"{ws.path}/{SOURCE_DIR}"
-    if src in dirs and (not ui_files or any(_holds(src, f) for f in ui_files)):
-        return [src]
-    if ws.path != ROOT_DIR:
+    """Where the File UI of the workspace really are: its first-level directories holding some, `src` first (`src` alone
+    while there is no File UI yet). Hidden directories, `generatedRoots` and those holding only tests or stories are
+    left out; served assets, documents and tests (`SECONDARY_SOURCE_DIRS`) too, unless a Source adapter would then read
+    nothing. Without `src`, a workspace is its own source root, and the project root gets `.` only when all File UI lie at
+    the root itself: `.` is never a good source root (it holds the Runtime and `generatedRoots`)."""
+    prefix = "" if ws.path == ROOT_DIR else f"{ws.path}/"
+    held: dict[str, bool] = {}  # first-level directory -> holds a File UI by suffix (not only templates)
+    for rel in (f[len(prefix):] for f in ui_files if not in_framework_globs(f)):
+        name, slash, _ = rel.partition("/")
+        if slash and not name.startswith(".") and name not in SEEDED_GENERATED_ROOTS:
+            held[name] = held.get(name, False) or is_ui_file(rel)
+    if SOURCE_DIR not in held and prefix + SOURCE_DIR in dirs and not ui_files:
+        return [prefix + SOURCE_DIR]
+    if SOURCE_DIR not in held and prefix:
         return [ws.path]
-    first_level = {f.split("/", 1)[0] for f in ui_files if "/" in f}
-    visible = {d for d in first_level if not d.startswith(".") and d not in SEEDED_GENERATED_ROOTS}
-    return sorted(visible - SECONDARY_SOURCE_DIRS or visible) or [ROOT_DIR]
+    main = {name for name in held if name not in SECONDARY_SOURCE_DIRS}
+    chosen = main if any(held[name] for name in main) else set(held)
+    return [prefix + name for name in sorted(chosen, key=lambda n: (n != SOURCE_DIR, n))] or [ROOT_DIR]
 
 
 def _app_scope(ws: Workspace, ws_files: list[str], scan: ProjectScan, workspaces: Sequence[Workspace],
@@ -115,13 +124,13 @@ def _app_scope(ws: Workspace, ws_files: list[str], scan: ProjectScan, workspaces
     deps = dependency_names(manifest)
     if not (set(deps) & UI_FRAMEWORK_DEPENDENCIES or any(is_ui_file(f) for f in ws_files)):
         return None
-    ui_files = [f for f in ws_files if is_ui_file(f)]
+    ui_files = [f for f in ws_files if scan.is_ui(f)]
     source_roots = _source_roots(ws, ui_files, scan.dirs)
     tailwind = _versions(manifest).get(TAILWIND_DEPENDENCY) or _versions(scan.manifests.get(ROOT_DIR)).get(TAILWIND_DEPENDENCY)
     scope_files = [f for f in ws_files if any(_holds(r, f) for r in source_roots)]
     detection = detect_profiles(source_roots, scope_files, workspaces=workspaces, manifests=scan.manifests)
     # Story 5.3 (E2E-03): File UI suffixes under the source root, and those no installed Source adapter reads.
-    ui_exts = Counter(PurePosixPath(f).suffix.lower() for f in scope_files if is_ui_file(f))
+    ui_exts = Counter(PurePosixPath(f).suffix.lower() for f in scope_files if scan.is_ui(f))
     return {"name": _scope_name(ws, taken), "package": ws.name, "path": ws.path, "sourceRoots": source_roots,
             "frameworks": _frameworks(deps, ws_files, ws.path), "tailwindVersion": tailwind,
             "componentLibraries": _component_libraries(deps, ws.path, all_files), **detection.as_json(),

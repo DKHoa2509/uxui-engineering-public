@@ -45,6 +45,7 @@ A thin transport: every tool calls a domain service; no business logic, no param
   (`kernel.request_arg`: `mcp_name` alias `projectPath`, `choices`, `required`, `cli_only`, `internal`); `mcp`
   declares none. `project` always takes the root the server resolved. `strictPin` (`internal`) and `configRel`
   (`cli_only`) are not published, so MCP uses the request defaults.
+- `uxui_verify` returns the summary unless `part` names a list (with `page`) or `full` (`verify.envelope_part`, alpha.13).
 - `uxui_skills_list` drops `runtimeRoot` of the service result (alpha.1 MCP payload); `uxui_verify` is
   `isError` when the exit code is neither PASS nor FAIL; an invalid `skillName` is an `isError` result.
 

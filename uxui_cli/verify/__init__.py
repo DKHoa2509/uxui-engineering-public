@@ -26,6 +26,7 @@ from .facts import (  # Story 6.1 (AD-10): the versioned facts schema
 from .facts_schema import FACTS_JSON_SCHEMA, fact_json, facts_document, facts_schema_errors
 from .media_query import INITIAL_FONT_SIZE_PX, MediaWidth, breakpoint_px, media_widths  # Story 6.6 (CT-10)
 from .fingerprint import FINGERPRINT_KEY, FINGERPRINT_VERSION, fingerprint_issues, issue_fingerprint, posix_nfc_path  # Story 3.7 (AD-12)
+from .envelope_pages import FULL_PART, SUMMARY_PART, VERIFY_PARTS, envelope_part  # alpha.13
 from .engine import CheckOutcome, FileOutcome, GapInput, RunOutcome, aggregate_run, merge_gaps
 from .exceptions import (EXCEPTION_MAX_DAYS, RegisterContext, apply_exceptions, check_rules,  # Story 6.9
                          exception_report, load_register)
@@ -56,7 +57,7 @@ from .token_contrast import (CONTRAST_ISSUE_COUNT, NOT_APPLICABLE_REASON, PAIRS_
                              TOKEN_CONTRAST, TOKEN_CONTRAST_CHECK_ID)
 # Story 7.3b (FR-57; AD-10, AD-14): the per-use contrast Checks and their Envelope field.
 from .checks import CLASS_CONTRAST_CHECK_ID, DECLARATION_CONTRAST_CHECK_ID, USE_CONTRAST_CHECK_IDS
-from .checks import rule_places  # Story 7.3b follow-up
+from .checks import lost_links, rule_places  # Story 7.3b follow-up; plan alpha.13, 1b
 # A6-T1, A6-T2 (FR-57): what one color value paints, and where contrast was not evaluated.
 from .contrast_diagnostics import CONTRAST_DIAGNOSTICS_LIMIT, Unevaluated, diagnostics_report
 from .contrast_value import (IMAGE_OR_GRADIENT, INVALID_MIX, MAX_COLOR_VALUE_LENGTH, UNSUPPORTED_EXPRESSION, UNSUPPORTED_MIX,
@@ -85,7 +86,7 @@ from .checks import SWEEP_CHECK_ID, sweep_issues
 from .file_kinds import is_swept
 from .safe_read import NOT_REGULAR_REASON, OUTSIDE_REASON, SYMLINK_REASON, read_project_file, too_large_reason
 from .sweep import MATCH_RULES as SWEEP_MATCH_RULES
-from .sweep import SWEEP_MAX_FILE_BYTES, SWEEP_MAX_LINE_CHARS, css_sweep, markup_sweep, sweep_file
+from .sweep import SWEEP_MAX_FILE_BYTES, SWEEP_MAX_LINE_CHARS, css_sweep, js_sweep, markup_sweep, sweep_file
 # Story 6.10a (AD-21, AD-24): worker processes and the private verify cache (tests: seams, prefix, warning)
 from .cache import CACHE_DIR_PREFIX
 from .cache import WARN_PREFIX as CACHE_WARNING_PREFIX
@@ -191,6 +192,7 @@ __all__ = [
     "UNANALYZED_EXPRESSION",
     "clear_parser_cache",
     "grammar_for",
+    "js_sweep",
     "jsx_facts",
     "static_imports",
     "posix_nfc_path",
@@ -293,5 +295,6 @@ __all__ = [
     "project_reader",
     "seal",
     "unseal",
-    "review_lines",
+    "lost_links",
+    "review_lines", "FULL_PART", "SUMMARY_PART", "VERIFY_PARTS", "envelope_part",  # alpha.13
 ]

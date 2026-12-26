@@ -3,7 +3,8 @@
 `{ width: 1440, height: 900 }` is as often a window size, a rectangle or an image size as a style. A bare number or a
 dynamic value at a geometry key (`GEOMETRY_KEYS`) counts only in an object something in the file marks as style:
 
-- another key of the same object that only CSS has (`padding`, `display`, `fontSize`);
+- another key of the same object that only CSS has (`padding`, `display`, `fontSize`; not `color`, `gap`:
+  `AMBIGUOUS_STYLE_KEYS`);
 - it is inside a style prop (`style`, `sx`, a prop or key named `…style…`), a style factory or CSS-in-JS call, a call
   whose name holds `style` or that is given `el.style`, or a motion prop (`animate`, `initial`);
 - it is typed as style (`CSSProperties`, `SxProps` ...), or its variable or function is named `…style…` or is used
@@ -20,14 +21,15 @@ import re
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
-from ...config import CSS_PROPERTY_NAMES, GEOMETRY_KEYS, STYLE_ONLY_KEYS
+from ...config import AMBIGUOUS_STYLE_KEYS, CSS_PROPERTY_NAMES, GEOMETRY_KEYS, STYLE_ONLY_KEYS
 from ..adapters import SourceText, css_property
 
 _STYLE_NAME = re.compile(r"style|css|^sx$|^animate$|^initial$|^exit$|^while[A-Z]|^variants$", re.IGNORECASE)
 _STYLE_TYPE = re.compile(r"CSSProperties|CSSObject|StyleObject|SxProps|StyleRule|StyleProp|\b\w+Style\b|\bStyles?\b")
 _STYLE_MEMBER = re.compile(r"\.style$")
 _GEOMETRY = frozenset(css_property(k) for k in GEOMETRY_KEYS)
-_MARKING = (CSS_PROPERTY_NAMES | frozenset(css_property(k) for k in STYLE_ONLY_KEYS)) - _GEOMETRY
+_AMBIGUOUS = frozenset(css_property(k) for k in AMBIGUOUS_STYLE_KEYS)
+_MARKING = (CSS_PROPERTY_NAMES | frozenset(css_property(k) for k in STYLE_ONLY_KEYS)) - _AMBIGUOUS
 
 
 def geometry_key(name: str) -> bool:

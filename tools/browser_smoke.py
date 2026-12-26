@@ -8,6 +8,7 @@ from common import *
 from browser_glass import PRESET_CSS, glass_checks
 from browser_mix import mix_checks
 from browser_reference import reference_checks
+from reference_page import reference_page_findings
 from regression_catalog import reconcile
 from uxui_cli.kernel import exit_code
 from uxui_cli.tokens import resolved_bundle
@@ -22,7 +23,9 @@ def open_fixture(browser,root,width=1280,height=900,mutations=None,**context):
     root=Path(root).resolve();ctx=browser.new_context(viewport={'width':width,'height':height},device_scale_factor=1,service_workers='block',**context);log={'blocked':[],'errors':[]};mutations=mutations or {}
     def deny(r):log['blocked'].append(r.request.url);r.abort()
     ctx.route('http://**/*',deny);ctx.route('https://**/*',deny)
-    soup=BeautifulSoup(read(root/'src/index.html'),'html.parser')
+    html=read(root/'src/index.html');config=root/'design.config.json'
+    strict=reference_page_findings(html,load(config)['modes'] if config.is_file() else None);require(not strict,'Reference page: '+'; '.join(strict))
+    soup=BeautifulSoup(html,'html.parser')
     require(soup.head is not None,'Fixture missing head')
     csp=soup.new_tag('meta',attrs={'http-equiv':'Content-Security-Policy','content':"default-src 'none'; style-src data:; script-src data:; img-src data:; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"});soup.head.insert(0,csp)
     def resource(rel):

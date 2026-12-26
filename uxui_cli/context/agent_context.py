@@ -126,4 +126,4 @@ def resolve_context(project_root: Path, *, task: str | None = None, strict_pin: 
     if full:
         return result
     return trim_app_scopes(result, loaded=loaded, paths=scan.files, trusted_lock=pin_status == "PINNED_OK",
-                           app_scope=app_scope)
+                           app_scope=app_scope, templates=scan.templates)

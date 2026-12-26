@@ -3,7 +3,7 @@ name: uxui-component
 description: "Build or specify reusable UI components with explicit contracts (anatomy, states, keyboard/ARIA, semantic tokens, responsive behavior, tests). Use when the user asks for a reusable component. Do not use to create a duplicate of an existing component or for page-level layout work."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.12"
+  version: "4.0.0-alpha.13"
   release: "beta"
   mode: "write"
   defaultTaskHint: "component"
@@ -25,9 +25,11 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
-1. Load context (`uxui context --task component --json`) and search for the part under its name, synonyms, role and `--ds-component-*` tokens. If one exists, import it, or change or extend it at its owner file; name that file and list the places that change with it; create a new part only when behavior differs, and record why (`CMP-002`).
+1. Search for the part under its name, synonyms, role and `--ds-component-*` tokens. If one exists, import it, or change or extend it at its owner file; name that file and list the places that change with it; create a new part only when behavior differs, and record why (`CMP-002`).
 2. Define proportional contract (`CMP-001`: minimal/interactive/high-risk) covering states, keyboard navigation, ARIA, semantic tokens, and one role per button with its off state (`CMP-009`).
 3. Implement component with native semantics first, verify with `uxui verify --scope changed --json`, and document manual AT checks as `NOT_RUN` if unexecuted.
+
+**Look only (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`).** When the request is to look, check, compare or specify, change no file: skip the steps that edit, run `uxui verify` only for a check of existing code, and report the findings or the specification.
 
 ## Write Scope & Approval Policy
 - Authorized component source, styles, and component tests.
@@ -35,7 +37,7 @@ metadata:
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- Run `uxui verify` once, after the last edit or before the report, with the scope the steps above give.
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

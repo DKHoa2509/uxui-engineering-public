@@ -1,6 +1,6 @@
 ---
 id: SPEC-alpha-13
-status: cho-chu-du-an-quyet-Q1
+status: dang-lam
 baseline_revision: bac7f24
 risk: medium
 ---
@@ -14,6 +14,8 @@ Ràng buộc: dùng được cho mọi repo; «never `PASS` by omission»; khôn
 Bằng chứng: ba người kiểm làm độc lập rồi soát chéo ba vòng. Bản thử của PR 2, 1c, 1d đã chạy trên 6 repo thật (chỉ đọc), hơn 270 ca thử và toàn bộ test hiện có trên GitHub Actions. Hai người soát cuối đều kết luận «duyệt nếu sửa»; mọi điều kiện của họ đã nằm trong bản này. Các điều kiện của vòng cuối **chưa** có trong bản thử, nên phải được chứng minh bằng test khi làm. Phần 1a, 1b, 1e đến 1j, 2c xuyên tệp, 2g và PR 3 đến 6 mới được soát trên câu chữ và mã hiện có.
 
 ## 1. Việc chủ dự án cần quyết
+
+**Đã quyết (27/12/2026): Q1 đổi sang `PARTIAL` theo đề xuất; bắt đầu làm alpha.13.**
 
 **Q1. Giao diện viết trong tệp mẫu mà uxui chưa đọc được.** Hôm nay những repo này vẫn được `PASS`:
 

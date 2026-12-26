@@ -2,11 +2,12 @@
 without `appearance: none`.
 
 Safari then draws a menu button of its own height and ignores `min-height`: a control token of 44px is 23px on an iPhone.
-The rules of one file are read together: a rule styles a `select` when its subject is one (`select`, `.field select`,
-`:is(input, select)`), and `appearance` counts when a rule of the file that reaches the same elements sets it to anything
-but `auto`. `select[multiple]` and `select[size]` are lists, drawn as styled; a CSS reset (no border, no background, a corner
-radius) draws nothing. A `select` styled only through a class of its own (`.input`) is not seen: a CSS file does not say
-which element has the class.
+A rule styles a `select` when its subject is one (`select`, `.field select`, `:is(input, select)`), and `appearance` counts
+when a rule that reaches the same elements sets it to anything but `auto`: one of the file, or of another `.css` file of the
+App scope (`CheckContext.appearance`). One in a narrower `@media`, `@container`, `@scope` ... than the style does not count
+for the other screens (`../appearance.py`). `select[multiple]` and `select[size]` are lists, drawn as styled; a CSS reset
+(no border, no background, a corner radius) draws nothing. A `select` styled only through a class of its own (`.input`) is
+not seen: a CSS file does not say which element has the class.
 """
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ import re
 from collections.abc import Sequence
 from typing import Any
 
+from ..appearance import SELECT_TAG, narrowing, removes_appearance
 from ..facts import DECLARATION, DeclarationFact, Diagnostic, Fact
 from ..fingerprint import CHECK_ID_FIELD, SNIPPET_FIELD
 from ..selector_parts import Member, members, reaches
@@ -23,10 +25,7 @@ SELECT_APPEARANCE_CHECK_ID = "select-appearance"
 SELECT_APPEARANCE_RULE_ID = "CMP-004"
 SELECT_APPEARANCE_MESSAGE = ("A select with its own border or background needs appearance: none (and its own arrow), "
                              "or Safari ignores its height")
-SELECT_TAG = "select"
 _LISTS = ("[multiple", "[size")
-_APPEARANCE = frozenset({"appearance", "-webkit-appearance"})
-_NATIVE = frozenset({"auto", "menulist", "initial", "unset", "revert", "revert-layer"})
 _NO_STYLE = frozenset({"inherit", "initial", "unset", "revert", "revert-layer"})
 _STYLED = ("border", "background")
 _NOT_DRAWN = ("border-spacing", "border-collapse")
@@ -45,18 +44,23 @@ def _selects(selector: str) -> list[Member]:
             and not any(a.startswith(_LISTS) for a in m[-1].atoms)]
 
 
+def _drawn(selector: str) -> list[Member]:
+    return [m for m in members(selector) if m[-1].tag in (None, SELECT_TAG)]
+
+
 def select_appearance_issues(facts: Sequence[Fact], diagnostics: Sequence[Diagnostic],
                              ctx: CheckContext) -> list[dict[str, Any]]:
     declared = [f for f in facts if isinstance(f, DeclarationFact) and f.context and not f.context[-1].startswith("@")]
-    drawn = [m for f in declared if f.property in _APPEARANCE and f.value.strip().lower() not in _NATIVE
-             for m in members(f.context[-1]) if m[-1].tag in (None, SELECT_TAG)]
+    drawn = [(m, narrowing(f.context)) for f in declared if removes_appearance(f) for m in _drawn(f.context[-1])]
+    drawn += [(m, frozenset()) for selector in ctx.appearance for m in _drawn(selector)]
     issues: list[dict[str, Any]] = []
     seen: set[str] = set()  # one Issue per selector, at its first border or background
     for f in declared:
         selector = f.context[-1]
         if not _styles(f) or selector in seen or SELECT_TAG not in selector.lower():
             continue
-        bare = [m for m in _selects(selector) if not any(reaches(r, m) for r in drawn)]
+        here = narrowing(f.context)
+        bare = [m for m in _selects(selector) if not any(only <= here and reaches(r, m) for r, only in drawn)]
         if bare:
             seen.add(selector)
             issues.append({"file": f.file, "line": f.line, "column": f.column, "property": f.property, "value": f.value,

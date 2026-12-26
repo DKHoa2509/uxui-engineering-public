@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run `testing/density-probe.md` in Chromium and WebKit: the staged Reference consumers are clean, a page with known defects is
+"""Run `testing/density-probe.js` in Chromium, Firefox and WebKit: the staged Reference consumers are clean, a page with known defects is
 reported defect by defect, and layouts that only look like one are not. Prints one line per case; exit 1 when a case fails,
 3 without a browser.
 """
@@ -11,17 +11,16 @@ import sys
 from itertools import product
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from browser_smoke import open_fixture
-from common import ROOT, read
+from probe_page import Check, Engine, load, painted, run, sizes
 
-ENGINES = ("chromium", "webkit")
-PROBE = "testing/density-probe.md"
-PHONES = ((375, 667), (375, 812))  # the sizes the guide names: phones with a touch screen, then the others
-SIZES = (*PHONES, (1024, 768), (1440, 900))
-TOUCH = {"has_touch": True, "is_mobile": True}
+PROBE = "testing/density-probe.js"
+COLUMN = "Mật độ"
 THEMES = ("light", "dark")
 LISTS = ("unevenRows", "cutContent", "sameLook", "pushedOut")
+SIGNS = (*LISTS, "notRun")
 ROLES = {"secondary": ".second", "danger": ".danger"}
 HEAD = """<!DOCTYPE html><meta name=viewport content="width=device-width, initial-scale=1"><style>
 :root{--ds-component-button-primary-bg:#0b57d0} *{box-sizing:border-box} body{margin:0;font:14px/20px sans-serif;background:#fff}
@@ -53,6 +52,7 @@ FINE = HEAD + """
 <p class=vh id=skip><button>Skip</button></p>
 <section id=one><button class=main>Save</button><button class=second>Cancel</button></section>
 <section id=two><button class=main>Pay</button><button class=on aria-pressed=true>Pin</button><button class=second>Copy</button></section>
+<section id=ringed><button class=on>Take</button><button class=on aria-pressed=true style="outline:3px solid #000;outline-offset:-3px">Assign</button></section>
 <section id=off><button class=second disabled>A</button><button class=danger disabled style="color:#111;border-color:#6b7280">B</button></section>
 <section id=read><button class="quiet second">Open</button><button class="quiet danger" style="color:#111">Remove</button></section>"""
 EXPECTED = {"unevenRows": ["uneven", "dated"], "cutContent": ["ring"], "sameLook": ["take", "second"], "pushedOut": ["filters"]}
@@ -87,12 +87,22 @@ document.addEventListener('pointerdown', e => { pressed = e.clientX + ',' + e.cl
 next.addEventListener('pointerover', e => { window.sent = true; if (!window.careful || pressed !== e.clientX + ',' + e.clientY) hint.hidden = false });
 document.querySelector('#save').addEventListener('click', () => { document.querySelector('#save').style.top = '40px'; next.style.top = '20px' }); }
 </script>"""
+STRAY = "() => { try { return uxuiDensity.strayTooltips() } catch (error) { return error.message } }"
+# Grounds of a page: its style, `data-theme`, and what the probe says (`looksDark`, whether the run counts).
+GROUNDS = (
+    ("nothing painted", "", "", False, True),
+    ("a dark color-scheme and nothing painted", "html{color-scheme:dark}", "", True, True),
+    ("dark, painted by a box in the page", "#app{min-height:100vh;background:#101418}", "dark", True, True),
+    ("dark, half transparent over white", "body{background:#0002}", "dark", False, False),
+    ("asked for dark and still light", "body{background:#fff}", "dark", False, False),
+    ("dark over a gradient", "body{background:linear-gradient(#000,#111);min-height:100vh}", "dark", None, False),
+)
+GROUND_PAGE = "<!DOCTYPE html><html data-theme='%s'><style>body{margin:0} %s</style><div id=app><button style='margin-top:300px'>A</button></div>"
+FIELD_PAGE = HEAD + """<input id=clear><p><input id=faint style="border-color:#ddd"></p>
+<div style="border:1px solid #6b7280;width:200px"><input id=boxed style="border:0;width:100%"></div>
+<p><input id=grey style="border:0;background:#767676"></p><p><input id=off disabled style="border-color:#ddd"></p>"""
+PRIMARY_PAGE = "<!DOCTYPE html><section id=one><button class=go style='background:#0a0;color:#fff'>Go</button><button>No</button></section>"
 SETTLE_MS = 300  # a browser sends the pointer event of a moved layout with one of the next frames
-
-
-def probe_code() -> str:
-    [code] = re.findall(r"```js\n(.*?)```", read(ROOT / PROBE), re.S)
-    return f"() => {{ {code} }}"
 
 
 def _measure(page: Any, layer: str = "body", options: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -100,30 +110,64 @@ def _measure(page: Any, layer: str = "body", options: dict[str, Any] | None = No
     return result
 
 
-def _consumers(browser: Any, fixtures: Path, code: str, check: Any) -> None:
+def _consumers(engine: Engine, fixtures: Path, check: Check) -> None:
     for name in ("enterprise", "marketing"):
-        for (width, height), theme in product(SIZES, THEMES):
-            phone = (width, height) in PHONES
-            # `bypass_csp`: the fixture page forbids inline script, the probe is one.
-            ctx, page, _log = open_fixture(browser, fixtures / name, width, height, bypass_csp=True, **(TOUCH if phone else {}))
+        for size, theme in product(sizes(COLUMN), THEMES):
+            ctx, page, _log = open_fixture(engine.browser(size.touch), fixtures / name, size.width, size.height, **engine.context(size.touch))
             page.locator("#theme").select_option(theme)
             page.wait_for_timeout(SETTLE_MS)  # the page may fade from one theme to the other
-            page.evaluate(code)
+            load(page, PROBE)
             seen = {"body": _measure(page)}
             if name == "enterprise":
                 page.locator("#dialog-open").click()
                 seen["#modal"] = _measure(page, "#modal")
             for layer, result in seen.items():
-                check(f"{name} {width}x{height} {theme} {layer}", result["numbers"]["controls"] > 0
-                      and (result["coarse"] or not phone) and not any(result[key] for key in LISTS), result)
+                check(f"{name} {size.label} {theme} {layer}", result["numbers"]["controls"] > 0 and result["coarse"] is size.touch
+                      and result["theme"] == theme and result["looksDark"] is (theme == "dark") and not result["toReview"]["fieldEdges"]
+                      and not any(result[key] for key in SIGNS), result, show=True)
             ctx.close()
 
 
-def _pages(page: Any, code: str, check: Any) -> None:
+def _grounds(page: Any, check: Check) -> None:
+    for title, style, theme, dark, counts in GROUNDS:
+        # From an address: on `about:blank` Firefox paints the ground of the browser, not the one of the page.
+        page.goto("data:text/html," + quote(GROUND_PAGE % (theme, style)))
+        load(page, PROBE)
+        found = _measure(page)
+        check(f"ground: {title}", (found["looksDark"], found["notRun"] == []) == (dark, counts), found)
+        if dark is not None:
+            check(f"ground: {title}, as painted", found["ground"] == painted(page, 5, 5), [found["ground"], painted(page, 5, 5)])
+    page.emulate_media(color_scheme="dark")
+    page.set_content(GROUND_PAGE % ("", "body{background:#fff}"))
+    load(page, PROBE)
+    found = _measure(page)
+    check("ground: the browser asks for dark, the page stays light", found["prefersDark"] and len(found["notRun"]) == 1, found)
+    page.emulate_media(color_scheme="light")
+
+
+def _not_measured(page: Any, check: Check) -> None:
+    page.set_content(FINE)
+    load(page, PROBE)
+    found = _measure(page, "body", {"rows": ".none", "filters": "#filters"})
+    numbers = found["numbers"]
+    check("rows that match nothing are not a zero", (numbers["rowsMatched"], numbers["rowsWhole"], numbers["rowHighest"], found["pushedOut"])
+          == (0, None, None, None) and len(found["notRun"]) == 1, found)
+    check("filters without rows", _measure(page, "body", {"filters": "#filters"})["pushedOut"] is None, "")
+    page.set_content(PRIMARY_PAGE)
+    load(page, PROBE)
+    found = [_measure(page, "body", options)["numbers"]["regions"][0]["primary"] for options in ({}, {"roles": {"primary": ".go"}})]
+    check("the primary button is named, or not known", found[0] is None and len(found[1]) == 1, found)
+    page.set_content(FIELD_PAGE)
+    load(page, PROBE)
+    edges = _measure(page)["toReview"]["fieldEdges"]
+    check("fields without an edge are listed", [re.findall(r"#(\w+)", item)[0] for item in edges] == ["faint"], edges)
+
+
+def _pages(page: Any, check: Check) -> None:
     for title, html, expected in (("defects are named", DEFECTS, EXPECTED),
                                   ("sound layouts are not", FINE, {key: [] for key in LISTS})):
         page.set_content(html)
-        page.evaluate(code)
+        load(page, PROBE)
         before = page.content()
         found = _measure(page, "body", OPTIONS)
         ids = {key: [re.findall(r"#(\w+)", item)[0] for item in found[key]] for key in LISTS}
@@ -136,40 +180,45 @@ def _pages(page: Any, code: str, check: Any) -> None:
                   == (2, 60, 1, 1), numbers)
     for title, html, rows, pushed in ROW_PAGES:
         page.set_content(HEAD + html)
-        page.evaluate(code)
+        load(page, PROBE)
         found = _measure(page, "body", OPTIONS)
         check(f"rows: {title}", (found["numbers"]["rowsWhole"], len(found["pushedOut"])) == (rows, int(pushed)), found)
     page.set_content(HEAD + SHARE)
-    page.evaluate(code)
+    load(page, PROBE)
     numbers = _measure(page, "body", {"rows": "#list > li", "main": "#main"})["numbers"]
     check("share of the window and place of the first row", (numbers["mainShare"], numbers["firstRowAt"], numbers["rowsWhole"])
           == (60, 167, 2), numbers)
     page.set_content(STATES)
-    page.evaluate(code)
+    load(page, PROBE)
     states = page.evaluate("""() => { const [ready, grey, bare] = ['#ready', '#grey', '#bare'].map(uxuiDensity.look);
       return [[grey, ready], [ready, ready], [bare, ready]].map(([a, b]) => uxuiDensity.states(a, b).length) }""")
     check("two states of the primary button", states == [0, 1, 1], states)
 
 
-def _tooltips(page: Any, code: str, check: Any) -> None:
+def _tooltips(page: Any, check: Check) -> None:
     for careful in (False, True):
+        title = f"tooltip, page {'knows' if careful else 'ignores'} a pointer at rest"
         page.set_content(TOOLTIP)
-        page.evaluate(code)
+        load(page, PROBE)
         page.evaluate("careful => { window.careful = careful; window.sent = false }", careful)
         page.mouse.move(60, 45)
         page.evaluate("uxuiDensity.still()")
         page.mouse.down()
         page.mouse.up()
         page.wait_for_timeout(SETTLE_MS)
-        stray = page.evaluate("uxuiDensity.strayTooltips()")
-        title = f"tooltip, page {'knows' if careful else 'ignores'} a pointer at rest"
+        stray = page.evaluate(STRAY)
+        if "once more" in str(stray):  # an engine that sends nothing by itself
+            print("NOTE", title, stray, flush=True)
+            page.mouse.move(60, 45)
+            page.wait_for_timeout(SETTLE_MS)
+            stray = page.evaluate(STRAY)
         # Without this event the page had nothing to answer, and an empty list would prove nothing.
         check(f"{title}: the engine sent the event", page.evaluate("window.sent"), "no pointerover")
-        check(title, stray == [] if careful else len(stray) == 1 and "#hint" in stray[0] and "#save" in stray[0], stray)
+        check(title, stray == [] if careful else isinstance(stray, list) and len(stray) == 1 and "#hint" in stray[0] and "#save" in stray[0], stray)
         page.mouse.move(300, 600)
     page.evaluate("uxuiDensity.still()")
     page.mouse.move(200, 500)
-    refused = page.evaluate("() => { try { return uxuiDensity.strayTooltips().join() } catch (error) { return error.message } }")
+    refused = page.evaluate(STRAY)
     check("tooltip, a pointer that moved is refused", "The pointer moved" in refused, refused)
 
 
@@ -177,30 +226,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixtures", type=Path, help="directory of the staged Reference consumers (default: only the test pages)")
     fixtures = parser.parse_args().fixtures
-    try:
-        from playwright.sync_api import sync_playwright
-    except ImportError as error:
-        print("NOT_RUN", error)
-        return 3
-    failed: list[str] = []
-    code = probe_code()
-    with sync_playwright() as playwright:
-        for engine in ENGINES:
-            browser = getattr(playwright, engine).launch()
 
-            def check(name: str, ok: bool, seen: Any, engine: str = engine) -> None:
-                print("PASS" if ok else "FAIL", engine, name, "" if ok else seen, flush=True)
-                if not ok:
-                    failed.append(f"{engine} {name}")
+    def cases(engine: Engine, check: Check) -> None:
+        if fixtures is not None:
+            _consumers(engine, fixtures, check)
+        page = engine.browser(False).new_page(viewport={"width": 375, "height": 667})
+        _pages(page, check)
+        _grounds(page, check)
+        _not_measured(page, check)
+        _tooltips(page, check)
 
-            if fixtures is not None:
-                _consumers(browser, fixtures, code, check)
-            page = browser.new_page(viewport={"width": 375, "height": 667})
-            _pages(page, code, check)
-            _tooltips(page, code, check)
-            browser.close()
-    print(f"{len(failed)} failed")
-    return 1 if failed else 0
+    return run(cases)
 
 
 if __name__ == "__main__":

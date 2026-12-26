@@ -1,6 +1,7 @@
 """Skill specs of the alpha-release Skills (moved from `tools/skill_specs.py`, Story 8.1; AD-15).
 Story 8.2: bodies only; release, mode, description and Task hint live in the Workflow contract.
 
+Spec keys: `look_only` (a Skill that writes also has a path that only looks), `runs_verify` (False: no `verify` run).
 Body text of each canonical `skills/<name>/SKILL.md`; `skill_render.render_skill` turns one spec into the file.
 Order matters: it is the order of the catalog.
 """
@@ -15,7 +16,7 @@ ALPHA_SKILL_SPECS: list[dict] = [
             "Run `uxui status --json` and `uxui init --dry-run --json` to inspect detected stack, profiles, and planned managed files without writing.",
             "Present detected platform, profile, tier, hosts, and config diff to the user; flag any ambiguity (e.g., mixed marketing + ERP routes or a UI stack no static adapter reads, such as Vue, Svelte or native).",
             "Only after explicit user authorization, run `uxui init --apply` (with explicit `--agents`, `--profile`, `--tier`).",
-            "Verify clean setup with `uxui doctor --json` and `uxui verify --scope full --json`.",
+            "Verify clean setup with `uxui doctor --json` and `uxui verify --scope full --format summary`.",
         ],
         "write_scope": "Only framework-managed files, `.uxui/lock.json`, `design.config.json`, and managed blocks in host instruction files — strictly after user approval.",
         "pos_ex": "\"Initialize UXUI Engineering for this SaaS CRM repo with Claude and Codex adapters.\"",
@@ -23,12 +24,14 @@ ALPHA_SKILL_SPECS: list[dict] = [
     },
     {
         "name": "uxui-help",
+        "runs_verify": False,
         "triggers": "User asks what UXUI skills, commands, or workflows exist.",
         "non_triggers": "Requests to implement UI, edit files, run updates, or debug backend code.",
         "steps": [
             "Run `uxui skills list --json` and `uxui status --json` to inspect installed capabilities and active project pin.",
             "Summarize relevant skills grouped by task (Discovery/Design, Build/Fix, Review/Audit/Verify, Specialized Domains).",
-            "Clearly state what static verify reads: HTML and CSS (`css-html`), JSX/TSX/JS (`jsx`; a file with a dynamic class or style expression or a syntax error is `PARTIAL`). Vue, Svelte, Astro and MDX files are `UNSUPPORTED`, native code is not read: report both as not checked.",
+            "Clearly state what static verify reads: HTML and CSS (`css-html`), JSX/TSX/JS (`jsx`; a file with a dynamic class or style expression or a syntax error is `PARTIAL`). Vue, Svelte, Astro and MDX files and templates that write HTML (PHP, Twig, ERB, ...) are `UNSUPPORTED`; HTML in a string tagged `html`/`svg` or under `template:` and Angular bindings are `PARTIAL`; `innerHTML`, `el.style`, a template kept in a constant and native code are not noticed at all: report all of them as not checked.",
+            "Say what static verify cannot decide in a file it reads: raw values in Vue, Svelte, Astro and MDX files are still swept although the file is `UNSUPPORTED`; the click Check reads `onClick` only, not other handlers; a text color passed as `className` or kept in a CSS module is not paired with the background of the component it lands in; a class table that is exported can be changed by another file.",
         ],
         "write_scope": "Read-only. Zero filesystem writes.",
         "pos_ex": "\"What UXUI skills are available in this repo?\"",
@@ -36,10 +39,10 @@ ALPHA_SKILL_SPECS: list[dict] = [
     },
     {
         "name": "uxui-context",
+        "runs_verify": False,
         "triggers": "Start of any UI task or explicit request to inspect project UX/UI rules, tokens, and pin status.",
         "non_triggers": "Backend-only services (`platform: no-ui`), DevOps/infra scripts, or database migrations.",
         "steps": [
-            "Run `uxui context --task context --json` (or MCP tool `uxui_context`).",
             "Confirm `pinStatus` is valid; if `PIN_MISMATCH` or `UNINITIALIZED`, report `BLOCKED` and do not claim project verification.",
             "Identify active profiles, component inventory, token modes, and applicable MUST/SHOULD rule IDs.",
             "If BMAD or Superpowers already produced an approved plan/spec, consume it and attach UX constraints without repeating planning.",
@@ -50,10 +53,11 @@ ALPHA_SKILL_SPECS: list[dict] = [
     },
     {
         "name": "uxui-design",
+        "runs_verify": False,
         "triggers": "Request to design, wireframe, or specify a new UI screen, user flow, or interaction contract.",
         "non_triggers": "Direct code refactoring, backend-only design, or running CI checks.",
         "steps": [
-            "Resolve project context (`uxui context --task design --json`) and relevant pattern docs in `vendor/rulebook/patterns/`.",
+            "Read the relevant pattern docs in `vendor/rulebook/patterns/`.",
             "Shared Layout Primitives First: before specifying a new route in an app with existing routes, inventory shared primitives (`Shell`, `PageHero`, `Card` and `Surface`, `Section`, `Table`, `FormField`, `Action`); if missing on a multi-route app, define shared primitives before page-local styles (`ARC-006`).",
             "Define user task, source authority, happy path, and all failure states (empty, loading, error, forbidden, offline/stale, pending, partial).",
             "Map semantic/component tokens, responsive reflow (320px–1440px), keyboard/focus order, and WCAG 2.2 AA acceptance criteria.",
@@ -69,7 +73,7 @@ ALPHA_SKILL_SPECS: list[dict] = [
         "triggers": "Explicit request to build, implement, or modify UI screens, components, styles, or interactions.",
         "non_triggers": "Read-only code review/audit, lifecycle updates, or backend-only tasks.",
         "steps": [
-            "Resolve context (`uxui context --task build --json`). Before writing a part (button, badge, card, table, menu, dialog), search the repo for the existing one by name, by role and by its `--ds-component-*` tokens: import it, or extend it with a variant; do not copy its CSS or markup. Name its owner file in the Task Ledger, or say that none was found (`CMP-002`).",
+            "Before writing a part (button, badge, card, table, menu, dialog), search the repo for the existing one by name, by role and by its `--ds-component-*` tokens: import it, or extend it with a variant; do not copy its CSS or markup. Name its owner file in the Task Ledger, or say that none was found (`CMP-002`).",
             "Shared Layout Primitives First: before creating page-local CSS for heroes, cards, or shells, check whether shared layout or UI primitives can be reused or extended; document any intentional route-specific variant in the Task Ledger (`ARC-006`).",
             "Landing or marketing page: build in the order of the landing section of `vendor/rulebook/profiles/landing-content.md` (real CTA destinations, opaque base, hero and section rhythm, effects last); glass only on navigation or hero chrome with `data-ds-glass`, never on content cards, forms or tables.",
             "For non-trivial changes, present a concise plan referencing applicable MUST rule IDs and wait for authorization when scope is broad or risky.",
@@ -86,7 +90,7 @@ ALPHA_SKILL_SPECS: list[dict] = [
         "triggers": "Request to review UI code changes, a PR, or a git diff.",
         "non_triggers": "Requests to apply fixes directly, initialize a repo, or review backend-only SQL/API code.",
         "steps": [
-            "Resolve context (`uxui context --json`) and inspect the target diff.",
+            "Inspect the target diff.",
             "Run `uxui verify --scope changed --json` to gather deterministic lint/HTML/token findings and `consistencySignals`.",
             "Evaluate semantic UX/a11y/security risks (state machine gaps, focus traps, server authority, contrast, responsive overflow). When a PR adds a route or edits page-level CSS, compare shell, hero and surface consistency against at least one existing reference route in the same App scope (or report `Visual Cross-Route Consistency: NOT_RUN`).",
             "Check the touched screens at 320, 375 and 844x390 in Chromium and WebKit: number of rows in the header, touch areas, input font size, last button of a dialog (`vendor/rulebook/testing/phone-probe.md` measures them). Controls of one row with different heights, cut content, two button roles painted alike, filters that push the results out, and visible rows: `vendor/rulebook/testing/density-probe.md`. Report what was not run as `NOT_RUN`.",
@@ -103,7 +107,7 @@ ALPHA_SKILL_SPECS: list[dict] = [
         "triggers": "Request to audit UI quality, accessibility, consistency or frontend architecture (folders, shared UI, templates, imports, tokens).",
         "non_triggers": "Requests to edit code directly or audit backend-only infrastructure.",
         "steps": [
-            "Run `uxui context --json`, `uxui doctor --json`, and `uxui verify --scope full --json`.",
+            "Run `uxui doctor --json` and `uxui verify --scope full --format summary`, then read the lists it cuts with `--part` and `--page` (`--part issues --page 2`).",
             "Inspect representative UI files against applicable Core, Profile, and Pattern MUST/SHOULD rules.",
             "Separate deterministic tool findings from manual inspection findings; explicitly list `NOT_RUN` gates (screen reader, real devices, backend auth).",
             "For web UI in scope, consult ARC-001 through ARC-006 (including ARC-005 token tracing and ARC-006 shell/surface/cross-app parity) in `vendor/rulebook/core/frontend-architecture.md` if present. On an older pin, report missing guidance as `NOT_RUN`; never silently switch versions. No web UI: N/A with reason.",
@@ -122,9 +126,9 @@ ALPHA_SKILL_SPECS: list[dict] = [
         "triggers": "Explicit request to repair specific audit/review findings or verifier errors.",
         "non_triggers": "Read-only reviews, speculative redesigns, or unrelated backend changes.",
         "steps": [
-            "Confirm the exact finding IDs / rule IDs authorized for repair and load context (`uxui context --json`).",
+            "Confirm the exact finding IDs / rule IDs authorized for repair.",
             "Apply minimal targeted edits strictly within authorized source roots; never suppress lint rules blindly or edit `vendor/rulebook/`.",
-            "Re-run `uxui verify --scope changed --json` (or `--scope full`) and verify each targeted finding is resolved without regressions.",
+            "Re-run `uxui verify --scope changed --json` and verify each targeted finding is resolved without regressions.",
             "Report before/after evidence, exit status, and remaining unfixed or `NOT_RUN` items.",
         ],
         "write_scope": "Minimal authorized application source files tied to the approved findings only.",
@@ -137,7 +141,7 @@ ALPHA_SKILL_SPECS: list[dict] = [
         "non_triggers": "Requests to edit code, design new features, or run backend-only unit tests.",
         "steps": [
             "Run `uxui doctor --json` to confirm runtime pin and adapter health.",
-            "Run `uxui verify --scope changed --json` (or `--scope full --release --json` when checking release readiness).",
+            "Run `uxui verify --scope changed --json` (or `--scope full --release --format summary` when checking release readiness, then the lists it cuts with `--part` and `--page`).",
             "Report exact command, exit code, checked files, issues, accepted risks, and all `NOT_RUN` / `UNSUPPORTED` dimensions honestly. Report every non-empty `consistencySignals` entry with its count and files, as notes and not Issues (among them `repeatedComponentBuilds`, `dividerButtonBorders`, `dangerTextOffStatus`, `largeControlSizes`).",
             "Report the verify status as given (PASS, NO_NEW_ISSUES, N/A, PARTIAL, FAIL, NOT_RUN, BLOCKED, ERROR; a status, not a path); never report `NO_NEW_ISSUES` or `PARTIAL` as `PASS`: give `NO_NEW_ISSUES` with its `conformanceGaps` and `PARTIAL` with what was not checked.",
         ],

@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ...config import CSS_IN_JS_ROOTS, STYLE_FACTORY_FUNCTIONS, STYLE_TEMPLATE_TAGS
-from ..adapters import TSX_GRAMMAR, Position, SourceText, callee, language, operands
+from ..adapters import TSX_GRAMMAR, Position, SourceText, callee, is_text_method, language, operands
 from ..source_limits import check_code_depth
 
 DYNAMIC = "dynamic"
@@ -167,6 +167,17 @@ def attr_name(attr: Any, src: SourceText) -> str:
     return src.text(attr.named_children[0]) if attr.named_children else ""
 
 
+def key_name(pair: Any, src: SourceText) -> str | None:
+    key = pair.child_by_field_name("key")
+    if key is None:
+        return None
+    if key.type in ("property_identifier", "identifier"):
+        return src.text(key)
+    if key.type == "string":
+        return src.inner(key)[0]
+    return None
+
+
 def file_ranges(found: dict[str, list[Any]], src: SourceText) -> Ranges:
     ranges = Ranges()
     for call in found.get("call", []):
@@ -174,6 +185,8 @@ def file_ranges(found: dict[str, list[Any]], src: SourceText) -> Ranges:
         if function is None or args is None or args.type == "template_string":
             continue
         name = callee(function, src)
+        if is_text_method(function, name):
+            continue
         if (name.last or name.root) in STYLE_FACTORY_FUNCTIONS:
             ranges.factory.append((args.start_byte, args.end_byte))
         if (function.type == "identifier" and name.root == _CSS_CALL) or (

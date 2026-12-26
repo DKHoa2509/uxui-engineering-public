@@ -106,7 +106,7 @@ def test_mv01_doc03_mcp_verify_never_executes_runtime(tmp_path: Path) -> None:
          "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "pytest", "version": "1"}}},
         {"jsonrpc": "2.0", "method": "notifications/initialized"},
         {"jsonrpc": "2.0", "id": MCP_VERIFY_ID, "method": "tools/call",
-         "params": {"name": "uxui_verify", "arguments": {"scope": "full"}}},
+         "params": {"name": "uxui_verify", "arguments": {"scope": "full", "part": "full"}}},
     ]
     proc = run_cli("mcp", "serve", "--project", project, input_text="\n".join(json.dumps(r) for r in requests) + "\n",
                    timeout=MCP_TIMEOUT_SEC)

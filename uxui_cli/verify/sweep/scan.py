@@ -19,6 +19,7 @@ from ..css_literals import LengthKey
 from ..facts import DECLARATION, RECOVERED_PARSE_ERROR, UNANALYZED_EXPRESSION
 from ..safe_read import read_project_file
 from ..source_text import source_text
+from ..unread_markup import not_read_messages
 from .hits import SweepHit
 from .lexer_css import TINYCSS_SUFFIXES, css_sweep
 from .lexer_js import js_sweep, text_holds_jsx
@@ -49,6 +50,7 @@ class SweptFile:
     owner: str | None
     facts: list[SweepFact] = field(default_factory=list)
     unanalyzed: list[int] = field(default_factory=list)  # the line of each place not read
+    not_read: list[str] = field(default_factory=list)  # markup the added Source adapter diagnostics name
     recovered: bool = False
     has_jsx: bool = False
     not_run: bool = False
@@ -110,12 +112,14 @@ def sweep_file(text: str, rel: str, owner: str | None, structural: frozenset[Len
                     out.emitted(code, JSX_ADAPTER)
             out.recovered = out.recovered or bool(source.diagnostics_of(RECOVERED_PARSE_ERROR))
             out.unanalyzed.extend(d.line for d in source.diagnostics_of(UNANALYZED_EXPRESSION))
+            out.not_read = not_read_messages(source.diagnostics)
     except AdapterDependencyMissing:
         out.not_run = True
         out.emitted(_MISSING, lexer)
         return out
     out.facts = [SweepFact(DECLARATION, rel, h.line, h.column, h.snippet, property=h.prop, value=h.snippet,
                            literal=h.literal, literal_kind=h.kind, match_rule=h.match_rule, token_refs=h.token_refs,
+                           platform=h.platform,
                            app_scope=owner) for h in hits]
     return out
 

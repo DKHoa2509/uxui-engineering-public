@@ -28,7 +28,7 @@ Input/Select/Textarea có accessible name và instruction; chọn native theo nh
 
 ### CMP-005 — MUST — Overlay và feedback
 
-Dialog/Drawer/Sheet chọn theo task, không theo breakpoint cứng. Toast là feedback tạm thời; lỗi quan trọng hoặc hành động cần đọc phải tồn tại ở vùng nội dung; thông báo không che focus/CTA. Tabs có quan hệ panel và keyboard; tooltip chỉ bổ trợ.
+Dialog/Drawer/Sheet chọn theo task, không theo breakpoint cứng. Toast là feedback tạm thời; lỗi quan trọng hoặc hành động cần đọc phải tồn tại ở vùng nội dung, kể cả ở chế độ thu gọn: thu gọn không ẩn lỗi hay cảnh báo; thông báo không che focus/CTA. Tabs có quan hệ panel và keyboard; tooltip chỉ bổ trợ.
 
 **Verify:** Test focus/close/route, tab state, timeouts, live region; không dùng toast thay receipt quan trọng.
 

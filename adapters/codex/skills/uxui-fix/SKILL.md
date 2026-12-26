@@ -4,7 +4,7 @@ description: "Apply minimal, explicitly authorized fixes for selected UX/UI audi
 disable-model-invocation: true
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.12"
+  version: "4.0.0-alpha.13"
   release: "alpha"
   mode: "explicit-write"
   defaultTaskHint: "fix"
@@ -26,9 +26,9 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
-1. Confirm the exact finding IDs / rule IDs authorized for repair and load context (`uxui context --json`).
+1. Confirm the exact finding IDs / rule IDs authorized for repair.
 2. Apply minimal targeted edits strictly within authorized source roots; never suppress lint rules blindly or edit `vendor/rulebook/`.
-3. Re-run `uxui verify --scope changed --json` (or `--scope full`) and verify each targeted finding is resolved without regressions.
+3. Re-run `uxui verify --scope changed --json` and verify each targeted finding is resolved without regressions.
 4. Report before/after evidence, exit status, and remaining unfixed or `NOT_RUN` items.
 
 ## Write Scope & Approval Policy
@@ -37,7 +37,7 @@ metadata:
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- Run `uxui verify` once, after the last edit or before the report, with the scope the steps above give.
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

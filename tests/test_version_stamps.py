@@ -19,7 +19,7 @@ STAMPER = "tools/stamp_version.py"
 # AC list of hand-written files the stamp generator owns (tokens/README.md line 1 was `v3 RC`).
 AC_STAMPED = {"package.json", "RELEASE.md", "RULEBOOK.md", "tokens/README.md", "governance/rule-baseline.json",
               "tokens/coverage-contract.json", "consumers/enterprise/src/index.html", "consumers/marketing/src/index.html",
-              "docs/upgrade.md"}
+              "docs/upgrade.md", "workflows/workflow-contracts.json"}
 AC_GENERATED = {"rule-index.json", "tokens/tokens.bundle.json", "skills/*/SKILL.md"}
 NEW_VERSION = "4.0.0-alpha.99"
 needs_git = pytest.mark.skipif(not is_git_checkout(), reason="needs a git checkout of the Framework")
@@ -85,7 +85,7 @@ def test_story_1_5_every_listed_file_carries_the_declared_version() -> None:
 def test_story_1_5_scanner_lists_every_mismatch_as_file_line() -> None:
     checklist = load_checklist()
     files = {e["path"].replace("*", "x"): (f'  "version": "{VERSION}"\n  "adapterVersion": "{VERSION}"\n'
-                                                f'  version: "{VERSION}"\n- **Version:** `{VERSION}` v{VERSION}\n')
+                                                f'  "frameworkVersion": "{VERSION}"\n  version: "{VERSION}"\n- **Version:** `{VERSION}` v{VERSION}\n')
              for e in entries(checklist)}
     assert scan_files(files, checklist, VERSION) == []
     files["package.json"] = '{\n  "name": "x",\n  "version": "3.0.0-rc.1"\n}\n'

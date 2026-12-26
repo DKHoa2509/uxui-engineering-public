@@ -11,14 +11,25 @@
           "keyboard navigation",
           "screen readers",
           "focus ring",
-          "focus order"
+          "focus order",
+          "keyboard",
+          "focus",
+          "keyboard focus",
+          "focus trap",
+          "focus state",
+          "focus states",
+          "focus management",
+          "keyboard shortcut",
+          "keyboard shortcuts"
         ],
         "vi": [
           "trợ năng",
           "khả năng tiếp cận",
           "trình đọc màn hình",
           "điều hướng bàn phím",
-          "thứ tự focus"
+          "thứ tự focus",
+          "bàn phím",
+          "phím tắt"
         ]
       },
       "targets": [
@@ -111,7 +122,9 @@
         "RSP-001",
         "RSP-003",
         "RSP-004",
-        "CNT-002"
+        "CNT-002",
+        "FND-008",
+        "FND-009"
       ]
     },
     {
@@ -137,7 +150,8 @@
         "FRM-",
         "A11Y-007",
         "CMP-004",
-        "SEC-002"
+        "SEC-002",
+        "RSP-006"
       ]
     },
     {
@@ -258,7 +272,9 @@
           "virtual keyboard",
           "on screen keyboard",
           "touch target",
-          "touch targets"
+          "touch targets",
+          "mobile",
+          "phone"
         ],
         "vi": [
           "giao diện đáp ứng",
@@ -274,7 +290,9 @@
           "giao diện điện thoại",
           "bản mobile",
           "bàn phím ảo",
-          "vùng chạm"
+          "vùng chạm",
+          "di động",
+          "điện thoại"
         ]
       },
       "targets": [
@@ -292,7 +310,9 @@
           "ai",
           "llm",
           "chatbot",
-          "chatbots"
+          "chatbots",
+          "copilot",
+          "copilots"
         ],
         "vi": [
           "trí tuệ nhân tạo",
@@ -859,7 +879,8 @@
         "FND-006",
         "CMP-008",
         "RSP-003",
-        "CNT-002"
+        "CNT-002",
+        "RSP-006"
       ]
     },
     {
@@ -916,6 +937,25 @@
       ]
     },
     {
+      "id": "realtime",
+      "keywords": {
+        "en": [
+          "realtime",
+          "real time",
+          "live update",
+          "live updates"
+        ],
+        "vi": [
+          "thời gian thực"
+        ]
+      },
+      "targets": [
+        "RTL-",
+        "FDB-001",
+        "SEC-005"
+      ]
+    },
+    {
       "id": "choice",
       "keywords": {
         "en": [
@@ -931,13 +971,30 @@
           "toggle switch",
           "date picker",
           "date pickers",
-          "datepicker"
+          "datepicker",
+          "select",
+          "select field",
+          "select fields",
+          "select menu",
+          "select menus",
+          "native select",
+          "date",
+          "date field",
+          "date fields",
+          "date input",
+          "date inputs",
+          "date range",
+          "time picker",
+          "time pickers"
         ],
         "vi": [
           "danh sách thả xuống",
           "thả xuống",
           "hộp chọn",
-          "bộ chọn ngày"
+          "bộ chọn ngày",
+          "ô chọn",
+          "lịch chọn ngày",
+          "khoảng ngày"
         ]
       },
       "targets": [
@@ -1129,7 +1186,16 @@
           "chat interface",
           "chat bubble",
           "chat bubbles",
-          "live chat"
+          "live chat",
+          "chat",
+          "chat list",
+          "chat page",
+          "chat panel",
+          "chat message",
+          "chat messages",
+          "message composer",
+          "conversation list",
+          "inbox"
         ],
         "vi": [
           "khung chat",
@@ -1139,7 +1205,10 @@
           "hộp chat",
           "màn hình trò chuyện",
           "khung trò chuyện",
-          "màn hình tin nhắn"
+          "màn hình tin nhắn",
+          "hội thoại",
+          "ô soạn tin",
+          "hộp thư"
         ]
       },
       "targets": [

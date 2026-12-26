@@ -3,7 +3,7 @@ name: uxui-audit
 description: "Audit existing UX/UI and frontend architecture with evidence and prioritized recommendations. Use when asked to assess screens, shared UI, folders, import direction, templates or token ownership. Do not use to edit code, review a single diff or audit backend code."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.12"
+  version: "4.0.0-alpha.13"
   release: "alpha"
   mode: "read-only"
   defaultTaskHint: "audit"
@@ -25,7 +25,7 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`)
-1. Run `uxui context --json`, `uxui doctor --json`, and `uxui verify --scope full --json`.
+1. Run `uxui doctor --json` and `uxui verify --scope full --format summary`, then read the lists it cuts with `--part` and `--page` (`--part issues --page 2`).
 2. Inspect representative UI files against applicable Core, Profile, and Pattern MUST/SHOULD rules.
 3. Separate deterministic tool findings from manual inspection findings; explicitly list `NOT_RUN` gates (screen reader, real devices, backend auth).
 4. For web UI in scope, consult ARC-001 through ARC-006 (including ARC-005 token tracing and ARC-006 shell/surface/cross-app parity) in `vendor/rulebook/core/frontend-architecture.md` if present. On an older pin, report missing guidance as `NOT_RUN`; never silently switch versions. No web UI: N/A with reason.
@@ -41,7 +41,7 @@ metadata:
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- Run `uxui verify` once, after the last edit or before the report, with the scope the steps above give.
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

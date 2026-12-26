@@ -28,9 +28,9 @@ Giải thích session expired và re-auth; giữ bản nháp an toàn khi có th
 
 ### SEC-005 — MUST — Integrity và concurrency
 
-Optimistic UI chỉ khi rollback/reconcile được; giao dịch quan trọng hiển thị pending/confirmed/unknown đúng trạng thái. Phát hiện write conflict bằng version/ETag hoặc cơ chế tương đương; cho reload/merge, không silently overwrite. Audit bất biến phù hợp nghiệp vụ.
+Optimistic UI chỉ khi rollback/reconcile được; giao dịch quan trọng hiển thị pending/confirmed/unknown đúng trạng thái. Phát hiện write conflict bằng version/ETag hoặc cơ chế tương đương; cho reload/merge, không silently overwrite. Phiên bản gửi đi là phiên bản lúc mở hoặc nạp lại biểu mẫu, không lấy từ dữ liệu tự tải nền. Audit bất biến phù hợp nghiệp vụ.
 
-**Verify:** Test hai người sửa, out-of-order events, reconnect, rollback, partial batch, reconciliation.
+**Verify:** Test hai người sửa, dữ liệu tải nền đổi khi biểu mẫu đang mở, out-of-order events, reconnect, rollback, partial batch, reconciliation.
 
 
 

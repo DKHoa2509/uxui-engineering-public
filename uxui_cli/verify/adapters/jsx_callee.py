@@ -15,6 +15,14 @@ IDENTIFIER, MEMBER, CALL = "identifier", "member_expression", "call_expression"
 # The `styled-components` method whose arguments are props, not styles.
 ATTRS_METHOD = "attrs"
 _OPTIONAL_CHAIN = "optional_chain"
+_STYLED = "styled"  # its members are tags: `styled.filter`, `styled.map`
+# Methods of `String` and `Array`: `css.includes(s)` asks a text or a list, no CSS-in-JS library (feedback on alpha.12).
+_TEXT_METHODS = frozenset({
+    "at", "charAt", "charCodeAt", "codePointAt", "concat", "endsWith", "every", "filter", "find", "findIndex", "flat",
+    "flatMap", "forEach", "includes", "indexOf", "join", "lastIndexOf", "localeCompare", "map", "match", "matchAll",
+    "normalize", "padEnd", "padStart", "pop", "push", "reduce", "repeat", "replace", "replaceAll", "reverse", "search",
+    "shift", "slice", "some", "sort", "splice", "split", "startsWith", "substr", "substring", "toLowerCase", "toString",
+    "toUpperCase", "trim", "trimEnd", "trimStart", "unshift"})
 
 
 @dataclass(frozen=True)
@@ -50,6 +58,10 @@ def callee(function: Any, src: SourceText) -> Callee:
             found = Callee(found.root, name or found.last, found.attrs or name == ATTRS_METHOD)
         src.callees[node.id] = found
     return found
+
+
+def is_text_method(function: Any, found: Callee) -> bool:
+    return function.type == MEMBER and found.last in _TEXT_METHODS and found.root != _STYLED
 
 
 def member_name(member: Any, src: SourceText) -> str | None:

@@ -23,7 +23,8 @@ WCAG_ADDED = {
     "FRM-001": ["1.4.1", "3.3.1", "3.3.2", "3.3.3"],
 }
 # alpha.11 (feedback on alpha.10): eight new Rules; seven older ones say more. After it: four new Rules
-# (visible density), CNT-002 and eight older ones say more. The file has their text before.
+# (visible density), CNT-002 and eight older ones say more. alpha.13: no new Rule, more text and the WCAG criteria that had
+# no Rule. The file has every changed field as it was before.
 ALPHA11_RULES = {"CMP-008": "SHOULD", "CNT-005": "SHOULD", "FND-008": "SHOULD", "FND-009": "SHOULD", "NAV-004": "SHOULD",
                  "RSP-006": "MUST", "RSP-007": "SHOULD", "RSP-008": "SHOULD",
                  "CMP-009": "SHOULD", "ENT-005": "SHOULD", "INT-006": "SHOULD", "RSP-012": "SHOULD"}
@@ -36,6 +37,12 @@ OLD_DESCRIPTION = (
     "prioritized remediation plan. Use when the user asks for a UX/UI audit of existing UI. Do not use to "
     "modify application code, review a single diff or audit backend code."
 )
+# alpha.13: the first step and the verify line of every Skill (one `context` command, a full run read as a summary).
+AUDIT_LINES = {
+    "1. Run `uxui doctor --json` and": "1. Run `uxui context --json`, `uxui doctor --json`, and `uxui verify --scope full --json`.",
+    "- Run `uxui verify` once,": "- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).",
+}
+BOOK_DATE, OLD_BOOK_DATE = "**Phiên bản:** 27/12/2026", "**Phiên bản:** 07/12/2026"
 RULEBOOK_ROW = ("| [Frontend architecture](core/frontend-architecture.md) | Cấu trúc, chiều import, "
                 "ranh giới module và nguồn UI dùng chung |\n")
 # alpha.8 (docs/adr/0001-status-text-on-page-and-rows.md): 12 more status text pairs. alpha.11: 13 optional pairs
@@ -126,7 +133,8 @@ def previous_tokens(env: dict[str, Any]) -> dict[str, Any]:
 
 
 def previous_book(text: str) -> str:
-    assert text.count(RULEBOOK_ROW) == 1
+    assert text.count(RULEBOOK_ROW) == 1 and text.count(BOOK_DATE) == 1
+    text = text.replace(BOOK_DATE, OLD_BOOK_DATE)
     step, = [line for line in text.splitlines(keepends=True) if line.startswith(THEME_STEP_START)]
     return text.replace(RULEBOOK_ROW, "").replace(step, OLD_THEME_STEP)
 
@@ -141,6 +149,9 @@ def previous_audit(text: str) -> str:
     trigger, = [s for s in lines if s.startswith("- **Activate when:** ")]
     assert "frontend architecture" in trigger
     lines[lines.index(trigger)] = OLD_TRIGGER
+    for now, before in AUDIT_LINES.items():
+        at, = [i for i, line in enumerate(lines) if line.startswith(now)]
+        lines[at] = before
     start, = [i for i, line in enumerate(lines) if line.startswith("4. For web UI in scope,")]
     assert "ARC-001 through ARC-006" in lines[start] and ARC_FILE in lines[start]
     assert lines[start + 1].startswith("5. Visual Cross-Route Audit")

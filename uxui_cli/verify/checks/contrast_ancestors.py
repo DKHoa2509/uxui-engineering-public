@@ -15,7 +15,8 @@ from dataclasses import replace
 from ..adapters import is_non_design
 from ..facts import DECLARATION, ClassTokenFact, DeclarationFact, ElementFact, Fact
 from ..selector_parts import SIBLINGS, Member, members
-from .contrast_use import (BACKGROUND, BACKGROUND_IMAGE, BACKGROUND_SHORTHAND, Place, Side, Use, class_background,
+from .class_worlds import chosen, of_table
+from .contrast_use import (BACKGROUND, BACKGROUND_IMAGE, BACKGROUND_SHORTHAND, MIXED_CHOICES, Place, Side, Use, class_background,
                            rule_background)
 
 _CLASS_ATTRIBUTES = frozenset({"class", "classname"})
@@ -25,7 +26,11 @@ _Rules = dict[str, list[_Rule]]  # by one class, id or attribute of the subject,
 
 
 def _behind(place: Place, use: Use | None) -> Place:
-    return place if use is None else replace(place, bg=replace(use, label=f"{use.label} (line {use.fact.line})"))
+    if use is None:
+        return place
+    if of_table(use.fact):  # one entry of several: which one is behind the text is not known
+        return replace(place, unknown_bg=True, cause=MIXED_CHOICES, at=use.fact)
+    return replace(place, bg=replace(use, label=f"{use.label} (line {use.fact.line})"), maybe=place.maybe or chosen(use.fact))
 
 
 def _bare(place: Place) -> bool:

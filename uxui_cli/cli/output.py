@@ -7,12 +7,14 @@ import traceback
 from typing import Any
 
 from ..kernel import Status, UxuiError, dump_json, error_envelope_fields, exit_code
-from ..verify import envelope_to_sarif, review_lines
+from ..verify import SUMMARY_PART, envelope_to_sarif, review_lines
 
 # Story 3.7: `uxui verify --format`: `json` is the Envelope (as `--json`), `sarif` a SARIF 2.1.0 log of it.
 JSON_FORMAT = "json"
 SARIF_FORMAT = "sarif"
-OUTPUT_FORMATS = (JSON_FORMAT, SARIF_FORMAT)
+SUMMARY_FORMAT = SUMMARY_PART  # alpha.13: the Envelope in a few KB, as JSON
+OUTPUT_FORMATS = (JSON_FORMAT, SARIF_FORMAT, SUMMARY_FORMAT)
+JSON_DOCUMENTS = (JSON_FORMAT, SUMMARY_FORMAT)  # formats whose error Envelope is JSON
 
 
 def emit(data: Any, *, as_json: bool) -> None:

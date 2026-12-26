@@ -26,7 +26,7 @@ Border trang trí khác border control và focus ring. Khi boundary cần để 
 
 ### FND-004 — SHOULD — Typography semantic
 
-Thang 12/14/16/18/20/24/30/36/48 CSS px tương đương ở root 16px, là thang thực dụng (không gọi là tỷ lệ 1.25 chính xác). Body 16px mặc định, compact desktop 14px khi đọc được; caption 12px chỉ cho thông tin phụ. Dùng rem cho text, line-height không đơn vị, weight có chủ đích, font hỗ trợ tiếng Việt; ưu tiên 1–2 family nhưng cho phép fallback đa ngôn ngữ. Tiêu đề 16px dùng `font.title`. `<small>` không được nhỏ hơn caption.
+Thang 12/14/16/18/20/24/30/36/48 CSS px tương đương ở root 16px, là thang thực dụng (không gọi là tỷ lệ 1.25 chính xác). Body 16px mặc định, compact desktop 14px khi đọc được; caption 12px chỉ cho thông tin phụ. Dùng rem cho text, line-height không đơn vị, weight có chủ đích, font hỗ trợ tiếng Việt; ưu tiên 1–2 family nhưng cho phép fallback đa ngôn ngữ. Tiêu đề 16px dùng `font.title`. `<small>` không được nhỏ hơn caption. Từ ngắn bị bẻ giữa chừng là do khung quá hẹp: chữa khung. `overflow-wrap: anywhere` chỉ đặt ở chỗ chứa chuỗi dài (email, mã, URL), không đặt cho cả trang.
 
 **Verify:** Test resize 200%, text spacing, tiếng Việt có dấu, số tabular và nội dung dài; so sánh 14/16px bằng task test. Đo cỡ chữ thật của `<small>`, kể cả khi nằm trong chữ nhỏ.
 

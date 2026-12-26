@@ -800,6 +800,16 @@
           "needsBrowser": true
         },
         {
+          "id": "V-10-positive",
+          "name": "forced colors selected items",
+          "needsBrowser": true
+        },
+        {
+          "id": "V-10-positive",
+          "name": "forced colors native marks",
+          "needsBrowser": true
+        },
+        {
           "id": "B-PLACEHOLDER",
           "name": "enterprise/light",
           "needsBrowser": true
@@ -840,7 +850,7 @@
           "needsBrowser": true
         }
       ],
-      "expectedCount": 167,
+      "expectedCount": 169,
       "keyFields": [
         "checkId",
         "scope"

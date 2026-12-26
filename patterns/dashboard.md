@@ -6,7 +6,7 @@ Dashboard phục vụ quyết định, không chỉ trang trí số.
 
 KPI có definition, đơn vị, phạm vi, timezone, kỳ, source và freshness; so sánh cùng kỳ đúng; null khác zero. Mốc dự báo/ước lượng phân biệt dữ liệu thực.
 
-**Verify:** Đối chiếu dữ liệu mẫu với source; test timezone, thiếu data, filters, permission.
+**Verify:** Đối chiếu dữ liệu mẫu với source; test timezone, thiếu data, filters, permission, tài khoản mới chưa thiết lập.
 
 ### DSH-002 — SHOULD — Chart dễ đọc
 
@@ -18,7 +18,7 @@ Chọn biểu đồ theo câu hỏi, axis/unit/legend rõ; tránh 3D, scale gây
 
 Click KPI dẫn đến danh sách cùng filter/context khi phù hợp; giữ kỳ/filter khi back. Hiển thị loading, error từng widget, partial data, stale timestamp; không blank toàn dashboard vì một widget lỗi.
 
-**Verify:** Test drill-down, source mismatch, filters, one-widget failure, latency.
+**Verify:** Test drill-down, source mismatch, filters, one-widget failure, latency, tài khoản mới chưa có dữ liệu.
 
 
 

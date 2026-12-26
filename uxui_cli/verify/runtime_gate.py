@@ -35,16 +35,16 @@ RUNTIME_OLDER_THAN_CLI = "RUNTIME_OLDER_THAN_CLI"
 _UNTRUSTED_STATUSES = frozenset({Status.ERROR.value, Status.BLOCKED.value})
 
 
-def release_lock_refusal(root: Path, cfg: dict[str, Any]) -> tuple[str, str] | None:
-    """(Reason code, message) that stops `verify --release` on a project without a Lock; None when it has one."""
+def release_lock_refusal(root: Path, cfg: dict[str, Any]) -> UxuiError | None:
+    """The error (Reason code, message, `configPaths`) that stops `verify --release` on a project without a Lock; None when it has one."""
     if (root / LOCK_REL).is_file():
         return None
     try:
         # Without a Lock the Runtime would be the CLI's own payload (`cli-bundled`): its schemas judge the config.
         check_release_config(cfg, open_bundled_runtime().read_json(config_schema_file(cfg)))
     except UxuiError as e:  # CONFIG_INVALID before LOCK_MISSING
-        return e.reason_code, str(e)
-    return LOCK_MISSING, LOCK_MISSING_MESSAGE
+        return e
+    return UxuiError(LOCK_MISSING_MESSAGE, reason_code=LOCK_MISSING)
 
 
 def runtime_warnings(opened: OpenedRuntime) -> list[dict[str, object]]:

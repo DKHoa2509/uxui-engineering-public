@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from ..kernel import FileStatus, InvalidError, UnavailableError, UxuiError, load_json
+from ..kernel import FileStatus, UnavailableError, UxuiError, load_json
 from ..config import (DEFAULT_STRUCTURAL_VALUES, DEFAULT_VERIFY_GIT_TIMEOUT_SECONDS, PROJECT_CONFIG_FILE,
                       class_merge_functions, structural_values, svg_asset_count, verify_workers)
 from ..frameworkdata import RULE_INDEX_FILE
@@ -23,7 +23,7 @@ from .checks import CSS_CHECK_ID, DESIGN_RULE_ID, runnable_checks, runtime_rule_
 from .class_results import (TS_FILES_PREFILTERED, TS_FILES_SCANNED, UNRESOLVED_TAILWIND_CLASSES, configured_adapters,
                             ts_files_scanned)
 from .config_source import external_config_detail
-from .consumer_config import CONFIG_INVALID, exception_file_ok, validate_consumer_config
+from .consumer_config import exception_file_ok, validate_consumer_config
 from .css_literals import structural_keys
 from .derived_tokens import definitions
 from .exceptions import (Register, apply_exceptions, check_rules,
@@ -36,13 +36,16 @@ from .index_view import IndexView
 from .media_query import breakpoint_px
 from .profile_report import profile_fields
 from .import_graph import project_import_graph
+from .project_css import project_css
+from .no_ui import UI_FILES_FOUND, no_ui_report  # noqa: F401  (UI_FILES_FOUND: re-exported)
 from .project_files import has_trusted_lock, project_listing
 from .run_selection import SCANNED_EXT, RunSelection, select_run_files
 from .scope import STAGED_SCOPE, ScopeSelection
 from .scope_select import NARROW_FIELDS, NarrowScan, narrow_to_scope, scoped_issues
 from .tailwind_config import TailwindSetup, tailwind_setup
+from .template_scan import project_templates
 from .unread_files import Unread
-from .sweep import (Candidates, SweepInputs, TokenFile, disabled_scopes, holds_jsx, merge_partial, plan_sweep,
+from .sweep import (Candidates, SweepInputs, TokenFile, disabled_scopes, merge_partial, plan_sweep,
                     sweep_candidates)
 from .scan_work import gathered_issues, scan_job, work_items
 from .workers import run_items
@@ -72,8 +75,7 @@ REPORT_FAIL = "FAIL"
 # Reason codes of a repo or Runtime file that cannot be read (Story 3.4a).
 MISSING_PATH = "MISSING_PATH"
 INVALID_INPUT = "INVALID_INPUT"
-# Story 3.4a Reason codes of the scan (AD-5): the code, not the message, decides status and exit code. Story 6.2
-# no longer emits `REQUIRED_ADAPTER_EMPTY` (kept: released enum code).
+# Story 3.4a (AD-5): the code, not the message, decides. `REQUIRED_ADAPTER_EMPTY` is only kept (released enum code).
 UNSUPPORTED_SOURCE_FILE = "UNSUPPORTED_SOURCE_FILE"
 NO_SUPPORTED_FILES = "NO_SUPPORTED_FILES"
 REQUIRED_ADAPTER_EMPTY = "REQUIRED_ADAPTER_EMPTY"
@@ -87,7 +89,6 @@ STRICT_TIER_SNIPPET = "tier: strict"
 SELECTED_APP_SCOPES = "selectedAppScopes"
 APP_SCOPE_FILES = "appScopeFiles"
 OUT_OF_SCOPE_APP_SCOPES = "outOfScopeAppScopes"
-UI_FILES_FOUND = "uiFilesFound"
 # Story 6.2 (AD-9): File UI left out by `excludeGlobs`/`generatedRoots` and Framework test/story files not read; the
 # root total and the count per selected App scope (Envelope `excludedFileCount`, root and `appScopes[i]`).
 EXCLUDED_FILE_COUNT = "excludedFileCount"
@@ -98,7 +99,6 @@ SVG_ASSET_COUNT = "svgAssetCount"  # Story 6.2 follow-up: standalone `.svg` asse
 # value of `EXTERNAL_CONFIG` is the resolved path of the config used, the gap's `detail`; None for the project config).
 EXCLUDED_UI = "excludedUiFiles"
 EXTERNAL_CONFIG = "externalConfig"
-NO_UI_WITH_FILE_UI_MESSAGE = "no-ui must not have File UI: "
 # Story 6.1 (AD-10): Checks that did not run in this scan (`{checkId, reasonCode}`, `RULE_NOT_IN_RUNTIME`).
 CHECKS_NOT_RUN = "checksNotRun"
 
@@ -121,8 +121,7 @@ def scan_consumer(root: Path | str, config_path: str = PROJECT_CONFIG_FILE, rele
     raised after the selection carries the App scope report fields (`UxuiError.fields`).
     Story 6.2: a File UI no enabled Source adapter reads is listed with file status `UNSUPPORTED`; the engine makes
     the run at most `PARTIAL` (`NOT_RUN` / `NO_SUPPORTED_FILES` when no file was checked).
-    Story 6.9b: `raw-literal-sweep` reads every candidate (`sweep`); `token_file` tells Framework token files apart.
-    Story 6.10a: `runtime_digest` (the Runtime's digest) is part of every verify cache key (AD-21).
+    Story 6.9b: `token_file` tells Framework token files apart. 6.10a: `runtime_digest` is in every cache key (AD-21).
     Story 7.5a (AD-10): the report goes through the Baseline last (`baseline.filter_report`); `baseline_filter` False
     (`uxui baseline` only) reads none.
     """
@@ -138,17 +137,11 @@ def scan_consumer(root: Path | str, config_path: str = PROJECT_CONFIG_FILE, rele
                                  verify_workers(cfg), disk_name=listing.disk_name)
     run = select_run_files(root, cfg, paths, trusted_lock=has_trusted_lock(root), app_scope=app_scope,
                            nested_repos=listing.nested_repos, imports=graph.graph, graph_complete=graph.complete,
-                           disk_name=listing.disk_name, unread=Unread(listing.sparse, graph.unresolved, changed_unread))
+                           disk_name=listing.disk_name, unread=Unread(listing.sparse, graph.unresolved, changed_unread),
+                           templates=project_templates(root, paths, view, listing.disk_name))
     candidates = sweep_candidates(paths, run)  # Story 6.9b (AD-10): whatever the scope keys say
     if cfg["platform"] == "no-ui":
-        # Review H-3 (PRD §3): `no-ui` is valid only for a project without File UI (Story 5.4: counted by `config`).
-        # Story 6.9b (AD-9): a `.js`/`.mjs`/`.cjs` file holding JSX is UI code too.
-        found = run.ui_files or [rel for rel in candidates.owner if holds_jsx(root, listing.disk_name(rel))][:1]
-        if found:
-            raise InvalidError(NO_UI_WITH_FILE_UI_MESSAGE + found[0], reason_code=CONFIG_INVALID,
-                               fields={UI_FILES_FOUND: found})
-        return {"status": "N/A", "reason": "No UI declared; not an application compliance claim", "files": [], "issues": [],
-                "acceptedRisks": [], "warnings": []}
+        return no_ui_report(root, run, candidates)
     declared = {EXCLUDED_UI: {code: len(files) for code, files in run.uncovered.items()},
                 EXTERNAL_CONFIG: external_config_detail(root, config_path),  # Story 5.7: path used, or None
                 SELECTED_APP_SCOPES: list(run.selected_scopes), OUT_OF_SCOPE_APP_SCOPES: list(run.out_of_scope),
@@ -158,8 +151,7 @@ def scan_consumer(root: Path | str, config_path: str = PROJECT_CONFIG_FILE, rele
                 DISABLED_CHECKS: selected_disabled(cfg, run.selected_scopes)}  # Story 5.5
     try:
         # Story 6.7 (AD-11): the Tailwind themes of each selected App scope, read statically before any file.
-        # Story 6.9 (FR-25): the exception register, checked against the Runtime's Rule index and the File UI of each
-        # App scope before any Check runs (`EXCEPTION_INVALID`).
+        # Story 6.9 (FR-25): the exception register, checked before any Check runs (`EXCEPTION_INVALID`).
         rule_index = load_json(fw / RULE_INDEX_FILE)
         register = run_register(exceptions, rule_index, run, exception_file_ok(root, cfg, view), candidates.groups())
         tailwind = tailwind_setup(root, cfg, paths, [s for s in run.scopes if s.name in run.selected_scopes],
@@ -211,10 +203,12 @@ def _scan_selected(root: Path, fw: Path, cfg: dict[str, Any], rules: tuple[Regis
                                    run.selected_scopes, disk_name=run.disk_name), runnable)
     # Story 6.10a (AD-24): every file is analysed once, in `verify.workers` processes; results come back in file order.
     items = work_items(selected, sweep, staged)
+    asked = [(i.rel, i.text or i.sweep_text or "", run.owner.get(i.rel)) for i in items]
     job = scan_job(cfg, runtime_digest, staged is not None, root=root, adapters=adapters, runnable=runnable,
                    disabled=declared[DISABLED_CHECKS], owner=run.owner, tailwind=tailwind, known=known,
                    modes=cfg["modes"], view=view, breakpoints=breakpoints, structural=structural,
                    default_structural=default_structural, merge_functions=tuple(class_merge_functions(cfg)),
+                   project_css=project_css(root, targets, asked, view, run.disk_name, swept[0].listed),
                    **bridge.job_fields(items, run.owner, run.selected_scopes, known,  # Stories 7.1a, 7.3b
                                        definitions(root, targets, view, run.disk_name)))
     works = {w.rel: w for w in run_items(job, items, verify_workers(cfg))}
@@ -296,5 +290,5 @@ def _scan_selected(root: Path, fw: Path, cfg: dict[str, Any], rules: tuple[Regis
         **contrast_report,  # Story 7.3a
         **scoped,
         **run_measures(job.cache_dir is not None, cache, view, works, partial, files_not_run, unsupported,
-                       owner=run.owner, cfg=cfg),  # 7.6a + G-01/G-05
+                       owner=run.owner, cfg=cfg, whole=narrow is None),  # 7.6a + G-01/G-05
     }

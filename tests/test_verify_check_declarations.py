@@ -51,9 +51,13 @@ PHONE_CHECKS = {"viewport-height": "RSP-003", "select-appearance": "CMP-004",
                 "field-border": "FND-003", "control-name": "A11Y-005",  # `field-border`: feedback on alpha.11
                 "hover-action": "A11Y-002"}
 PHONE_RULES = {"RSP-003", "CMP-004", "A11Y-002", "FND-003"}
+ALPHA13_RULES = {"FND-007"}  # `html-document`: themes and modes of a page
 ALPHA11_MANUAL_RULES = {"RSP-006", "RSP-007", "RSP-008", "CMP-008", "FND-008", "FND-009", "NAV-004", "CNT-005",
                         "CMP-009", "INT-006", "RSP-012", "ENT-005"}  # the last four: after alpha.11
 MOVED_MESSAGE = "Missing image alt"
+GONE_IN_ALPHA_13 = ("Inline ", "External/active resource", "Missing path: ", "HTML mode not declared: None")
+MODE_MESSAGES = ("Scope requires ", "HTML mode not declared: ")
+READ_SINCE_ALPHA_13 = ("@font-feature-values",)
 # Story 6.6: a local `@import` is read (no Issue); the sample's `@import url("theme.css")` Issue is gone, nothing else.
 LOCAL_IMPORT_SNIPPET = '@import url("theme.css")'
 # Audit 2026-12-22 item 29: an at-rule that is not read is named; only an `@import` keeps the message about imports.
@@ -101,7 +105,7 @@ def test_story_6_1_each_check_is_declared_in_its_own_module() -> None:
     assert [c.check_id for c in VERIFY_CHECKS] == ["css-design-values", "html-document", *STORY_6_5_CHECKS, SWEEP_CHECK,
                                                    *STORY_7_3B_CHECKS, *PHONE_CHECKS]
     assert {c.check_id: c.rule_ids for c in VERIFY_CHECKS} == {"css-design-values": ("FND-001",),
-                                                                "html-document": ("A11Y-005",),
+                                                                "html-document": ("A11Y-005", "FND-007"),
                                                                 **{c: ("A11Y-005",) for c in STORY_6_5_CHECKS},
                                                                 SWEEP_CHECK: ("FND-001",),
                                                                 **{c: ("A11Y-001",) for c in STORY_7_3B_CHECKS},
@@ -118,7 +122,8 @@ def test_story_6_1_no_other_check_to_rule_table_in_verify() -> None:
     """`CheckDecl(...)` is only built in a Check module, and no Rule ID literal sits outside one (Story 3.6 table gone)."""
     assert not (VERIFY_DIR / "checks.py").exists()
     check_modules = {p for p in CHECKS_DIR.glob("*.py") if p.name not in ("__init__.py", "declaration.py", "element_issue.py",
-                                                                     "contrast_use.py", "contrast_ancestors.py")}  # shared
+                                                                     "contrast_use.py", "contrast_ancestors.py",
+                                                                     "class_worlds.py")}  # shared
     for path in sorted(VERIFY_DIR.rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
@@ -148,8 +153,8 @@ def test_story_6_1_rules_not_statically_checked_unchanged_on_reference_consumers
     static_ids = {rid for check in VERIFY_CHECKS if check.tier == "static" for rid in check.rule_ids}
     assert len(ARC_IDS) == 6 and static_ids.isdisjoint(ARC_IDS) and static_ids.isdisjoint(ALPHA11_MANUAL_RULES)
     old_manual = before["rulesNotStaticallyChecked"] - len(STORY_7_3B_RULES)
-    assert env["rulesNotStaticallyChecked"] == (old_manual + len(ARC_IDS) - len(PHONE_RULES)
-                                                 + len(ALPHA11_MANUAL_RULES)) == 138
+    assert env["rulesNotStaticallyChecked"] == (old_manual + len(ARC_IDS) - len(PHONE_RULES) - len(ALPHA13_RULES)
+                                                 + len(ALPHA11_MANUAL_RULES)) == 137
     assert env["checksRun"] == [*before["checksRun"], *STORY_6_5_CHECKS, SWEEP_CHECK, *STORY_7_3B_CHECKS,
                                  *PHONE_CHECKS]
     assert env["status"] == before["status"] == "PASS"
@@ -216,7 +221,8 @@ def test_story_6_1_reference_consumer_issues_identical_to_before(
     _code, env = _verify(capsys, repo)
     before = BEFORE[f"{consumer}/{variant}"]
     keys = ("ruleId", "checkId", "file", "line", "column", "message", "snippet", "fingerprint")
-    expected = _after_story_6_5(_after_story_6_9(_after_item_29(_after_story_6_6(before["issues"])), repo))
+    recorded = _after_alpha_13(_after_item_29(_after_story_6_6(before["issues"])))
+    expected = _after_story_6_5(_after_story_6_9(recorded, repo))
     specialized = [i for i in env["issues"] if i["checkId"] != SWEEP_CHECK]
     assert [{k: i.get(k) for k in keys} for i in specialized] == expected
     # Story 6.9b: the sweep reads what no Source adapter reads (the `<style>` element, the HTML `style` attribute)
@@ -238,6 +244,17 @@ def _after_item_29(issues: list[dict[str, Any]]) -> list[dict[str, Any]]:
             return i
         return {**i, "message": UNSUPPORTED_AT_RULE_NAMED.format(i["snippet"].split()[0])}
     return [renamed(i) for i in issues]
+
+
+def _after_alpha_13(issues: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The recorded Issues with what plan alpha.13 1b and 1d changed: a page's inline code, external links and links without
+    a file are no Issue, a mode attribute that is not there is told once, modes are `FND-007`; known at-rules are read."""
+    kept = [i for i in issues if not i["message"].startswith(GONE_IN_ALPHA_13)
+            and i["snippet"].split(" ")[0] not in READ_SINCE_ALPHA_13]
+    kept = [{**i, "ruleId": "FND-007"} if i["message"].startswith(MODE_MESSAGES) else i for i in kept]
+    page = iter(sorted((i for i in kept if i["checkId"] == "html-document"), key=lambda i: (
+        i["ruleId"] == "FND-007", not i["message"].startswith("Duplicate ID "), i["line"])))  # IDs first, modes last
+    return [next(page) if i["checkId"] == "html-document" else i for i in kept]
 
 
 def _after_story_6_9(issues: list[dict[str, Any]], repo: Path) -> list[dict[str, Any]]:

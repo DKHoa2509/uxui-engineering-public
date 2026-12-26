@@ -3,7 +3,7 @@ name: uxui-theme
 description: "Implement or verify Light/Dark themes, density modes (comfortable/compact/touch) and scoped multi-brand overrides using semantic aliases and runtime `color-scheme`. Use when the task is about themes, density or brand overrides. Do not use to edit token sources or for backend work."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.12"
+  version: "4.0.0-alpha.13"
   release: "beta"
   mode: "write"
   defaultTaskHint: "theme"
@@ -25,9 +25,11 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
-1. Load context (`uxui context --task theme --json`) and verify declared modes in `design.config.json`.
+1. Check the declared modes in `design.config.json`.
 2. Apply complete `data-brand`, `data-theme`, `data-density` tuples on scoped containers, each setting its own `color` and `background` from semantic tokens (children inherit the computed color, not the token); import both `vendor/rulebook/tokens/tokens.css` and `vendor/rulebook/tokens/runtime.css`.
 3. Verify computed styles, nested resets (light inside dark), elevation/focus visibility, and `uxui verify --scope changed --json`.
+
+**Look only (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`).** When the request is to look, check, compare or specify, change no file: skip the steps that edit, run `uxui verify` only for a check of existing code, and report the findings or the specification.
 
 ## Write Scope & Approval Policy
 - Authorized UI style/markup files within project source roots.
@@ -35,7 +37,7 @@ metadata:
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- Run `uxui verify` once, after the last edit or before the report, with the scope the steps above give.
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

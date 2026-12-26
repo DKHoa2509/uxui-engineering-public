@@ -50,7 +50,8 @@ KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # Rule IDs the alpha.1 Checks of `verify` declare (the AC text): CSS `FND-001`, HTML `A11Y-005`.
 STATIC_RULE_IDS = {"FND-001", "A11Y-005", "A11Y-001",  # Story 7.3b: A11Y-001 (class-contrast, declaration-contrast)
                    "RSP-003", "CMP-004", "A11Y-002",  # alpha.11: phone Checks
-                   "FND-003"}  # field-border
+                   "FND-003",  # field-border
+                   "FND-007"}  # alpha.13: `html-document`, themes and modes of a page
 AD5_SENTENCE = ("`PASS` chỉ có một nghĩa ở mọi repo và mọi chế độ: mọi Check tầng `static` áp dụng cho các App scope "
                 "được chọn đã chạy trên mọi File UI trong phạm vi, không có Issue và không có khoảng miễn nào. `PASS` "
                 "không nói gì về Rule chưa có Check tầng `static`; Envelope ghi số Rule đó trong "

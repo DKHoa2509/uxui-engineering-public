@@ -4,7 +4,7 @@
 verify cache when an entry with the same key exists, AD-21), the run's Tailwind themes, the partial/unresolved
 entries, the Checks needing only this file's facts, and the sweep merged in (`sweep.merge_issues`,
 `sweep.merge_partial`). Story 6.4 pre-filter: a `.ts`/`.mts`/`.cts` file whose text names no class-merge function
-skips the class-string step (no facts; its sweep still runs on it). Checks that gather several files
+skips the class-string step (no facts; its sweep still runs on it); HTML in its strings is still reported as not read. Checks that gather several files
 (`CheckDecl.gathers`) do not run here: only their fact kinds go back (`FileWork.gathered`).
 """
 from __future__ import annotations
@@ -15,10 +15,11 @@ import json
 from pathlib import PurePosixPath
 
 from ...kernel import ReasonCode
-from ..adapters import (ADAPTER_BY_SUFFIX, CLASS_MARKERS, FACT_KINDS_BY_SUFFIX, JSX_ADAPTER,
-                        AdapterDependencyMissing, SourceAdapter, css_facts, grammar_for, html_facts, jsx_facts)
+from ..adapters import (ADAPTER_BY_SUFFIX, CLASS_MARKERS, FACT_KINDS_BY_SUFFIX, HTML_ADAPTER, JSX_ADAPTER,
+                        AdapterDependencyMissing, SourceAdapter, css_facts, grammar_for, html_facts, jsx_facts,
+                        markup_diagnostics)
 from ..cache import CacheDir, CacheEntryInvalid, decode_facts, encode_facts
-from ..checks import run_checks
+from ..checks import lost_links, run_checks
 from ..class_results import unresolved_entry
 from ..consistency_signals import extract_file_signals
 from ..disabled_checks import file_checks
@@ -63,9 +64,16 @@ def _facts(job: ScanJob, item: WorkItem, suffix: str, out: FileWork) -> SourceFa
 def _sweep(job: ScanJob, item: WorkItem, suffix: str) -> SweptSummary | None:
     if item.sweep_text is None:
         return None
-    adapter = None if item.adapter else job.adapters.get(suffix)  # its diagnostics, when no Source adapter reads it
+    read = None if item.adapter else job.adapters.get(suffix)  # its diagnostics, when no Source adapter reads it
+    adapter = None if read is None else (lambda text, rel: _known(job, read(text, rel), rel, item.sweep_owner))
     return summarize(job.root, item.sweep_text, item.rel, item.sweep_owner, job.structural_of(item.sweep_owner),
-                     adapter, job.known_of(item.sweep_owner), item.rel in job.definitions)
+                     adapter, job.known_of(item.sweep_owner), item.rel in job.definitions,
+                     job.palettes.get(item.sweep_owner or ""))
+
+
+def _known(job: ScanJob, facts: SourceFacts, rel: str, owner: str | None) -> SourceFacts:
+    """The facts without the gaps other files of the project close: never in the cache, whose key holds one file."""
+    return job.project_css.known_classes(job.project_css.known_media(facts, owner), rel)
 
 
 def _emitted(out: FileWork, code: str, source: str) -> None:
@@ -106,7 +114,8 @@ def _analyze(job: ScanJob, item: WorkItem) -> FileWork:
     local = tuple(c for c in enabled if not c.gathers)
     try:
         out.ts_prefiltered = _prefiltered(job, item, suffix)
-        facts = SourceFacts(item.rel) if out.ts_prefiltered else _facts(job, item, suffix, out)
+        facts = (SourceFacts(item.rel, diagnostics=markup_diagnostics(item.text, item.rel)) if out.ts_prefiltered
+                 else _facts(job, item, suffix, out))
     except AdapterDependencyMissing:
         out.adapter_missing = True  # Story 6.3: the file is NOT_RUN, the other files are still checked
         _emitted(out, ReasonCode.ADAPTER_DEPENDENCY_MISSING.code, adapter)
@@ -114,7 +123,8 @@ def _analyze(job: ScanJob, item: WorkItem) -> FileWork:
     out.ran = [c.check_id for c in enabled]
     before = len(job.tailwind.not_run)
     try:
-        facts = job.tailwind.apply(item.rel, facts, enabled, ADAPTER_BY_SUFFIX.get(suffix))
+        facts = job.tailwind.apply(item.rel, _known(job, facts, item.rel, owner), enabled,
+                                   ADAPTER_BY_SUFFIX.get(suffix))
     finally:  # handed back through `FileWork`, also when run in the main process (a refused file: dropped)
         out.tailwind_not_run = job.tailwind.not_run[before:]
         del job.tailwind.not_run[before:]
@@ -126,7 +136,8 @@ def _analyze(job: ScanJob, item: WorkItem) -> FileWork:
     out.bridged_uses = count_bridged_uses(facts.facts, job.bridged.get(owner or "", frozenset()),
                                           item.rel in job.definitions)  # Story 7.1a
     ctx = job.context(item.path, item.rel, owner)
-    out.signals = extract_file_signals(item.rel, facts, adapter == JSX_ADAPTER, ctx.contrast)
+    out.signals = extract_file_signals(item.rel, facts, adapter == JSX_ADAPTER, ctx.contrast,
+                                       lost_links(facts.facts, ctx) if adapter == HTML_ADAPTER else ())
     skips = ctx.contrast.skips.places if ctx.contrast is not None else []
     skipped = len(skips)
     try:

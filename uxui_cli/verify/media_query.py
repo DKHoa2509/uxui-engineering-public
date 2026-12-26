@@ -23,7 +23,8 @@ from typing import Any
 from .facts import CssValueToken
 
 # At-rules whose prelude holds a media query list (`@import "x.css" (width < 48rem)` too).
-MEDIA_AT_RULES = frozenset({"media", "import"})
+# `@custom-media --x (width < 48rem)` holds one too, read where it is declared.
+MEDIA_AT_RULES = frozenset({"media", "import", "custom-media"})
 WIDTH_FEATURES = frozenset({"width", "min-width", "max-width", "device-width", "min-device-width",
                             "max-device-width"})
 # Media Queries Level 4 §1.3 (https://www.w3.org/TR/mediaqueries-4/#units): relative units in a media query are
@@ -64,6 +65,15 @@ def media_widths(prelude: Sequence[CssValueToken]) -> list[MediaWidth]:
         if token.type == _BLOCK:
             _condition(token, out)
     return out
+
+
+CUSTOM_MEDIA_MESSAGE = ("Custom media {} is declared in no .css file of its App scope; declare it "
+                        "(`@custom-media {} (min-width: …);`) to have it checked (partly checked)")
+
+
+def custom_media_message(width: MediaWidth) -> str | None:
+    """Why the custom media `width` names is not read; None when it names none."""
+    return CUSTOM_MEDIA_MESSAGE.format(width.raw, width.raw) if width.raw.startswith(CUSTOM_MEDIA_PREFIX) else None
 
 
 def matches_breakpoint(px: float, breakpoints: Iterable[float]) -> bool:

@@ -15,7 +15,9 @@ them belong to `raw-literal-sweep`. The Framework's own reference pages stay str
 """
 from __future__ import annotations
 
+import posixpath
 from collections.abc import Sequence
+from pathlib import PurePosixPath, PureWindowsPath
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
@@ -62,10 +64,15 @@ def _lost(link: str, ctx: CheckContext) -> bool:
         parts = urlsplit(link)
         if parts.scheme or parts.netloc or not parts.path or parts.path.startswith("/"):
             return False  # another site, a place in this page, or a path only the server knows
-        target = (ctx.path.parent / unquote(parts.path)).resolve()
-        if not target.is_relative_to(ctx.root):
+        written = unquote(parts.path)
+        # Judged as text before any file is asked for: on Windows `%5C%5Chost%5Cx` names another machine.
+        if "\\" in written or "\0" in written or written.startswith("/") or PureWindowsPath(written).drive:
             return True
-        rel = target.relative_to(ctx.root)
+        folder = ctx.path.parent.relative_to(ctx.root).as_posix()
+        name = posixpath.normpath(posixpath.join(folder, written))
+        if name == ".." or name.startswith("../"):
+            return True
+        rel = PurePosixPath(name)
         source_inside(ctx.root, rel, exists=ctx.view is None)
         return ctx.view is not None and not ctx.view.exists(rel)
     except (UxuiError, OSError, ValueError):  # no such file, or a name no file can have

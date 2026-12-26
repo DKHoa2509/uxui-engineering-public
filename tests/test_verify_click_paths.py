@@ -5,8 +5,7 @@ import time
 
 import pytest
 
-from uxui_cli.verify import html_facts, jsx_facts
-from uxui_cli.verify.facts import ElementFact
+from uxui_cli.verify import ElementFact, html_facts, jsx_facts
 
 NONE, REACHED, NOT_SHOWN = None, "reached", "not-shown"
 BUTTON = '<button type="button"{}>b</button>'
@@ -90,6 +89,23 @@ def test_html_is_one_tree() -> None:
 def test_a_file_that_does_not_show_enough_is_partly_checked() -> None:
     source = jsx_facts('export const A = () => <li role="option" onClick={open}>a</li>;\n', "a.tsx")
     assert ["keyboard access" in d.message for d in source.diagnostics] == [True]
+
+
+@pytest.mark.parametrize("part", [
+    '<div onClick={() => r.current.click()}>a</div>',  # each asks for a control with this ref
+    '<div aria-hidden="true" onClick={shut} />', "<div onClick={pick}><button>b</button></div>",
+    '<ul role="listbox"><li role="option" onClick={pick}>a</li></ul>'])
+def test_many_handlers_take_little_time(part: str) -> None:
+    start = time.monotonic()
+    jsx_facts("export const A = () => <>" + part * 4000 + "</>;\n", "a.tsx")
+    jsx_facts("".join(f"export const A{i} = () => {part};\n" for i in range(4000)), "a.tsx")
+    assert time.monotonic() - start < 3 * MAX_SECONDS
+
+
+def test_one_handler_around_a_deep_page_takes_little_time() -> None:
+    start = time.monotonic()
+    html_facts('<div onclick="pick()">' + "<button>" * 6000, "a.html")
+    assert time.monotonic() - start < MAX_SECONDS
 
 
 def test_a_deep_page_of_handlers_takes_little_time() -> None:

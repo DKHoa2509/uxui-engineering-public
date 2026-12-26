@@ -56,7 +56,7 @@ from .token_contrast import (CONTRAST_ISSUE_COUNT, NOT_APPLICABLE_REASON, PAIRS_
                              TOKEN_CONTRAST, TOKEN_CONTRAST_CHECK_ID)
 # Story 7.3b (FR-57; AD-10, AD-14): the per-use contrast Checks and their Envelope field.
 from .checks import CLASS_CONTRAST_CHECK_ID, DECLARATION_CONTRAST_CHECK_ID, USE_CONTRAST_CHECK_IDS
-from .checks import rule_places  # Story 7.3b follow-up
+from .checks import lost_links, rule_places  # Story 7.3b follow-up; plan alpha.13, 1b
 # A6-T1, A6-T2 (FR-57): what one color value paints, and where contrast was not evaluated.
 from .contrast_diagnostics import CONTRAST_DIAGNOSTICS_LIMIT, Unevaluated, diagnostics_report
 from .contrast_value import (IMAGE_OR_GRADIENT, INVALID_MIX, MAX_COLOR_VALUE_LENGTH, UNSUPPORTED_EXPRESSION, UNSUPPORTED_MIX,
@@ -294,4 +294,5 @@ __all__ = [
     "seal",
     "unseal",
     "review_lines",
+    "lost_links",
 ]

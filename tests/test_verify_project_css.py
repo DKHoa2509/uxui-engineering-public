@@ -9,8 +9,7 @@ from typing import Any
 import pytest
 
 from tests.test_verify_jsx_run import _project, _verify, enterprise  # noqa: F401  (module fixture)
-from uxui_cli.verify import VERIFY_CHECKS, CheckContext, css_facts, html_facts, jsx_facts
-from uxui_cli.verify.facts import ElementFact
+from uxui_cli.verify import VERIFY_CHECKS, CheckContext, ElementFact, css_facts, html_facts, jsx_facts
 
 USE = "@media (--phone) { .a { opacity: 1; } }\n"
 STYLED = ".f select { border: 1px solid; }\n"
@@ -43,7 +42,8 @@ def test_a_custom_media_nobody_declares_is_named(enterprise: Path, tmp_path: Pat
     ("@media (max-width: 48rem) { select { appearance: none; } }\n", 1),
 ])
 def test_a_reset_in_another_file_counts(enterprise: Path, tmp_path: Path, reset: str, found: int) -> None:  # noqa: F811
-    env = _env(enterprise, tmp_path, {"src/f.css": STYLED, "src/z.css": reset})
+    # The `app.css` of the Reference consumer has a reset of its own.
+    env = _env(enterprise, tmp_path, {"src/app.css": ".x { opacity: 1; }\n", "src/f.css": STYLED, "src/z.css": reset})
     assert len([i for i in env["issues"] if i["checkId"] == "select-appearance"]) == found
 
 

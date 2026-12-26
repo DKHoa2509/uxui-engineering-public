@@ -7,8 +7,7 @@ from pathlib import Path
 import pytest
 
 from tests.test_verify_jsx_run import _project, _verify, enterprise  # noqa: F401  (module fixture)
-from uxui_cli.verify import VERIFY_CHECKS, CheckContext, html_facts
-from uxui_cli.verify.facts import ClassTokenFact, ElementFact
+from uxui_cli.verify import VERIFY_CHECKS, CheckContext, ClassTokenFact, ElementFact, html_facts, lost_links
 
 PAGE = '<!doctype html><html lang="en"><head><title>x</title></head><body>{}</body></html>\n'
 HTML_CHECK, IMG_CHECK = "html-document", "img-alt"
@@ -87,6 +86,17 @@ def test_open_marks_take_little_time(part: str) -> None:
     start = time.monotonic()
     html_facts(part * 20_000, "a.html")
     assert time.monotonic() - start < MAX_SECONDS
+
+
+@pytest.mark.parametrize("link", ["%5C%5Chost%5Cshare%5Cx.html", "\\\\host\\x.html", "%2Fetc/hosts", "C:%5Cx", "a%00b",
+                                  "../../../x.html", "%2e%2e/%2e%2e/x.html"])
+def test_a_link_out_of_the_project_is_told_without_asking_the_disk(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+                                                                   link: str) -> None:
+    asked: list[object] = []
+    monkeypatch.setattr("uxui_cli.verify.checks.html_document.source_inside", lambda *a, **k: asked.append(a))
+    source = html_facts(PAGE.format(f'<a href="{link}">a</a>'), "src/a.html")
+    lines = lost_links(source.facts, CheckContext(tmp_path, tmp_path / "src/a.html"))
+    assert asked == [] and lines == (() if link.startswith("C:") else (1,))  # `C:` reads as a scheme: another site
 
 
 def test_raw_colors_of_a_page_are_still_found_and_a_lost_link_is_a_note(enterprise: Path, tmp_path: Path) -> None:  # noqa: F811

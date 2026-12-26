@@ -151,7 +151,7 @@ def test_other_partial_files_keep_their_shape_and_other_strings_are_not_markup(
     repo = _repo(enterprise, tmp_path, {"src/a.jsx": "export const A = (p) => <p className={p.c}>x</p>;\n",
                                         "src/b.ts": "export const q = sql`<div>`; const o = { template: './a.html' };\n",
                                         "src/c.html": '<p *ngIf="a" [title]="t">x</p>\n'})
-    write_config(repo, {**read_config(repo), "adapters": ["css-html", "jsx"]})
+    write_config(repo, {**convert_config(read_config(repo))[0], "adapters": ["css-html", "jsx"]})
     _code, env = verify(capsys, repo)
     (entry,) = env["partialFiles"]
     assert entry["file"] == "src/a.jsx" and "notRead" not in entry, env["partialFiles"]

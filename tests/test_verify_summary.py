@@ -13,6 +13,7 @@ from typing import Any
 import pytest
 
 from tests.app_scope_repos import app_scope_repo, enterprise_fixture, read_config, release_repo, verify, write_config
+from uxui_cli.config import convert_config
 from uxui_cli.kernel import dump_json
 from uxui_cli.main import main
 from uxui_cli.mcp import UxuiMcpServer
@@ -43,7 +44,7 @@ def large(enterprise: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
         path = repo / "src" / f"feature-{i % 40:02d}" / "components" / f"part-{i:03d}{suffix}"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(texts[suffix], encoding="utf-8")
-    write_config(repo, {**read_config(repo), "adapters": ["css-html", "jsx"]})
+    write_config(repo, {**convert_config(read_config(repo))[0], "adapters": ["css-html", "jsx"]})
     return repo
 
 
@@ -146,6 +147,7 @@ def _blockers(env: dict[str, Any]) -> list[tuple[str, list[str]]]:
 def test_a_refused_release_names_the_config_key_of_each_gap(
         enterprise: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     repo = app_scope_repo(enterprise, tmp_path / "r")
+    (repo / "legacy" / "old.css").write_text("a { margin: 0 }\n", encoding="utf-8")  # the sweep reads it too
     (repo / "other").mkdir()
     (repo / "other" / "a.css").write_text("a { margin: 0 }\n", encoding="utf-8")
     (repo / "src" / "a.jsx").write_text("export const A = () => <p>x</p>;\n", encoding="utf-8")

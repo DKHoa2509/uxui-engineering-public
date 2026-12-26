@@ -1,18 +1,66 @@
 {
+  "A11Y-001": {
+    "wcag": [
+      "1.4.1",
+      "1.4.3",
+      "1.4.11"
+    ]
+  },
   "A11Y-002": {
     "requirement": "Mọi chức năng cần thao tác bàn phím, không bẫy focus ngoài modal đúng nghĩa; focus nhìn thấy, theo thứ tự có nghĩa và không bị che hoàn toàn (2.4.11). Cung cấp cơ chế bỏ qua nhóm nội dung lặp như skip link; không lạm dụng tabindex dương. Shortcut một ký tự phải có cách tắt, đổi hoặc chỉ hoạt động khi focus.",
-    "verify": "Tab/Shift+Tab, Enter/Space, Escape, điều hướng widget; thử sticky header/footer, zoom; xác minh focus còn nhìn thấy khi route/DOM đổi."
+    "verify": "Tab/Shift+Tab, Enter/Space, Escape, điều hướng widget; thử sticky header/footer, zoom; xác minh focus còn nhìn thấy khi route/DOM đổi.",
+    "wcag": [
+      "2.1.1",
+      "2.1.2",
+      "2.1.4",
+      "2.4.1",
+      "2.4.3",
+      "2.4.7",
+      "2.4.11"
+    ]
   },
   "A11Y-003": {
     "requirement": "WCAG 2.5.8 AA: target tối thiểu 24×24 CSS px hoặc thỏa điều kiện spacing/ngoại lệ (inline, equivalent, user agent, essential). 44×44 CSS px là mặc định nội bộ cho touch, tương ứng mức enhanced AAA với ngoại lệ riêng, không phải ngưỡng AA chung. Không dùng khoảng cách 8px để thay thế phép kiểm tra ngoại lệ 2.5.8.",
     "verify": "Đo hit area thực tế, khoảng cách target nhỏ, test touch và keyboard; ghi lý do ngoại lệ WCAG."
   },
   "A11Y-005": {
-    "requirement": "Ưu tiên HTML native, landmark, heading có cấu trúc; link điều hướng, button hành động; label gắn input, name chứa nhãn hiển thị, role/state/value đúng. Icon-only có tên; hình ý nghĩa có alt phù hợp, trang trí alt rỗng. ARIA không tự tạo behavior; chỉ dùng role custom khi triển khai keyboard đầy đủ."
+    "requirement": "Ưu tiên HTML native, landmark, heading có cấu trúc; link điều hướng, button hành động; label gắn input, name chứa nhãn hiển thị, role/state/value đúng. Icon-only có tên; hình ý nghĩa có alt phù hợp, trang trí alt rỗng. ARIA không tự tạo behavior; chỉ dùng role custom khi triển khai keyboard đầy đủ.",
+    "wcag": [
+      "1.1.1",
+      "1.3.1",
+      "2.4.6",
+      "2.5.3",
+      "4.1.2"
+    ]
   },
   "A11Y-006": {
     "requirement": "Modal có title accessible, focus khởi tạo hợp lý, nội dung ngoài inert, Tab trong modal, đóng trả về trigger hoặc vị trí hợp lý nếu trigger biến mất. Non-modal không trap. Tooltip/hover content đáp ứng dismissible, hoverable, persistent theo 1.4.13; thông tin thiết yếu không giấu ở tooltip.",
     "verify": "Test Escape/close, Tab vòng, screen reader, modal dài/confirm nguy hiểm, hover và zoom."
+  },
+  "A11Y-007": {
+    "wcag": [
+      "3.3.1",
+      "3.3.2",
+      "3.3.3",
+      "3.3.4",
+      "3.3.7",
+      "4.1.3"
+    ]
+  },
+  "A11Y-008": {
+    "wcag": [
+      "2.5.1",
+      "2.5.2",
+      "2.5.7",
+      "3.3.8"
+    ]
+  },
+  "A11Y-010": {
+    "requirement": "Automated axe/Lighthouse chỉ bao phủ một phần; không dùng điểm 100 làm chứng nhận. Manual review toàn bộ A/AA liên quan theo quickref và test AT thực; các criterion chưa kiểm tra ghi NOT RUN, không PASS. Phải kiểm tra consistent navigation, consistent help, error prevention, title/lang, media và các criterion còn lại khi áp dụng.",
+    "wcag": []
+  },
+  "AGR-002": {
+    "requirement": "Agent chạy test liên quan, ghi command, kết quả, môi trường và NOT RUN; không tự tuyên bố đạt accessibility, deploy, review hoặc test người dùng nếu chưa thực hiện."
   },
   "CMP-002": {
     "requirement": "Ưu tiên Button/Input/Select/Dialog/Toast/Tabs/Table/Badge/Tooltip/Card khi dự án cần; consumer thêm Image/Filter/Search, booking thêm Date/Time/Price. Không bắt buộc đúng 10, không gộp hai component chỉ vì giống hình; tái sử dụng khi hành vi, meaning và evolution phù hợp. Prop-driven và composable có thể cùng tồn tại với quy ước rõ.",
@@ -25,6 +73,9 @@
   "CMP-004": {
     "requirement": "Input/Select/Textarea có accessible name và instruction; chọn native theo nhu cầu. Money, date, search là pattern riêng, có thể dùng chung primitive. Không tự ép định dạng khi gõ gây mất caret, hỗ trợ IME/paste. Select nhiều lựa chọn cân nhắc search nếu giúp tìm.",
     "verify": "Kiểm tra tiếng Việt IME, autocomplete, lỗi, required, read-only, disabled, keyboard và screen reader."
+  },
+  "CMP-005": {
+    "requirement": "Dialog/Drawer/Sheet chọn theo task, không theo breakpoint cứng. Toast là feedback tạm thời; lỗi quan trọng hoặc hành động cần đọc phải tồn tại ở vùng nội dung; thông báo không che focus/CTA. Tabs có quan hệ panel và keyboard; tooltip chỉ bổ trợ."
   },
   "CMP-006": {
     "requirement": "Card là nhóm nội dung, không biến cả card thành nested interactive. Badge có text, icon khi hữu ích; không giới hạn số loại tùy tiện. Ảnh có alt, aspect/dimensions, responsive; carousel có điều khiển và pause nếu autoplay. Thông tin quyết định hiện đúng vị trí.",
@@ -41,6 +92,19 @@
     "requirement": "Viết ngắn, động từ cụ thể, nhãn thống nhất. Giá có currency, đơn vị, phí/thuế, điều kiện “từ”; ngày giờ có ngày/múi giờ khi cần. Thông báo lỗi có hành động tiếp theo; không đổ lỗi người dùng.",
     "verify": "Review content theo ngữ cảnh, task test; link có đích và mô tả có nghĩa."
   },
+  "DSH-001": {
+    "verify": "Đối chiếu dữ liệu mẫu với source; test timezone, thiếu data, filters, permission."
+  },
+  "DSH-003": {
+    "verify": "Test drill-down, source mismatch, filters, one-widget failure, latency."
+  },
+  "EXC-003": {
+    "requirement": "P0: mất dữ liệu, unauthorized disclosure, giao dịch sai nghiêm trọng, critical path không thể dùng; stop release. P1: task quan trọng bị cản trở hoặc requirement MUST fail; fix trước release trừ exception hợp lệ cho nội bộ. P2: vấn đề nhỏ/SHOULD; backlog theo risk. NOT RUN không được đánh PASS; N/A có lý do."
+  },
+  "FDB-001": {
+    "requirement": "First-run: giải thích và CTA nếu có; filtered-empty: giữ query/filter và clear; no-data thật: nêu phạm vi; forbidden: không lộ data; error/offline: retry hoặc phương án; stale: timestamp. Lapsed-user chỉ khi phù hợp. Illustration tùy chọn, không bắt buộc.",
+    "verify": "Test API 200 empty/403/500/offline, stale cache, filters; AT đọc trạng thái."
+  },
   "FND-003": {
     "verify": "Chạy contrast matrix và kiểm tra control trên surface thực; không thay border control bằng divider.",
     "passWhen": "Chạy contrast matrix và kiểm tra control trên surface thực; không thay border control bằng divider.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix."
@@ -55,10 +119,24 @@
     "verify": "Review layout ở compact/comfortable/touch; không cắt dấu hoặc chồng nội dung.",
     "passWhen": "Review layout ở compact/comfortable/touch; không cắt dấu hoặc chồng nội dung.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix."
   },
+  "FRM-002": {
+    "requirement": "Validation khi blur/submit mặc định; validate live khi có ích như password criteria, sau lỗi sửa hoặc search. Không báo đỏ khi IME/gõ chưa xong; debounce async và loại bỏ kết quả stale. Submit thường enable để chỉ ra lỗi; disabled khi rủi ro/pending và có lý do.",
+    "verify": "Test IME/paste, blur, async race, repeated submit và error correction."
+  },
+  "FRM-003": {
+    "requirement": "Form dài giữ state giữa bước, progress khi hữu ích, save/resume an toàn. Thành công quan trọng có receipt/trạng thái rõ, dữ liệu và bước tiếp theo đã được xác minh; không hứa SLA không có."
+  },
+  "INT-004": {
+    "requirement": "Skeleton khi cấu trúc biết trước, spinner/progress có tên khi cần; không flicker hoặc chặn toàn màn hình nếu có thể làm việc khác. Feedback gần tác vụ, dùng status phù hợp; error nói điều gì xảy ra và bước tiếp theo, không lộ stack trace.",
+    "verify": "Thử mạng nhanh/chậm; kiểm tra live region, focus, copy lỗi và recovery."
+  },
   "NAV-003": {
     "requirement": "Hiện filter đã áp dụng, clear, count nếu biết, sort/pagination; mobile có panel phù hợp. Filter range có input/đơn vị thay cho slider-only. Apply tức thời hoặc nút Apply theo chi phí query; lưu state trong URL nếu không chứa thông tin nhạy cảm.",
     "verify": "Test combined filters, reset, pagination, no results, query performance, keyboard và privacy.",
     "passWhen": "Test combined filters, reset, pagination, no results, query performance, keyboard và privacy.; không có yêu cầu áp dụng bị bỏ qua; N/A phải có lý do, FAIL phải có owner/fix."
+  },
+  "RSP-001": {
+    "verify": "Test 320, 360/390, 768, 1024, 1280, 1440 và zoom; kiểm tra scrollbar cục bộ và keyboard."
   },
   "RSP-003": {
     "requirement": "Sticky header, bottom CTA, FAB, safe area, bàn phím ảo và overlay không che dữ liệu/điều khiển cần dùng. Tôn trọng vùng an toàn và vùng cuộn.",
@@ -66,5 +144,12 @@
   },
   "RSP-004": {
     "requirement": "Input text mobile 16px mặc định để giảm zoom focus không mong muốn ở Safari; không chặn zoom. Dùng inputmode/autocomplete phù hợp; ảnh srcset/sizes, width/height, ưu tiên tài nguyên LCP thực tế, lazy ảnh dưới fold. Không mặc định preload mọi hero."
+  },
+  "RTL-001": {
+    "requirement": "Hiển thị connected/reconnecting/offline/stale khi ảnh hưởng quyết định, last sync; reconnect dùng cursor/snapshot để bắt event thiếu; deduplicate event ID, reconcile order. Không coi optimistic local là server-confirmed."
+  },
+  "SEC-005": {
+    "requirement": "Optimistic UI chỉ khi rollback/reconcile được; giao dịch quan trọng hiển thị pending/confirmed/unknown đúng trạng thái. Phát hiện write conflict bằng version/ETag hoặc cơ chế tương đương; cho reload/merge, không silently overwrite. Audit bất biến phù hợp nghiệp vụ.",
+    "verify": "Test hai người sửa, out-of-order events, reconnect, rollback, partial batch, reconciliation."
   }
 }

@@ -37,7 +37,7 @@ def test_a_skill_that_only_reads_does_not_ask_for_a_verify_run(name: str) -> Non
 
 @pytest.mark.parametrize("name", ASK_FIRST)
 def test_a_skill_for_one_kind_of_screen_asks_first(name: str) -> None:
-    assert _steps(name).splitlines()[1].startswith("1. Ask first whether the product") and "`N/A`" in _steps(name)
+    assert _steps(name).splitlines()[1].startswith("1. Ask first whether the product") and "record N/A" in _steps(name)
 
 
 @pytest.mark.parametrize("name", ("uxui-accessibility", "uxui-responsive"))

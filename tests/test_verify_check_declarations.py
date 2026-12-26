@@ -122,7 +122,8 @@ def test_story_6_1_no_other_check_to_rule_table_in_verify() -> None:
     """`CheckDecl(...)` is only built in a Check module, and no Rule ID literal sits outside one (Story 3.6 table gone)."""
     assert not (VERIFY_DIR / "checks.py").exists()
     check_modules = {p for p in CHECKS_DIR.glob("*.py") if p.name not in ("__init__.py", "declaration.py", "element_issue.py",
-                                                                     "contrast_use.py", "contrast_ancestors.py")}  # shared
+                                                                     "contrast_use.py", "contrast_ancestors.py",
+                                                                     "class_worlds.py")}  # shared
     for path in sorted(VERIFY_DIR.rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)

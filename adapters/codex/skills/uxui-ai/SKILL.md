@@ -25,7 +25,7 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
-1. Ask first whether the product shows AI output or lets an agent act (search the routes and the code for a chat, draft, assistant or model call). None: record `N/A` with that reason and stop.
+1. Ask first whether the product shows AI output or lets an agent act (search the routes and the code for a chat, draft, assistant or model call). None: record N/A with that reason and stop.
 2. Read the Rules of `uxui rules --task ai --json`, `vendor/rulebook/patterns/ai-interactions.md` (`AIU-001..005`) and `vendor/rulebook/profiles/ai-native.md`.
 3. Visually and semantically separate AI drafts from server-confirmed state; require explicit preview + approval for high-impact mutations; never fabricate confidence percentages or citations.
 4. Run `uxui verify --scope changed --json` and record AI red-team/prompt-injection/eval gates as `NOT_RUN` until executed.

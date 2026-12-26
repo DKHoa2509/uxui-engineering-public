@@ -25,7 +25,7 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
-1. Ask first whether the product has a hero or a banner (look at its routes and pages). None: record `N/A` with that reason and stop.
+1. Ask first whether the product has a hero or a banner (look at its routes and pages). None: record N/A with that reason and stop.
 2. Read `vendor/rulebook/patterns/media-banner.md` (`MED-*`) and `vendor/rulebook/profiles/landing-content.md` (`LND-*`).
 3. Separate CSS display dimensions from source pixel dimensions; use `<picture>`/`srcset`/`sizes`, reserved dimensions, and HTML heading/CTA instead of text baked into images.
 4. Landing hero: follow the landing section of `vendor/rulebook/profiles/landing-content.md` — one focal point and one primary CTA with a real destination; build it opaque first, then add effects; give stacked Vietnamese diacritics room in the heading.

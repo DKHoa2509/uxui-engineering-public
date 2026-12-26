@@ -83,7 +83,7 @@ BETA_SKILL_SPECS: list[dict] = [
         "triggers": "Homepage hero, campaign banner, category banner, or responsive image/crop work.",
         "non_triggers": "ERP data tables, backend jobs, or text-only documentation edits.",
         "steps": [
-            "Ask first whether the product has a hero or a banner (look at its routes and pages). None: record `N/A` with that reason and stop.",
+            "Ask first whether the product has a hero or a banner (look at its routes and pages). None: record N/A with that reason and stop.",
             "Read `vendor/rulebook/patterns/media-banner.md` (`MED-*`) and `vendor/rulebook/profiles/landing-content.md` (`LND-*`).",
             "Separate CSS display dimensions from source pixel dimensions; use `<picture>`/`srcset`/`sizes`, reserved dimensions, and HTML heading/CTA instead of text baked into images.",
             "Landing hero: follow the landing section of `vendor/rulebook/profiles/landing-content.md` — one focal point and one primary CTA with a real destination; build it opaque first, then add effects; give stacked Vietnamese diacritics room in the heading.",
@@ -99,7 +99,7 @@ BETA_SKILL_SPECS: list[dict] = [
         "triggers": "Data tables, dashboards, CRM inboxes, ERP sync/conflict UI, bulk actions, or CSV import/export.",
         "non_triggers": "Simple public marketing landing pages or backend-only migrations.",
         "steps": [
-            "Ask first whether the product has the screen in question: a table, dashboard, inbox, bulk action or import. None: record `N/A` with that reason and stop.",
+            "Ask first whether the product has the screen in question: a table, dashboard, inbox, bulk action or import. None: record N/A with that reason and stop.",
             "Consult `vendor/rulebook/patterns/data-table.md`, `vendor/rulebook/patterns/dashboard.md`, `vendor/rulebook/patterns/realtime.md`, `vendor/rulebook/patterns/data-operations.md`. For a list, record the target of whole visible rows and the window size, then measure (`ENT-005`, `vendor/rulebook/testing/density-probe.md`).",
             "Enforce server authority, explicit tenant/branch context, distinct empty/forbidden/stale states, safe partial batch retry, and CSV formula escaping.",
             "Verify with `uxui verify --scope changed --json` and explicitly document backend concurrency/permission E2E tests as `NOT_RUN` until run on staging.",
@@ -114,7 +114,7 @@ BETA_SKILL_SPECS: list[dict] = [
         "triggers": "Chat UI, AI draft/copilot panels, agent run status, tool approval dialogs, or human handoff UX.",
         "non_triggers": "Standard CRUD forms without AI features or backend-only ML training scripts.",
         "steps": [
-            "Ask first whether the product shows AI output or lets an agent act (search the routes and the code for a chat, draft, assistant or model call). None: record `N/A` with that reason and stop.",
+            "Ask first whether the product shows AI output or lets an agent act (search the routes and the code for a chat, draft, assistant or model call). None: record N/A with that reason and stop.",
             "Read the Rules of `uxui rules --task ai --json`, `vendor/rulebook/patterns/ai-interactions.md` (`AIU-001..005`) and `vendor/rulebook/profiles/ai-native.md`.",
             "Visually and semantically separate AI drafts from server-confirmed state; require explicit preview + approval for high-impact mutations; never fabricate confidence percentages or citations.",
             "Run `uxui verify --scope changed --json` and record AI red-team/prompt-injection/eval gates as `NOT_RUN` until executed.",

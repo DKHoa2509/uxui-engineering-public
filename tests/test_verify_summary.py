@@ -14,6 +14,7 @@ import pytest
 
 from tests.app_scope_repos import app_scope_repo, enterprise_fixture, read_config, release_repo, verify, write_config
 from uxui_cli.config import convert_config
+from uxui_cli.frameworkdata import bundled_trust_catalog
 from uxui_cli.kernel import dump_json
 from uxui_cli.main import main
 from uxui_cli.mcp import UxuiMcpServer
@@ -74,7 +75,7 @@ def test_the_summary_of_600_files_is_under_12_kb_and_counts_what_it_leaves_out(
 
 def test_mcp_gives_the_summary_by_default_and_every_issue_over_the_pages(
         large: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    server = UxuiMcpServer(large)
+    server = UxuiMcpServer(large, trust_catalog=bundled_trust_catalog())  # as `uxui mcp serve` starts it
     _code, env = verify(capsys, large)
     summary, is_error = server._call_tool("uxui_verify", {})
     assert is_error is False and summary == envelope_part(env, SUMMARY_PART)

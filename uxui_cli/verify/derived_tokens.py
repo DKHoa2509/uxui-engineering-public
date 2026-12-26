@@ -52,7 +52,7 @@ def _var_names(values: Iterable[CssValueToken]) -> frozenset[str]:
                      and t.children[0].type == "ident")
 
 
-def _text(root: Path, rel: str, view: IndexView | None, disk_name: Callable[[str], str]) -> str | None:
+def project_text(root: Path, rel: str, view: IndexView | None, disk_name: Callable[[str], str]) -> str | None:
     """The file's text, None when it cannot be read: the scan names such a file itself."""
     if view is not None:
         data = view.read_bytes(rel) if view.is_file(rel) else None
@@ -72,7 +72,7 @@ def definitions(root: Path, files: Mapping[str, str | None], view: IndexView | N
         view.prefetch(paths)
     out: list[Definition] = []
     for rel in paths:
-        text = _text(root, rel, view, disk_name)
+        text = project_text(root, rel, view, disk_name)
         if text is None or "var(" not in text or not _MAY_DEFINE.search(text):
             continue
         try:

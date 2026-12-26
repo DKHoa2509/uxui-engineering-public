@@ -9,6 +9,7 @@ Collected per file in `workers.analyze` from already-parsed `SourceFacts` and ag
   `*-hero` or `*-card` selectors.
 - `darkColorSchemeOverrides`: CSS rules pinning `:root`/`html` to `color-scheme: light` in an App scope
   whose declared `modes.themes` includes `dark`.
+- `controlNamesFromData`: per App scope, how many buttons and links are named only by a value the page writes.
 Plus the notes of `review_notes.py`, one item per file, and `repeatedComponentBuilds` (`component_builds.py`), counted over the
 run and not per App scope.
 """
@@ -21,10 +22,11 @@ from typing import Any
 
 from .component_builds import REPEATED_COMPONENT_BUILDS, Build, aggregate_builds, file_builds
 from .facts import DECLARATION, DeclarationFact, ElementFact, SourceFacts
-from .review_notes import MAX_NOTE_LINES, REVIEW_NOTES, Notes, aggregate_notes, file_notes
+from .review_notes import MAX_NOTE_LINES, REVIEW_NOTES, Notes, aggregate_notes, file_notes, names_from_data
 from .use_contrast import ScopePalette
 
 CONSISTENCY_SIGNALS_FIELD = "consistencySignals"
+CONTROL_NAMES_FROM_DATA = "controlNamesFromData"
 _SHELL_SELECTOR = re.compile(
     r"(?i)(?::has\([^)]*\)\s*[>+~ ]*\s*(?:\.[a-z0-9_-]*(?:header|nav)[a-z0-9_-]*|header|nav)\b|"
     r"(?:^|[\s,>+~])(?:\.site-header|\.app-header|\.top-nav|header\.site-header|nav\.site-nav)\b|"
@@ -49,6 +51,7 @@ class FileSignals:
     light_color_schemes: tuple[dict[str, Any], ...] = ()
     notes: Notes = field(default_factory=dict)
     component_builds: tuple[Build, ...] = ()
+    names_from_data: int = 0
 
 
 def empty_consistency_signals() -> dict[str, list[dict[str, Any]]]:
@@ -59,6 +62,7 @@ def empty_consistency_signals() -> dict[str, list[dict[str, Any]]]:
         "darkColorSchemeOverrides": [],
         **{name: [] for name in REVIEW_NOTES},
         REPEATED_COMPONENT_BUILDS: [],
+        CONTROL_NAMES_FROM_DATA: [],
     }
 
 
@@ -71,7 +75,7 @@ def _selector_of(context: Sequence[str]) -> str:
 
 
 def extract_file_signals(rel: str, facts: SourceFacts, jsx: bool = False,
-                         palette: ScopePalette | None = None) -> FileSignals:
+                         palette: ScopePalette | None = None, lost_links: Sequence[int] = ()) -> FileSignals:
     """Extract lightweight observational signals from one file's already-parsed facts."""
     has_header = False
     shell_hides: list[dict[str, Any]] = []
@@ -109,8 +113,9 @@ def extract_file_signals(rel: str, facts: SourceFacts, jsx: bool = False,
         shell_hides=tuple(shell_hides),
         page_patterns=tuple(sorted(page_patterns)),
         light_color_schemes=tuple(light_schemes),
-        notes=file_notes(facts.facts, jsx, palette),
+        notes=file_notes(facts.facts, jsx, palette, lost_links),
         component_builds=file_builds(rel, facts.facts),
+        names_from_data=names_from_data(facts.facts, jsx),
     )
 
 
@@ -126,12 +131,15 @@ def aggregate_consistency_signals(
     header_files: dict[str, set[str]] = {}
     patterns: dict[tuple[str, str], dict[str, set[str]]] = {}  # (scope, suffix) -> {file: {selector}}
     dark_overrides: list[dict[str, Any]] = []
+    from_data: dict[str, int] = {}
 
     ordered = sorted(file_signals, key=lambda s: s.rel)
     for sig in ordered:
         scope = owner.get(sig.rel, "default")
         for h in sig.shell_hides:
             shell_hides.append({"appScope": scope, **h})
+        if sig.names_from_data:
+            from_data[scope] = from_data.get(scope, 0) + sig.names_from_data
         if sig.has_header:
             header_files.setdefault(scope, set()).add(sig.rel)
         for suffix, sel in sig.page_patterns:
@@ -167,4 +175,5 @@ def aggregate_consistency_signals(
                           scope_densities or {}),
         REPEATED_COMPONENT_BUILDS: aggregate_builds(((s.rel, s.component_builds) for s in ordered), owner,
                                                     MAX_NOTE_LINES),
+        CONTROL_NAMES_FROM_DATA: [{"appScope": scope, "count": n} for scope, n in sorted(from_data.items())],
     }

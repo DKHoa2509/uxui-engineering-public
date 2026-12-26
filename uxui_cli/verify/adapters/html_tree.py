@@ -9,8 +9,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from ..control_names import (CONTENT_NAMED, CONTENT_NONE, CONTENT_UNKNOWN, NAMED_FROM_CONTENT, hidden_from_names,
-                             names_itself)
+from ..control_names import (CONTENT_DATA, CONTENT_NAMED, CONTENT_NONE, CONTENT_UNKNOWN, NAMED_FROM_CONTENT,
+                             hidden_from_names, names_itself, strongest)
+from .html_marks import HOLE
 
 _VOID = frozenset({"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source",
                    "track", "wbr"})
@@ -53,7 +54,7 @@ class OpenElements:
             if item.hidden:
                 return
             if item.element_id in self.content and self.content[item.element_id] != CONTENT_NAMED:
-                self.content[item.element_id] = state
+                self.content[item.element_id] = strongest((state, self.content[item.element_id]))
 
     def _imply_end(self, tag: str) -> None:
         closes, stops = _CLOSES.get(tag, (frozenset(), frozenset()))
@@ -90,5 +91,7 @@ class OpenElements:
                 return
 
     def text(self, data: str) -> None:
-        if data.strip():
+        if data.replace(HOLE, "").strip():
             self._say(CONTENT_NAMED)
+        elif HOLE in data:
+            self._say(CONTENT_DATA)

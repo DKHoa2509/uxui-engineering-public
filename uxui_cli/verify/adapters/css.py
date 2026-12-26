@@ -2,8 +2,8 @@
 
 A pure function of the file text: it never reads the disk. The walk is alpha.1's (`tools/lint_consumer.py`, moved in
 Story 3.1): the at-rules the adapter understands (`css_at_rules.ALLOWED_AT`, Story 6.6 adds Tailwind v3/v4 and modern
-CSS) are entered, any other at-rule is an `at_rule` fact with `supported` false and its block is not read; a parse
-error is a `parse-error` diagnostic. Every `at_rule` fact carries its parsed prelude (`preludeTokens`, schema 4). A
+CSS) are entered, any other at-rule is an `at_rule` fact with `supported` false and its block is not read (a name nobody
+knows is an `unanalyzed-expression` too); a parse error is a `parse-error` diagnostic. Every `at_rule` fact carries its parsed prelude (`preludeTokens`, schema 4). A
 media query width condition the adapter cannot read (`media_query.py`) and a Tailwind theme function in a value are
 `unanalyzed-expression` diagnostics; `@apply` classes are `class_token` facts.
 
@@ -35,11 +35,12 @@ from ..facts import (
     Fact,
     SourceFacts,
 )
-from ..media_query import MEDIA_AT_RULES, media_widths
+from ..media_query import MEDIA_AT_RULES, custom_media_message, media_widths
 from ..snippet import snippet_text
 from ..source_limits import stylesheet
-from .css_at_rules import (ALLOWED_AT, APPLY_AT, DECLARATION_BLOCK_AT, KEYFRAMES_AT, PAGE_AT, THEME_AT,
-                           apply_classes, at_rule_supported, theme_content, theme_functions, unanalyzed_function)
+from .css_at_rules import (ALLOWED_AT, APPLY_AT, DECLARATION_BLOCK_AT, KEYFRAMES_AT, PAGE_AT, SILENT_AT, THEME_AT,
+                           apply_classes, at_rule_supported, theme_content, theme_functions, unanalyzed_function,
+                           unread_message)
 from .css_nesting import (INVALID_NESTED_RULE_MESSAGE, NESTING_TOO_DEEP_MESSAGE, Scope, block_nodes,
                           is_nested_selector)
 from .css_tokens import value_tokens
@@ -122,16 +123,20 @@ def css_facts(text: str, file: str) -> SourceFacts:
         snippet = snippet_text(f"@{name} {prelude}")
         facts.append(AtRuleFact(AT_RULE, file, r.source_line, r.source_column, snippet, name, prelude, supported,
                                 tokens))
+        why = unread_message(name, prelude)
+        if why is not None:
+            diagnostics.append(Diagnostic(UNANALYZED_EXPRESSION, file, r.source_line, r.source_column, snippet, why))
         if not supported:
             return
         if name in MEDIA_AT_RULES:
             diagnostics.extend(Diagnostic(UNANALYZED_EXPRESSION, file, w.line, w.column, snippet,
-                                          MEDIA_UNANALYZED_MESSAGE) for w in media_widths(tokens) if w.px is None)
+                                          custom_media_message(w) or MEDIA_UNANALYZED_MESSAGE)
+                               for w in media_widths(tokens) if w.px is None)
         if name == APPLY_AT:
             classes, unresolved = apply_classes(r, file)
             facts.extend(classes)
             diagnostics.extend(unresolved)
-        if r.content is None:
+        if r.content is None or name in SILENT_AT:
             return
         content = theme_content(r.content) if name == THEME_AT else r.content
         nested = in_block and name not in KEYFRAMES_AT

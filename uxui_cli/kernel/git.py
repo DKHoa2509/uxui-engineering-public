@@ -22,7 +22,8 @@ GIT_EXPORT_TIMEOUT_SEC = 120
 
 # `core.fsmonitor` of a repository names a program that `status`, `diff` and `ls-files` start: reading a project must not.
 # So does a hook: `status` and `diff` run `post-index-change` when they write a refreshed index (`git_programs`: the rest).
-_GIT = ("git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null")
+# `--no-optional-locks`: `status` and `diff` then never write the refreshed index back; the project stays as it was.
+_GIT = ("git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null")
 # Else git starts `git status` inside each submodule, with the filters the config of that submodule names.
 _NO_SUBMODULE_STATUS = "--ignore-submodules=dirty"
 _STATUS_ARGS = ("status", "--porcelain", _NO_SUBMODULE_STATUS)

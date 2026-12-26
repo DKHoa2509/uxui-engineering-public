@@ -154,13 +154,13 @@ def test_story_3_7_identical_snippets_get_distinct_fingerprints(
     repo = _copy(enterprise, tmp_path / "dup")
     _append(repo / "src" / "app.css", "\n.s37-a { color:#abc; }\n.s37-b { color:#abc; }\n")
     html = repo / "src" / "index.html"
-    html.write_text(html.read_text(encoding="utf-8").replace("</body>", "<b style>x</b><b style>y</b></body>", 1),
+    html.write_text(html.read_text(encoding="utf-8").replace("</body>", '<b id="main">x</b><b id="main">y</b></body>', 1),
                     encoding="utf-8")
     _code, env = _json(capsys, repo)
     by_file: dict[str, list[dict[str, Any]]] = {}
     for issue in env["issues"]:
         by_file.setdefault(issue["file"], []).append(issue)
-    for rel, snippet in (("src/app.css", "color: #abc"), ("src/index.html", "<b style>")):
+    for rel, snippet in (("src/app.css", "color: #abc"), ("src/index.html", '<b id="main">')):
         same = [i for i in by_file[rel] if i["snippet"] == snippet]
         assert len(same) == 2, by_file[rel]
         assert same[0]["fingerprint"] != same[1]["fingerprint"]

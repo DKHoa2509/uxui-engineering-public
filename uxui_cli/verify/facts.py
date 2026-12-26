@@ -17,7 +17,9 @@ Five fact kinds: `declaration`, `class_token`, `element`, `at_rule`, `custom_pro
   prelude, like `valueTokens`: a Check reads a media query's width conditions without parsing CSS).
 - `element`: one start tag; `tag`, `attributes` (as written, in order, a valueless one has `None`), `elementId`, and since
   schema 8 `parentId` (the nearest element of the same file around it, absent at the top) and `content` (`button` and `a`
-  only: `named`, `unknown` or `none`, `control_names.py`).
+  only: `named`, `data`, `unknown` or `none`, `control_names.py`); since schema 9 `keyboard` (an element with a click
+  handler that is no control: `reached`, `not-shown`, absent when the file shows no other way, `click_paths.py`). In HTML
+  what a template mark writes is U+FFFC characters, a mark in the place of an attribute is a spread (`...`).
 - `class_token`: one class of a `class`/`className` value, of a class-merge call (`cn()`, `cva()` ...) or, since
   Story 6.6, of a CSS `@apply`; `raw` (the
   class as written), `declarations` (the resolved CSS declarations, `None` when the class sets no color or length the
@@ -51,7 +53,8 @@ from dataclasses import dataclass, field
 # 7: same fields; class facts of element factories, `.attrs()`, the DOM, variants configs and HTML class bindings; more
 # at-rules are `supported` and give the facts of their block (`@counter-style`, `@page` margin boxes ...).
 # 8: `element.parentId` (the element of the file around it) and `element.content` (what may name a button or link).
-FACTS_SCHEMA_VERSION = 8
+# 9: `element.keyboard`, `content` may be `data`; marks of a template language in HTML; at-rules of Tailwind v4 are read.
+FACTS_SCHEMA_VERSION = 9
 
 DECLARATION = "declaration"
 CLASS_TOKEN = "class_token"
@@ -128,6 +131,7 @@ class ElementFact(Fact):
     element_id: int = FIRST_ELEMENT_ID
     parent_id: int | None = None
     content: str | None = None
+    keyboard: str | None = None
 
 
 @dataclass(frozen=True)

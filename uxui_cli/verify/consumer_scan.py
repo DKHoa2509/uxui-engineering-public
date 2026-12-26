@@ -36,6 +36,7 @@ from .index_view import IndexView
 from .media_query import breakpoint_px
 from .profile_report import profile_fields
 from .import_graph import project_import_graph
+from .project_css import project_css
 from .project_files import has_trusted_lock, project_listing
 from .run_selection import SCANNED_EXT, RunSelection, select_run_files
 from .scope import STAGED_SCOPE, ScopeSelection
@@ -72,8 +73,7 @@ REPORT_FAIL = "FAIL"
 # Reason codes of a repo or Runtime file that cannot be read (Story 3.4a).
 MISSING_PATH = "MISSING_PATH"
 INVALID_INPUT = "INVALID_INPUT"
-# Story 3.4a Reason codes of the scan (AD-5): the code, not the message, decides status and exit code. Story 6.2
-# no longer emits `REQUIRED_ADAPTER_EMPTY` (kept: released enum code).
+# Story 3.4a (AD-5): the code, not the message, decides. `REQUIRED_ADAPTER_EMPTY` is only kept (released enum code).
 UNSUPPORTED_SOURCE_FILE = "UNSUPPORTED_SOURCE_FILE"
 NO_SUPPORTED_FILES = "NO_SUPPORTED_FILES"
 REQUIRED_ADAPTER_EMPTY = "REQUIRED_ADAPTER_EMPTY"
@@ -121,8 +121,7 @@ def scan_consumer(root: Path | str, config_path: str = PROJECT_CONFIG_FILE, rele
     raised after the selection carries the App scope report fields (`UxuiError.fields`).
     Story 6.2: a File UI no enabled Source adapter reads is listed with file status `UNSUPPORTED`; the engine makes
     the run at most `PARTIAL` (`NOT_RUN` / `NO_SUPPORTED_FILES` when no file was checked).
-    Story 6.9b: `raw-literal-sweep` reads every candidate (`sweep`); `token_file` tells Framework token files apart.
-    Story 6.10a: `runtime_digest` (the Runtime's digest) is part of every verify cache key (AD-21).
+    Story 6.9b: `token_file` tells Framework token files apart. 6.10a: `runtime_digest` is in every cache key (AD-21).
     Story 7.5a (AD-10): the report goes through the Baseline last (`baseline.filter_report`); `baseline_filter` False
     (`uxui baseline` only) reads none.
     """
@@ -158,8 +157,7 @@ def scan_consumer(root: Path | str, config_path: str = PROJECT_CONFIG_FILE, rele
                 DISABLED_CHECKS: selected_disabled(cfg, run.selected_scopes)}  # Story 5.5
     try:
         # Story 6.7 (AD-11): the Tailwind themes of each selected App scope, read statically before any file.
-        # Story 6.9 (FR-25): the exception register, checked against the Runtime's Rule index and the File UI of each
-        # App scope before any Check runs (`EXCEPTION_INVALID`).
+        # Story 6.9 (FR-25): the exception register, checked before any Check runs (`EXCEPTION_INVALID`).
         rule_index = load_json(fw / RULE_INDEX_FILE)
         register = run_register(exceptions, rule_index, run, exception_file_ok(root, cfg, view), candidates.groups())
         tailwind = tailwind_setup(root, cfg, paths, [s for s in run.scopes if s.name in run.selected_scopes],
@@ -211,10 +209,12 @@ def _scan_selected(root: Path, fw: Path, cfg: dict[str, Any], rules: tuple[Regis
                                    run.selected_scopes, disk_name=run.disk_name), runnable)
     # Story 6.10a (AD-24): every file is analysed once, in `verify.workers` processes; results come back in file order.
     items = work_items(selected, sweep, staged)
+    asked = [(i.rel, i.text, run.owner.get(i.rel)) for i in items if i.adapter]
     job = scan_job(cfg, runtime_digest, staged is not None, root=root, adapters=adapters, runnable=runnable,
                    disabled=declared[DISABLED_CHECKS], owner=run.owner, tailwind=tailwind, known=known,
                    modes=cfg["modes"], view=view, breakpoints=breakpoints, structural=structural,
                    default_structural=default_structural, merge_functions=tuple(class_merge_functions(cfg)),
+                   project_css=project_css(root, targets, asked, view, run.disk_name),
                    **bridge.job_fields(items, run.owner, run.selected_scopes, known,  # Stories 7.1a, 7.3b
                                        definitions(root, targets, view, run.disk_name)))
     works = {w.rel: w for w in run_items(job, items, verify_workers(cfg))}

@@ -26,6 +26,7 @@ from enum import Enum
 Attributes = Sequence[tuple[str, str | None]]
 
 SPREAD_PROP = "..."
+_MARK = "\ufffc"  # what a template mark writes, as the HTML adapter reads it (`adapters.html_marks.HOLE`)
 IMG_TAG = "img"
 ALT_PROP = "alt"
 CLICK_PROP = "onclick"  # names compared lower-case: JSX `onClick`, HTML `onclick`
@@ -61,17 +62,20 @@ def is_intrinsic(tag: str) -> bool:
 
 
 def has_spread(attributes: Attributes, jsx: bool) -> bool:
-    return jsx and any(name == SPREAD_PROP for name, _ in attributes)
+    """A JSX spread, or in HTML a template mark in the place of an attribute (`<img {{ attrs }}>`)."""
+    return any(name == SPREAD_PROP and (jsx or value == _MARK) for name, value in attributes)
 
 
-def _props(attributes: Attributes) -> dict[str, str | None]:
+def props_of(attributes: Attributes) -> dict[str, str | None]:
     """Props by lower-case name; the last of duplicates wins (as `html-document` and React read them)."""
     return {name.lower(): value for name, value in attributes if name != SPREAD_PROP}
 
 
 def static_value(value: str | None, jsx: bool) -> tuple[bool, str | None]:
     """(known, text) of a prop value: HTML text and JSX strings are known; a JSX expression is known only when it is a
-    literal (`{0}`, `{'button'}`)."""
+    literal (`{0}`, `{'button'}`), an HTML value only without a template mark."""
+    if value is not None and not jsx and _MARK in value:
+        return False, None
     if value is None or not jsx or not value.startswith("{"):
         return True, value
     match = _JSX_LITERAL.match(value)
@@ -84,13 +88,13 @@ def img_alt(tag: str, attributes: Attributes, jsx: bool) -> Verdict:
     """Verdict of the `img-alt` Check on one element."""
     if tag.lower() != IMG_TAG or not is_intrinsic(tag) or has_spread(attributes, jsx):
         return Verdict.NOT_APPLICABLE
-    return Verdict.OK if ALT_PROP in _props(attributes) else Verdict.ISSUE
+    return Verdict.OK if ALT_PROP in props_of(attributes) else Verdict.ISSUE
 
 
 def click_access(tag: str, attributes: Attributes, jsx: bool) -> tuple[Verdict, tuple[str, ...]]:
     """(verdict of the `click-non-interactive` Check on one element, names of the props written as expressions that
     keep it from being decided: non-empty only for `UNKNOWN`)."""
-    props = _props(attributes)
+    props = props_of(attributes)
     if not is_intrinsic(tag) or has_spread(attributes, jsx) or CLICK_PROP not in props:
         return Verdict.NOT_APPLICABLE, ()
     name = tag.lower()

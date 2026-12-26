@@ -2,8 +2,8 @@
 
 It reads the `element` facts of HTML and JSX/TSX: the element's own attributes and `content`, what its adapter found
 inside (`../control_names.py`, the one decision). A component or an expression inside may render a name: no Issue, but a
-button holding only components is listed for review (`consistencySignals.controlNamesToReview`). A `<label>` around the
-element, or one of the file naming its `id`, is a name.
+button holding only components is listed for review (`consistencySignals.controlNamesToReview`), and so is an empty one that
+is `hidden` or in a `<template>` as written. A `<label>` around the element, or one of the file naming its `id`, is a name.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from ..a11y_elements import Verdict
-from ..control_names import control_name
+from ..control_names import control_name, not_shown
 from ..facts import ELEMENT, Diagnostic, ElementFact, Fact
 from .declaration import CheckContext, CheckDecl
 from .element_issue import element_issue, jsx_file
@@ -42,7 +42,7 @@ def control_name_issues(facts: Sequence[Fact], diagnostics: Sequence[Diagnostic]
     by_id = {el.element_id: el for el in elements}
     labelled = {v for el in elements if el.tag == _LABEL for k, v in el.attributes if k in _LABEL_FOR and v}
     return [element_issue(el, CONTROL_NAME_RULE_ID, CONTROL_NAME_CHECK_ID, CONTROL_NAME_MESSAGE) for el in unnamed
-            if dict(el.attributes).get("id") not in labelled and not _in_label(el, by_id)]
+            if dict(el.attributes).get("id") not in labelled and not _in_label(el, by_id) and not not_shown(el, by_id, jsx)]
 
 
 CHECK = CheckDecl(CONTROL_NAME_CHECK_ID, (CONTROL_NAME_RULE_ID,), frozenset({ELEMENT}), control_name_issues)

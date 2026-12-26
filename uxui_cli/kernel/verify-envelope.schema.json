@@ -766,7 +766,7 @@
       "type": "object"
     },
     "consistencySignals": {
-      "description": "Informational cross-route visual/shell consistency signals (ARC-006, G-01/G-05) and per-file review notes (`count`, first 20 `lines`) on what a static Check cannot decide: control names, hover-only parts, hover styles outside `@media (hover: hover)`, primary button backgrounds, negated media queries, hand-drawn icons, divider-colored button borders, danger status text off its background, large controls in a compact App scope; and components built in several CSS files; never changes status, exitCode or conformanceGaps.",
+      "description": "Informational cross-route visual/shell consistency signals (ARC-006, G-01/G-05) and per-file review notes (`count`, first 20 `lines`) on what a static Check cannot decide: control names, hover-only parts, hover styles outside `@media (hover: hover)`, primary button backgrounds, negated media queries, hand-drawn icons, divider-colored button borders, danger status text off its background, large controls in a compact App scope, relative links without a file; how many control names come from data; and components built in several CSS files; never changes status, exitCode or conformanceGaps.",
       "additionalProperties": false,
       "properties": {
         "shellHideRules": {
@@ -794,6 +794,20 @@
           "type": "array"
         },
         "controlNamesToReview": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "controlNamesFromData": {
+          "description": "Per App scope, buttons and links named only by a value the page writes (`<button>{label}</button>`): taken for named, counted.",
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "localLinksToReview": {
+          "description": "Relative links of an HTML page to a file the project does not have; a build or a server may make it.",
           "items": {
             "type": "object"
           },

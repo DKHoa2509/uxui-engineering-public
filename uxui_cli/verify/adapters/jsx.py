@@ -53,7 +53,6 @@ JSX_FACT_KINDS = frozenset({DECLARATION, CUSTOM_PROPERTY, CLASS_TOKEN, ELEMENT})
 # The emotion call whose object arguments are styles.
 CSS_CALL = "css"
 RECOVERED_MESSAGE = "Syntax the grammar could not parse; the rest of the file was read (partly checked)"
-A11Y_UNANALYZED_MESSAGE = "Accessibility prop value not analyzable statically; its element was not decided (partly checked)"
 _TAGS = (OPENING_TAG, "jsx_self_closing_element")
 
 
@@ -88,11 +87,11 @@ class _Reader(ElementReader):
                 else:  # a local constant without a class or style key: read as props written here
                     attributes.extend((name, text) for name, text, _ in known)
                     nodes.update((name, attr) for name, _, _ in known)
-        # Story 6.5: a prop value the element Checks need but cannot read statically is counted like a class expression.
+        # Story 6.5: a prop value the element Checks need but cannot read statically is counted like a class expression
+        # (`finish_clicks`, once the whole file was read).
         verdict, undecided = click_access(self.src.text(name), attributes, jsx=True)
         if verdict is Verdict.UNKNOWN:
-            for prop in undecided:
-                self.note(UNANALYZED_EXPRESSION, nodes[prop], A11Y_UNANALYZED_MESSAGE)
+            self._open_clicks[element_id] = [nodes[prop] for prop in undecided]
         # Facts are sorted by position at the end: the element (at `<`) comes before the facts of its props.
         self.facts.append(ElementFact(ELEMENT, self.file, at.line, at.column, snippet_text(self.src.text(node)),
                                       self.src.text(name), tuple(attributes), element_id, self.parent_of(node, element_id),
@@ -259,6 +258,7 @@ def jsx_facts(text: str, file: str,
     if has_real_syntax_error(tree.root_node, src, file) and not any(
             d.kind == RECOVERED_PARSE_ERROR for d in reader.diagnostics):
         reader.note(RECOVERED_PARSE_ERROR, tree.root_node, RECOVERED_MESSAGE)
+    reader.finish_clicks()
     facts = sorted(reader.facts, key=lambda f: (f.line, f.column))
     diagnostics = sorted(reader.diagnostics, key=lambda d: (d.line, d.column))
     return SourceFacts(file, tuple(facts), tuple(diagnostics))

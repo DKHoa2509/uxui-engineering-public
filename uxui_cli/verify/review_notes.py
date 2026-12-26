@@ -1,7 +1,9 @@
 """What a person should look at in one file: patterns a static Check cannot decide (feedback on alpha.10, points 5, 6, 7,
 9, 11; feedback on alpha.11, points 40, 46, 47). Part of the Envelope `consistencySignals`: never an Issue, a status, a code or a gap.
 
-- `controlNamesToReview`: a button or link holding only components: does one of them render its name (A11Y-005)?
+- `controlNamesToReview`: a button or link holding only components: does one of them render its name (A11Y-005)? Also an
+  empty one that is `hidden` or in a `<template>`: does the script that shows it name it?
+- `localLinksToReview`: a relative link of an HTML page to a file the project does not have: does a build make it?
 - `hoverOnlyParts`: a part shown only on hover that is no control as far as the file says (A11Y-002).
 - `hoverOutsideMedia`: `:hover` styles outside `@media (hover: hover)`: they stick after a tap (A11Y-002).
 - `primaryButtonBackgrounds`: a button painted with the inverse background or a text color, not the primary button tokens
@@ -27,7 +29,7 @@ from typing import Any
 from .a11y_elements import Verdict
 from .checks.contrast_ancestors import element_backgrounds, rule_backgrounds
 from .checks.contrast_use import Place, class_places, rule_places
-from .control_names import control_name
+from .control_names import control_name, name_from_data, not_shown
 from .divider_borders import divider_borders
 from .facts import DECLARATION, AtRuleFact, ClassTokenFact, DeclarationFact, ElementFact, Fact
 from .hover_reveal import HOVER_MEDIA, reveals
@@ -36,7 +38,7 @@ from .use_contrast import ScopePalette
 
 REVIEW_NOTES = ("controlNamesToReview", "hoverOnlyParts", "hoverOutsideMedia", "primaryButtonBackgrounds",
                 "negatedMediaQueries", "handDrawnIcons", "dividerButtonBorders", "dangerTextOffStatus",
-                "largeControlSizes")
+                "largeControlSizes", "localLinksToReview")
 # Lines listed per file and note; `count` has them all. A longer list is not read line by line.
 MAX_NOTE_LINES = 20
 _NOT = re.compile(r"\bnot\b", re.IGNORECASE)
@@ -115,7 +117,8 @@ def _danger_off_status(facts: Sequence[Fact]) -> set[int]:
 def _elements(facts: Sequence[Fact], jsx: bool, out: dict[str, set[int]]) -> None:
     elements = {f.element_id: f for f in facts if isinstance(f, ElementFact)}
     for el in elements.values():
-        if control_name(el.tag, el.attributes, el.content, jsx) is Verdict.UNKNOWN:
+        named = control_name(el.tag, el.attributes, el.content, jsx)
+        if named is Verdict.UNKNOWN or (named is Verdict.ISSUE and not_shown(el, elements, jsx)):
             out["controlNamesToReview"].add(el.line)
         parent = elements.get(el.parent_id) if el.parent_id is not None else None
         if el.tag == _PATH and parent is not None and parent.tag == _SVG:
@@ -128,11 +131,18 @@ def _elements(facts: Sequence[Fact], jsx: bool, out: dict[str, set[int]]) -> Non
                 out["primaryButtonBackgrounds"].add(f.line)
 
 
-def file_notes(facts: Sequence[Fact], jsx: bool, palette: ScopePalette | None = None) -> Notes:
-    """The notes of one file; `palette`: the bridged tokens of its App scope."""
+def names_from_data(facts: Sequence[Fact], jsx: bool) -> int:
+    """Buttons and links named only by a value the page writes (`<button>{label}</button>`)."""
+    return sum(name_from_data(f.tag, f.attributes, f.content, jsx) for f in facts if isinstance(f, ElementFact))
+
+
+def file_notes(facts: Sequence[Fact], jsx: bool, palette: ScopePalette | None = None,
+               lost_links: Iterable[int] = ()) -> Notes:
+    """The notes of one file; `palette`: the bridged tokens of its App scope; `lost_links`: lines of `localLinksToReview`."""
     out: dict[str, set[int]] = {name: set() for name in REVIEW_NOTES}
     _css(facts, out)
     _elements(facts, jsx, out)
+    out["localLinksToReview"].update(lost_links)
     out["hoverOnlyParts"].update(r.fact.line for r in reveals(facts) if not r.action)
     out["dividerButtonBorders"].update(f.line for f in divider_borders(facts, _names_button, palette))
     out["dangerTextOffStatus"].update(_danger_off_status(facts))

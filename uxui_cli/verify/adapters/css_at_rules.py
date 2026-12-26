@@ -2,8 +2,10 @@
 
 alpha.1's set (`@media`, `@supports`, `@container`, `@layer`, `@keyframes`, `@font-face`, `@page`,
 `@starting-style`) plus the Tailwind v3/v4 and modern CSS at-rules below. Each read at-rule is an `at_rule` fact with
-`supported` true and the facts of its block; any other at-rule (`@custom-variant`, `@plugin`,
-`@font-feature-values` ...) stays `supported` false and keeps the alpha.1 Issue (never silently accepted).
+`supported` true and the facts of its block. An at-rule read here but written wrongly (`@import` of a remote file, `@apply`
+with a block) stays `supported` false and keeps the alpha.1 Issue. One with a name nobody here knows (`@value` of CSS
+Modules, a PostCSS plugin's) is `supported` false too, but only an `unanalyzed-expression` (`known_at_rule`): the file is
+partly checked, never silently accepted.
 
 - `@import` with a local target (a path or a package name, `"tailwindcss"`): read, no block. The imported file is a
   file of its own (checked when it is File UI), a package is not authored UI. A target with a scheme or `//`
@@ -15,6 +17,11 @@ alpha.1's set (`@media`, `@supports`, `@container`, `@layer`, `@keyframes`, `@fo
 - `@utility`, `@property`: declaration blocks; `@scope`: a rule block. Audit 2026-12-22 item 29: `@counter-style`,
   `@view-transition`, `@position-try` and the margin boxes of `@page` (`@top-center` ..., only directly in it) are
   declaration blocks too; `@charset` and `@namespace` are statements.
+- `@plugin`, `@font-palette-values`, `@color-profile`: declaration blocks, checked like any other; `@variant`,
+  `@custom-variant`, `@screen` (Tailwind v3): rule blocks. `@source`, `@reference`, `@slot`, `@custom-selector` hold no
+  value, `@font-feature-values` only feature numbers. `@source inline(…)` makes classes from a text not read here: counted.
+- `@custom-media --x (…)`: its widths are checked where it is declared; `@media (--x)` is counted, until the scan finds the
+  declaration in a `.css` file of the App scope (`project_css.py`).
 - `@apply` (no block): each class is a `class_token` fact resolved like a `className` class (`tailwind.py`); a
   color or length class the resolver cannot give is an `unresolved-class` diagnostic (`TAILWIND_CLASS_UNRESOLVED`).
 - A Tailwind CSS function in a declaration value (`theme()`, `--theme()`, `--spacing()`, `--alpha()`, `--value()`,
@@ -38,11 +45,13 @@ ALPHA1_AT = {"media", "supports", "container", "layer", "keyframes", "-webkit-ke
 # Story 6.6: Tailwind v3/v4 and modern CSS at-rules the adapter reads.
 MODERN_AT = {"import", "tailwind", "theme", "utility", "apply", "property", "scope",
              "config",  # Story 6.7: `@config "./tailwind.config.js";` names a config candidate
-             "charset", "namespace", "view-transition", "counter-style", "position-try"}
+             "charset", "namespace", "view-transition", "counter-style", "position-try",
+             "plugin", "source", "reference", "custom-variant", "variant", "slot", "screen",  # Tailwind v4 and v3
+             "custom-media", "custom-selector", "font-feature-values", "font-palette-values", "color-profile"}
 ALLOWED_AT = ALPHA1_AT | MODERN_AT
 # At-rules whose block holds declarations, not rules.
 DECLARATION_BLOCK_AT = ("font-face", "page", "theme", "utility", "property", "view-transition",
-                        "counter-style", "position-try")
+                        "counter-style", "position-try", "plugin", "font-palette-values", "color-profile")
 PAGE_AT = "page"
 # CSS Paged Media 3 section 4.2: the margin boxes of a page, at-rules only inside `@page`.
 PAGE_MARGIN_AT = frozenset({
@@ -52,7 +61,15 @@ PAGE_MARGIN_AT = frozenset({
 # At-rules whose block holds keyframe selectors, never the declarations of a rule around it.
 KEYFRAMES_AT = ("keyframes", "-webkit-keyframes")
 # At-rules that end with `;` (a block makes them unsupported).
-STATEMENT_AT = ("import", "tailwind", "apply", "config", "charset", "namespace")
+STATEMENT_AT = ("import", "tailwind", "apply", "config", "charset", "namespace", "source", "reference", "slot",
+                "custom-media", "custom-selector")
+# At-rules whose block says nothing of a design value (feature numbers of a font).
+SILENT_AT = ("font-feature-values",)
+SOURCE_AT = "source"
+# `@source inline("bg-red-500")` makes classes; `@source not inline(…)` takes them away.
+_INLINE_SOURCE = re.compile(r"^\s*inline\s*\(", re.IGNORECASE)
+UNREAD_AT_MESSAGE = "At-rule @{} is not known to the CSS adapter; its content was not checked (partly checked)"
+INLINE_SOURCE_MESSAGE = "Classes made by @source inline() are not read (partly checked)"
 THEME_AT = "theme"
 APPLY_AT = "apply"
 IMPORT_AT = "import"
@@ -77,6 +94,18 @@ def at_rule_supported(rule: Any, in_page: bool = False) -> bool:
     if name in STATEMENT_AT:
         return rule.content is None and (name != IMPORT_AT or _local_import(rule.prelude))
     return True
+
+
+def known_at_rule(name: str) -> bool:
+    """The adapter knows what the at-rule means: one it cannot read is written wrongly."""
+    return name in ALLOWED_AT or name in PAGE_MARGIN_AT
+
+
+def unread_message(name: str, prelude: str) -> str | None:
+    """Why the at-rule leaves the file partly checked; None: it does not."""
+    if name == SOURCE_AT and _INLINE_SOURCE.match(prelude):
+        return INLINE_SOURCE_MESSAGE
+    return None if known_at_rule(name) else UNREAD_AT_MESSAGE.format(name)
 
 
 def _local_import(prelude: Iterable[Any]) -> bool:

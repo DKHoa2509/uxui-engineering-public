@@ -20,6 +20,7 @@ from ..contrast_diagnostics import Unevaluated
 from ..css_literals import LengthKey
 from ..facts import SourceFacts
 from ..index_view import IndexView
+from ..project_css import ProjectCss
 from ..sweep import SweptSummary
 from ..tailwind_config import TailwindSetup
 from ..use_contrast import ScopePalette
@@ -50,6 +51,7 @@ class ScanJob:
     bridged: Mapping[str, frozenset[str]] = field(default_factory=dict)
     definitions: frozenset[str] = frozenset()
     palettes: Mapping[str, ScopePalette] = field(default_factory=dict)
+    project_css: ProjectCss = field(default_factory=ProjectCss)  # what a file has to know of the other files
     shared_known: frozenset[str] | None = None  # a shared file (no App scope): `BridgeScan.shared_known`
 
     def structural_of(self, scope: str | None) -> frozenset[LengthKey]:
@@ -66,7 +68,9 @@ class ScanJob:
         """The `CheckContext` of one file read by a Source adapter (worker and main process alike)."""
         return CheckContext(self.root, path, self.known_of(scope), self.modes, self.view, self.breakpoints,
                             self.structural_of(scope), token_definitions=rel in self.definitions,
-                            contrast=self.palettes.get(scope) if scope is not None else None)
+                            contrast=self.palettes.get(scope) if scope is not None else None,
+                            appearance=self.project_css.appearance_of(scope),
+                            framework=scope in self.project_css.framework)
 
 
 @dataclass(frozen=True)

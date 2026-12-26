@@ -18,7 +18,8 @@ from .jsx_parse import (ADAPTER_DEPENDENCY_MISSING, TSX_GRAMMAR, TYPESCRIPT_GRAM
                         clear_parser_cache, grammar_for)
 # Story 6.9b: what the `raw-literal-sweep` lexer shares with the JSX/TSX and CSS adapters (positions, parsing).
 from .css import CUSTOM_PROPERTY_PREFIX, declared_name
-from .css_at_rules import THEME_AT, theme_content
+from .css_at_rules import THEME_AT, known_at_rule, theme_content
+from .html_marks import HOLE
 from .css_nesting import NESTING_TOO_DEEP_MESSAGE
 from .jsx_css import PLACEHOLDER, REACT_UNITLESS, css_property
 from .jsx_callee import callee
@@ -63,6 +64,7 @@ __all__ = [
     "is_important",
     "is_non_design",
     "is_ts_export_type_star_error",
+    "known_at_rule",
     "language",
     "parse_tree",
     "ResolvedClass",
@@ -86,6 +88,7 @@ __all__ = [
     "CSS_FACT_KINDS",
     "ConsumerHtml",
     "FACT_KINDS_BY_SUFFIX",
+    "HOLE",
     "HTML_ADAPTER",
     "HTML_FACT_KINDS",
     "SourceAdapter",

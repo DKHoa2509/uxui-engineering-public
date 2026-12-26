@@ -15,10 +15,10 @@ import json
 from pathlib import PurePosixPath
 
 from ...kernel import ReasonCode
-from ..adapters import (ADAPTER_BY_SUFFIX, CLASS_MARKERS, FACT_KINDS_BY_SUFFIX, JSX_ADAPTER,
+from ..adapters import (ADAPTER_BY_SUFFIX, CLASS_MARKERS, FACT_KINDS_BY_SUFFIX, HTML_ADAPTER, JSX_ADAPTER,
                         AdapterDependencyMissing, SourceAdapter, css_facts, grammar_for, html_facts, jsx_facts)
 from ..cache import CacheDir, CacheEntryInvalid, decode_facts, encode_facts
-from ..checks import run_checks
+from ..checks import lost_links, run_checks
 from ..class_results import unresolved_entry
 from ..consistency_signals import extract_file_signals
 from ..disabled_checks import file_checks
@@ -114,7 +114,8 @@ def _analyze(job: ScanJob, item: WorkItem) -> FileWork:
     out.ran = [c.check_id for c in enabled]
     before = len(job.tailwind.not_run)
     try:
-        facts = job.tailwind.apply(item.rel, facts, enabled, ADAPTER_BY_SUFFIX.get(suffix))
+        facts = job.tailwind.apply(item.rel, job.project_css.known_media(facts, owner), enabled,
+                                   ADAPTER_BY_SUFFIX.get(suffix))
     finally:  # handed back through `FileWork`, also when run in the main process (a refused file: dropped)
         out.tailwind_not_run = job.tailwind.not_run[before:]
         del job.tailwind.not_run[before:]
@@ -126,7 +127,8 @@ def _analyze(job: ScanJob, item: WorkItem) -> FileWork:
     out.bridged_uses = count_bridged_uses(facts.facts, job.bridged.get(owner or "", frozenset()),
                                           item.rel in job.definitions)  # Story 7.1a
     ctx = job.context(item.path, item.rel, owner)
-    out.signals = extract_file_signals(item.rel, facts, adapter == JSX_ADAPTER, ctx.contrast)
+    out.signals = extract_file_signals(item.rel, facts, adapter == JSX_ADAPTER, ctx.contrast,
+                                       lost_links(facts.facts, ctx) if adapter == HTML_ADAPTER else ())
     skips = ctx.contrast.skips.places if ctx.contrast is not None else []
     skipped = len(skips)
     try:

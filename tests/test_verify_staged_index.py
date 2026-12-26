@@ -87,12 +87,12 @@ def test_h5_unstaged_config_change_is_not_read(
     assert (code, env["status"]) == (1, "FAIL"), env  # the staged config is valid; the disk one is not read
 
 
-def test_h5_html_link_target_only_on_disk_is_missing(
+def test_h5_html_link_target_only_on_disk_is_noted(
         enterprise: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     repo = _committed(enterprise, tmp_path / "link")
     (repo / "src" / "about.css").write_text(":root { }\n", encoding="utf-8")  # not staged
     _append(repo / "src" / "index.html", '<link rel="stylesheet" href="about.css">\n')
     _git(repo, "add", "src/index.html")
     code, env = _staged(capsys, repo)
-    assert (code, env["status"]) == (1, "FAIL"), env
-    assert any("about.css" in i["message"] for i in env["issues"]), env["issues"]
+    assert code == 0 and env["issues"] == [], env  # plan alpha.13, 1b: a note, a build may make the file
+    assert [i["file"] for i in env["consistencySignals"]["localLinksToReview"]] == ["src/index.html"]

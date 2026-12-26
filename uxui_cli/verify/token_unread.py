@@ -4,7 +4,8 @@ AD-5, AD-14).
 A `tokenSources` file of no App scope is seen by no Check, so nothing else says that a part of it was skipped: its App
 scopes then have token values nobody read, and `token-contrast` is not decided (`TokenSourceFacts.unread`). Such a part
 is a parse error, a block nested too deep, an `@import` that is not read, or an at-rule the adapter does not know
-whose block declares a custom property. An unknown at-rule without one (`@custom-variant`, `@plugin "x";`) hides nothing.
+whose block declares a custom property, or a `@variant` or `@plugin` that does: which theme such a value belongs to is not
+known here. An at-rule without one (`@custom-variant`, `@plugin "x";`) hides nothing.
 Pure.
 """
 from __future__ import annotations
@@ -18,6 +19,7 @@ from .facts import PARSE_ERROR, AtRuleFact, SourceFacts
 from .source_limits import component_values
 
 _IMPORT_AT = "import"
+_OTHER_THEME_AT = frozenset({"variant", "plugin"})  # read by the adapter, but not as a value of a known theme
 _BLOCK = "{} block"
 _SKIPPED = ("whitespace", "comment")
 _Place = tuple[int, int]
@@ -60,7 +62,7 @@ def unread_parts(text: str, source: SourceFacts) -> tuple[UnreadPart, ...]:
     """The unread parts (module text) of one token source, in source order; `source`: its facts."""
     places = {(d.line, d.column) for d in source.diagnostics
               if d.kind == PARSE_ERROR or d.message == NESTING_TOO_DEEP_MESSAGE}
-    skipped = [f for f in source.facts if isinstance(f, AtRuleFact) and not f.supported]
+    skipped = [f for f in source.facts if isinstance(f, AtRuleFact) and (not f.supported or f.name in _OTHER_THEME_AT)]
     places.update((f.line, f.column) for f in skipped if f.name == _IMPORT_AT)
     unknown = frozenset((f.line, f.column) for f in skipped if f.name != _IMPORT_AT)
     if unknown:

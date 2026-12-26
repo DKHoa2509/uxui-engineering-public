@@ -54,6 +54,10 @@ level changed, and the sentence added to `A11Y-006` (MUST) says «nên» (should
 - Fixed: when two rules of a file paint the parent of a text, `declaration-contrast` (`A11Y-001`) measures on the background
   a browser shows: `:where()` adds no weight, and `:is()` weighs as much as its most specific argument. In such a file a
   result can change in both directions.
+- Fixed: in HTML, Vue, Svelte, Astro and MDX files, `raw-literal-sweep` (`FND-001`) reads what some Python versions made it
+  skip without a word: a `<style>` or `<script>` that never closes, and everything after a malformed character reference such
+  as `&#x`. A file that holds one can get new Issues. On Python 3.11.9, the last 3.11 with an installer for Windows and
+  macOS, a file with thousands of tags that never close no longer takes minutes.
 - Added, in `consistencySignals`, which never change the status: `dividerButtonBorders`; `dangerTextOffStatus` (the danger status
   color off its background is nearly white in the dark theme: use `--ds-semantic-color-text-danger`, in a button
   `--ds-component-button-danger-quiet-fg`); `largeControlSizes` (a 44px control in an app with only the compact density);

@@ -7,7 +7,8 @@ list (c); an attribute named as a CSS property or style prop (`fill`, `bgcolor`,
 is (c); a bound attribute (`:x`, `v-bind:x`) is a JS expression; any other value is a class string (b) or a whole
 value (a). A value holding a template expression (`{…}`, `{{…}}`) at (c) is `unanalyzed`. A `>` inside an unquoted
 `{…}` of a Svelte, Astro or MDX tag does not end the tag (`markup_expressions`). CSS that does not parse, in `<style>`
-or a static `style` attribute, is `recovered`, as in a `.css` file.
+or a static `style` attribute, is `recovered`, as in a `.css` file. Text that `html.parser` leaves unread on some Python
+versions (a `<style>` that never closes, what follows a malformed character reference) is read too (`_Markup`).
 """
 from __future__ import annotations
 
@@ -54,8 +55,11 @@ def _shift(h: SweepHit, start: Position) -> SweepHit:
 
 
 class _Markup(HTMLParser):
+    """`feed` the text once, then `finish`; `close` is not used."""
+
     def __init__(self, structural: frozenset[LengthKey], out: MarkupSweep) -> None:
-        super().__init__(convert_charrefs=False)
+        # True: with False, `html.parser` stops at a malformed reference (`&#x`) and leaves the rest of the file unread.
+        super().__init__(convert_charrefs=True)
         self.structural = structural
         self.out = out
         self.block: tuple[str, dict[str, str]] | None = None
@@ -93,6 +97,14 @@ class _Markup(HTMLParser):
                 self.out.recovered = self.out.recovered or found.recovered
         elif attrs.get("type", "").lower() in _JS_TYPES and "src" not in attrs:
             self._script(data, start, ".ts" if attrs.get("lang", "").lower() in _TS_LANGS else ".tsx")
+
+    def finish(self) -> None:
+        """Read what a `<style>` or `<script>` that never closes holds; after a tag that never closes nothing is left.
+
+        In Python 3.11.9, the last 3.11 with an installer for Windows and macOS, `close` drops that content, and it
+        searches the rest of the file again from every open tag: minutes for a file of 80 KB."""
+        if self.cdata_elem is not None:
+            self.handle_data(self.rawdata)
 
     def _script(self, code: str, start: Position, suffix: str) -> None:
         found = js_sweep(code, "script" + suffix, self.structural)
@@ -132,6 +144,6 @@ def markup_sweep(text: str, suffix: str, structural: frozenset[LengthKey]) -> Ma
         if unclosed is not None:
             out.unanalyzed.append(index_position(body, unclosed, Position(1, 1)))
     parser.feed(body)
-    parser.close()
+    parser.finish()
     out.hits.sort(key=lambda h: (h.line, h.column))
     return out

@@ -4,7 +4,7 @@
 verify cache when an entry with the same key exists, AD-21), the run's Tailwind themes, the partial/unresolved
 entries, the Checks needing only this file's facts, and the sweep merged in (`sweep.merge_issues`,
 `sweep.merge_partial`). Story 6.4 pre-filter: a `.ts`/`.mts`/`.cts` file whose text names no class-merge function
-skips the class-string step (no facts; its sweep still runs on it). Checks that gather several files
+skips the class-string step (no facts; its sweep still runs on it); HTML in its strings is still reported as not read. Checks that gather several files
 (`CheckDecl.gathers`) do not run here: only their fact kinds go back (`FileWork.gathered`).
 """
 from __future__ import annotations
@@ -16,7 +16,8 @@ from pathlib import PurePosixPath
 
 from ...kernel import ReasonCode
 from ..adapters import (ADAPTER_BY_SUFFIX, CLASS_MARKERS, FACT_KINDS_BY_SUFFIX, JSX_ADAPTER,
-                        AdapterDependencyMissing, SourceAdapter, css_facts, grammar_for, html_facts, jsx_facts)
+                        AdapterDependencyMissing, SourceAdapter, css_facts, grammar_for, html_facts, jsx_facts,
+                        markup_diagnostics)
 from ..cache import CacheDir, CacheEntryInvalid, decode_facts, encode_facts
 from ..checks import run_checks
 from ..class_results import unresolved_entry
@@ -106,7 +107,8 @@ def _analyze(job: ScanJob, item: WorkItem) -> FileWork:
     local = tuple(c for c in enabled if not c.gathers)
     try:
         out.ts_prefiltered = _prefiltered(job, item, suffix)
-        facts = SourceFacts(item.rel) if out.ts_prefiltered else _facts(job, item, suffix, out)
+        facts = (SourceFacts(item.rel, diagnostics=markup_diagnostics(item.text, item.rel)) if out.ts_prefiltered
+                 else _facts(job, item, suffix, out))
     except AdapterDependencyMissing:
         out.adapter_missing = True  # Story 6.3: the file is NOT_RUN, the other files are still checked
         _emitted(out, ReasonCode.ADAPTER_DEPENDENCY_MISSING.code, adapter)

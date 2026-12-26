@@ -22,6 +22,7 @@ from .css_at_rules import THEME_AT, theme_content
 from .css_nesting import NESTING_TOO_DEEP_MESSAGE
 from .jsx_css import PLACEHOLDER, REACT_UNITLESS, css_property
 from .jsx_callee import callee
+from .jsx_markup import markup_diagnostics
 from .jsx_operands import operands
 from .jsx_props import CLASS_MARKERS
 from .jsx_type_arguments import typed_templates
@@ -43,6 +44,7 @@ FACT_KINDS_BY_SUFFIX: Mapping[str, frozenset[str]] = {CSS_EXT: CSS_FACT_KINDS, H
                                                       **{ext: JSX_FACT_KINDS for ext in (*JSX_EXT, *TS_EXT)}}
 
 __all__ = [
+    "markup_diagnostics",
     "CLASS_MARKERS",
     "callee",
     "COLUMN_BASE",

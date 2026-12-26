@@ -21,7 +21,7 @@ A pure function of the file text: it never reads the disk and never runs the cod
   style entry or spread, a template with substitutions or
   after `<…>` that is not proved to be type arguments, a non-literal `fill`/`stroke`/`color`, a non-static argument
   of a class-merge call; Story 6.5: a `role`, `tabIndex` or `input` `type` expression that keeps the element Check
-  `click-non-interactive` from deciding an element, `a11y_elements.click_access`); `unresolved-class` for each Tailwind class not resolved; `recovered-parse-error`
+  `click-non-interactive` from deciding an element, `a11y_elements.click_access`; HTML in a string, `jsx_markup.py`); `unresolved-class` for each Tailwind class not resolved; `recovered-parse-error`
   for each syntax error `tree-sitter` recovered from. Nothing inside an error node gives a fact. Neither is an Issue:
   the engine gives the file `CLASS_EXPRESSION_UNANALYZED` / `PARSE_ERROR_RECOVERED` (partly checked, AD-11).
 
@@ -45,6 +45,7 @@ from .jsx_css import PLACEHOLDER, css_property, declaration, declaration_list_fa
 from .jsx_parse import (Position, SourceText, grammar_for, has_real_syntax_error, is_ts_export_type_star_error,
                         parse_tree, walk)
 from .jsx_elements import OPENING_TAG, STYLE_PROP, ElementReader
+from .jsx_markup import markup_places, may_hold_markup
 from .jsx_props import ASSIGNMENTS
 from .jsx_type_arguments import OPENING_NODES, TEMPLATE, typed_templates
 
@@ -256,6 +257,7 @@ def jsx_facts(text: str, file: str,
         if node.type == "ERROR":  # its content gives no fact, but may be the tag of the template after it
             opening.extend(n for n in walk(node, into_errors=True) if n.type in OPENING_NODES)
     reader.typed_templates(opening, templates, grammar)
+    reader.diagnostics.extend(markup_places(tree.root_node, src, file) if may_hold_markup(text) else ())  # HTML in strings
     if has_real_syntax_error(tree.root_node, src, file) and not any(
             d.kind == RECOVERED_PARSE_ERROR for d in reader.diagnostics):
         reader.note(RECOVERED_PARSE_ERROR, tree.root_node, RECOVERED_MESSAGE)

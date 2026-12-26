@@ -247,7 +247,7 @@
       "type": "array"
     },
     "partialFiles": {
-      "description": "Story 6.3: the files counted in `partiallyCheckedFiles`: `{file, status: PARTIAL, reasonCode, reasonCodes, unanalyzedClassExpressions, lines}`; `lines`: where the expressions not read are (at most 50).",
+      "description": "Story 6.3: the files counted in `partiallyCheckedFiles`: `{file, status: PARTIAL, reasonCode, reasonCodes, unanalyzedClassExpressions, lines, notRead}`; `lines`: where the expressions not read are (at most 50); `notRead` (only when there is some): the markup not read, by name (HTML in a template string, an Angular binding).",
       "items": {
         "properties": {
           "file": {
@@ -273,6 +273,12 @@
             "items": {
               "minimum": 1,
               "type": "integer"
+            },
+            "type": "array"
+          },
+          "notRead": {
+            "items": {
+              "type": "string"
             },
             "type": "array"
           }
@@ -1008,7 +1014,7 @@
       "type": "object"
     },
     "browserChecks": {
-      "description": "Rules that only a browser on the rendered page can check (phones: RSP-003, A11Y-003, A11Y-004; density: CMP-007, CMP-009, RSP-012). verify starts no browser, so each is NOT_RUN: a PASS says nothing about them. Informational: changes no status, Reason code or gap. `testing/phone-probe.md` and `testing/density-probe.md` of the Runtime measure them.",
+      "description": "Rules that only a browser on the rendered page can check (phones: RSP-003, A11Y-003, A11Y-004, RSP-006, RSP-007; density: CMP-007, CMP-009, RSP-012). verify starts no browser, so each is NOT_RUN: a PASS says nothing about them. Informational: changes no status, Reason code or gap. `testing/phone-probe.md` and `testing/density-probe.md` of the Runtime measure them.",
       "items": {
         "additionalProperties": false,
         "properties": {

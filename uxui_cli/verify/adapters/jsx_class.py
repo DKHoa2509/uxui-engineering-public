@@ -8,9 +8,8 @@ calls -> `class_token` facts, each resolved by the Tailwind resolver (`tailwind.
   branches of `cond && '…'`, `a || '…'`, `c ? '…' : '…'`, the static keys of an object (`{ 'text-[11px]': big }`, the
   values are conditions), array items and nested class-merge calls are read; a variants config (`cva`, `tv`) is read
   by its values (`jsx_variants.py`); a name of the file by what it holds (`jsx_values.py`). Any other argument
-  (`getVariant()`, `...rest`, a computed key) is one `unanalyzed-expression`; `true`/`false`/`null`/`undefined` and
-  numbers are skipped. A call inside a JSX attribute shares that element's `elementId`; elsewhere (a `.ts` file) the
-  facts have none.
+  (`getVariant()`, `...rest`, a computed key) is one `unanalyzed-expression`; keywords and numbers are skipped. A call
+  inside a JSX attribute shares that element's `elementId`; elsewhere (a `.ts` file) the facts have none.
 - Each class whose value the resolver cannot give (`bg-primary`, `p-4`) also gets an `unresolved-class` diagnostic.
 """
 from __future__ import annotations
@@ -102,7 +101,7 @@ class ClassReader(ClassSink):
     def local_value(self, node: Any, element_id: int | None, argument: bool) -> bool:
         """Reads the classes a name of this file stands for (`jsx_values.py`), as an `argument` of a class-merge call or as
         a class value; False when not all of them are known."""
-        held = self.values.held(node)
+        held = None if self.gave_enough else self.values.held(node)
         if isinstance(held, ModuleClass):
             self.module_class(node, held)
             return True
@@ -111,8 +110,9 @@ class ClassReader(ClassSink):
         self._nested += 1
         try:
             read = self._argument_value if argument else self._plain_value
-            return all([one.node is not None and self.give(self.reading(one.node, argument, read), one.choice, node, element_id)
-                        for one in held])
+            known = [one.node is not None and not self.gave_enough and self.give(
+                self.reading(one.node, argument, read), one.choice, node, element_id) for one in held]
+            return all(known)
         finally:
             self._nested -= 1
 

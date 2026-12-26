@@ -14,7 +14,6 @@ is never taken for the one used. Not seen: another file that changes an exported
 """
 from __future__ import annotations
 
-import re
 from collections.abc import Collection, Iterator
 from dataclasses import dataclass
 from typing import Any
@@ -33,9 +32,7 @@ _FUNCTIONS = frozenset({"function_declaration", "function_expression", "arrow_fu
 _NAMED_BY_DECLARATION = frozenset({"class_declaration", "enum_declaration", "abstract_class_declaration"})
 _COMPONENT_CALLS = frozenset({"forwardRef", "memo", "observer"})
 _PARAMETERS = frozenset({"required_parameter", "optional_parameter"})
-# The end of an import specifier that names a CSS module.
-CSS_MODULE_SPECIFIER = r"\.module\.(?:css|scss|sass|less|pcss|postcss|styl|stylus)(?:\?[^\"'\s]*)?"
-_CSS_MODULE = re.compile(CSS_MODULE_SPECIFIER + "$")
+_CSS_MODULES = tuple(f".module.{suffix}" for suffix in ("css", "scss", "sass", "less", "pcss", "postcss", "styl", "stylus"))
 # The text of a condition or an index longer than this names its choice by its place.
 _MAX_CHOICE_TEXT = 120
 
@@ -58,6 +55,11 @@ class _Bound:
     kind: str
     value: Any = None  # the value of a `const`, the default of a parameter
     spec: str = ""
+
+
+def is_css_module(spec: str) -> bool:
+    """The import specifier names a CSS module (`./card.module.css`, a query after it or not)."""
+    return spec.partition("?")[0].endswith(_CSS_MODULES)
 
 
 def choice_text(node: Any, src: SourceText) -> str:
@@ -210,7 +212,7 @@ class LocalValues:
             self._add(self._src.text(name), OTHER)
 
     def _imported(self, clause: Any, spec: str) -> None:
-        module = _CSS_MODULE.search(spec) is not None
+        module = is_css_module(spec)
         for inner in walk(clause):
             if inner.type == IDENTIFIER:
                 whole = module and not any(n.type == "named_imports" for n in clause.named_children)

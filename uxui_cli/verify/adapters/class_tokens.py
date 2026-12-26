@@ -135,10 +135,14 @@ class ClassSink:
         self._reads[key] = found
         return found
 
+    @property
+    def gave_enough(self) -> bool:
+        return self._given > MAX_GIVEN_TOKENS
+
     def give(self, read: Read, choice: Choice | None, use: Any, element_id: int | None) -> bool:
         """The classes of a constant, as classes of the element that uses it; False when not all of them are known."""
-        self._given += len(read.tokens)
-        if self._given > MAX_GIVEN_TOKENS:
+        self._given += 1 + len(read.tokens) + len(read.modules)
+        if self.gave_enough:
             return False
         around = _joined(self._choice, (choice,) if choice is not None else ())
         for token in read.tokens.values():

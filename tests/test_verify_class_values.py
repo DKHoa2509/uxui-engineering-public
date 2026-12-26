@@ -1,10 +1,13 @@
 """Plan alpha.13, 2a, 2b, 2d, 2f: what the JSX/TSX adapter reads of class values held in the file, and class keys."""
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from uxui_cli.verify import jsx_facts
 
+LIMIT_SECONDS = 10.0  # each takes well under a second; without the caps, minutes
 # (code, classes read, expressions not read)
 CASES: list[tuple[str, list[str], int]] = [
     ('const B="a b"; const X=()=><p className={B}/>;', ['a', 'b'], 0),
@@ -97,3 +100,20 @@ def test_deep_values_end_as_not_read(code: str) -> None:
 def test_a_long_constant_used_often_stays_bounded() -> None:
     code = "const x = '" + "a b c d e " * 2000 + "';\nconst X = () => <>" + "<p className={x} />" * 3000 + "</>;\n"
     assert len(jsx_facts(code, "A.tsx").facts) < 200_000
+
+
+def _table(entries: int) -> str:
+    return "const T = {" + ", ".join(f"k{i}: {{}}" for i in range(entries)) + "};\n"
+
+
+@pytest.mark.parametrize("code", [
+    "const T = { a: 'x' };\nconst v = " + "[" * 3000 + "T" + "]" * 3000 + ";\nconst X = () => <p className={T.a} />;\n",
+    _table(3000) + "const X = () => <>" + "<p className={T[k].zz} />" * 3000 + "</>;\n",
+    "import s from './a.module.css';\nconst T = {" + ", ".join(f"k{i}: s.a" for i in range(2000)) + "};\n"
+    + "const X = () => <>" + "<p className={T[k]} />" * 3000 + "</>;\n",
+    "import s from './" + "a.module.css?" * 40_000 + "';\nconst X = () => <p className={s.a} />;\n",
+])
+def test_large_input_ends_fast_and_is_not_clean(code: str) -> None:
+    start = time.perf_counter()
+    assert any(d.kind == "unanalyzed-expression" for d in jsx_facts(code, "A.tsx").diagnostics)
+    assert time.perf_counter() - start < LIMIT_SECONDS

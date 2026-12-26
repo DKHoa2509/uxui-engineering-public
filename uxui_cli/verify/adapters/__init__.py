@@ -24,7 +24,7 @@ from .css_nesting import NESTING_TOO_DEEP_MESSAGE
 from .jsx_css import PLACEHOLDER, REACT_UNITLESS, css_property
 from .jsx_callee import callee, is_text_method
 from .class_tokens import MODULE_CLASS_MESSAGE, TERNARY_CHOICE
-from .jsx_values import CSS_MODULE_SPECIFIER, LocalValues
+from .jsx_values import LocalValues, is_css_module
 from .jsx_operands import operands
 from .jsx_props import CLASS_MARKERS
 from .jsx_type_arguments import typed_templates
@@ -51,7 +51,7 @@ __all__ = [
     "is_text_method",
     "walk",
     "LocalValues",
-    "CSS_MODULE_SPECIFIER",
+    "is_css_module",
     "MODULE_CLASS_MESSAGE",
     "TERNARY_CHOICE",
     "COLUMN_BASE",

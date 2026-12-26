@@ -1,6 +1,7 @@
 """Plan alpha.13, 2a and 2c: contrast of classes that depend on a condition, and classes of CSS modules."""
 from __future__ import annotations
 
+import time
 from pathlib import Path
 from typing import Any
 
@@ -84,3 +85,9 @@ def test_the_module_itself_is_checked(enterprise: Path, tmp_path: Path) -> None:
     env = _verify(_project(enterprise, tmp_path, {"src/A.tsx": MODULE.format("./a.module.css"),
                                                   "src/a.module.css": ".title { color: #123456; }\n"}))[0]
     assert (env["status"], [i["file"] for i in env["issues"]]) == ("FAIL", ["src/a.module.css"])
+
+
+def test_a_file_full_of_module_names_ends_fast(enterprise: Path, tmp_path: Path) -> None:  # noqa: F811
+    start = time.perf_counter()
+    _verify(_project(enterprise, tmp_path, {"src/a.ts": "export const a = '" + "x.module.css?" * 60_000 + "';\n"}))
+    assert time.perf_counter() - start < 20

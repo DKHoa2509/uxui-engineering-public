@@ -12,12 +12,13 @@ import re
 from collections.abc import Callable, Iterable
 from dataclasses import replace
 
-from .adapters import CSS_MODULE_SPECIFIER, MODULE_CLASS_MESSAGE
+from .adapters import MODULE_CLASS_MESSAGE, is_css_module
 from .alias_config import alias_configs, package_imports
 from .facts import SourceFacts
 from .import_resolve import PACKAGE_IMPORT, Aliases
 
-_SPECIFIER = re.compile(r"""["']([^"'\s]+""" + CSS_MODULE_SPECIFIER + r""")["']""")
+# A quoted text without spaces; a specifier longer than this is not looked for.
+_QUOTED = re.compile(r"""["']([^"'\s]{1,1024})["']""")
 _RELATIVE = ("./", "../")
 
 Modules = frozenset[tuple[str, str]]  # (importing file, specifier) of each module the project has
@@ -27,7 +28,7 @@ def known_modules(asked: Iterable[tuple[str, str]], files: frozenset[str], liste
                   read: Callable[[str], str | None]) -> Modules:
     """`asked`: path and text of each JS/TS file; `files`: those the run looks at; `listed`: every file of the project."""
     named = [(rel, spec) for rel, text in asked if ".module." in text
-             for spec in dict.fromkeys(m.group(1) for m in _SPECIFIER.finditer(text))]
+             for spec in dict.fromkeys(m.group(1) for m in _QUOTED.finditer(text)) if is_css_module(spec)]
     if not named:
         return frozenset()
     aliases = Aliases()

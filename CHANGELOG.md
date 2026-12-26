@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 4.0.0-alpha.12 — Visible density and copied parts
+
+Most entries answer the feedback of a product team on alpha.11. The new Check `field-border` can turn a `PASS` into a `FAIL` in a repo
+that passes today: preview with `uxui verify --scope full` before updating CI, or turn it off with `checks.field-border` in
+`design.config.json`.
 
 - Changed: `CNT-002` (SHOULD) lets common icons (close, menu, search, reload, light and dark) drop their visible text in a
   narrow bar when they keep an accessible name, and asks that no close button on a touch screen is labelled with a key such

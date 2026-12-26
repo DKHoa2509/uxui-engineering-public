@@ -56,11 +56,15 @@ def _consumers(engine: Engine, fixtures: Path, check: Check) -> None:
             load(page, PROBE)
             result = _walk(page)
             check(f"{name} {size.label} body", _clean(result) and (engine.name == "webkit" or result["toReview"]["notReached"] == []), result, show=True)
-            if name == "enterprise":
+            ctx.close()
+            if name == "enterprise":  # on a fresh page: no focus left over from the walk above
+                ctx, page, _log = open_fixture(engine.browser(size.touch), fixtures / name, size.width, size.height, **engine.context(size.touch))
+                load(page, PROBE)
                 page.locator("#dialog-open").click()
                 result = _walk(page)
-                check(f"{name} {size.label} #modal", _clean(result), result, show=True)
-            ctx.close()
+                inside = page.evaluate("document.querySelector('#modal').matches('dialog:modal') && document.activeElement.closest('#modal') !== null")
+                check(f"{name} {size.label} #modal", inside and _clean(result), result, show=True)
+                ctx.close()
 
 
 def _pages(engine: Engine, check: Check) -> None:
@@ -69,7 +73,8 @@ def _pages(engine: Engine, check: Check) -> None:
             load(page, PROBE)
             result = _walk(page)
             hidden = result["hidden"]
-            check(title, result["stops"] == dict.fromkeys(KEYS, 30) and (hidden == [] if sound else
+            # In Firefox the walk back begins on the last element: one stop less.
+            check(title, result["stops"] == {"Tab": 30, "Shift+Tab": 29 if engine.name == "firefox" else 30} and (hidden == [] if sound else
                   bool(hidden) and all(item.startswith("Shift+Tab: button#b") and "div#bar" in item for item in hidden)), result)
     for title, script, sound in (("a layer left open", "() => {}", False), ("a layer that closes", CLOSES, True)):
         with engine.page(375, 400, False, LAYER) as page:

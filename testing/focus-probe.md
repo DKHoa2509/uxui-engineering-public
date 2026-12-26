@@ -32,7 +32,8 @@ The code is [focus-probe.js](focus-probe.js), which needs [probe-base.js](probe-
    const found = await page.evaluate(() => uxuiFocus.result());
    ```
 
-4. Do it again for every layer: open it, then `start()` and the same walk. The walk begins where the focus is.
+4. Do it again for every layer, on a fresh page: open it, then `start()` and the same walk. The walk begins where the focus is. See that the
+   layer is still open at the end.
 
 | List | What it holds | When an entry is fine |
 |---|---|---|
@@ -44,6 +45,9 @@ The code is [focus-probe.js](focus-probe.js), which needs [probe-base.js](probe-
 
 **WebKit.** Tab in Safari may pass over links; the person turns that on in the settings. Links in `notReached` on WebKit are then `NOT_RUN`,
 not a defect: nothing was measured on them.
+
+**Firefox.** After the last element the focus goes to the window of the browser and the page keeps the element: the walk back begins there, so
+the second way has one stop less.
 
 `stops` is the number of elements reached each way. `notRun` says what this run could not measure: a way not walked to its end, a frame, an
 element that takes no pointer. Such an item is `NOT_RUN`, even with every list empty. An overlay with `pointer-events: none` is not seen.

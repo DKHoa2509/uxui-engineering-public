@@ -34,6 +34,8 @@ The code is [density-probe.js](density-probe.js), which needs [probe-base.js](pr
    then `uxuiDensity.states(off, ready)`.
 4. Tooltips: move the pointer to a control whose press changes the layout, call `uxuiDensity.still()`, press and release **without
    moving**, wait for the delay of the tooltip, then `uxuiDensity.strayTooltips()`. It needs `role="tooltip"`.
+   Firefox tells the page nothing until the next event of the pointer: the call then refuses to answer; send a move to the same point, wait
+   again and repeat the call.
 
 | List | What it holds | When an entry is fine |
 |---|---|---|

@@ -11,6 +11,7 @@ import sys
 from itertools import product
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from browser_smoke import open_fixture
 from probe_page import Check, Engine, load, painted, run, sizes
@@ -85,6 +86,7 @@ document.addEventListener('pointerdown', e => { pressed = e.clientX + ',' + e.cl
 next.addEventListener('pointerover', e => { window.sent = true; if (!window.careful || pressed !== e.clientX + ',' + e.clientY) hint.hidden = false });
 document.querySelector('#save').addEventListener('click', () => { document.querySelector('#save').style.top = '40px'; next.style.top = '20px' }); }
 </script>"""
+STRAY = "() => { try { return uxuiDensity.strayTooltips() } catch (error) { return error.message } }"
 # Grounds of a page: its style, `data-theme`, and what the probe says (`looksDark`, whether the run counts).
 GROUNDS = (
     ("nothing painted", "", "", False, True),
@@ -127,7 +129,8 @@ def _consumers(engine: Engine, fixtures: Path, check: Check) -> None:
 
 def _grounds(page: Any, check: Check) -> None:
     for title, style, theme, dark, counts in GROUNDS:
-        page.set_content(GROUND_PAGE % (theme, style))
+        # From an address: on `about:blank` Firefox paints the ground of the browser, not the one of the page.
+        page.goto("data:text/html," + quote(GROUND_PAGE % (theme, style)))
         load(page, PROBE)
         found = _measure(page)
         check(f"ground: {title}", (found["looksDark"], found["notRun"] == []) == (dark, counts), found)
@@ -193,6 +196,7 @@ def _pages(page: Any, check: Check) -> None:
 
 def _tooltips(page: Any, check: Check) -> None:
     for careful in (False, True):
+        title = f"tooltip, page {'knows' if careful else 'ignores'} a pointer at rest"
         page.set_content(TOOLTIP)
         load(page, PROBE)
         page.evaluate("careful => { window.careful = careful; window.sent = false }", careful)
@@ -201,15 +205,19 @@ def _tooltips(page: Any, check: Check) -> None:
         page.mouse.down()
         page.mouse.up()
         page.wait_for_timeout(SETTLE_MS)
-        stray = page.evaluate("uxuiDensity.strayTooltips()")
-        title = f"tooltip, page {'knows' if careful else 'ignores'} a pointer at rest"
+        stray = page.evaluate(STRAY)
+        if "once more" in str(stray):  # an engine that sends nothing by itself
+            print("NOTE", title, stray, flush=True)
+            page.mouse.move(60, 45)
+            page.wait_for_timeout(SETTLE_MS)
+            stray = page.evaluate(STRAY)
         # Without this event the page had nothing to answer, and an empty list would prove nothing.
         check(f"{title}: the engine sent the event", page.evaluate("window.sent"), "no pointerover")
-        check(title, stray == [] if careful else len(stray) == 1 and "#hint" in stray[0] and "#save" in stray[0], stray)
+        check(title, stray == [] if careful else isinstance(stray, list) and len(stray) == 1 and "#hint" in stray[0] and "#save" in stray[0], stray)
         page.mouse.move(300, 600)
     page.evaluate("uxuiDensity.still()")
     page.mouse.move(200, 500)
-    refused = page.evaluate("() => { try { return uxuiDensity.strayTooltips().join() } catch (error) { return error.message } }")
+    refused = page.evaluate(STRAY)
     check("tooltip, a pointer that moved is refused", "The pointer moved" in refused, refused)
 
 

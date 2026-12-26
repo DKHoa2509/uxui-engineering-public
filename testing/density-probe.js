@@ -228,11 +228,12 @@ window.uxuiDensity = (() => {
   for (const type of ['pointermove', 'pointerover']) addEventListener(type, event => { last = place(event); }, { capture: true, passive: true });
   function still() {
     rest?.stop();
-    const open = new Map(hints().map(e => [e, text(e)])), seen = { at: last, moved: false };
+    const open = new Map(hints().map(e => [e, text(e)])), seen = { at: last, moved: false, pressed: null };
     const move = event => {
       const at = place(event); // a browser also sends this event when the page moves: same place
       if (seen.at !== null && seen.at !== at) seen.moved = true;
       seen.at = at;
+      seen.pressed = event.type === 'pointerdown' ? event.target : null; // stays until the browser sends the next event
     };
     for (const type of ['pointerdown', 'pointermove', 'pointerover']) addEventListener(type, move, true);
     rest = { open, seen, stop: () => ['pointerdown', 'pointermove', 'pointerover'].forEach(type => removeEventListener(type, move, true)) };
@@ -240,6 +241,10 @@ window.uxuiDensity = (() => {
   function strayTooltips() {
     if (!rest) throw new Error('Call still() first');
     const { open, seen, stop } = rest;
+    // Firefox tells the page nothing when the layout moves under a pointer at rest: no tooltip had a reason to open yet.
+    if (seen.pressed && document.elementFromPoint(...seen.at.split(',').map(Number)) !== seen.pressed) {
+      throw new Error('The browser sent nothing after the layout moved: move the pointer to the same point once more, wait, call this again');
+    }
     stop(); rest = null;
     if (seen.moved) throw new Error('The pointer moved: this run says nothing');
     return hints().filter(e => open.get(e) !== text(e) && !(e.id && document.querySelector(`[aria-describedby~="${CSS.escape(e.id)}"]:focus-visible`))).map(e => {

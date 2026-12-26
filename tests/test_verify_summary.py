@@ -119,6 +119,7 @@ def test_errors_keep_their_exit_code_in_every_view(enterprise: Path, tmp_path: P
     code, text = _cli(capsys, repo / "missing", "--format", "summary")
     assert code == 2 and json.loads(text)["status"] == "ERROR"
     code, text = _cli(capsys, repo, "--part", "issues", "--page", "9", "--json")
+    assert json.loads(text)["conformanceGaps"] == []  # every page carries the gaps of the run
     assert code == 0 and (json.loads(text)["items"], json.loads(text)["pageCount"]) == ([], 1)
 
 

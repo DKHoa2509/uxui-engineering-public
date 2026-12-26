@@ -23,7 +23,8 @@ VERIFY_PARTS: tuple[str, ...] = (SUMMARY_PART, FULL_PART, *LIST_PARTS)
 FIRST_PAGE = 1
 # An Issue is about 350 bytes: 50 of them are near 20 KB, which an agent reads in one tool result.
 PAGE_ITEMS = 50
-_CONTEXT_KEYS = ("status", "reasonCode", "exitCode", "scope", "error")
+# On every page: an empty page must not read as a clean run (at most one gap per code, so they stay short).
+_CONTEXT_KEYS = ("status", "reasonCode", "reasonCodes", "conformanceGaps", "exitCode", "scope", "error")
 
 
 def check_page(page: int) -> None:

@@ -52,7 +52,7 @@ def test_ac_floor_is_computed_from_the_rule_index() -> None:
     wcag = {r["id"] for r in INDEX["rules"] if r.get("wcag")}
     assert sec and sec <= floor and wcag <= floor
     assert {"A11Y-010", "AUT-001", "MED-002", "RSP-001"} <= floor and "FND-001" not in floor
-    assert next(r for r in INDEX["rules"] if r["id"] == "A11Y-010")["wcag"] == []  # in the floor by its group
+    assert mandatory_floor({"rules": [{"id": "A11Y-010", "wcag": []}]}) == {"A11Y-010"}  # in the floor by its group
     # Pure: a Rule index edit moves the floor with it (no written Rule list).
     assert mandatory_floor({"rules": [{"id": "FND-001", "wcag": ["1.4.3"]}, {"id": "SEC-001"}]}) == {"FND-001",
                                                                                                     "SEC-001"}

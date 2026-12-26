@@ -85,7 +85,7 @@ def test_story_1_5_every_listed_file_carries_the_declared_version() -> None:
 def test_story_1_5_scanner_lists_every_mismatch_as_file_line() -> None:
     checklist = load_checklist()
     files = {e["path"].replace("*", "x"): (f'  "version": "{VERSION}"\n  "adapterVersion": "{VERSION}"\n'
-                                                f'  version: "{VERSION}"\n- **Version:** `{VERSION}` v{VERSION}\n')
+                                                f'  "frameworkVersion": "{VERSION}"\n  version: "{VERSION}"\n- **Version:** `{VERSION}` v{VERSION}\n')
              for e in entries(checklist)}
     assert scan_files(files, checklist, VERSION) == []
     files["package.json"] = '{\n  "name": "x",\n  "version": "3.0.0-rc.1"\n}\n'

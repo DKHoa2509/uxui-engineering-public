@@ -30,9 +30,11 @@ window.uxuiDensity = (() => {
     const edges = ['Top', 'Right', 'Bottom', 'Left'].map(side => px(s[`border${side}Width`]) && s[`border${side}Style`] !== 'none'
       ? over(colour(s[`border${side}Color`]), ground) : null);
     const image = s.backgroundImage === 'none' ? '' : s.backgroundImage, shadow = s.boxShadow === 'none' ? '' : s.boxShadow;
-    const shape = Boolean(image || shadow) || contrast(ground, around) >= SEEN || edges.every(edge => edge && contrast(edge, around) >= SEEN);
+    // What marks an item as on in forced colors (`runtime.css`); the ring of the focus is no part of the look.
+    const line = s.outlineStyle === 'none' || !px(s.outlineWidth) || e.matches(':focus-visible') ? '' : `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}`;
+    const shape = Boolean(image || shadow || line) || contrast(ground, around) >= SEEN || edges.every(edge => edge && contrast(edge, around) >= SEEN);
     return { ground: ground.join(), edge: edges.map(edge => edge ? edge.join() : '-').join(' '), text: over(colour(s.color), ground).join(),
-      image, shadow, opacity: s.opacity, weight: s.fontWeight, shape };
+      image, shadow, line, opacity: s.opacity, weight: s.fontWeight, shape };
   };
   const same = (a, b) => Object.keys(a).every(key => a[key] === b[key]);
   const token = (e, property) => { const seen = colour(css(e).getPropertyValue(property).trim()); return seen && over(seen, behind(e)).join(); };

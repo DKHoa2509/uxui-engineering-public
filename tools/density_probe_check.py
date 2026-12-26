@@ -52,6 +52,7 @@ FINE = HEAD + """
 <p class=vh id=skip><button>Skip</button></p>
 <section id=one><button class=main>Save</button><button class=second>Cancel</button></section>
 <section id=two><button class=main>Pay</button><button class=on aria-pressed=true>Pin</button><button class=second>Copy</button></section>
+<section id=ringed><button class=on>Take</button><button class=on aria-pressed=true style="outline:3px solid #000;outline-offset:-3px">Assign</button></section>
 <section id=off><button class=second disabled>A</button><button class=danger disabled style="color:#111;border-color:#6b7280">B</button></section>
 <section id=read><button class="quiet second">Open</button><button class="quiet danger" style="color:#111">Remove</button></section>"""
 EXPECTED = {"unevenRows": ["uneven", "dated"], "cutContent": ["ring"], "sameLook": ["take", "second"], "pushedOut": ["filters"]}

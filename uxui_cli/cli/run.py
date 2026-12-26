@@ -14,7 +14,7 @@ from ..kernel import (CONFORMANCE_GAPS_FIELD, InvalidError, Status, UxuiError, a
                       require_existing_project)
 from .commands import COMMAND_HANDLERS, command_key
 from .commands.lifecycle import TRUST_CATALOG_ARG
-from .output import JSON_FORMAT, SARIF_FORMAT, emit_internal_error, emit_uxui_error
+from .output import JSON_DOCUMENTS, JSON_FORMAT, OUTPUT_FORMATS, SARIF_FORMAT, emit_internal_error, emit_uxui_error
 from .parser import UsageExit, build_parser
 
 OUTPUT_ENCODING = "utf-8"
@@ -33,12 +33,12 @@ def _use_utf8_output() -> None:
 
 
 def _asked_format(argv: list[str]) -> str | None:
-    """Output format named on a command line that did not parse (`--json`, `--format json|sarif`); None: text."""
+    """Output format named on a command line that did not parse (`--json`, `--format`); None: text."""
     if "--json" in argv:
         return JSON_FORMAT
     for i, arg in enumerate(argv):
         value = arg.partition("=")[2] if arg.startswith("--format=") else argv[i + 1] if arg == "--format" and i + 1 < len(argv) else None
-        if value in (JSON_FORMAT, SARIF_FORMAT):
+        if value in OUTPUT_FORMATS:
             return value
     return None
 
@@ -48,7 +48,7 @@ def _usage_error(e: UsageExit, argv: list[str]) -> int:
     fmt = _asked_format(argv)
     if fmt is None:
         return int(e.code) if isinstance(e.code, int) else exit_code(Status.ERROR, "INVALID_INPUT")
-    return emit_uxui_error(InvalidError(f"Invalid command line: {e.message}"), as_json=fmt == JSON_FORMAT,
+    return emit_uxui_error(InvalidError(f"Invalid command line: {e.message}"), as_json=fmt in JSON_DOCUMENTS,
                            sarif=fmt == SARIF_FORMAT)
 
 
@@ -74,8 +74,8 @@ def main(argv: list[str] | None = None, *, trust_catalog: TrustCatalog | None = 
     except SystemExit as e:
         return int(e.code) if isinstance(e.code, int) else exit_code(Status.ERROR, "INVALID_INPUT")
 
-    fmt = getattr(args, "format", None)  # Story 3.7: `verify --format json|sarif`
-    as_json = getattr(args, "json", False) or fmt == JSON_FORMAT
+    fmt = getattr(args, "format", None)  # Story 3.7: `verify --format`
+    as_json = getattr(args, "json", False) or fmt in JSON_DOCUMENTS
     sarif = fmt == SARIF_FORMAT
     try:
         handler = COMMAND_HANDLERS.get(command_key(args))

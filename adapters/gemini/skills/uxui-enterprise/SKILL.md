@@ -25,9 +25,12 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
-1. Load context (`uxui context --task enterprise --json`) and consult `vendor/rulebook/patterns/data-table.md`, `vendor/rulebook/patterns/dashboard.md`, `vendor/rulebook/patterns/realtime.md`, `vendor/rulebook/patterns/data-operations.md`. For a list, record the target of whole visible rows and the window size, then measure (`ENT-005`, `vendor/rulebook/testing/density-probe.md`).
-2. Enforce server authority, explicit tenant/branch context, distinct empty/forbidden/stale states, safe partial batch retry, and CSV formula escaping.
-3. Verify with `uxui verify --scope changed --json` and explicitly document backend concurrency/permission E2E tests as `NOT_RUN` until run on staging.
+1. Ask first whether the product has the screen in question: a table, dashboard, inbox, bulk action or import. None: record `N/A` with that reason and stop.
+2. Consult `vendor/rulebook/patterns/data-table.md`, `vendor/rulebook/patterns/dashboard.md`, `vendor/rulebook/patterns/realtime.md`, `vendor/rulebook/patterns/data-operations.md`. For a list, record the target of whole visible rows and the window size, then measure (`ENT-005`, `vendor/rulebook/testing/density-probe.md`).
+3. Enforce server authority, explicit tenant/branch context, distinct empty/forbidden/stale states, safe partial batch retry, and CSV formula escaping.
+4. Verify with `uxui verify --scope changed --json` and explicitly document backend concurrency/permission E2E tests as `NOT_RUN` until run on staging.
+
+**Look only (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`).** When the request is to look, check, compare or specify, change no file: skip the steps that edit, run `uxui verify` only for a check of existing code, and report the findings or the specification.
 
 ## Write Scope & Approval Policy
 - Authorized enterprise workspace UI files.
@@ -35,7 +38,7 @@ metadata:
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- Run `uxui verify` once, after the last edit or before the report, with the scope the steps above give.
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

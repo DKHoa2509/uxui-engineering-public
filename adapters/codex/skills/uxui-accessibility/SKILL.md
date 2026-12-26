@@ -25,9 +25,10 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`)
-1. Load context (`uxui context --task accessibility --json`) and reference `vendor/rulebook/testing/accessibility-checklist.md` (55 criteria).
-2. Run `uxui verify --scope full --json` for automated HTML/ARIA/contrast checks.
-3. Map findings to exact WCAG 2.2 criterion IDs (`1.4.1`, `1.4.3`, `1.4.10`, `2.4.11`, `2.5.8`, `4.1.2`, `4.1.3`, etc.); mark every unexecuted manual/AT criterion `NOT_RUN`.
+1. Fill `vendor/rulebook/testing/accessibility-checklist.md` (55 criteria) once for the app; for a page write only what differs from it.
+2. Run `uxui verify --scope full --format summary` for the automated HTML, ARIA and contrast checks.
+3. Measure focus, touch areas and covered parts in a browser with `vendor/rulebook/testing/phone-probe.md`, `vendor/rulebook/testing/density-probe.md` and `vendor/rulebook/testing/focus-probe.md`; what no browser ran is `NOT_RUN`.
+4. Map findings to exact WCAG 2.2 criterion IDs (`1.4.1`, `1.4.3`, `1.4.10`, `2.4.11`, `2.5.8`, `4.1.2`, `4.1.3`, etc.); mark every unexecuted manual/AT criterion `NOT_RUN`.
 
 ## Write Scope & Approval Policy
 - Read-only unless user explicitly invokes `uxui-fix` for approved repairs.
@@ -35,7 +36,7 @@ metadata:
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- Run `uxui verify` once, after the last edit or before the report, with the scope the steps above give.
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

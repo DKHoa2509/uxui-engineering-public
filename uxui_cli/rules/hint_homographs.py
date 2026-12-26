@@ -1,11 +1,14 @@
 """Task hint words that are a keyword in one language and an ordinary word in the other (FR-26).
 
-Two keywords of the table are spelled like a common word of the other language, so finding the letters proves nothing:
+Some keywords of the table are spelled like a common word of the other language, so finding the letters proves nothing:
 - `in ấn` (print) typed without diacritics is `in an`, also English "in an order screen". English writes `an` only before
   a vowel sound, so `in an` followed by one is English; any other `in an` ("in an hoa don") is the keyword.
 - `ai` (artificial intelligence) is also Vietnamese "ai" (who): "Hiển thị ai đã sửa đơn". In capitals it is the
   abbreviation; in small letters it is the pronoun when the next word is an auxiliary verb a person takes ("ai đã",
   "ai có") or the word before asks for a person ("là ai", "biết ai").
+- `chat`, `select`, `date`, `focus`, `keyboard`, `mobile`, `phone` name a part of a screen when they are the whole hint
+  (`--task select`), and anything in a longer one ("store the chat history", "a slow SELECT query"): they count only in a hint made of
+  such words (alpha.13). Phrases of the table ("select field", "chat panel") count anywhere.
 The accented form `in ấn` and every other keyword are never affected. The test is on neighbouring words only: a hint
 that stays unclear keeps the keyword. This lives in the matcher, not in the table: the table travels in the Runtime, and
 CLIs already released refuse a table with a field they do not know.
@@ -18,6 +21,10 @@ from .hint_text import HintWord
 
 PRINT_UNACCENTED = ("in", "an")
 AI_WORD = "ai"
+# Folded, so `dien thoai` typed without diacritics is `điện thoại`.
+_EVERYDAY = frozenset({("chat",), ("select",), ("date",), ("focus",), ("keyboard",), ("mobile",), ("phone",), ("di", "dong"),
+                       ("dien", "thoai")})
+_EVERYDAY_WORDS = frozenset(word for phrase in _EVERYDAY for word in phrase)
 _VOWELS = frozenset("aeiou")
 # English words after `an` whose first letter is a silent consonant.
 _SILENT_H = frozenset({"hour", "hours", "hourly", "honest", "honor", "honour", "heir"})
@@ -72,7 +79,9 @@ def _vietnamese_who(hint: Sequence[HintWord], at: int) -> bool:
 
 
 def is_other_word(hint: Sequence[HintWord], span: range) -> bool:
-    """Whether the words of `hint` at `span`, spelled like a keyword, are an ordinary word of the other language."""
+    """Whether the words of `hint` at `span`, spelled like a keyword, are an ordinary word here."""
     if len(span) == 1 and hint[span.start].text == AI_WORD:
         return _vietnamese_who(hint, span.start)
+    if tuple(hint[i].folded for i in span) in _EVERYDAY:
+        return not all(w.folded in _EVERYDAY_WORDS for w in hint)
     return _english_in_an(hint, span)

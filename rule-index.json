@@ -17,8 +17,10 @@
       "title": "Contrast và màu",
       "verify": "Tính contrast với màu đã compositing; test grayscale và từng state/theme; kiểm tra đồ họa, focus, input, disabled theo đúng phạm vi.",
       "wcag": [
+        "1.3.3",
         "1.4.1",
         "1.4.3",
+        "1.4.5",
         "1.4.11"
       ]
     },
@@ -35,9 +37,9 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Mọi chức năng cần thao tác bàn phím, không bẫy focus ngoài modal đúng nghĩa; focus nhìn thấy, theo thứ tự có nghĩa và không bị che hoàn toàn (2.4.11). Cung cấp cơ chế bỏ qua nhóm nội dung lặp như skip link; không lạm dụng tabindex dương. Shortcut một ký tự phải có cách tắt, đổi hoặc chỉ hoạt động khi focus. Hành động chỉ hiện khi rê chuột phải luôn hiện hoặc có lối khác trên thiết bị không rê được, và phải hiện khi nhận focus. Kiểu `:hover` đặt trong `@media (hover: hover)`, vì trên màn cảm ứng nó dính lại sau khi chạm.",
+      "requirement": "Mọi chức năng cần thao tác bàn phím, không bẫy focus ngoài modal đúng nghĩa; focus nhìn thấy, theo thứ tự có nghĩa và không bị che hoàn toàn (2.4.11). Thanh dính ở đầu hay đáy không được che phần tử đang focus: đặt `scroll-padding` trên khung cuộn thật; `scroll-margin` trên từng phần tử không đủ trên WebKit. Cung cấp cơ chế bỏ qua nhóm nội dung lặp như skip link; không lạm dụng tabindex dương. Shortcut một ký tự phải có cách tắt, đổi hoặc chỉ hoạt động khi focus. Hành động chỉ hiện khi rê chuột phải luôn hiện hoặc có lối khác trên thiết bị không rê được, và phải hiện khi nhận focus. Kiểu `:hover` đặt trong `@media (hover: hover)`, vì trên màn cảm ứng nó dính lại sau khi chạm.",
       "title": "Bàn phím và focus",
-      "verify": "Tab/Shift+Tab, Enter/Space, Escape, điều hướng widget; thử sticky header/footer, zoom; xác minh focus còn nhìn thấy khi route/DOM đổi; trên thiết bị `(hover: none)` mọi hành động vẫn thấy và chạm được.",
+      "verify": "Tab/Shift+Tab, Enter/Space, Escape, điều hướng widget; thử sticky header/footer, zoom (`hidden` của `testing/focus-probe.md` rỗng); xác minh focus còn nhìn thấy khi route/DOM đổi; trên thiết bị `(hover: none)` mọi hành động vẫn thấy và chạm được.",
       "wcag": [
         "2.1.1",
         "2.1.2",
@@ -45,7 +47,8 @@
         "2.4.1",
         "2.4.3",
         "2.4.7",
-        "2.4.11"
+        "2.4.11",
+        "3.2.1"
       ]
     },
     {
@@ -110,8 +113,13 @@
       "wcag": [
         "1.1.1",
         "1.3.1",
+        "1.3.2",
+        "2.4.2",
+        "2.4.4",
         "2.4.6",
         "2.5.3",
+        "3.1.1",
+        "3.1.2",
         "4.1.2"
       ]
     },
@@ -128,9 +136,9 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Modal có title accessible, focus khởi tạo hợp lý, nội dung ngoài inert, Tab trong modal, đóng trả về trigger hoặc vị trí hợp lý nếu trigger biến mất. Non-modal không trap. Tooltip/hover content đáp ứng dismissible, hoverable, persistent theo 1.4.13; thông tin thiết yếu không giấu ở tooltip. Tooltip nên chỉ mở khi con trỏ thật sự di chuyển tới hoặc khi focus bằng phím, không mở vì bố cục đổi dưới con trỏ đứng yên, và không che điều khiển kế tiếp của việc đang làm.",
+      "requirement": "Modal có title accessible, focus khởi tạo hợp lý, nội dung ngoài inert, Tab trong modal, đóng trả về trigger hoặc vị trí hợp lý nếu trigger biến mất. Non-modal không trap. Khi focus rời lớp nổi không modal thì nên đóng lớp, hoặc lớp không che điều khiển kế tiếp. Tooltip/hover content đáp ứng dismissible, hoverable, persistent theo 1.4.13; thông tin thiết yếu không giấu ở tooltip. Tooltip nên chỉ mở khi con trỏ thật sự di chuyển tới hoặc khi focus bằng phím, không mở vì bố cục đổi dưới con trỏ đứng yên, và không che điều khiển kế tiếp của việc đang làm.",
       "title": "Dialog, tooltip, popup",
-      "verify": "Test Escape/close, Tab vòng, screen reader, modal dài/confirm nguy hiểm, hover và zoom. Bấm mà không di chuột rồi gọi `strayTooltips()` của `testing/density-probe.md`.",
+      "verify": "Test Escape/close, Tab vòng, screen reader, modal dài/confirm nguy hiểm, hover và zoom; `leftOpen` của `testing/focus-probe.md` rỗng. Bấm mà không di chuột rồi gọi `strayTooltips()` của `testing/density-probe.md`.",
       "wcag": [
         "1.4.13",
         "2.1.2",
@@ -155,6 +163,8 @@
       "title": "Form và status",
       "verify": "Test invalid, submit, async success/error, screen reader, bước quay lại, confirmation và recovery.",
       "wcag": [
+        "1.3.5",
+        "3.2.2",
         "3.3.1",
         "3.3.2",
         "3.3.3",
@@ -182,6 +192,7 @@
       "wcag": [
         "2.5.1",
         "2.5.2",
+        "2.5.4",
         "2.5.7",
         "3.3.8"
       ]
@@ -227,10 +238,15 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Automated axe/Lighthouse chỉ bao phủ một phần; không dùng điểm 100 làm chứng nhận. Manual review toàn bộ A/AA liên quan theo quickref và test AT thực; các criterion chưa kiểm tra ghi NOT RUN, không PASS. Phải kiểm tra consistent navigation, consistent help, error prevention, title/lang, media và các criterion còn lại khi áp dụng.",
+      "requirement": "Automated axe/Lighthouse chỉ bao phủ một phần; không dùng điểm 100 làm chứng nhận. Manual review toàn bộ A/AA liên quan theo quickref và test AT thực; các criterion chưa kiểm tra ghi `NOT_RUN`, không PASS. Phải kiểm tra consistent navigation, consistent help, error prevention, title/lang, media và các criterion còn lại khi áp dụng.",
       "title": "Kiểm tra có bằng chứng",
       "verify": "Lập [checklist criterion](../testing/accessibility-checklist.md); lưu browser/AT/version, URL, bước tái hiện và kết quả; release không tuyên bố conformance khi thiếu bằng chứng.",
-      "wcag": []
+      "wcag": [
+        "2.4.5",
+        "3.2.3",
+        "3.2.4",
+        "3.2.6"
+      ]
     },
     {
       "evidence": "Test record theo scope/version; observed vs expected, steps, reviewer; code/browser artifact nếu automatable.",
@@ -263,7 +279,7 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Agent chạy test liên quan, ghi command, kết quả, môi trường và NOT RUN; không tự tuyên bố đạt accessibility, deploy, review hoặc test người dùng nếu chưa thực hiện.",
+      "requirement": "Agent chạy test liên quan, ghi command, kết quả, môi trường và `NOT_RUN`; không tự tuyên bố đạt accessibility, deploy, review hoặc test người dùng nếu chưa thực hiện.",
       "title": "Verification trung thực",
       "verify": "Review test log/artifact và diff; fail CI nếu validator fail; approval do owner thực hiện.",
       "wcag": []
@@ -868,7 +884,7 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Dialog/Drawer/Sheet chọn theo task, không theo breakpoint cứng. Toast là feedback tạm thời; lỗi quan trọng hoặc hành động cần đọc phải tồn tại ở vùng nội dung; thông báo không che focus/CTA. Tabs có quan hệ panel và keyboard; tooltip chỉ bổ trợ.",
+      "requirement": "Dialog/Drawer/Sheet chọn theo task, không theo breakpoint cứng. Toast là feedback tạm thời; lỗi quan trọng hoặc hành động cần đọc phải tồn tại ở vùng nội dung, kể cả ở chế độ thu gọn: thu gọn không ẩn lỗi hay cảnh báo; thông báo không che focus/CTA. Tabs có quan hệ panel và keyboard; tooltip chỉ bổ trợ.",
       "title": "Overlay và feedback",
       "verify": "Test focus/close/route, tab state, timeouts, live region; không dùng toast thay receipt quan trọng.",
       "wcag": []
@@ -976,7 +992,7 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Viết ngắn, động từ cụ thể, nhãn thống nhất. Giá có currency, đơn vị, phí/thuế, điều kiện “từ”; ngày giờ có ngày/múi giờ khi cần. Thông báo lỗi có hành động tiếp theo; không đổ lỗi người dùng. Ở thanh hẹp, biểu tượng phổ thông (đóng, menu, tìm, tải lại, sáng tối) có thể bỏ chữ nhìn thấy nếu còn accessible name (`A11Y-005`). Trên màn cảm ứng, nút đóng dùng biểu tượng đóng hoặc chữ «Đóng», không dùng tên phím tắt như «Esc».",
+      "requirement": "Viết ngắn, động từ cụ thể, nhãn thống nhất. Giá có currency, đơn vị, phí/thuế, điều kiện “từ”; ngày giờ có ngày/múi giờ khi cần. Thông báo lỗi có hành động tiếp theo; không đổ lỗi người dùng. Bước tiếp phải làm được ngay và gọi tên nút đúng như nhãn trên màn. Ở thanh hẹp, biểu tượng phổ thông (đóng, menu, tìm, tải lại, sáng tối) có thể bỏ chữ nhìn thấy nếu còn accessible name (`A11Y-005`). Trên màn cảm ứng, nút đóng dùng biểu tượng đóng hoặc chữ «Đóng», không dùng tên phím tắt như «Esc».",
       "title": "Microcopy rõ ràng",
       "verify": "Review content theo ngữ cảnh, task test; link có đích và mô tả có nghĩa; trên thiết bị `(pointer: coarse)` không nút nào chỉ ghi tên phím tắt.",
       "wcag": []
@@ -1050,7 +1066,7 @@
       ],
       "requirement": "KPI có definition, đơn vị, phạm vi, timezone, kỳ, source và freshness; so sánh cùng kỳ đúng; null khác zero. Mốc dự báo/ước lượng phân biệt dữ liệu thực.",
       "title": "KPI có định nghĩa",
-      "verify": "Đối chiếu dữ liệu mẫu với source; test timezone, thiếu data, filters, permission.",
+      "verify": "Đối chiếu dữ liệu mẫu với source; test timezone, thiếu data, filters, permission, tài khoản mới chưa thiết lập.",
       "wcag": []
     },
     {
@@ -1086,7 +1102,7 @@
       ],
       "requirement": "Click KPI dẫn đến danh sách cùng filter/context khi phù hợp; giữ kỳ/filter khi back. Hiển thị loading, error từng widget, partial data, stale timestamp; không blank toàn dashboard vì một widget lỗi.",
       "title": "Drill-down và trạng thái",
-      "verify": "Test drill-down, source mismatch, filters, one-widget failure, latency.",
+      "verify": "Test drill-down, source mismatch, filters, one-widget failure, latency, tài khoản mới chưa có dữ liệu.",
       "wcag": []
     },
     {
@@ -1264,7 +1280,7 @@
       "profiles": [
         "all"
       ],
-      "requirement": "P0: mất dữ liệu, unauthorized disclosure, giao dịch sai nghiêm trọng, critical path không thể dùng; stop release. P1: task quan trọng bị cản trở hoặc requirement MUST fail; fix trước release trừ exception hợp lệ cho nội bộ. P2: vấn đề nhỏ/SHOULD; backlog theo risk. NOT RUN không được đánh PASS; N/A có lý do.",
+      "requirement": "P0: mất dữ liệu, unauthorized disclosure, giao dịch sai nghiêm trọng, critical path không thể dùng; stop release. P1: task quan trọng bị cản trở hoặc requirement MUST fail; fix trước release trừ exception hợp lệ cho nội bộ. P2: vấn đề nhỏ/SHOULD; backlog theo risk. NOT_RUN không được đánh PASS; N/A có lý do.",
       "title": "Release gate và severity",
       "verify": "Triage bằng reproduction, scope, evidence, owner; release decision ghi rõ remaining risk.",
       "wcag": []
@@ -1282,9 +1298,9 @@
       "profiles": [
         "all"
       ],
-      "requirement": "First-run: giải thích và CTA nếu có; filtered-empty: giữ query/filter và clear; no-data thật: nêu phạm vi; forbidden: không lộ data; error/offline: retry hoặc phương án; stale: timestamp. Lapsed-user chỉ khi phù hợp. Illustration tùy chọn, không bắt buộc.",
+      "requirement": "First-run: giải thích và CTA nếu có; filtered-empty: giữ query/filter và clear; no-data thật: nêu phạm vi; forbidden: không lộ data; error/offline: retry hoặc phương án; stale: timestamp. Lapsed-user chỉ khi phù hợp. Illustration tùy chọn, không bắt buộc. Trên màn có việc làm dở, tệp tải hỏng nên thử lại tại chỗ, không tải lại cả trang. Danh sách chưa tải được thì hiện lỗi, không hiện như «trống».",
       "title": "Phân biệt trạng thái",
-      "verify": "Test API 200 empty/403/500/offline, stale cache, filters; AT đọc trạng thái.",
+      "verify": "Test API 200 empty/403/500/offline, stale cache, filters, tài khoản mới chưa thiết lập; AT đọc trạng thái.",
       "wcag": []
     },
     {
@@ -1392,7 +1408,7 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Thang 12/14/16/18/20/24/30/36/48 CSS px tương đương ở root 16px, là thang thực dụng (không gọi là tỷ lệ 1.25 chính xác). Body 16px mặc định, compact desktop 14px khi đọc được; caption 12px chỉ cho thông tin phụ. Dùng rem cho text, line-height không đơn vị, weight có chủ đích, font hỗ trợ tiếng Việt; ưu tiên 1–2 family nhưng cho phép fallback đa ngôn ngữ. Tiêu đề 16px dùng `font.title`. `<small>` không được nhỏ hơn caption.",
+      "requirement": "Thang 12/14/16/18/20/24/30/36/48 CSS px tương đương ở root 16px, là thang thực dụng (không gọi là tỷ lệ 1.25 chính xác). Body 16px mặc định, compact desktop 14px khi đọc được; caption 12px chỉ cho thông tin phụ. Dùng rem cho text, line-height không đơn vị, weight có chủ đích, font hỗ trợ tiếng Việt; ưu tiên 1–2 family nhưng cho phép fallback đa ngôn ngữ. Tiêu đề 16px dùng `font.title`. `<small>` không được nhỏ hơn caption. Từ ngắn bị bẻ giữa chừng là do khung quá hẹp: chữa khung. `overflow-wrap: anywhere` chỉ đặt ở chỗ chứa chuỗi dài (email, mã, URL), không đặt cho cả trang.",
       "title": "Typography semantic",
       "verify": "Test resize 200%, text spacing, tiếng Việt có dấu, số tabular và nội dung dài; so sánh 14/16px bằng task test. Đo cỡ chữ thật của `<small>`, kể cả khi nằm trong chữ nhỏ.",
       "wcag": []
@@ -1523,9 +1539,9 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Validation khi blur/submit mặc định; validate live khi có ích như password criteria, sau lỗi sửa hoặc search. Không báo đỏ khi IME/gõ chưa xong; debounce async và loại bỏ kết quả stale. Submit thường enable để chỉ ra lỗi; disabled khi rủi ro/pending và có lý do.",
+      "requirement": "Validation khi blur/submit mặc định; validate live khi có ích như password criteria, sau lỗi sửa hoặc search. Không báo đỏ khi IME/gõ chưa xong; debounce async và loại bỏ kết quả stale. Submit thường enable để chỉ ra lỗi; disabled khi rủi ro/pending và có lý do. Nút đang chạy dùng `aria-disabled` và chặn trong hàm xử lý, kể cả khi gửi bằng Enter: `disabled` làm mất focus.",
       "title": "Timing validation",
-      "verify": "Test IME/paste, blur, async race, repeated submit và error correction.",
+      "verify": "Test IME/paste, blur, async race, repeated submit (bấm đôi, Enter), focus còn ở nút khi đang gửi, và error correction.",
       "wcag": []
     },
     {
@@ -1541,7 +1557,7 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Form dài giữ state giữa bước, progress khi hữu ích, save/resume an toàn. Thành công quan trọng có receipt/trạng thái rõ, dữ liệu và bước tiếp theo đã được xác minh; không hứa SLA không có.",
+      "requirement": "Form dài giữ state giữa bước, progress khi hữu ích, save/resume an toàn. Thành công quan trọng có receipt/trạng thái rõ, dữ liệu và bước tiếp theo đã được xác minh; không hứa SLA không có. Việc đã xong thì tải lại, Back hay mở lại địa chỉ cũ nên vẫn hiện đã xong, cho đúng người đã làm (`AUT-001`).",
       "title": "State và completion",
       "verify": "Test back, refresh, expired auth, timeout, success, duplicate, missing receipt.",
       "wcag": []
@@ -1703,9 +1719,9 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Skeleton khi cấu trúc biết trước, spinner/progress có tên khi cần; không flicker hoặc chặn toàn màn hình nếu có thể làm việc khác. Feedback gần tác vụ, dùng status phù hợp; error nói điều gì xảy ra và bước tiếp theo, không lộ stack trace.",
+      "requirement": "Skeleton khi cấu trúc biết trước, spinner/progress có tên khi cần; không flicker hoặc chặn toàn màn hình nếu có thể làm việc khác. Feedback gần tác vụ, dùng status phù hợp; error nói điều gì xảy ra và bước tiếp theo, không lộ stack trace. Lỗi của thao tác vừa làm hiện cạnh điều khiển vừa bấm, trong phần đang thấy; báo cho công nghệ hỗ trợ theo `A11Y-007`.",
       "title": "Feedback vừa đủ",
-      "verify": "Thử mạng nhanh/chậm; kiểm tra live region, focus, copy lỗi và recovery.",
+      "verify": "Thử mạng nhanh/chậm; cuộn xuống cuối màn rồi làm một thao tác hỏng; kiểm tra live region, focus, copy lỗi và recovery.",
       "wcag": []
     },
     {
@@ -1892,7 +1908,7 @@
       ],
       "requirement": "Hiện filter đã áp dụng, clear, count nếu biết, sort/pagination; mobile có panel phù hợp. Filter range có input/đơn vị thay cho slider-only. Apply tức thời hoặc nút Apply theo chi phí query; lưu state trong URL nếu không chứa thông tin nhạy cảm. Trên màn nhỏ, kết quả đầu tiên phải thấy trọn ở màn đầu: bộ lọc đẩy nó ra ngoài thì gấp sau nút «Lọc» có `aria-expanded`. Lúc gấp vẫn thấy đang lọc gì và cách xoá; xoá xong, focus về chỗ còn nhìn thấy.",
       "title": "Filters có thể phục hồi",
-      "verify": "Test combined filters, reset, pagination, no results, query performance, keyboard và privacy. Đo `pushedOut` bằng `testing/density-probe.md` ở 375×667.",
+      "verify": "Test combined filters, reset, pagination, no results, query performance, keyboard và privacy. Tải lại trang: bộ lọc còn, trừ phần nhạy cảm. Đo `pushedOut` bằng `testing/density-probe.md` ở 375×667.",
       "wcag": []
     },
     {
@@ -2252,7 +2268,7 @@
       ],
       "requirement": "Không có page-level horizontal overflow ngoài nội dung thực sự cần hai chiều theo WCAG. Với bảng/chart/map, vùng cuộn cục bộ có tên/hướng dẫn, focus và cách tiếp cận thông tin; không cắt dữ liệu.",
       "title": "Reflow có kiểm soát",
-      "verify": "Test 320, 360/390, 768, 1024, 1280, 1440 và zoom; kiểm tra scrollbar cục bộ và keyboard.",
+      "verify": "Test 320, 360/390, 768, 1024, 1280, 1440 và zoom; kiểm tra scrollbar cục bộ và keyboard. `fieldset` không tự co dưới bề rộng nội dung: đặt `min-inline-size: 0` khi khung hẹp.",
       "wcag": [
         "1.4.10"
       ]
@@ -2342,7 +2358,7 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Màn có ô soạn ghim đáy phải vừa phần `visualViewport` khi bàn phím mở; tiêu đề của việc đang làm vẫn thấy, thanh điều hướng dưới nhường chỗ. `interactive-widget=resizes-content` chỉ có tác dụng trên Android; iOS cần theo dõi `visualViewport`.",
+      "requirement": "Màn có ô soạn ghim đáy phải vừa phần `visualViewport` khi bàn phím mở; tiêu đề của việc đang làm vẫn thấy, thanh điều hướng dưới nhường chỗ. `interactive-widget=resizes-content` chỉ có tác dụng trên Android; iOS cần theo dõi `visualViewport`. Hộp thoại và tấm trượt có ô nhập cũng vậy: lớp nằm trọn trong `visualViewport` khi bàn phím mở, ô đang gõ thấy được, nút kết thúc tới được bằng cuộn trong lớp.",
       "title": "Bàn phím ảo và ô soạn ghim đáy",
       "verify": "Giả lập `visualViewport` thu nhỏ và trượt (`testing/phone-probe.md`) ở 375×667 và 390×760, kèm một lượt trên máy iPhone thật; lượt chưa chạy ghi `NOT_RUN`.",
       "wcag": []
@@ -2396,9 +2412,9 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Khi một đối tượng (hội thoại, đơn, hồ sơ) mở toàn màn trên điện thoại, phần lớn chiều cao dành cho nội dung của nó. Điều hướng chung và thanh tên tổ chức có thể nhường chỗ nếu đầu khung còn tên đối tượng và nút quay lại có nhãn. Báo mất kết nối, lỗi và thiếu quyền vẫn phải thấy. Các đối tượng cùng loại cư xử như nhau ở mọi màn; phần điều hướng còn hiện giữ nguyên thứ tự. Đầu khung và ô soạn ghim không che phần đang focus (`A11Y-002`).",
+      "requirement": "Khi một đối tượng (hội thoại, đơn, hồ sơ) mở toàn màn trên điện thoại, phần lớn chiều cao dành cho nội dung của nó. Điều hướng chung và thanh tên tổ chức có thể nhường chỗ nếu đầu khung còn tên đối tượng và nút quay lại có nhãn. Báo mất kết nối, lỗi và thiếu quyền vẫn phải thấy. Các đối tượng cùng loại cư xử như nhau ở mọi màn; phần điều hướng còn hiện giữ nguyên thứ tự. Back đóng lớp trên cùng trước: `<dialog>`, `popover`, `CloseWatcher` làm sẵn ở nơi trình duyệt hỗ trợ, nơi khác cần một mục lịch sử. Đầu khung và ô soạn ghim không che phần đang focus (`A11Y-002`).",
       "title": "Mở một đối tượng trên điện thoại",
-      "verify": "Đo `mainShare` bằng `testing/density-probe.md` ở 375×667 và 375×812 rồi so với mức đã khai; quay lại bằng nút và bằng cử chỉ hoặc nút Back; ngắt mạng khi đối tượng đang mở.",
+      "verify": "Đo `mainShare` bằng `testing/density-probe.md` ở 375×667 và 375×812 rồi so với mức đã khai; quay lại bằng nút và bằng cử chỉ hoặc nút Back, cả khi có lớp đang mở; ngắt mạng khi đối tượng đang mở.",
       "wcag": []
     },
     {
@@ -2415,7 +2431,7 @@
         "saas-erp-crm",
         "ai-native"
       ],
-      "requirement": "Hiển thị connected/reconnecting/offline/stale khi ảnh hưởng quyết định, last sync; reconnect dùng cursor/snapshot để bắt event thiếu; deduplicate event ID, reconcile order. Không coi optimistic local là server-confirmed.",
+      "requirement": "Hiển thị connected/reconnecting/offline/stale khi ảnh hưởng quyết định, last sync; độ mới tính theo từng màn, không theo cả ứng dụng; reconnect dùng cursor/snapshot để bắt event thiếu; deduplicate event ID, reconcile order. Không coi optimistic local là server-confirmed.",
       "title": "Connection và sync",
       "verify": "Test offline, reconnect, duplicate/out-of-order event, missed updates và stale display.",
       "wcag": []
@@ -2543,9 +2559,9 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Optimistic UI chỉ khi rollback/reconcile được; giao dịch quan trọng hiển thị pending/confirmed/unknown đúng trạng thái. Phát hiện write conflict bằng version/ETag hoặc cơ chế tương đương; cho reload/merge, không silently overwrite. Audit bất biến phù hợp nghiệp vụ.",
+      "requirement": "Optimistic UI chỉ khi rollback/reconcile được; giao dịch quan trọng hiển thị pending/confirmed/unknown đúng trạng thái. Phát hiện write conflict bằng version/ETag hoặc cơ chế tương đương; cho reload/merge, không silently overwrite. Phiên bản gửi đi là phiên bản lúc mở hoặc nạp lại biểu mẫu, không lấy từ dữ liệu tự tải nền. Audit bất biến phù hợp nghiệp vụ.",
       "title": "Integrity và concurrency",
-      "verify": "Test hai người sửa, out-of-order events, reconnect, rollback, partial batch, reconciliation.",
+      "verify": "Test hai người sửa, dữ liệu tải nền đổi khi biểu mẫu đang mở, out-of-order events, reconnect, rollback, partial batch, reconciliation.",
       "wcag": []
     },
     {

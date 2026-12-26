@@ -29,7 +29,7 @@ metadata:
 1. Run `uxui status --json` and `uxui init --dry-run --json` to inspect detected stack, profiles, and planned managed files without writing.
 2. Present detected platform, profile, tier, hosts, and config diff to the user; flag any ambiguity (e.g., mixed marketing + ERP routes or a UI stack no static adapter reads, such as Vue, Svelte or native).
 3. Only after explicit user authorization, run `uxui init --apply` (with explicit `--agents`, `--profile`, `--tier`).
-4. Verify clean setup with `uxui doctor --json` and `uxui verify --scope full --json`.
+4. Verify clean setup with `uxui doctor --json` and `uxui verify --scope full --format summary`.
 
 ## Write Scope & Approval Policy
 - Only framework-managed files, `.uxui/lock.json`, `design.config.json`, and managed blocks in host instruction files — strictly after user approval.
@@ -37,7 +37,7 @@ metadata:
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- Run `uxui verify` once, after the last edit or before the report, with the scope the steps above give.
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

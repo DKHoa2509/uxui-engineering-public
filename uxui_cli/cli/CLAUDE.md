@@ -24,7 +24,7 @@ AD-1 node `cli`, the composition root. Split out of the flat `uxui_cli/main.py` 
 | `commands/__init__.py` | `COMMAND_HANDLERS` (`"init"`, …, `"skills list"`, `"release build"`, `"mcp serve"` → handler), `command_key`. |
 | `commands/lifecycle.py` | `init`, `install`, `check-update`, `update`, `rollback`, `repair`, `uninstall`. Story 5.3: `init`/`install` pass `context.detect_stack` and `context.seed_config` of it to `init_project`, nothing else. |
 | `commands/context.py` | `status`, `doctor`, `context`, `rules`, `skills list`: typed request → service. |
-| `commands/verify.py` | `verify`: `VerifyRequest` → `run_verify_request`; `--format sarif` prints SARIF, same exit code (Story 3.7); without `--json` and `--format`, `output.emit_review` writes the non-empty `consistencySignals` to stderr. |
+| `commands/verify.py` | `verify`: `VerifyRequest` → `run_verify_request`; `--format sarif` prints SARIF, same exit code (Story 3.7); alpha.13: `--format summary` / `--part` print `verify.envelope_part`; without `--json` and `--format`, `output.emit_review` writes the non-empty `consistencySignals` to stderr. |
 | `commands/release.py` | `release build`. |
 | `commands/tokens.py` | Story 6.8 `tokens export`: `lifecycle.export_out_rel` first (`PATH_BOUNDARY_DENIED`, exit 2), `open_runtime`, render bound to `tokens.export_files`, `lifecycle.tokens_export_project`. |
 | `commands/baseline.py` | Story 7.4 `baseline`: `open_runtime`, `verify.project_baseline` (one full run, rendered), `lifecycle.baseline_project` (AD-6); dry-run unless `--apply`; Story 7.5a: shrinks a Baseline on disk, `--rewrite` records again. |

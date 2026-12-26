@@ -52,6 +52,8 @@ Không bật kiểu bằng `@media not (…)` với truy vấn mới; đặt m�
 
 **Verify:** Rà `consistencySignals.negatedMediaQueries`; mở trang trên WebKit và so với Chromium.
 
+<!-- RSP-009, RSP-010 và RSP-011 để dành cho các luật bố cục của PR #24; không dùng cho việc khác. -->
+
 ### RSP-012 — SHOULD — Mở một đối tượng trên điện thoại
 
 Khi một đối tượng (hội thoại, đơn, hồ sơ) mở toàn màn trên điện thoại, phần lớn chiều cao dành cho nội dung của nó. Điều hướng chung và thanh tên tổ chức có thể nhường chỗ nếu đầu khung còn tên đối tượng và nút quay lại có nhãn. Báo mất kết nối, lỗi và thiếu quyền vẫn phải thấy. Các đối tượng cùng loại cư xử như nhau ở mọi màn; phần điều hướng còn hiện giữ nguyên thứ tự. Back đóng lớp trên cùng trước: `<dialog>`, `popover`, `CloseWatcher` làm sẵn ở nơi trình duyệt hỗ trợ, nơi khác cần một mục lịch sử. Đầu khung và ô soạn ghim không che phần đang focus (`A11Y-002`).

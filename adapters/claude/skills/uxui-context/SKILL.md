@@ -25,10 +25,9 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`)
-1. Run `uxui context --task context --json` (or MCP tool `uxui_context`).
-2. Confirm `pinStatus` is valid; if `PIN_MISMATCH` or `UNINITIALIZED`, report `BLOCKED` and do not claim project verification.
-3. Identify active profiles, component inventory, token modes, and applicable MUST/SHOULD rule IDs.
-4. If BMAD or Superpowers already produced an approved plan/spec, consume it and attach UX constraints without repeating planning.
+1. Confirm `pinStatus` is valid; if `PIN_MISMATCH` or `UNINITIALIZED`, report `BLOCKED` and do not claim project verification.
+2. Identify active profiles, component inventory, token modes, and applicable MUST/SHOULD rule IDs.
+3. If BMAD or Superpowers already produced an approved plan/spec, consume it and attach UX constraints without repeating planning.
 
 ## Write Scope & Approval Policy
 - Read-only. Zero filesystem writes.
@@ -36,7 +35,7 @@ metadata:
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- This Skill changes and checks nothing: do not run `uxui verify` for it.
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

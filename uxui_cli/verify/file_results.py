@@ -15,6 +15,7 @@ from typing import Any, Protocol
 from ..kernel import ReasonCode, Status
 from .engine import FileOutcome
 from .facts import RECOVERED_PARSE_ERROR, UNANALYZED_EXPRESSION, SourceFacts
+from .unread_markup import NOT_READ, not_read_messages
 
 PARTIAL_FILES = "partialFiles"
 NOT_RUN_FILES = "notRunFiles"
@@ -36,9 +37,11 @@ def partial_entry(rel: str, source: SourceFacts) -> dict[str, Any] | None:
     codes = [code for kind, code in _CODE_BY_DIAGNOSTIC if source.diagnostics_of(kind)]
     if not codes:
         return None
+    named = not_read_messages(source.diagnostics)
     return {"file": rel, "status": Status.PARTIAL.value, "reasonCode": codes[0], "reasonCodes": codes,
             UNANALYZED_CLASS_EXPRESSIONS: len(source.diagnostics_of(UNANALYZED_EXPRESSION)),
-            LINES: partial_lines(d.line for d in source.diagnostics_of(UNANALYZED_EXPRESSION))}
+            LINES: partial_lines(d.line for d in source.diagnostics_of(UNANALYZED_EXPRESSION)),
+            **({NOT_READ: named} if named else {})}
 
 
 def partial_lines(lines: Iterable[int]) -> list[int]:

@@ -29,6 +29,7 @@
     {"path": "governance/rule-baseline.json"},
     {"path": "package.json"},
     {"path": "tokens/README.md"},
-    {"path": "tokens/coverage-contract.json"}
+    {"path": "tokens/coverage-contract.json"},
+    {"lines": "^  \"frameworkVersion\": ", "path": "workflows/workflow-contracts.json"}
   ]
 }

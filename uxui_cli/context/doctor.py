@@ -115,7 +115,7 @@ def project_doctor(project_root: Path, config_arg: str = PROJECT_CONFIG_FILE) ->
     scan = scan_project(root)
     if cfg is not None:
         trusted = bool(st["initialized"] and st["pinMatch"])
-        findings += [*adapter_findings(cfg, scan.files, trusted_lock=trusted), *host_findings(cfg)]
+        findings += [*adapter_findings(cfg, scan.files, trusted_lock=trusted, templates=scan.templates), *host_findings(cfg)]
 
     env = dict(os.environ)
     home = os.path.expanduser("~")

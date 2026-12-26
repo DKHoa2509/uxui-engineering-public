@@ -243,7 +243,11 @@ FLAG_ARGS: dict[str, tuple[tuple[str, ...], ...]] = {
     "--config": (("--config", "{copy}"),),
     "--app-scope": (("--app-scope", "{each}"), ("--app-scope", "{each}", "--release")),
     "--json": (("--json",),),
-    "--format": (("--format", "json"), ("--format", "sarif")),
+    "--format": (("--format", "json"), ("--format", "sarif"), ("--format", "summary"),
+                 ("--format", "summary", "--release")),
+    "--part": (("--part", "summary"), ("--part", "full"), ("--part", "issues"), ("--part", "conformanceGaps"),
+               ("--part", "consistencySignals"), ("--part", "issues", "--release")),
+    "--page": (("--page", "2"), ("--part", "issues", "--page", "2"), ("--part", "unsupportedFiles", "--page", "2")),
     "--verbose": (("--verbose",),),
 }
 PARTIAL_SCOPES = ("changed", "staged")

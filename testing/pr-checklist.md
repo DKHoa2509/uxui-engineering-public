@@ -1,6 +1,6 @@
 # PR checklist — Definition of Done
 
-Mỗi mục ghi PASS / FAIL / NOT RUN / N/A (N/A có lý do). Ghi command, artifact/URL, environment, date, reviewer. Không đánh dấu PASS chỉ vì checklist tồn tại.
+Mỗi mục ghi PASS / FAIL / `NOT_RUN` / N/A (N/A có lý do). Ghi command, artifact/URL, environment, date, reviewer. Không đánh dấu PASS chỉ vì checklist tồn tại.
 
 - [ ] Profile/scope, task, acceptance criteria, rule IDs và data source đã xác định; UI không lấy archive làm rule hiện hành.
 - [ ] Component contract, tokens và theme/density; build + verify pass; không hard-code mới ngoài exception; visual diff được review.

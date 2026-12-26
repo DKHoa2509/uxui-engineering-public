@@ -9,6 +9,7 @@ the Lock's, and the Runtime is the one `frameworkdata.open_runtime` verified aga
 """
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Callable
 from functools import partial
@@ -17,7 +18,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-from ..config import PROJECT_CONFIG_FILE, SOURCE_ADAPTER_SUFFIXES, app_scopes, check_config, declared_scopes
+from ..config import PROJECT_CONFIG_FILE, SOURCE_ADAPTER_SUFFIXES, app_scopes, check_config, config_invalid, declared_scopes
 from ..config import config_path as seeded_path  # `config_path` is the config file parameter here
 from ..frameworkdata import lock_file
 from ..kernel import InvalidError, load_source_json, parse_source_json, require, source_inside
@@ -38,6 +39,7 @@ EXECUTED_ADAPTERS = list(SOURCE_ADAPTER_SUFFIXES)
 CONFIG_INVALID = "CONFIG_INVALID"
 _config = partial(require, reason_code=CONFIG_INVALID)
 UNAPPROVED_MESSAGE = "Unapproved config/owner"
+APPROVED_STATUS = "approved"
 
 
 def config_schema_file(cfg: dict[str, Any]) -> str:
@@ -54,11 +56,22 @@ def _check_schema(cfg: dict[str, Any], schema: dict[str, Any]) -> None:
     _config(not errors, "Config schema: " + "; ".join("/".join(map(str, e.path)) + ": " + e.message for e in errors))
 
 
+def _check_approved(cfg: dict[str, Any]) -> None:
+    """`--release` needs an approved config with a named owner; the error names each key to change (alpha.13)."""
+    errors: list[tuple[list[str], str]] = []
+    if cfg.get("status") != APPROVED_STATUS:
+        errors.append((["/status"], f'set `status` to "{APPROVED_STATUS}" (now {json.dumps(cfg.get("status"))})'))
+    if PLACEHOLDER_OWNER.search(str(cfg.get("owner", ""))):
+        errors.append((["/owner"], f'set `owner` to a named person or team (now {json.dumps(cfg.get("owner"), ensure_ascii=False)})'))
+    if errors:
+        raise config_invalid(f"{UNAPPROVED_MESSAGE}: in {PROJECT_CONFIG_FILE}, ", errors)
+
+
 def check_release_config(cfg: dict[str, Any], schema: dict[str, Any]) -> None:
     """The `--release` config checks that need no project Runtime (schema of the CLI's own payload, `owner`, `status`),
     run before the Lock check so a bad config is `CONFIG_INVALID` (exit 2) before `LOCK_MISSING` (Story 3.3)."""
     _check_schema(cfg, schema)
-    _config(cfg.get("status") == "approved" and not PLACEHOLDER_OWNER.search(str(cfg.get("owner", ""))), UNAPPROVED_MESSAGE)
+    _check_approved(cfg)
 
 
 def validate_consumer_config(root: Path | str, config_path: str = "design.config.json", release: bool = False, *,
@@ -109,7 +122,7 @@ def _validate(root: Path | str, config_path: str, release: bool, fw: Path,
     _config(isinstance(cfg, dict), "Config must be a JSON object")  # Story 2.12 (LC-14)
     _check_schema(cfg, load_source_json(fw / config_schema_file(cfg)))
     if release:
-        _config(cfg["status"] == "approved" and not PLACEHOLDER_OWNER.search(cfg["owner"]), UNAPPROVED_MESSAGE)
+        _check_approved(cfg)
     _config(not PLACEHOLDER_OWNER.search(cfg["owner"]), "Placeholder owner")
     _check_platform(cfg, fw)
     for path in _checked_roots(cfg) + cfg["generatedRoots"]:

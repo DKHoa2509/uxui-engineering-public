@@ -38,8 +38,12 @@ def compile_patterns(checklist: dict) -> list[re.Pattern[str]]:
     return out
 
 
-def stamp_text(text: str, patterns: list[re.Pattern[str]], version: str) -> str:
-    """`text` with every version string that is not `version` (or its PEP 440 form) set to `version`."""
+def stamp_text(text: str, patterns: list[re.Pattern[str]], version: str, lines: str | None = None) -> str:
+    """`text` with every version string that is not `version` (or its PEP 440 form) set to `version`; with `lines` only
+    in the lines that regex matches."""
+    if lines is not None:
+        return "".join(stamp_text(line, patterns, version) if re.search(lines, line) else line
+                       for line in text.splitlines(keepends=True))
     accepted = {version, pep440_version(version)}
 
     def repl(m: re.Match[str]) -> str:
@@ -62,7 +66,7 @@ def stamp(root: Path = ROOT, version: str = VERSION) -> list[str]:
     written: list[str] = []
     for entry in checklist["stamped"]:
         path = Path(root) / entry["path"]
-        write(path, stamp_text(read(path), patterns, version))
+        write(path, stamp_text(read(path), patterns, version, entry.get("lines")))
         written.append(entry["path"])
     return written
 

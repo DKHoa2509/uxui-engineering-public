@@ -1,6 +1,6 @@
 # DESIGN — Consumer configuration contract
 
-Machine-readable source is `design.config.json`, validated by [schema](schemas/design.config.schema.json). Do not duplicate values in free-text files. Declare product/owner, status (draft/approved), `tier`, web/no-ui, profiles, source roots, generated roots, modes, adapters, WCAG scope, performance budget/support/exception references, version and installed manifest pin. All paths relative to repo; no symlink or traversal; no overlap authored/generated roots.
+Machine-readable source is `design.config.json`, validated by [schema v2](schemas/design.config.v2.schema.json). Do not duplicate values in free-text files. Declare product/owner, status (draft/approved), `tier`, web/no-ui, profiles, source roots, generated roots, modes, adapters, WCAG scope, performance budget/support/exception references, version and installed manifest pin. All paths relative to repo; no symlink or traversal; no overlap authored/generated roots.
 
 | Tier | Required baseline | Additional depth |
 |---|---|---|

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "descriptionBudget": 6000,
-  "frameworkVersion": "4.0.0-alpha.1",
+  "frameworkVersion": "4.0.0-alpha.12",
   "stateMachine": {
     "states": [
       "REQUESTED",

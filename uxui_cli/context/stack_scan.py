@@ -6,7 +6,8 @@ Rust or Maven manifest. What git ignores is no source of the project either: in 
 after the walk, before any manifest is read (one `git check-ignore`; tracked files always stay). Outside git, or when
 git gives no answer, the names above are all that is left out. No file count cap: the result does not depend on how many files exist.
 Only `package.json` files and the root `pnpm-workspace.yaml` are opened, through `read_text_file`;
-one that is a symlink to a place outside the project is not read (`manifest_errors`).
+one that is a symlink to a place outside the project is not read (`manifest_errors`). The text of template files (`.php`, `.erb`,
+...) is read too, only to tell the ones that write HTML (`ProjectScan.templates`, `config.template_ui_files`).
 """
 from __future__ import annotations
 
@@ -17,11 +18,12 @@ from pathlib import Path
 from typing import Any
 
 from ..config import (BUILD_OUTPUT_DIR_MANIFESTS, PACKAGE_MANIFEST_FILE, PNPM_WORKSPACE_FILE, STACK_SCAN_SKIPPED_DIRS,
-                      VIRTUAL_ENV_MARKER_FILE)
+                      VIRTUAL_ENV_MARKER_FILE, is_ui_file, template_ui_files)
 from ..kernel import UxuiError, git_check_ignore, git_marker_root, project_file
 
 ROOT_DIR = "."
 MANIFEST_ENCODING = "utf-8"
+TEMPLATE_MAX_FILE_BYTES = 4 * 1024 * 1024  # as `verify` reads them; a larger template counts as File UI unread
 GIT_ENTRY = ".git"  # a directory, or a file in a submodule or a linked worktree
 
 
@@ -32,12 +34,27 @@ class ProjectScan:
     manifests: dict[str, dict[str, Any]] = field(default_factory=dict)  # directory -> parsed package.json
     manifest_errors: list[str] = field(default_factory=list)  # `<path>: <why>` of a manifest that could not be read
     pnpm_workspace_text: str | None = None
+    templates: frozenset[str] = frozenset()  # template files that write HTML: File UI by content
+
+    def is_ui(self, rel: str) -> bool:
+        return is_ui_file(rel) or rel in self.templates
 
 
 def read_text_file(path: Path) -> str:
     """The one place stack detection opens a file (tests record the calls)."""
     with open(path, encoding=MANIFEST_ENCODING) as fh:
         return fh.read()
+
+
+def _template_text(root: str, rel: str) -> str | None:
+    """Text of a template file for `config.template_ui_files`; None: there, but not readable as a project file."""
+    try:
+        path = project_file(Path(root), rel)
+        if not path.is_file() or path.stat().st_size > TEMPLATE_MAX_FILE_BYTES:
+            return None
+        return path.read_bytes().decode(MANIFEST_ENCODING, "replace")
+    except (UxuiError, OSError):
+        return None
 
 
 def _rel(root: str, path: str) -> str:
@@ -108,4 +125,5 @@ def scan_project(project_root: Path) -> ProjectScan:
             scan.pnpm_workspace_text = read_text_file(project_file(Path(root), PNPM_WORKSPACE_FILE))
         except (UxuiError, OSError, UnicodeDecodeError) as e:
             scan.manifest_errors.append(f"{PNPM_WORKSPACE_FILE}: {e}")
+    scan.templates = template_ui_files(scan.files, lambda rel: _template_text(root, rel))
     return scan

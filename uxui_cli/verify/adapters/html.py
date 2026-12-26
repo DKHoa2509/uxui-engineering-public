@@ -7,7 +7,8 @@ button or link come from `html_tree.py`. Each class of the tag's first
 `class` attribute is one `class_token` fact with the same `elementId` as its element; `raw` and the position are the
 class as written in the source. Story 6.7: each class is resolved like a JSX `className` class (`tailwind.resolve_class`;
 an unresolved one is an `unresolved-class` diagnostic), then again under the App scope's Tailwind themes by the scan.
-The classes of a Vue or Alpine binding (`:class`) are read by `html_binding.py`.
+The classes of a Vue or Alpine binding (`:class`) are read by `html_binding.py`; an Angular binding
+is not (`html_angular.py`).
 
 Marks of a template language (`{{ x }}`, `{% if %}`) are replaced first (`html_marks.py`); `snippet` is always the text as
 written. What a mark writes is `HOLE` characters in the facts: in a class it is an `unanalyzed-expression`, in the place of an
@@ -29,6 +30,7 @@ from ..facts import (CLASS_TOKEN, ELEMENT, FIRST_ELEMENT_ID, UNANALYZED_EXPRESSI
                      Diagnostic, ElementFact, Fact, SourceFacts)
 from ..html_ids import BOUND_IDS, BRANCH_ATTRS, BRANCH_TEXT, UNDECIDED, id_findings, undecided
 from ..snippet import snippet_text
+from .html_angular import angular_binding, unread_binding
 from .html_binding import CLASS_BINDINGS, binding_classes
 from .html_marks import HOLE, Marks, blank
 from .html_tree import OpenElements
@@ -143,6 +145,9 @@ class ConsumerHtml(HtmlIdCollector):
                 facts, diagnostics = binding_classes(value, self.file, at, element_id)
                 self.facts.extend(facts)
                 self.diagnostics.extend(diagnostics)
+            elif (shown := angular_binding(name)) is not None:
+                at = Position(*_position(line, column, tag_text, start))
+                self.diagnostics.append(unread_binding(shown, value, self.file, at))
         super().handle_starttag(tag, attrs)
 
     def _classes(self, value: str, start: int, tag: tuple[int, int, str], as_written: str, element_id: int) -> None:

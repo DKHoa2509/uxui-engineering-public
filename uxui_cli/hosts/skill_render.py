@@ -26,6 +26,14 @@ SKILL_FILE_NAME = "SKILL.md"
 # The one mode whose Skills follow the contract's `stateMachine.readOnlyPath`; every other mode the `mutationPath`.
 READ_ONLY_MODE = "read-only"
 STATE_PATH_SEPARATOR = " -> "
+# A Skill that writes, asked only to look, check or specify (alpha.13): spec key `look_only`.
+LOOK_ONLY_STEP = """
+**Look only (`{path}`).** When the request is to look, check, compare or specify, change no file: skip the steps that edit, run \
+`uxui verify` only for a check of existing code, and report the findings or the specification.
+"""
+RUNS_VERIFY = "Run `uxui verify` once, after the last edit or before the report, with the scope the steps above give."
+# Spec key `runs_verify: False`: the Skill changes nothing and reports no check (alpha.13).
+NO_VERIFY = "This Skill changes and checks nothing: do not run `uxui verify` for it."
 
 
 def render_skill(entry: Mapping[str, Any], spec: Mapping[str, Any], generator: str, *,
@@ -36,6 +44,8 @@ def render_skill(entry: Mapping[str, Any], spec: Mapping[str, Any], generator: s
     state_path = STATE_PATH_SEPARATOR.join(state_machine[path_key])
     steps_md = "\n".join(f"{i}. {s}" for i, s in enumerate(spec["steps"], 1))
     meta = "".join(f'  {k}: "{v}"\n' for k, v in skill_metadata_values(entry).items())
+    look_only = LOOK_ONLY_STEP.format(path=STATE_PATH_SEPARATOR.join(state_machine["readOnlyPath"])) if spec.get("look_only") else ""
+    verification = RUNS_VERIFY if spec.get("runs_verify", True) else NO_VERIFY
     # Story 8.3 (SA-09): Claude Code's no-implicit-invocation flag, derived only from the contract `mode`.
     flag = f"{CLAUDE_FLAG}: true\n" if implicit_invocation_disabled(entry) else ""
     return f"""---
@@ -61,14 +71,14 @@ description: "{entry['description']}"
 
 ## Workflow Steps (`{state_path}`)
 {steps_md}
-
+{look_only}
 ## Write Scope & Approval Policy
 - {spec['write_scope']}
 - Host policy, security policy, and explicit user authorization prevail. Framework MUST rules cannot be waived by a `lite` tier.
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- {verification}
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

@@ -26,6 +26,7 @@ from .facts import (  # Story 6.1 (AD-10): the versioned facts schema
 from .facts_schema import FACTS_JSON_SCHEMA, fact_json, facts_document, facts_schema_errors
 from .media_query import INITIAL_FONT_SIZE_PX, MediaWidth, breakpoint_px, media_widths  # Story 6.6 (CT-10)
 from .fingerprint import FINGERPRINT_KEY, FINGERPRINT_VERSION, fingerprint_issues, issue_fingerprint, posix_nfc_path  # Story 3.7 (AD-12)
+from .envelope_pages import FULL_PART, SUMMARY_PART, VERIFY_PARTS, envelope_part  # alpha.13
 from .engine import CheckOutcome, FileOutcome, GapInput, RunOutcome, aggregate_run, merge_gaps
 from .exceptions import (EXCEPTION_MAX_DAYS, RegisterContext, apply_exceptions, check_rules,  # Story 6.9
                          exception_report, load_register)
@@ -294,6 +295,6 @@ __all__ = [
     "project_reader",
     "seal",
     "unseal",
-    "review_lines",
     "lost_links",
+    "review_lines", "FULL_PART", "SUMMARY_PART", "VERIFY_PARTS", "envelope_part",  # alpha.13
 ]

@@ -25,9 +25,12 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
-1. Load context (`uxui context --task ai --json`) and read `vendor/rulebook/patterns/ai-interactions.md` (`AIU-001..005`) and `vendor/rulebook/profiles/ai-native.md`.
-2. Visually and semantically separate AI drafts from server-confirmed state; require explicit preview + approval for high-impact mutations; never fabricate confidence percentages or citations.
-3. Run `uxui verify --scope changed --json` and record AI red-team/prompt-injection/eval gates as `NOT_RUN` until executed.
+1. Ask first whether the product shows AI output or lets an agent act (search the routes and the code for a chat, draft, assistant or model call). None: record `N/A` with that reason and stop.
+2. Read the Rules of `uxui rules --task ai --json`, `vendor/rulebook/patterns/ai-interactions.md` (`AIU-001..005`) and `vendor/rulebook/profiles/ai-native.md`.
+3. Visually and semantically separate AI drafts from server-confirmed state; require explicit preview + approval for high-impact mutations; never fabricate confidence percentages or citations.
+4. Run `uxui verify --scope changed --json` and record AI red-team/prompt-injection/eval gates as `NOT_RUN` until executed.
+
+**Look only (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`).** When the request is to look, check, compare or specify, change no file: skip the steps that edit, run `uxui verify` only for a check of existing code, and report the findings or the specification.
 
 ## Write Scope & Approval Policy
 - Authorized AI feature UI files.
@@ -35,7 +38,7 @@ metadata:
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- Run `uxui verify` once, after the last edit or before the report, with the scope the steps above give.
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

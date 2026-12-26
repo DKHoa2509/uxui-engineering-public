@@ -19,7 +19,7 @@
 | AI | Grounding, injection, approval, stop, handoff, tool permission | Eval set + logs |
 | Performance | Lab baseline repeated, RUM field p75, task p95 and throughput | Raw measurements |
 
-Mỗi test ghi PASS/FAIL/NOT RUN/N/A kèm lý do. Chọn representative tasks theo profile, không tuyên bố test toàn bộ nếu chỉ chạy smoke demo.
+Mỗi test ghi PASS/FAIL/NOT_RUN/N/A kèm lý do. Chọn representative tasks theo profile, không tuyên bố test toàn bộ nếu chỉ chạy smoke demo.
 
 ## Cỡ màn của các bộ đo
 

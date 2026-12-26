@@ -43,3 +43,20 @@ def test_vietnamese_who_is_not_ai(table: TaskHintTable, task: str) -> None:
 ])
 def test_ai_hints_stay(table: TaskHintTable, task: str) -> None:
     assert "ai" in match_task_hint(task, table).keywords
+
+
+@pytest.mark.parametrize(("task", "group"), [
+    ("chat", "messaging"), ("mobile chat", "messaging"), ("select", "choice"), ("date", "choice"), ("keyboard focus", "accessibility"),
+    ("mobile", "responsive"), ("điện thoại", "responsive"), ("dien thoai", "responsive"), ("add a date range to the report", "choice"),
+    ("copilot", "ai"), ("realtime", "realtime"), ("a chat panel beside the order", "messaging"),
+])
+def test_an_everyday_word_is_a_hint_when_it_stands_alone(table: TaskHintTable, task: str, group: str) -> None:
+    assert group in match_task_hint(task, table).groups
+
+
+@pytest.mark.parametrize("task", [
+    "store the chat history in Redis", "speed up a slow SELECT query", "add a date column to orders", "send the phone number to the queue",
+    "focus on the billing worker", "thêm cột số điện thoại vào cơ sở dữ liệu",
+])
+def test_an_everyday_word_inside_a_sentence_is_none(table: TaskHintTable, task: str) -> None:
+    assert match_task_hint(task, table).keywords == ()

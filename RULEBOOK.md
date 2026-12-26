@@ -1,6 +1,6 @@
 # Universal UX/UI Rulebook v4.0.0-alpha.12
 
-**Phiên bản:** 07/12/2026 · Tiếng Việt · Human & AI Ready · Bộ chuẩn tham chiếu áp dụng theo repo.
+**Phiên bản:** 27/12/2026 · Tiếng Việt · Human & AI Ready · Bộ chuẩn tham chiếu áp dụng theo repo.
 
 **Nguyên tắc vàng:** Tokens, not values. Patterns, not inventions. One source of truth, verified by evidence — not by memory.
 

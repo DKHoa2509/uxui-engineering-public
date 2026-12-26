@@ -10,7 +10,7 @@ AGENTS.md và DESIGN.md trỏ tới RULEBOOK, repo profile và component contrac
 
 ### AGR-002 — MUST — Verification trung thực
 
-Agent chạy test liên quan, ghi command, kết quả, môi trường và NOT RUN; không tự tuyên bố đạt accessibility, deploy, review hoặc test người dùng nếu chưa thực hiện.
+Agent chạy test liên quan, ghi command, kết quả, môi trường và `NOT_RUN`; không tự tuyên bố đạt accessibility, deploy, review hoặc test người dùng nếu chưa thực hiện.
 
 **Verify:** Review test log/artifact và diff; fail CI nếu validator fail; approval do owner thực hiện.
 

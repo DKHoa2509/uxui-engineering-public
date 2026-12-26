@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from ..kernel import FileStatus, InvalidError, UnavailableError, UxuiError, load_json
+from ..kernel import FileStatus, UnavailableError, UxuiError, load_json
 from ..config import (DEFAULT_STRUCTURAL_VALUES, DEFAULT_VERIFY_GIT_TIMEOUT_SECONDS, PROJECT_CONFIG_FILE,
                       class_merge_functions, structural_values, svg_asset_count, verify_workers)
 from ..frameworkdata import RULE_INDEX_FILE
@@ -23,7 +23,7 @@ from .checks import CSS_CHECK_ID, DESIGN_RULE_ID, runnable_checks, runtime_rule_
 from .class_results import (TS_FILES_PREFILTERED, TS_FILES_SCANNED, UNRESOLVED_TAILWIND_CLASSES, configured_adapters,
                             ts_files_scanned)
 from .config_source import external_config_detail
-from .consumer_config import CONFIG_INVALID, exception_file_ok, validate_consumer_config
+from .consumer_config import exception_file_ok, validate_consumer_config
 from .css_literals import structural_keys
 from .derived_tokens import definitions
 from .exceptions import (Register, apply_exceptions, check_rules,
@@ -37,13 +37,15 @@ from .media_query import breakpoint_px
 from .profile_report import profile_fields
 from .import_graph import project_import_graph
 from .project_css import project_css
+from .no_ui import UI_FILES_FOUND, no_ui_report  # noqa: F401  (UI_FILES_FOUND: re-exported)
 from .project_files import has_trusted_lock, project_listing
 from .run_selection import SCANNED_EXT, RunSelection, select_run_files
 from .scope import STAGED_SCOPE, ScopeSelection
 from .scope_select import NARROW_FIELDS, NarrowScan, narrow_to_scope, scoped_issues
 from .tailwind_config import TailwindSetup, tailwind_setup
+from .template_scan import project_templates
 from .unread_files import Unread
-from .sweep import (Candidates, SweepInputs, TokenFile, disabled_scopes, holds_jsx, merge_partial, plan_sweep,
+from .sweep import (Candidates, SweepInputs, TokenFile, disabled_scopes, merge_partial, plan_sweep,
                     sweep_candidates)
 from .scan_work import gathered_issues, scan_job, work_items
 from .workers import run_items
@@ -87,7 +89,6 @@ STRICT_TIER_SNIPPET = "tier: strict"
 SELECTED_APP_SCOPES = "selectedAppScopes"
 APP_SCOPE_FILES = "appScopeFiles"
 OUT_OF_SCOPE_APP_SCOPES = "outOfScopeAppScopes"
-UI_FILES_FOUND = "uiFilesFound"
 # Story 6.2 (AD-9): File UI left out by `excludeGlobs`/`generatedRoots` and Framework test/story files not read; the
 # root total and the count per selected App scope (Envelope `excludedFileCount`, root and `appScopes[i]`).
 EXCLUDED_FILE_COUNT = "excludedFileCount"
@@ -98,7 +99,6 @@ SVG_ASSET_COUNT = "svgAssetCount"  # Story 6.2 follow-up: standalone `.svg` asse
 # value of `EXTERNAL_CONFIG` is the resolved path of the config used, the gap's `detail`; None for the project config).
 EXCLUDED_UI = "excludedUiFiles"
 EXTERNAL_CONFIG = "externalConfig"
-NO_UI_WITH_FILE_UI_MESSAGE = "no-ui must not have File UI: "
 # Story 6.1 (AD-10): Checks that did not run in this scan (`{checkId, reasonCode}`, `RULE_NOT_IN_RUNTIME`).
 CHECKS_NOT_RUN = "checksNotRun"
 
@@ -137,17 +137,11 @@ def scan_consumer(root: Path | str, config_path: str = PROJECT_CONFIG_FILE, rele
                                  verify_workers(cfg), disk_name=listing.disk_name)
     run = select_run_files(root, cfg, paths, trusted_lock=has_trusted_lock(root), app_scope=app_scope,
                            nested_repos=listing.nested_repos, imports=graph.graph, graph_complete=graph.complete,
-                           disk_name=listing.disk_name, unread=Unread(listing.sparse, graph.unresolved, changed_unread))
+                           disk_name=listing.disk_name, unread=Unread(listing.sparse, graph.unresolved, changed_unread),
+                           templates=project_templates(root, paths, view, listing.disk_name))
     candidates = sweep_candidates(paths, run)  # Story 6.9b (AD-10): whatever the scope keys say
     if cfg["platform"] == "no-ui":
-        # Review H-3 (PRD §3): `no-ui` is valid only for a project without File UI (Story 5.4: counted by `config`).
-        # Story 6.9b (AD-9): a `.js`/`.mjs`/`.cjs` file holding JSX is UI code too.
-        found = run.ui_files or [rel for rel in candidates.owner if holds_jsx(root, listing.disk_name(rel))][:1]
-        if found:
-            raise InvalidError(NO_UI_WITH_FILE_UI_MESSAGE + found[0], reason_code=CONFIG_INVALID,
-                               fields={UI_FILES_FOUND: found})
-        return {"status": "N/A", "reason": "No UI declared; not an application compliance claim", "files": [], "issues": [],
-                "acceptedRisks": [], "warnings": []}
+        return no_ui_report(root, run, candidates)
     declared = {EXCLUDED_UI: {code: len(files) for code, files in run.uncovered.items()},
                 EXTERNAL_CONFIG: external_config_detail(root, config_path),  # Story 5.7: path used, or None
                 SELECTED_APP_SCOPES: list(run.selected_scopes), OUT_OF_SCOPE_APP_SCOPES: list(run.out_of_scope),

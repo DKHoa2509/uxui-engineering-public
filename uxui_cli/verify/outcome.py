@@ -45,6 +45,7 @@ SCOPE_EXCLUDED = "SCOPE_EXCLUDED"
 EXTERNAL_CONFIG_GAP = "EXTERNAL_CONFIG"
 # Story 7.5a (AD-5, AD-13): entries of a non-empty Baseline, per App scope (shared entries: in every run).
 BASELINE_NOT_EMPTY = "BASELINE_NOT_EMPTY"
+PACKAGE_ENVELOPE_MODE = "package"  # `mode` of the Envelope of Verify gói
 _ONE_SOURCE = 1
 
 

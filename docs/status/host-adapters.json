@@ -10,13 +10,13 @@
         "skillCount": 18,
         "status": "PASS"
       },
-      "os": "Darwin",
-      "python": "3.15.2",
-      "reason": "the install passed outside CI (no GITHUB_RUN_ID); only a CI run counts",
+      "os": "Linux",
+      "python": "3.13.18",
+      "reason": null,
       "reproduce": "python tools/host_install_probe.py --hosts claude --out host-install.json && python tools/host_adapter_status.py --out host-adapters.json --install host-install.json",
-      "runId": null,
+      "runId": "51902948382",
       "schemaCheck": null,
-      "status": "NOT_RUN"
+      "status": "PASS"
     },
     {
       "check": "host-adapter-install:codex",
@@ -28,24 +28,24 @@
         "skillCount": 18,
         "status": "PASS"
       },
-      "os": "Darwin",
-      "python": "3.15.2",
-      "reason": "the install passed outside CI (no GITHUB_RUN_ID); only a CI run counts",
+      "os": "Linux",
+      "python": "3.13.18",
+      "reason": null,
       "reproduce": "python tools/host_install_probe.py --hosts codex --out host-install.json && python tools/host_adapter_status.py --out host-adapters.json --install host-install.json",
-      "runId": null,
+      "runId": "51902948382",
       "schemaCheck": null,
-      "status": "NOT_RUN"
+      "status": "PASS"
     },
     {
       "check": "host-adapter-schema:gemini",
       "host": "gemini",
       "hostName": "Gemini CLI",
       "installRun": null,
-      "os": "Darwin",
-      "python": "3.15.2",
+      "os": "Linux",
+      "python": "3.13.18",
       "reason": "no install run: the Host CLI is not installed in CI",
       "reproduce": "python tools/host_adapter_status.py --out host-adapters.json",
-      "runId": null,
+      "runId": "51902948382",
       "schemaCheck": {
         "errors": []
       },

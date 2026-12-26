@@ -25,7 +25,7 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> PLAN_READY -> AUTHORIZED -> IMPLEMENTED -> VERIFIED -> REPORTED`)
-1. Resolve context (`uxui context --task build --json`). Before writing a part (button, badge, card, table, menu, dialog), search the repo for the existing one by name, by role and by its `--ds-component-*` tokens: import it, or extend it with a variant; do not copy its CSS or markup. Name its owner file in the Task Ledger, or say that none was found (`CMP-002`).
+1. Before writing a part (button, badge, card, table, menu, dialog), search the repo for the existing one by name, by role and by its `--ds-component-*` tokens: import it, or extend it with a variant; do not copy its CSS or markup. Name its owner file in the Task Ledger, or say that none was found (`CMP-002`).
 2. Shared Layout Primitives First: before creating page-local CSS for heroes, cards, or shells, check whether shared layout or UI primitives can be reused or extended; document any intentional route-specific variant in the Task Ledger (`ARC-006`).
 3. Landing or marketing page: build in the order of the landing section of `vendor/rulebook/profiles/landing-content.md` (real CTA destinations, opaque base, hero and section rhythm, effects last); glass only on navigation or hero chrome with `data-ds-glass`, never on content cards, forms or tables.
 4. For non-trivial changes, present a concise plan referencing applicable MUST rule IDs and wait for authorization when scope is broad or risky.
@@ -39,7 +39,7 @@ metadata:
 - Never commit, push, publish, or run hidden background network updates.
 
 ## Deterministic Verification
-- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).
+- Run `uxui verify` once, after the last edit or before the report, with the scope the steps above give.
 - Never invent or fabricate `PASS`. Report exact command exit codes and list unexecuted manual/AT/backend checks as `NOT_RUN`.
 
 ## Required Output Ledger

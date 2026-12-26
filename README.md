@@ -94,6 +94,17 @@ status, because exit 0 is not always `PASS`.
 | `NOT_RUN` | Nothing could be checked: no supported file, a timeout, git missing | 3 | 3 |
 | `BLOCKED` | Refused for safety: changed or untrusted Runtime, pin mismatch, unfinished transaction | 4 | 4 |
 
+The full JSON of a large project is hundreds of KB. `--format summary` prints the same status and exit code, the gaps, the
+counts and the first 20 Issues in under 12 KB; its `cut` says how much of each list is left out, and `--part issues --page 2`
+(or `partialFiles`, `unsupportedFiles`, ...) reads that list 50 entries at a time. MCP `uxui_verify` returns the summary unless
+`part` asks for more. When `--release` refuses, `configPaths` or `releaseBlockers` names the keys of `design.config.json` to change.
+
+**What verify does not read.** Markup it finds and cannot read is `PARTIAL`, never `PASS`: `.vue`, `.svelte`, `.astro` and
+`.mdx` files, template files that write HTML (`.php`, `.twig`, `.erb`, `.hbs`, `.cshtml` and the like; one without an HTML tag
+outside its code is not counted), HTML in a string tagged `html` or `svg` or under a `template:` key, and Angular bindings such as
+`[ngClass]`. It does **not** notice HTML built in other ways: `innerHTML`, `el.style.x = ...`, or a template kept in a constant.
+Review those by hand.
+
 `reasonCode` says why. Static checks cover part of the Rules; `rulesNotStaticallyChecked` counts the rest, which still
 need a person or a browser test.
 
@@ -210,7 +221,7 @@ $UXUI uninstall --project /path/to/your-repo --dry-run --json
 
 ## 3. Optional Read-Only MCP Server (Per-Repo or Global)
 
-Core CLI and skills have **zero dependency on MCP** (`D-08`). If you want AI hosts (Claude Code, Codex, Gemini CLI, Antigravity, Cursor) to query rules, context, skills, tokens, and deterministic verification over MCP, connect the built-in strictly **read-only stdio MCP server**. `uxui_verify` runs the verify engine of the installed CLI and reads `vendor/rulebook/` as data only; it never executes a file of the checked repository (audit `MV-01`, closed):
+Core CLI and skills have **zero dependency on MCP** (`D-08`). If you want AI hosts (Claude Code, Codex, Gemini CLI, Antigravity, Cursor) to query rules, context, skills, tokens, and deterministic verification over MCP, connect the built-in strictly **read-only stdio MCP server**. `uxui_verify` runs the verify engine of the installed CLI and reads `vendor/rulebook/` as data only; it never executes a file of the checked repository (audit `MV-01`, closed). It returns a summary; its `part` and `page` arguments read a list of the result page by page, or all of it:
 
 - **Per-repo (Recommended — strictest path boundary):** Put `.mcp.json` (or `.cursor/mcp.json`) inside the target repository with `"--project", "/path/to/your-repo"`.
 - **Global (Multi-repo):** Register once in your host's global MCP config with `"--project", "/path/to/your-workspace-root"` (or add `"--allow-external-paths"`). Agents pass `projectPath` per call and each repo still resolves its own pinned `design.config.json` and `vendor/rulebook/`.

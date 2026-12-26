@@ -18,7 +18,8 @@ known (`graph_complete` False: parser not loaded), such a file in a checked App 
 (`not_run`, `NOT_RUN` / `ADAPTER_DEPENDENCY_MISSING`), never read as "not imported". A symlink among the project `paths` under
 the `sourceRoots` of a selected App scope, in the folders of such a path, or in a source root's own path stops the run
 (`SYMLINK_FORBIDDEN`). Links git ignores (`node_modules` of pnpm, `.bin`) are not project paths: nothing reads them, so
-they stop nothing (audit 2026-12-22 item 13). Scan order is the alpha.1 walk order: App scope,
+they stop nothing (audit 2026-12-22 item 13). A template file that writes HTML (`templates`, `template_scan`) is File UI no
+Source adapter reads. Scan order is the alpha.1 walk order: App scope,
 then the first `sourceRoots` element holding the file, then path components.
 """
 from __future__ import annotations
@@ -29,7 +30,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 from ..config import (EXCLUDE_GLOB, GENERATED_ROOT, JSX_SOURCE_ADAPTER, SOURCE_ADAPTER_SUFFIXES, UI_FILE_SUFFIXES,
                       AppScope, ImportGraph, Placement, Placer, app_scopes, generated_roots, imported_framework_files,
-                      in_framework_globs, normalize_root, select_ui_files)
+                      in_framework_globs, is_ui_file, normalize_root, select_ui_files)
 from ..kernel import ConflictError, source_inside
 from .file_kinds import ADAPTER_EXT, JS_EXT, TS_EXT
 from .unread_files import Unread, add_unread
@@ -63,6 +64,11 @@ class RunSelection:
     placer: Placer | None = None
     _checking: dict[str, str | None] = field(default_factory=dict)
     disk_name: Callable[[str], str] = str
+    templates: frozenset[str] = frozenset()  # template files (`.php`, `.erb`, ...) that write HTML
+
+    def is_ui(self, rel: str) -> bool:
+        """`rel` is File UI: by suffix, or a template that writes HTML."""
+        return is_ui_file(rel) or rel in self.templates
 
     def place(self, rel: str) -> Placement:
         if self.placer is None:
@@ -148,17 +154,18 @@ def _refuse_symlinks(root: Path, scopes: Sequence[AppScope], paths: Sequence[str
 def select_run_files(root: Path, cfg: Mapping[str, Any], paths: Sequence[str], *, trusted_lock: bool,
                      app_scope: str | None, nested_repos: Sequence[str] = (), imports: ImportGraph | None = None,
                      graph_complete: bool = True, disk_name: Callable[[str], str] = str,
-                     unread: Unread = Unread()) -> RunSelection:
+                     unread: Unread = Unread(), templates: frozenset[str] = frozenset()) -> RunSelection:
     """Selection of one run on the project `paths` (`project_files.project_paths`); see the module text. `unread`:
     files known but not readable or placed (`unread_files`), counted in `uncovered`."""
     scopes = app_scopes(cfg)
     chosen = tuple(s for s in scopes if s.in_scope and (app_scope is None or s.name == app_scope))
     run = RunSelection(scopes, tuple(s.name for s in chosen), tuple(s.name for s in scopes if not s.in_scope),
                        generated=generated_roots(cfg), trusted_lock=trusted_lock, disk_name=disk_name,
-                       reached=imported_framework_files(imports or {}), graph_complete=graph_complete)
+                       reached=imported_framework_files(imports or {}), graph_complete=graph_complete,
+                       templates=templates)
     run.placer = Placer(scopes, run.generated, trusted_lock=trusted_lock)
     ui = select_ui_files(paths, cfg, trusted_lock=trusted_lock, nested_repos=nested_repos, imports=imports,
-                         unknown_imports=not graph_complete, placer=run.placer, reached=run.reached)
+                         unknown_imports=not graph_complete, placer=run.placer, reached=run.reached, templates=templates)
     run.uncovered = ui.uncovered
     run.excluded_by_scope = {s.scope.name: s.excluded_count for s in ui.scopes if s.scope.name in run.selected_scopes}
     for rel in ui.framework_excluded:  # Story 6.2: Framework test/story files not read count under their App scope
@@ -171,7 +178,7 @@ def select_run_files(root: Path, cfg: Mapping[str, Any], paths: Sequence[str], *
     _refuse_symlinks(root, chosen, paths, disk_name)
     picked: dict[str, list[str]] = {s.name: [] for s in chosen}
     for rel in paths:
-        if PurePosixPath(rel).suffix.lower() not in SCANNED_EXT:
+        if PurePosixPath(rel).suffix.lower() not in SCANNED_EXT and rel not in templates:
             continue
         name = run.checking_scope(rel)
         if name in picked and (root / disk_name(rel)).is_file():  # skip files deleted from the work tree
@@ -183,7 +190,7 @@ def select_run_files(root: Path, cfg: Mapping[str, Any], paths: Sequence[str], *
                 run.not_run.append(rel)  # import graph not known: kept unchecked, never read as "not imported"
             elif _adapter_reads(scope, suffix) is not None:
                 run.selected.append((root / disk_name(rel), rel))
-            elif suffix in UI_FILE_SUFFIXES:
+            elif run.is_ui(rel):
                 run.unsupported.append(rel)
             else:
                 continue  # not File UI and no enabled Source adapter reads it: not part of the run

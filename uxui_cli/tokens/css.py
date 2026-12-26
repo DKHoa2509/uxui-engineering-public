@@ -27,6 +27,12 @@ _MARKER_LINE = comment_marker_line(GENERATOR, ".css") + "\n"
 # ADR 0003: browsers draw `<small>` at 1/1.2 of its parent, so 11.67px in 14px text and 10px in 12px text. The floor only
 # raises (.8333em is what the browser gives) and has no specificity: any unlayered rule of the app wins. It is in no `@layer`, so
 # it wins over an app rule in one: a class on the `<small>` takes it out of the floor.
+# alpha.13: forced colors take away the background that shows what is selected; an outline inside the box moves nothing and is
+# not covered by a parent that clips. `!important`, because apps set `outline: none` on such items; double while focused, so
+# the focus still shows. Highlight as a background would leave text of the item unreadable in Chromium and Firefox. A checkbox,
+# a radio, a slider, a color and a file field keep the drawing of the browser: a border cut their own marks.
+_SELECTED = ('[aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], '
+             '[aria-current]:not([aria-current="false"], [aria-current=""])')
 RUNTIME_CSS = _MARKER_LINE + (
     "/* Runtime foundation; import alongside tokens.css. */\n"
     "@media (prefers-reduced-motion: reduce) {\n"
@@ -45,9 +51,11 @@ RUNTIME_CSS = _MARKER_LINE + (
     "}\n"
     ":where(small:not([class])) { font-size: max(var(--ds-semantic-font-caption), .8333em); }\n"
     "@media (forced-colors: active) {\n"
-    "  button, input, select, textarea, [data-ds-control] { border-style: solid !important; border-width: var(--ds-semantic-border-control-width) !important; border-color: ButtonText; }\n"
+    "  button, input:where(:not([type=\"checkbox\"], [type=\"radio\"], [type=\"range\"], [type=\"file\"], [type=\"color\"])), select, textarea, [data-ds-control] { border-style: solid !important; border-width: var(--ds-semantic-border-control-width) !important; border-color: ButtonText; }\n"
     "  [data-ds-glass] { background-color: Canvas !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-style: solid; border-width: var(--ds-semantic-border-control-width); border-color: CanvasText; }\n"
     "  :focus-visible { outline-color: Highlight; box-shadow: none; }\n"
+    f"  :where({_SELECTED}) {{ outline: 3px solid Highlight !important; outline-offset: -3px !important; }}\n"
+    f"  :where({_SELECTED}):where(:focus-visible) {{ outline: 6px double Highlight !important; outline-offset: -6px !important; }}\n"
     "}\n"
 )
 BUNDLE_FORMAT = "local-resolved-bundle-not-dtcg-resolver-module"

@@ -131,6 +131,18 @@ def test_forced_colors_control_border_wins_over_app_classes() -> None:
     assert "border-width: var(--ds-semantic-border-control-width) !important;" in control
 
 
+def test_forced_colors_leave_native_marks_and_show_what_is_selected() -> None:
+    lines = [x.strip() for x in _media_block("forced-colors: active").splitlines()]
+    control = next(x for x in lines if x.startswith("button,"))
+    # `:where()` keeps the weight of a plain `input`: the border color stays the app's to change.
+    assert 'input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]))' in control
+    [rest, focused] = [x for x in lines if x.startswith(":where([aria-pressed")]
+    for state in ('[aria-pressed="true"]', '[aria-selected="true"]', '[aria-checked="true"]', "[aria-current]"):
+        assert state in rest and state in focused
+    assert "outline: 3px solid Highlight !important; outline-offset: -3px !important;" in rest
+    assert ":where(:focus-visible)" in focused and "outline: 6px double Highlight !important;" in focused
+
+
 # --- Part 2: Build-time visual presets (`clarity`) ----------------------------------------------------------
 
 

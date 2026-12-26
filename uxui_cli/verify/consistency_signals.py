@@ -10,6 +10,7 @@ Collected per file in `workers.analyze` from already-parsed `SourceFacts` and ag
 - `darkColorSchemeOverrides`: CSS rules pinning `:root`/`html` to `color-scheme: light` in an App scope
   whose declared `modes.themes` includes `dark`.
 - `controlNamesFromData`: per App scope, how many buttons and links are named only by a value the page writes.
+- `stickyWithoutScrollPadding`: App scopes with a bar that stays and no `scroll-padding` (`sticky_bars.py`), whole runs only.
 Plus the notes of `review_notes.py`, one item per file, and `repeatedComponentBuilds` (`component_builds.py`), counted over the
 run and not per App scope.
 """
@@ -23,6 +24,7 @@ from typing import Any
 from .component_builds import REPEATED_COMPONENT_BUILDS, Build, aggregate_builds, file_builds
 from .facts import DECLARATION, DeclarationFact, ElementFact, SourceFacts
 from .review_notes import MAX_NOTE_LINES, REVIEW_NOTES, Notes, aggregate_notes, file_notes, names_from_data
+from .sticky_bars import STICKY_WITHOUT_SCROLL_PADDING, Bars, aggregate_bars, file_bars
 from .use_contrast import ScopePalette
 
 CONSISTENCY_SIGNALS_FIELD = "consistencySignals"
@@ -52,6 +54,7 @@ class FileSignals:
     notes: Notes = field(default_factory=dict)
     component_builds: tuple[Build, ...] = ()
     names_from_data: int = 0
+    bars: Bars = ((), False)
 
 
 def empty_consistency_signals() -> dict[str, list[dict[str, Any]]]:
@@ -63,6 +66,7 @@ def empty_consistency_signals() -> dict[str, list[dict[str, Any]]]:
         **{name: [] for name in REVIEW_NOTES},
         REPEATED_COMPONENT_BUILDS: [],
         CONTROL_NAMES_FROM_DATA: [],
+        STICKY_WITHOUT_SCROLL_PADDING: [],
     }
 
 
@@ -116,6 +120,7 @@ def extract_file_signals(rel: str, facts: SourceFacts, jsx: bool = False,
         notes=file_notes(facts.facts, jsx, palette, lost_links),
         component_builds=file_builds(rel, facts.facts),
         names_from_data=names_from_data(facts.facts, jsx),
+        bars=file_bars(facts.facts),
     )
 
 
@@ -125,8 +130,9 @@ def aggregate_consistency_signals(
     scope_themes: Mapping[str, Sequence[str]],
     icon_paths: Sequence[str] = (),
     scope_densities: Mapping[str, Sequence[str]] | None = None,
+    whole: bool = True,
 ) -> dict[str, list[dict[str, Any]]]:
-    """Aggregate per-file signals into deterministic Envelope `consistencySignals`."""
+    """Aggregate per-file signals into deterministic Envelope `consistencySignals`; `whole`: every file of the project was read."""
     shell_hides: list[dict[str, Any]] = []
     header_files: dict[str, set[str]] = {}
     patterns: dict[tuple[str, str], dict[str, set[str]]] = {}  # (scope, suffix) -> {file: {selector}}
@@ -176,4 +182,6 @@ def aggregate_consistency_signals(
         REPEATED_COMPONENT_BUILDS: aggregate_builds(((s.rel, s.component_builds) for s in ordered), owner,
                                                     MAX_NOTE_LINES),
         CONTROL_NAMES_FROM_DATA: [{"appScope": scope, "count": n} for scope, n in sorted(from_data.items())],
+        STICKY_WITHOUT_SCROLL_PADDING: aggregate_bars(((s.rel, s.bars) for s in ordered), owner,
+                                                      MAX_NOTE_LINES) if whole else [],
     }

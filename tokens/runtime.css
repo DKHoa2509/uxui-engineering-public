@@ -16,7 +16,9 @@
 }
 :where(small:not([class])) { font-size: max(var(--ds-semantic-font-caption), .8333em); }
 @media (forced-colors: active) {
-  button, input, select, textarea, [data-ds-control] { border-style: solid !important; border-width: var(--ds-semantic-border-control-width) !important; border-color: ButtonText; }
+  button, input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"])), select, textarea, [data-ds-control] { border-style: solid !important; border-width: var(--ds-semantic-border-control-width) !important; border-color: ButtonText; }
   [data-ds-glass] { background-color: Canvas !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-style: solid; border-width: var(--ds-semantic-border-control-width); border-color: CanvasText; }
   :focus-visible { outline-color: Highlight; box-shadow: none; }
+  :where([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"], [aria-current=""])) { outline: 3px solid Highlight !important; outline-offset: -3px !important; }
+  :where([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"], [aria-current=""])):where(:focus-visible) { outline: 6px double Highlight !important; outline-offset: -6px !important; }
 }

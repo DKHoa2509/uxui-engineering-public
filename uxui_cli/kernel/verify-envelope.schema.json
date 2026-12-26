@@ -870,6 +870,20 @@
             "type": "object"
           },
           "type": "array"
+        },
+        "wordBreakOnRoot": {
+          "description": "`overflow-wrap: anywhere` or `word-break: break-all` for the whole page (`html`, `body`, `*`): short words break in every narrow box.",
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "stickyWithoutScrollPadding": {
+          "description": "App scopes with a bar that stays at the top or the bottom and no `scroll-padding` anywhere: an element that takes the focus may end up under it (A11Y-002). At most one item per App scope; empty unless --scope full.",
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
         }
       },
       "required": [

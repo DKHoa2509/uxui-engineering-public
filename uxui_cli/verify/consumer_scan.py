@@ -296,5 +296,5 @@ def _scan_selected(root: Path, fw: Path, cfg: dict[str, Any], rules: tuple[Regis
         **contrast_report,  # Story 7.3a
         **scoped,
         **run_measures(job.cache_dir is not None, cache, view, works, partial, files_not_run, unsupported,
-                       owner=run.owner, cfg=cfg),  # 7.6a + G-01/G-05
+                       owner=run.owner, cfg=cfg, whole=narrow is None),  # 7.6a + G-01/G-05
     }

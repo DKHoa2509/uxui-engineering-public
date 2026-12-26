@@ -16,6 +16,8 @@
 - `dangerTextOffStatus`: text in the danger status color with no danger status background, as far as this file shows
   (FND-002). It is nearly white in the dark theme: `--ds-semantic-color-text-danger` stays red, and a button has
   `--ds-component-button-danger-quiet-fg`.
+- `wordBreakOnRoot`: `overflow-wrap: anywhere` or `word-break: break-all` for the whole page (`html`, `body`, `*`): short
+  words break in every narrow box (RSP-002).
 - `largeControlSizes`: a button or field as high as `control-large`, in an App scope whose every density is `compact`,
   outside a pointer, hover or width query (CMP-007).
 """
@@ -38,7 +40,7 @@ from .use_contrast import ScopePalette
 
 REVIEW_NOTES = ("controlNamesToReview", "hoverOnlyParts", "hoverOutsideMedia", "primaryButtonBackgrounds",
                 "negatedMediaQueries", "handDrawnIcons", "dividerButtonBorders", "dangerTextOffStatus",
-                "largeControlSizes", "localLinksToReview")
+                "largeControlSizes", "localLinksToReview", "wordBreakOnRoot")
 # Lines listed per file and note; `count` has them all. A longer list is not read line by line.
 MAX_NOTE_LINES = 20
 _NOT = re.compile(r"\bnot\b", re.IGNORECASE)
@@ -57,6 +59,10 @@ _HEIGHTS = frozenset({"height", "min-height", "block-size", "min-block-size"})
 _LARGE = re.compile(r"\s*var\(\s*--ds-semantic-size-control-large\s*\)\s*")  # the whole value: no `calc()`
 _SIZE_QUERY = re.compile(r"@(?:media|container)\b.*(?:pointer|hover|width|inline-size)", re.IGNORECASE | re.DOTALL)
 _COMPACT = "compact"
+_WORD_BREAKS = frozenset({("overflow-wrap", "anywhere"), ("word-wrap", "anywhere"), ("word-break", "break-all")})
+_WORD_BREAK_CLASSES = frozenset({"break-all", "wrap-anywhere", "[overflow-wrap:anywhere]", "[word-break:break-all]"})
+_ROOTS = frozenset({"html", "body"})
+_WHOLE_PAGE = re.compile(r"(?:^|,)\s*(?:(?:html|:root)\s+)?(?:html|body|:root|\*)\s*(?=,|$)", re.IGNORECASE)
 
 Notes = dict[str, tuple[int, ...]]  # note -> its lines in one file
 
@@ -97,6 +103,8 @@ def _css(facts: Sequence[Fact], out: dict[str, set[int]]) -> None:
             out["hoverOutsideMedia"].add(f.line)
         if f.property in _BACKGROUNDS and _NOT_ACTION_COLOR.search(f.value) and _button_rule(selector):
             out["primaryButtonBackgrounds"].add(f.line)
+        if (f.property, f.value.strip().lower()) in _WORD_BREAKS and _WHOLE_PAGE.search(selector):
+            out["wordBreakOnRoot"].add(f.line)
         if _large_control(f):
             out["largeControlSizes"].add(f.line)
 
@@ -126,6 +134,8 @@ def _elements(facts: Sequence[Fact], jsx: bool, out: dict[str, set[int]]) -> Non
     for f in facts:
         if isinstance(f, ClassTokenFact) and f.element_id in elements and not f.variants:
             el = elements[f.element_id]
+            if f.raw in _WORD_BREAK_CLASSES and el.tag in _ROOTS:
+                out["wordBreakOnRoot"].add(f.line)
             if el.tag == _BUTTON and not _TOGGLE_PROPS & {n for n, _ in el.attributes} and any(
                     p in _BACKGROUNDS and _NOT_ACTION_COLOR.search(v) for p, v in f.declarations or ()):
                 out["primaryButtonBackgrounds"].add(f.line)

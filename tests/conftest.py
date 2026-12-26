@@ -165,9 +165,10 @@ def two_releases(tmp_path_factory: pytest.TempPathFactory) -> dict:
     For each version: set `VERSION`, run the stamp generator, add the version to the Trust catalog (Story 2.10b,
     the release step), commit, then `uxui release build` with the clone's own CLI, which packs that commit. A version
     the catalog already lists (alpha.1, alpha.2) keeps its line: r1 and r2 are rebuilds, not catalog-trusted (tests
-    trust them with `trusting` / `trust_zips`; tests needing a catalog-trusted release use r3). A version equal
-    to the clone's VERSION is built without a commit. Each entry gains `frameworkClone` and `frameworkCommit` (the clone and its HEAD after that release). Uses `kernel.VERSION` and the stamp generator, which
-    `a1e18fb` does not have, so no `baseline-cli` test may use this fixture. Tests only read the bundles.
+    trust them with `trusting` / `trust_zips`; tests needing a catalog-trusted release use r3). A version equal to the
+    clone's VERSION is built without a commit. Each entry gains `frameworkClone` and `frameworkCommit` (the clone and
+    its HEAD after that release). Uses `kernel.VERSION` and the stamp generator, which alpha.1 does not have, so no
+    `baseline-cli` test may use this fixture. Tests only read the bundles.
     """
     import importlib.util
     import json

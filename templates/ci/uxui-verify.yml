@@ -1,14 +1,14 @@
 name: UXUI Consumer Verification (Pinned)
 
 # Installs the uxui CLI from the wheel asset of ONE Framework release, checked against a SHA-256 you pin.
-# Fill in the three values under `env:` when you deploy this template, after that release is published:
+# Fill in the two placeholders under `env:` when you deploy this template, after that release is published:
 #   UXUI_VERSION         exact Framework release version (SemVer, e.g. 4.0.0-alpha.2; release tag v<version>)
 #   UXUI_WHEEL_SHA256    SHA-256 of that release's wheel: the line of the wheel in its SHA256SUMS.txt, which
 #                        you read and keep yourself (the template never fetches it next to the wheel)
-#   UXUI_FRAMEWORK_REPO  owner/name of the private Framework repository
-# Then add the repository secret UXUI_FRAMEWORK_READ_TOKEN: a fine-grained token with read-only access to the
-# Contents of that repository only. A missing or placeholder value, a wrong file or a hash mismatch stops the
-# job before anything is installed.
+# UXUI_FRAMEWORK_REPO names the public Framework repository: change it only for a fork. No secret is needed: the
+# job's own read-only token can download the release of a public repository, also in a pull request from a fork or
+# from Dependabot, where repository secrets are missing. A missing or placeholder value, a wrong file or a hash
+# mismatch stops the job before anything is installed.
 # Dependencies: the checked wheel carries the exact versions and SHA-256 values of every package it needs; pip
 # refuses any other file. A release whose wheel has no such list (4.0.0-alpha.7 and older) stops the job.
 # Provenance, once per release, before you pin its hash: `gh attestation verify <wheel> --repo <owner/name>` shows
@@ -17,7 +17,7 @@ name: UXUI Consumer Verification (Pinned)
 # Trust root: the verifier code and its Trust catalog come only from that checked wheel. Nothing the repository
 # holds (vendor/rulebook, MANIFEST.json, .uxui/lock.json, design.config.json pins) can make a changed Runtime
 # trusted: `uxui verify` answers BLOCKED / UNTRUSTED_RUNTIME. A pull request runs the workflow file of its own
-# head, so the three pins above are only as safe as this file: require review of `.github/workflows/` changes
+# head, so the three values are only as safe as this file: require review of `.github/workflows/` changes
 # (CODEOWNERS plus a branch ruleset) in the Consumer repo.
 
 on:
@@ -41,7 +41,7 @@ jobs:
       PYTHONUTF8: "1"
       UXUI_VERSION: "REPLACE_WITH_FRAMEWORK_VERSION"
       UXUI_WHEEL_SHA256: "REPLACE_WITH_WHEEL_SHA256"
-      UXUI_FRAMEWORK_REPO: "REPLACE_WITH_OWNER/REPO"
+      UXUI_FRAMEWORK_REPO: "DKHoa2509/uxui-engineering-public"
     steps:
       # Actions are pinned to the commit of a release tag (tag in the comment); Dependabot can bump them.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -76,7 +76,7 @@ jobs:
       - name: Download the wheel asset of the pinned release (read-only token)
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.UXUI_FRAMEWORK_READ_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh release download "v$UXUI_VERSION" --repo "$UXUI_FRAMEWORK_REPO" --pattern "$UXUI_WHEEL_FILE" --dir "$RUNNER_TEMP/uxui-wheel"
       - name: Wheel is the pinned file and its SHA-256 equals the pinned value

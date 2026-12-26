@@ -1,7 +1,7 @@
 """Run the `uxui` CLI as `sys.executable` + `uxui_cli.main:main`, never through PATH (AD-19).
 
-Standard library only, no `uxui_cli` import: only the child process loads the CLI. Child processes start in a neutral temporary directory so that the
-'' entry `-c` puts on sys.path can never resolve to the PR checkout.
+Standard library only, no `uxui_cli` import: only the child process loads the CLI. Child processes start in a neutral
+temporary directory so that the '' entry `-c` puts on sys.path can never resolve to the PR checkout.
 """
 from __future__ import annotations
 

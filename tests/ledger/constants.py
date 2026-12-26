@@ -65,7 +65,6 @@ ENV_CALL_LOG = "UXUI_LEDGER_CALL_LOG"
 ENV_MODULE_FILE = "UXUI_LEDGER_MODULE_FILE"
 ENV_OUTCOMES = "UXUI_LEDGER_OUTCOMES"
 
-
 # Generous bound for one CLI call: init --apply on CI Windows runners takes several seconds.
 CLI_TIMEOUT_SEC = 120
 # Bound for `pytest --collect-only` over tests/ (imports every test module once).

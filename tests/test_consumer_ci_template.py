@@ -1,6 +1,7 @@
 """Story 1.9b AC 3 (FR-20, AD-18): the Consumer CI template downloads the wheel asset of one pinned release
-with `gh release download` and a read-only token, checks its SHA-256 against the value the Consumer pinned,
-and only then runs `pip install` on that file. The steps run in bash with `gh` and `pip` stubbed
+with `gh release download` and the job's own read-only token (the Framework repository is public: no secret), checks
+its SHA-256 against the value the Consumer pinned, and only then runs `pip install` on that file. The steps run in
+bash with `gh` and `pip` stubbed
 (`tests/ci/consumer_template.py`); nothing touches the network."""
 from __future__ import annotations
 
@@ -131,9 +132,10 @@ def test_story_1_9b_only_the_download_step_gets_the_read_only_token_and_pip_runs
     assert wf["permissions"] == {"contents": "read"}
     steps = next(iter(wf["jobs"].values()))["steps"]
     names = [s.get("name") for s in steps]
-    with_token = [s.get("name") for s in steps if "secrets." in str(s.get("env", ""))]
+    with_token = [s.get("name") for s in steps if "token" in str(s.get("env", "")).lower()]
     assert with_token == [DOWNLOAD_STEP]
-    assert steps[names.index(DOWNLOAD_STEP)]["env"] == {"GH_TOKEN": "${{ secrets.UXUI_FRAMEWORK_READ_TOKEN }}"}
+    assert steps[names.index(DOWNLOAD_STEP)]["env"] == {"GH_TOKEN": "${{ github.token }}"}
+    assert "secrets." not in TEMPLATE.read_text(encoding="utf-8")  # a fork's or Dependabot's pull request has none
     assert "gh release download" in steps[names.index(DOWNLOAD_STEP)]["run"]
     pip_steps = [i for i, s in enumerate(steps) if "pip install" in str(s.get("run", ""))]
     assert pip_steps == [names.index(INSTALL_STEP)] and names.index(CHECK_STEP) < pip_steps[0]
@@ -144,7 +146,9 @@ def test_story_1_9b_template_and_its_shipped_copy_hold_no_wheel_hash(wf: dict) -
     assert framework_file(TEMPLATE_REL).read_text(encoding="utf-8") == source, "the Runtime ships this template"
     assert not SHA256_RE.search(source), "a template never carries the hash of a wheel"
     env = next(iter(wf["jobs"].values()))["env"]
-    assert all(str(env[k]).startswith("REPLACE_WITH") for k in ("UXUI_VERSION", "UXUI_WHEEL_SHA256", "UXUI_FRAMEWORK_REPO"))
+    assert all(str(env[k]).startswith("REPLACE_WITH") for k in ("UXUI_VERSION", "UXUI_WHEEL_SHA256"))
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert f"git clone https://github.com/{env['UXUI_FRAMEWORK_REPO']}.git\n" in readme, "the public Framework repository"
 
 
 def test_story_1_9b_story_1_9a_hardening_still_holds_on_the_template(wf: dict) -> None:

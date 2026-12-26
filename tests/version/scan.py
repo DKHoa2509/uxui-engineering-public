@@ -1,8 +1,8 @@
 """Version checklist scanner (Story 1.5, FR-17, AD-15): find Framework version strings that differ
 from an expected version in the files named by `tools/version-checklist.json`.
 
-Standard library only, no `uxui_cli` import (`test_TP_04_version_stamped_everywhere` uses it). The checklist is read as a data file; the
-stamp generator (`tools/stamp_version.py`) is never imported.
+Standard library only, no `uxui_cli` import (`test_TP_04_version_stamped_everywhere` uses it). The checklist is read as
+a data file; the stamp generator (`tools/stamp_version.py`) is never imported.
 """
 from __future__ import annotations
 

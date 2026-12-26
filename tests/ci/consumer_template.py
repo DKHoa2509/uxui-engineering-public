@@ -22,8 +22,8 @@ STEP_TIMEOUT_SEC = 60
 PIP_LOG, GH_LOG = "pip.log", "gh.log"
 # Name of the step the simulation stops after (the verify step needs a real Consumer repo).
 INSTALL_STEP = "Install the checked wheel"
-# Value given to `${{ secrets.* }}` expressions of a step env (the stub `gh` ignores it).
-FAKE_SECRET = "stub-read-only-token"
+# Value given to a `${{ github.token }}` expression of a step env (the stub `gh` ignores it).
+FAKE_TOKEN = "stub-read-only-token"
 
 GH_STUB = """#!/usr/bin/env bash
 printf '%s\\n' "$*" >> "$STUB_LOG_DIR/gh.log"
@@ -75,7 +75,7 @@ def _read_lines(path: Path) -> list[str]:
 
 
 def _step_env(step: dict[str, Any]) -> dict[str, str]:
-    return {k: FAKE_SECRET if "secrets." in str(v) else str(v) for k, v in (step.get("env") or {}).items()}
+    return {k: FAKE_TOKEN if "github.token" in str(v) else str(v) for k, v in (step.get("env") or {}).items()}
 
 
 def run_template(wf: dict[str, Any], base: Path, *, env: dict[str, str], asset: Path | None, asset_name: str = "",

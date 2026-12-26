@@ -4,10 +4,7 @@ from __future__ import annotations
 import ast
 import fnmatch
 import importlib.metadata
-import io
 import json
-import subprocess
-import tarfile
 import tomllib
 from pathlib import Path
 
@@ -15,7 +12,6 @@ import pytest
 
 from tests.generated import CATALOG_REL, ROOT, copy_tracked, files_written_by, is_git_checkout, run_generators
 from tests.ledger.cli import run_cli
-from tests.ledger.constants import BASELINE_COMMIT, GIT_TIMEOUT_SEC
 from tests.version import entries, load_checklist, pep440, scan_files, scan_tree, tree_files
 from uxui_cli.kernel import VERSION, Level, ReasonCode, Status, pep440_version
 
@@ -102,18 +98,6 @@ def test_story_1_5_scanner_lists_every_mismatch_as_file_line() -> None:
         "package.json:3", "tokens/README.md:1", "consumers/marketing/src/index.html:2", "rule-index.json:3"])
     del files["RELEASE.md"]
     assert "RELEASE.md: no file matches this stamped entry" in scan_files(files, checklist, VERSION)
-
-
-@needs_git
-@pytest.mark.history_parity
-def test_story_1_5_current_checklist_fails_on_baseline_copy(tmp_path: Path) -> None:
-    tar = subprocess.run(["git", "-C", str(ROOT), "archive", "--format=tar", BASELINE_COMMIT],
-                         capture_output=True, timeout=GIT_TIMEOUT_SEC, check=False)
-    assert tar.returncode == 0, "baseline commit missing: CI checkout needs fetch-depth: 0"
-    with tarfile.open(fileobj=io.BytesIO(tar.stdout)) as tf:
-        tf.extractall(tmp_path, filter="data")
-    got = [p.split(": ", 1)[0] for p in scan_tree(tmp_path, load_checklist(), VERSION)]
-    assert {"package.json:3", "RULEBOOK.md:1"} <= set(got), got
 
 
 @needs_git

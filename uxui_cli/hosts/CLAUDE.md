@@ -77,7 +77,7 @@ Story 8.11 (FR-31; AD-16, AD-23; SA-13): user-level Skill folders and Claude Cod
 - Files ≤ 300 lines; this file ≤ 150 lines.
 
 Tests: `tests/test_hosts_config_move.py`, `tests/test_mcp_package.py`, `tests/test_mcp_cli_parity.py`,
-`tests/test_hosts_generator_move.py`, `tests/test_hosts_generator_parity.py` (Story 8.1),
+`tests/test_hosts_generator_move.py` (Story 8.1),
 `tests/test_workflow_contract.py`, `tests/test_skill_generator_contract.py` (Story 8.2),
 `tests/test_skill_activation_gate.py`, `tests/test_skill_activation_generator.py`, `tests/test_sa06_skill_descriptions_baseline.py` (Story 8.3),
 `tests/test_skill_projection_minimal.py`, `tests/test_skill_projection_migration.py`, `tests/test_skill_projection_baseline.py` (Story 8.4),

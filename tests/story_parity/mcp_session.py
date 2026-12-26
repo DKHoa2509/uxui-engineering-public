@@ -1,6 +1,6 @@
 """Story 4.1b AC 4: the recorded alpha.1 MCP session and its replay through `uxui mcp serve` of one code root.
 
-Split out of `tests/test_mcp_replay_parity.py` (file size); that test compares the replays of two code roots.
+Used by `tests/test_mcp_replay_public.py` and `tests/test_frontend_architecture_parity.py`.
 Tool texts and JSON resource texts are parsed, then only `runId`, `timestamp` and the absolute paths of the code
 root and the run directory are normalized.
 """
@@ -11,12 +11,12 @@ from pathlib import Path
 from typing import Any
 
 from tests.ledger.cli import run_cli
-from tests.story_parity import CODE_TOKEN
+from tests.story_parity.cli_run import CODE_TOKEN
 
 VOLATILE_KEYS = frozenset({"runId", "timestamp"})
 PLACEHOLDER = "<volatile>"
 RUN_TOKEN = "<RUN>"
-# The replay runs `verify` of the Consumer once per side; bound the whole session.
+# The replay runs `verify` of the Consumer; bound the whole session.
 SESSION_TIMEOUT_SEC = 300
 TOOLS_LIST_ID = 3  # `tools/list` in `SESSION`
 

@@ -3,7 +3,7 @@
 `PASS` has one meaning: every `static` Check of the selected App scopes ran on every File UI in scope, with no Issue
 and no conformance gap. `pass_violations` lists, by name, each condition an Envelope breaks; `tests/conftest.py`
 applies it to every Envelope `run_verify` builds in the whole suite (Epics 5, 6 and 7 included). Imports nothing from
-`uxui_cli` at module level (the conftest is loaded under the baseline interpreter, Story 1.1).
+`uxui_cli` at module level (the conftest loads it for `baseline-cli` tests too, Story 1.1).
 """
 from __future__ import annotations
 

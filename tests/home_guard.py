@@ -4,7 +4,7 @@
 `~/.gemini/...`). The autouse fixture in `conftest.py` points `HOME` (and `USERPROFILE`), `CLAUDE_CONFIG_DIR` and
 `CODEX_HOME` at a new empty folder and removes the other Host profile overrides. Playwright keeps finding its
 browsers: the browser cache under the real home is passed on through `PLAYWRIGHT_BROWSERS_PATH`, read-only.
-Standard library only (the audit-regression-proof job loads `conftest.py` under the baseline interpreter).
+Standard library only: `tests/conftest.py` uses it for every test, `baseline-cli` ones included.
 """
 from __future__ import annotations
 

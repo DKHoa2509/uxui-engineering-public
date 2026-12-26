@@ -2,8 +2,7 @@
 Release artifact.
 
 Calls the CLI only through `tests.ledger.cli.run_cli` with alpha.1 commands and flags, and imports
-nothing from `uxui_cli`: the audit-regression-proof job runs this file under the alpha.1 interpreter,
-where it must fail by assertion. The version checklist is read as a data file (`tests/version`).
+nothing from `uxui_cli`. The version checklist is read as a data file (`tests/version`).
 """
 from __future__ import annotations
 

@@ -2,8 +2,8 @@
 
 `baseline-cli` proof: only `tests.ledger` helpers and alpha.1 commands and flags (`init --project --artifact
 --sha256 --apply --json`, `verify --project --scope changed --json`). The Release artifact is an alpha.1-format ZIP
-of the consumer content of the Framework under test (`framework_root()`: on the proof job the a1e18fb worktree, so
-its Runtime holds the alpha.1 verifier scripts that a1e18fb runs; after the fix the Runtime is data only).
+of the consumer content of the Framework under test (`framework_root()`; the
+Runtime is data only, where alpha.1 shipped its verifier scripts in it).
 
 alpha.1 listed changed files with `git status --porcelain`, which names an untracked directory (`?? src/widgets/`)
 instead of its files, so the Issue of `src/widgets/new.css` was dropped as "not changed" and the run was `PASS`.

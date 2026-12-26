@@ -1,8 +1,7 @@
 """Shared v4 suite fixtures.
 
 Helpers are imported inside the fixture, not at module level, and the fixture imports nothing from
-`uxui_cli`: the audit-regression-proof job loads this conftest under the baseline interpreter, and
-baseline-cli tests must not depend on `uxui_cli` internals (Story 1.1).
+`uxui_cli`: baseline-cli tests must not depend on `uxui_cli` internals (Story 1.1).
 """
 from __future__ import annotations
 
@@ -17,24 +16,18 @@ from pathlib import Path
 import pytest
 
 from tests import exec_guard, home_guard, network_guard
-from tests.ledger.constants import HISTORY_PARITY_MARKER
 
 # Story 3.2 AC 3: test modules of `verify` run under the exec guard (AD-2).
 VERIFY_TEST_MODULE_PREFIX = "test_verify"
 TMPDIR_ENV = "TMPDIR"
 PRIVATE_TEMP_PREFIX = "uxt"
 _PRIVATE_TEMPS: list[str] = []  # Story 6.10a: each test's own temp directory (short: AF_UNIX path limit)
-# History gate: tests that need commits of the private history (old code via git show/worktree, the real alpha.1 or
-# alpha.2 release commits). Public CI deselects them (`-m "not history_parity"`); tests/history_parity_ids.txt lists
-# them and tests/test_history_parity_guard.py fails when the marked set and that list differ.
-HISTORY_PARITY_HELP = "needs commits of the private Framework history; runs in the history gate, not in public CI"
 
 
 def pytest_configure(config: pytest.Config) -> None:
     config.addinivalue_line(
         "markers", f"{network_guard.ALLOW_MARKER}: a check-update test that may reach the network (Story 3.2, NFR-2)"
     )
-    config.addinivalue_line("markers", f"{HISTORY_PARITY_MARKER}: {HISTORY_PARITY_HELP}")
 
 
 @pytest.fixture(autouse=True)
@@ -92,7 +85,7 @@ def _pass_means_conformance(monkeypatch: pytest.MonkeyPatch) -> None:
     run = sys.modules.get(VERIFY_RUN_MODULE)
     if run is None and UXUI_PACKAGE in sys.modules:  # the test reaches `verify` later, e.g. through `main`
         run = importlib.import_module(VERIFY_RUN_MODULE)
-    if run is None:  # the test never loaded `uxui_cli` (e.g. under the baseline interpreter)
+    if run is None:  # the test never loaded `uxui_cli` (nothing to check)
         return
     from tests.pass_invariant import pass_violations
 
@@ -151,13 +144,6 @@ def _make_sample_web_repo(base: Path) -> Path:
 # stays catalog-trusted for the CLI of r5 on every commit and trust tests never depend on a real release's line;
 # tests needing "release X is catalog level" use r3 as X.
 FIXTURE_RELEASES = {"r1": "4.0.0-alpha.1", "r2": "4.0.0-alpha.2", "r3": "4.99.0", "r5": "5.0.0"}
-# Story 9.1: a version the Trust catalog lists as released from a commit of this repository is built from that
-# commit (in its own clone), so its Runtime digest is the catalog's line whatever the committed tree holds now.
-# alpha.2 is the R1 release commit `21a17a1`; alpha.1's catalog line comes from `a1e18fb`, whose CLI cannot build
-# a release, so r1 stays an untrusted rebuild (tests trust it with `trusting` / `trust_zips`). A checkout without that
-# commit (the public one-commit tree) rebuilds alpha.2 like r1: not catalog-trusted; tests needing a catalog-trusted
-# release use r3, tests needing the real alpha.2 bytes are `history_parity`.
-RELEASE_COMMITS = {"4.0.0-alpha.2": "21a17a19d3ef4912ac7c547b7e437998e659ea8c"}
 VERSION_FILE = "uxui_cli/kernel/version.py"
 STAMPER = "tools/stamp_version.py"
 # Story 2.10b (AD-4): release step adding the version's Runtime digest to the Trust catalog before the release commit.
@@ -172,25 +158,15 @@ def _catalog_versions(clone: Path) -> set[str]:
     return {entry["version"] for entry in catalog["runtimes"]}
 
 
-def _has_commit(clone: Path, sha: str) -> bool:
-    """The release commit is in this repository's history (a checkout without it, e.g. a public one-commit tree,
-    builds that version from the clone like the others: a fixture rebuild, not catalog-trusted, as r1)."""
-    from tests.generated.workspace import git
-
-    return git(clone, "cat-file", "-e", f"{sha}^{{commit}}", check=False).returncode == 0
-
-
 @pytest.fixture(scope="session")
 def two_releases(tmp_path_factory: pytest.TempPathFactory) -> dict:
     """Release bundles built once per session from commits of a temporary Framework clone (AD-18, TP-15).
 
     For each version: set `VERSION`, run the stamp generator, add the version to the Trust catalog (Story 2.10b,
     the release step), commit, then `uxui release build` with the clone's own CLI, which packs that commit. A version
-    the catalog already lists (alpha.1 from `a1e18fb`, alpha.2 from R1) keeps its line: the fixture's r1 is not
-    catalog-trusted (tests trust it with `trusting` / `trust_zips`); r2 is built from the R1 release commit
-    (`RELEASE_COMMITS`, Story 9.1), so the catalog's alpha.2 line matches it; without that commit in history r2 is a
-    rebuild like r1 (not catalog-trusted). A version equal to the clone's VERSION is built without a commit. Each entry gains
-    `frameworkClone` and `frameworkCommit` (the clone and its HEAD after that release). Uses `kernel.VERSION` and the stamp generator, which
+    the catalog already lists (alpha.1, alpha.2) keeps its line: r1 and r2 are rebuilds, not catalog-trusted (tests
+    trust them with `trusting` / `trust_zips`; tests needing a catalog-trusted release use r3). A version equal
+    to the clone's VERSION is built without a commit. Each entry gains `frameworkClone` and `frameworkCommit` (the clone and its HEAD after that release). Uses `kernel.VERSION` and the stamp generator, which
     `a1e18fb` does not have, so no `baseline-cli` test may use this fixture. Tests only read the bundles.
     """
     import importlib.util
@@ -204,17 +180,6 @@ def two_releases(tmp_path_factory: pytest.TempPathFactory) -> dict:
     clone = clone_framework(base / "framework")
     out: dict = {}
     for key, version in FIXTURE_RELEASES.items():
-        if version in RELEASE_COMMITS and _has_commit(clone, RELEASE_COMMITS[version]):
-            released = clone_framework(base / f"framework-{key}")
-            checkout = git(released, "checkout", "-q", "--detach", RELEASE_COMMITS[version])
-            assert checkout.returncode == 0, checkout.stderr
-            built = run_cli("release", "build", "--out", str(base / key), "--json", code_root=released, cwd=base)
-            assert built.returncode == 0, built.stdout + built.stderr
-            out[key] = json.loads(built.stdout)
-            assert out[key]["version"] == version, out[key]
-            out[key]["frameworkClone"] = str(released)
-            out[key]["frameworkCommit"] = git(released, "rev-parse", "HEAD").stdout.strip()
-            continue
         version_py = clone / VERSION_FILE
         text = version_py.read_text(encoding="utf-8")
         new = re.sub(r'^VERSION = "[^"]*"$', f'VERSION = "{version}"', text, flags=re.M)

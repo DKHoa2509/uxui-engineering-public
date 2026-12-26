@@ -1,4 +1,4 @@
-"""Version checklist scanner for the Story 1.5 tests (stdlib only; runs under the baseline interpreter)."""
+"""Version checklist scanner for the Story 1.5 tests (stdlib only)."""
 from __future__ import annotations
 
 from .scan import (

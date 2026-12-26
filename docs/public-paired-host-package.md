@@ -18,8 +18,6 @@ is involved. The fixtures and locally built binaries are deleted on exit.
 | Identical-input builder | Feed both public builder implementations the exact same alpha.3 source, version and commit; compare full output path/digest maps including SHA256SUMS. |
 | Init preview and skill catalog | Exact old pin plan and no writes for both CLIs. Catalog contents remain equal after the version stamp and the specific reviewed audit-description change. |
 
-Not a substitute for historical alpha.1 or story-parent execution; the original
-history and historical failure proofs remain NOT_REPRODUCED. Not a substitute
-for native Claude/Codex/Gemini/Antigravity execution, OS matrix, artifact hosting
-or review. Output describes these fixture inputs only and does not enter a
-ledger, eligibility assessment, or publication workflow.
+Not a substitute for native Claude/Codex/Gemini/Antigravity execution, OS matrix,
+artifact hosting or review. Output describes these fixture inputs only and does not
+enter a ledger, eligibility assessment, or publication workflow.

@@ -64,6 +64,27 @@ def test_a_text_on_its_parent_background_that_passes_is_no_issue(enterprise: Pat
     assert _contrast(_issues(enterprise, tmp_path, {"src/x.css": css})) == []
 
 
+def _card(first: str, second: str) -> dict[str, str]:
+    """Two rules paint the card a text stands on: the text is too weak on the background of the first one only."""
+    return {"src/x.css": f"{first} {{ background-color: {INVERSE}; }}\n{second} {{ background-color: {PAGE}; }}\n"
+                         f".page .card a {{ color: {TEXT}; }}\n"}
+
+
+@pytest.mark.parametrize(("first", "second"), [(":where(.page) .card", ".card"), (".card", ".card")])
+def test_the_later_of_two_equal_parent_backgrounds_counts(enterprise: Path, tmp_path: Path,  # noqa: F811
+                                                          first: str, second: str) -> None:
+    """`:where()` adds no weight, as in a browser."""
+    assert _contrast(_issues(enterprise, tmp_path, _card(first, second))) == []
+
+
+@pytest.mark.parametrize(("first", "second"), [(".page .card", ".card"), (":is(#main, .card)", ".page .card")])
+def test_the_more_specific_of_two_parent_backgrounds_counts(enterprise: Path, tmp_path: Path,  # noqa: F811
+                                                            first: str, second: str) -> None:
+    """`:is()` weighs as much as its most specific argument, here an id."""
+    messages = _contrast(_issues(enterprise, tmp_path, _card(first, second)))
+    assert messages and all("(line 1)" in m for m in messages), messages
+
+
 def test_top_is_a_class_name_of_the_repo(enterprise: Path, tmp_path: Path) -> None:  # noqa: F811
     env, _ = _verify(_project(enterprise, tmp_path, {"src/a.tsx": 'export const A = () => <div className="top">a</div>;\n'}))
     assert env["unresolvedTailwindClasses"] in (0, [], {}) and env["status"] == "PASS", env["reasonCodes"]

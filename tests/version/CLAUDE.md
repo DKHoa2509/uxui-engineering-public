@@ -12,8 +12,8 @@ Tests using it: `tests/test_version_stamps.py` (Story 1.5 ACs), `tests/test_rele
 
 ## Rules
 
-- Standard library only, no `uxui_cli` import: TP-04 runs under the alpha.1 interpreter in the
-  baseline-cli proof of the history gate, which copies `tools/version-checklist.json` next to the copied `tests/`.
+- Standard library only, no `uxui_cli` import: TP-04 is a `baseline-cli` entry
+  (`tests/ledger/CLAUDE.md`).
 - Never import `tools/stamp_version.py`; the checklist file is the only shared source.
 - The scanner checks only files the checklist names. Files kept on an old version on purpose
   (`CHANGELOG.md`, historical docs, schema v1, `governance/audit-register.md`) stay off the list.

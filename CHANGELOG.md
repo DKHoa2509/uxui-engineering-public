@@ -2,13 +2,16 @@
 
 ## 4.0.0-alpha.12 — Visible density and copied parts
 
-Most entries answer the feedback of a product team on alpha.11. The new Check `field-border` can turn a `PASS` into a `FAIL` in a repo
-that passes today: preview with `uxui verify --scope full` before updating CI, or turn it off with `checks.field-border` in
-`design.config.json`.
+Most entries answer the feedback of a product team on alpha.11. The new Check `field-border` can turn a `PASS` into a `FAIL` in a
+repo that passes today: preview with `uxui verify --scope full` before updating CI. It can be turned off with
+`checks.field-border` in `design.config.json` (`enabled: false`, with a `reason` and a `replacedBy`). The result is then
+`NO_NEW_ISSUES`, not `PASS`.
 
 - Changed: `CNT-002` (SHOULD) lets common icons (close, menu, search, reload, light and dark) drop their visible text in a
   narrow bar when they keep an accessible name, and asks that no close button on a touch screen is labelled with a key such
   as "Esc". The hints component, overlay and responsive select it.
+- Changed: the tests and the release gate need only this repository. Checks that compared with older, unpublished commits are
+  gone.
 
 ### Tokens
 
@@ -43,6 +46,9 @@ Feedback of a product team on alpha.11, checked point by point. All of it is adv
   divider color, which nothing holds to 3:1. It can turn a `PASS` into a `FAIL`; use `--ds-component-input-border`. Not reported: an underline, a
   checkbox, a field that is disabled or read-only (also through `fieldset:disabled`), a border with a side that a rule of the
   same file turns off or gives another color (not only on hover, on focus or beside an error), and a cascade the file does not decide (the order of two layers).
+- Fixed: when two rules of a file paint the parent of a text, `declaration-contrast` (`A11Y-001`) measures on the background
+  a browser shows: `:where()` adds no weight, and `:is()` weighs as much as its most specific argument. In such a file a
+  result can change in both directions.
 - Added, in `consistencySignals`, which never change the status: `dividerButtonBorders`; `dangerTextOffStatus` (the danger status
   color off its background is nearly white in the dark theme: use `--ds-semantic-color-text-danger`, in a button
   `--ds-component-button-danger-quiet-fg`); `largeControlSizes` (a 44px control in an app with only the compact density);

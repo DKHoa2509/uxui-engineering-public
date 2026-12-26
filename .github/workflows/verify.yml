@@ -31,10 +31,7 @@ concurrency:
 # `--only-binary :all:` never runs a dependency's build script. The CLI itself is installed with the locked
 # setuptools (`--no-build-isolation`), so pip fetches nothing else.
 
-# Every job runs on a fresh checkout of one commit (no git history needed). The history gate (tests marked
-# `history_parity`, listed in tests/history_parity_ids.txt, plus the ledger baseline-cli proof against the alpha.1
-# baseline commit, tests/ledger/proof.py) needs the private Framework history: it runs outside these public workflows,
-# on a private checkout with full history, before each public release (see tests/ledger/CLAUDE.md).
+# Every job runs on a fresh checkout of one commit (no git history needed).
 
 jobs:
   test-parts:
@@ -65,7 +62,7 @@ jobs:
           PARTS: ${{ strategy.job-total }}
         run: |
           find tests -name 'test_*.py' | sort | awk 'NR % ENVIRON["PARTS"] == ENVIRON["PART"]' > "$RUNNER_TEMP/part.txt"
-          xargs python -m pytest -q -p no:cacheprovider -m "not history_parity" < "$RUNNER_TEMP/part.txt"
+          xargs python -m pytest -q -p no:cacheprovider < "$RUNNER_TEMP/part.txt"
 
   verify:
     if: github.event_name != 'workflow_dispatch' || inputs.os != 'ubuntu-parts'
@@ -110,12 +107,12 @@ jobs:
       - name: Run all tests (v4 suite, audit regression ledger, CLI helper)
         env:
           UXUI_LEDGER_OUTCOMES: ${{ runner.temp }}/pr-outcomes.json
-        run: python -m pytest -v -p no:cacheprovider -p tests.ledger.outcome_plugin -m "not history_parity" tests
+        run: python -m pytest -v -p no:cacheprovider -p tests.ledger.outcome_plugin tests
       # Linux only: the Linux job's outcomes are the SM-1 evidence (some ledger tests are Linux-only, e.g. LC-03, and
       # are `skipped` elsewhere). macOS and Windows still run the whole suite above; any failure there fails the job.
       - name: SM-1 ledger gate (PR mode, milestones at or below pyproject version)
         if: matrix.os == 'ubuntu-latest'
-        run: python -m tests.ledger.gate --pyproject pyproject.toml --pr-outcomes "${{ runner.temp }}/pr-outcomes.json" --history-parity-ids tests/history_parity_ids.txt
+        run: python -m tests.ledger.gate --pyproject pyproject.toml --pr-outcomes "${{ runner.temp }}/pr-outcomes.json"
       # SM-1 evidence: the PR outcomes file the gate read is kept as a run artifact (one per matrix entry), so a
       # release decision never needs the CI log. Uploaded even when a test or the gate fails.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

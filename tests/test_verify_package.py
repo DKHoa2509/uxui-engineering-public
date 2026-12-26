@@ -1,6 +1,6 @@
 """Story 3.1 AC 1-3: consumer verify moved into `uxui_cli/verify`; thin `tools/` shells; AD-1 imports.
 
-FR-10; AD-1, AD-2, AD-22, AD-25. Behavior parity with the pre-move code: `tests/test_verify_move_parity.py`;
+FR-10; AD-1, AD-2, AD-22, AD-25. Envelope: `tests/test_verify_envelope_description.py`;
 the removal of the Node syntax check: `tests/test_verify_js_syntax.py`.
 """
 from __future__ import annotations

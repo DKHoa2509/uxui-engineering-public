@@ -6,7 +6,7 @@ a network address. Local channels stay open: `AF_UNIX` sockets, `socket.socketpa
 loopback interface (`localhost`, `127.0.0.0/8`, `::1`; local browser and IPC servers of the suite) and pipes.
 Child processes are not patched; the CLI they run has no network code outside `check-update`.
 
-Standard library only: `tests/conftest.py` uses it under the baseline interpreter of the proof job.
+Standard library only: `tests/conftest.py` uses it for every test, `baseline-cli` ones included.
 """
 from __future__ import annotations
 

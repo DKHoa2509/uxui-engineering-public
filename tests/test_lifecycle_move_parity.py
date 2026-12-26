@@ -110,9 +110,8 @@ def test_story_2_1a_lock_commit_sha_is_the_given_commit_and_head_is_still_readab
 def test_story_2_1a_command_script_reaches_the_moved_paths(tmp_path: Path, two_releases: dict) -> None:
     """init, install, update, rollback, uninstall, status, doctor (and context) on this checkout.
 
-    The comparison with `PRE_MOVE_COMMIT` is retired (rule of `tests/lifecycle_parity/CLAUDE.md`): Story 2.12
-    changed lifecycle behavior on purpose (config never written after init, no ROLLBACK_CONFIG_CONFLICT, Hosts
-    and Channel from the config), which no later commit of the pre-move code shares."""
+    Behavior since Story 2.12: config never written after init, no ROLLBACK_CONFIG_CONFLICT, Hosts and Channel from
+    the config."""
     releases = releases_from_fixture(two_releases)
     steps = script(releases)
     trusted = tuple(z for z, _ in releases.zips.values())  # Story 3.3: `context` reads only trusted Runtimes
@@ -124,5 +123,5 @@ def test_story_2_1a_command_script_reaches_the_moved_paths(tmp_path: Path, two_r
     assert by_step["status tampered"]["envelope"]["pinMatch"] is False
     assert by_step["context tampered"]["envelope"]["reasonCode"] == "PIN_MISMATCH"
     assert ".uxui/lock.json" not in by_step["uninstall apply"]["files"]
-    # Story 2.3: Lock and Ownership manifest are compared in their alpha.1 form (`alpha1_format`); the
-    # `schemaVersion` 2 form is tested in tests/test_lifecycle_formats.py and tests/test_lifecycle_format_upgrade.py.
+    # Story 2.3: Lock and Ownership manifest are recorded in their alpha.1 form (`alpha1_format`); the
+    # `schemaVersion` 2 form is tested in tests/test_lifecycle_formats.py and tests/test_lifecycle_format_upgrade_synthetic.py.

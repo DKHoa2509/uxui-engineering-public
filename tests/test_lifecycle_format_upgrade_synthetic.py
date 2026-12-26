@@ -1,40 +1,75 @@
-"""Story 2.3 without git history: the public counterpart of `tests/test_lifecycle_format_upgrade.py`.
+"""Story 2.3 (FR-5, FR-8; AD-8, AD-20, AD-22, AD-25): a Consumer repo with the alpha.1 Lock and Ownership manifest.
 
-That module installs the alpha.1 repo with the CLI at `PRE_MOVE_COMMIT` (`history_parity`). Here the repo is installed
-by the current CLI, then its Lock and Ownership manifest are rewritten in their alpha.1 form
-(`tests.lifecycle_parity.scenario.alpha1_format`: Story 2.3 fields dropped, `schemaVersion` 1). The assertions are the
-same: `status` only reads the old format, `update` lists and applies the format upgrade in one Transaction, and the old
-Pin must equal the installed `MANIFEST.json`.
+The repo is installed by the current CLI, then both files are rewritten in their alpha.1 form
+(`tests.lifecycle_parity.scenario.alpha1_format`: Story 2.3 fields dropped, `schemaVersion` 1). `status` only reads the
+old format, `update` lists and applies the format upgrade in one Transaction, and the old Pin must equal the installed
+`MANIFEST.json`.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import re
+import shutil
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from tests.conftest import _make_sample_web_repo
 from tests.ledger.cli import run_cli
 from tests.lifecycle_parity.scenario import alpha1_format
-from tests.test_lifecycle_format_upgrade import (
-    CLAUDE_AFTER,
-    CLAUDE_BEFORE,
-    EXIT_CONFLICT,
-    LOCK_REL,
-    MANIFEST_REL,
-    SKILL_REL,
-    _cli,
-    _copy,
-    _customer_view,
-    _stats,
-    _update,
-    _zip,
-)
 from uxui_cli.frameworkdata import installed_runtime_digest, lock_errors
 from uxui_cli.lifecycle import SOURCE_RUNTIME, managed_manifest_errors
 
+LOCK_REL = ".uxui/lock.json"
+MANIFEST_REL = ".uxui/managed-files.json"
+SKILL_REL = ".claude/skills/uxui-build/SKILL.md"
+CUSTOMER_FILES = ("src/index.html", "src/app.css", "src/customer.ts")
+CLAUDE_BEFORE = "# Team notes\n\nCustomer text above the Framework block.\n\n"
+CLAUDE_AFTER = "\n\n## Our own rules\n\nCustomer text below the Framework block.\n"
+_BLOCK_RE = re.compile(r"<!-- uxui:managed:start id=\"uxui-core\" -->.*?<!-- uxui:managed:end id=\"uxui-core\" -->", re.S)
+EXIT_CONFLICT = 4
 ALPHA1_SEEDED = ["design.config.json", "governance/exceptions.json", "testing/performance-budget.json",
                  "testing/support-matrix.json"]
+
+
+def _zip(rel: dict, key: str) -> tuple[str, str, str]:
+    r = rel[key]
+    return str(r["consumerZip"]), r["consumerZipSha256"], r["version"]
+
+
+def _copy(tmp_path: Path, repo: Path) -> Path:
+    dst = tmp_path / "web-app"
+    shutil.copytree(repo, dst, symlinks=True)
+    return dst
+
+
+def _stats(repo: Path) -> dict[str, tuple[int, int, int, str]]:
+    out: dict[str, tuple[int, int, int, str]] = {}
+    for p in [repo, *sorted(repo.rglob("*"))]:
+        st = p.lstat()
+        digest = hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else ""
+        out[p.relative_to(repo).as_posix()] = (st.st_mtime_ns, st.st_size, st.st_ino, digest)
+    return out
+
+
+def _cli(tmp_path: Path, *args: str) -> tuple[int, dict[str, Any]]:
+    r = run_cli(*args, "--json", cwd=tmp_path)
+    return r.returncode, json.loads(r.stdout)
+
+
+def _update(tmp_path: Path, repo: Path, rel: dict, *, apply: bool) -> tuple[int, dict[str, Any]]:
+    z2, s2, v2 = _zip(rel, "r2")
+    extra = ["--apply"] if apply else []
+    return _cli(tmp_path, "update", "--project", str(repo), "--to", v2, "--artifact", z2, "--sha256", s2, *extra)
+
+
+def _customer_view(repo: Path) -> dict[str, str]:
+    """Customer files and the customer text of CLAUDE.md (the Managed block cut out)."""
+    out = {rel: hashlib.sha256((repo / rel).read_bytes()).hexdigest() for rel in CUSTOMER_FILES}
+    out["CLAUDE.md#customer"] = _BLOCK_RE.sub("<block>", (repo / "CLAUDE.md").read_text(encoding="utf-8"))
+    return out
 
 
 def _write_json(path: Path, value: dict) -> None:

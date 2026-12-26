@@ -1,8 +1,7 @@
 """Version checklist scanner (Story 1.5, FR-17, AD-15): find Framework version strings that differ
 from an expected version in the files named by `tools/version-checklist.json`.
 
-Standard library only, no `uxui_cli` import: `test_TP_04_version_stamped_everywhere` runs under the
-baseline interpreter of the audit-regression-proof job. The checklist is read as a data file; the
+Standard library only, no `uxui_cli` import (`test_TP_04_version_stamped_everywhere` uses it). The checklist is read as a data file; the
 stamp generator (`tools/stamp_version.py`) is never imported.
 """
 from __future__ import annotations
@@ -26,7 +25,7 @@ _SEMVER = re.compile(r"^(\d+\.\d+\.\d+)(?:-([0-9A-Za-z.-]+))?$")
 
 
 def checklist_path() -> Path:
-    """`tools/version-checklist.json` next to this `tests/` directory (the proof job copies it there)."""
+    """`tools/version-checklist.json` next to this `tests/` directory."""
     return TESTS_DIR.parent / CHECKLIST_REL
 
 

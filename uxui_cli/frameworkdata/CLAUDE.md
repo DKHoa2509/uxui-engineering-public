@@ -74,8 +74,8 @@ Story 1.6a, 1.6b, 1.7, 2.1a, 2.3 (FR-3, FR-4, FR-7, FR-19; AD-3, AD-4, AD-20, AD
 - Story 2.1a: Lock read/write, the Pin digest and the installed-Runtime check moved here unchanged from
   `lifecycle.py` (same bytes, same errors, LC-xx findings not fixed). The Pin is still the alpha.1
   `MANIFEST.json` hash, not the AD-20 `runtime_digest` / `check_runtime_tree`; switching is a
-  behavior change for its own story, made here. `tests/test_lifecycle_move_parity.py` compares every
-  lifecycle command with the pre-move code (`tests/lifecycle_parity/`).
+  behavior change for its own story, made here. `tests/test_lifecycle_move_parity.py` runs every
+  lifecycle command through it (`tests/lifecycle_parity/`).
 - Story 2.3: the `schemaVersion` 2 Runtime check is `runtimeDigest` == AD-20 digest of the installed
   `MANIFEST.json`, then the tree check (`verify_installed_runtime_integrity`; no skip list since Story 2.11).
   `schemas/lock.schema.json` (shipped in the Runtime) is a byte copy of `lock.schema.json` (test-guarded).

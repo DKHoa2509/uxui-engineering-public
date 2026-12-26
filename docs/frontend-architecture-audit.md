@@ -21,7 +21,7 @@ existing `uxui-audit` workflow; no new command, parser, dependency or mandatory 
    repository tools. Append a new trust pin; never retarget an old version.
 5. Run package, drift, routing, skill and public regression gates. Rehearse a
    previous-pin upgrade including dry run, repeat, rollback and preserved local
-   customizations. Release checks remain separate, including the history gate.
+   customizations. The release workflow and its SM-1 gate remain separate checks.
 
 ## Acceptance scenarios
 

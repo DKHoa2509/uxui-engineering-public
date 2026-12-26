@@ -1,12 +1,12 @@
-"""Public counterparts (no git history) of `history_parity` tests that start from an alpha.1 install or an old commit.
+"""Tests that start from an alpha.1 install or an old commit, both built here from this checkout (no git history).
 
-- Story 8.7 AC 6 (`tests/test_managed_block_upgrade.py`): `update` replaces the alpha.1 Managed block and stops on one
+- Story 8.7 AC 6 (line endings: `tests/test_managed_block_upgrade.py`): `update` replaces the alpha.1 Managed block and stops on one
   the user edited. Here the alpha.1 block is written with `hosts.legacy_managed_instruction_body` (the alpha.1 body
   the CLI keeps for recovery) into a repo the current CLI installed, and its hash recorded in the Ownership manifest.
-- Story 8.4 AC 4 (`tests/test_skill_projection_migration.py`): `update` removes the alpha.1 `.gemini/skills/` folder
+- Story 8.4 AC 4 (`rollback`: `tests/test_skill_projection_migration.py`): `update` removes the alpha.1 `.gemini/skills/` folder
   and stops on a Modified managed file in it. Here the alpha.1 folder is a copy of the Skill projection, listed in
   the Ownership manifest as alpha.1 did.
-- SA-18 (`tests/test_managed_block_complete.py`): the Vietnamese-letter scan fails on the file of the commit before
+- SA-18 (shipped files: `tests/test_managed_block_complete.py`): the Vietnamese-letter scan fails on the file of the commit before
   the story and passes on the commit after. Here on a two-commit git repository built in `tmp_path`.
 Lock and manifest are put in their alpha.1 form (`tests.lifecycle_parity.scenario.alpha1_format`).
 """

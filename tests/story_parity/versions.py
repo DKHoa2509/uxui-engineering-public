@@ -1,10 +1,9 @@
-"""Framework version masking for the pre-story vs this-checkout parity tests (R1 release prep, `4.0.0-alpha.2`).
+"""Framework version masking (R1 release prep, `4.0.0-alpha.2`).
 
-Each side prints its own `uxui_cli.kernel.VERSION` (`cliVersion`, MCP `serverInfo.version`, the version stamped
-into the Runtime texts it bundles, `runtimeVersion`). A version bump changes all of them on purpose and nothing
-else, so both sides compare every occurrence of the versions a side may print as one token. A version that only
-one side prints where the other prints something else still fails. Values of `CONFIG_VERSION_KEYS` are the Consumer
-config's own text (the Reference consumers pin `rulebookVersion` 4.0.0-alpha.1), so they stay literal on both sides.
+The CLI prints its own `uxui_cli.kernel.VERSION` (`cliVersion`, MCP `serverInfo.version`, the version stamped into the
+Runtime texts it bundles, `runtimeVersion`). A version bump changes all of them on purpose and nothing else, so outputs
+are compared with every occurrence of the given versions as one token. Values of `CONFIG_VERSION_KEYS` are the Consumer
+config's own text (the Reference consumers pin `rulebookVersion` 4.0.0-alpha.1), so they stay literal.
 """
 from __future__ import annotations
 

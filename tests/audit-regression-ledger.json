@@ -1069,7 +1069,7 @@
         "FR-32"
       ],
       "proof": "post-fix-only",
-      "proofReason": "Content finding: AGENTS.md and DESIGN.md ship in the Runtime as agent-facing text. The tests scan the shipped files and the built payload; the alpha.1 CLI builds no payload from this tree, so no alpha.1 CLI run can show the text. A test reads AGENTS.md at the commit before Story 8.7 from git and proves the scan fails there. Without git history (public CI) a test builds a two-commit repository with a Vietnamese AGENTS.md before the story and an English one after, and proves the same scan fails on the first and passes on the second.",
+      "proofReason": "Content finding: AGENTS.md and DESIGN.md ship in the Runtime as agent-facing text. The tests scan the shipped files and the built payload; the alpha.1 CLI builds no payload from this tree, so no alpha.1 CLI run can show the text. A test builds a two-commit repository with a Vietnamese AGENTS.md before the story and an English one after, and proves the same scan fails on the first and passes on the second.",
       "release": "R2",
       "severity": "low",
       "status": "closed",
@@ -1077,8 +1077,7 @@
         "tests/test_alpha1_install_synthetic.py::test_sa18_synthetic_the_scan_fails_on_the_commit_before_the_story",
         "tests/test_managed_block_complete.py::test_story_8_7_sa18_agents_md_keeps_seven_sections_and_points_to_projection_folders",
         "tests/test_managed_block_complete.py::test_story_8_7_sa18_runtime_texts_are_english_without_absolute_paths[AGENTS.md]",
-        "tests/test_managed_block_complete.py::test_story_8_7_sa18_runtime_texts_are_english_without_absolute_paths[DESIGN.md]",
-        "tests/test_managed_block_complete.py::test_story_8_7_sa18_the_scan_fails_on_the_checkout_before_the_story"
+        "tests/test_managed_block_complete.py::test_story_8_7_sa18_runtime_texts_are_english_without_absolute_paths[DESIGN.md]"
       ],
       "title": "Ngôn ngữ và nội dung lệch nhau"
     },

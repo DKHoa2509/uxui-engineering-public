@@ -15,7 +15,6 @@ from pathlib import Path
 
 import pytest
 
-from tests.generated.workspace import is_git_checkout
 from uxui_cli import hosts
 from uxui_cli.hosts import (NO_UI_SENTENCE, SECTION_CLI, SECTION_NO_UI, SECTION_SKILLS, SECTION_TOKEN_BRIDGE,
                             TOKEN_BRIDGE_SENTENCE)
@@ -23,7 +22,6 @@ from uxui_cli.release import CONSUMER_TOP_FILES
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME_TEXTS = ("AGENTS.md", "DESIGN.md")
-PRE_STORY_COMMIT = "710ae84"
 PROJECTION_DIRS = (".claude/skills/", ".agents/skills/")
 
 
@@ -118,12 +116,3 @@ def test_story_8_7_sa18_agents_md_keeps_seven_sections_and_points_to_projection_
     assert all(d in numbered[1] for d in PROJECTION_DIRS) and "in `skills/`" not in text
     assert "`NO_NEW_ISSUES` (`TOKEN_BRIDGE_ACTIVE`), never `PASS`" in numbered[3]
     assert "`NO_NEW_ISSUES` and `PARTIAL` are not `PASS`" in numbered[5]
-
-
-@pytest.mark.skipif(not is_git_checkout(), reason="needs a git checkout of the Framework")
-@pytest.mark.history_parity
-def test_story_8_7_sa18_the_scan_fails_on_the_checkout_before_the_story() -> None:
-    old = subprocess.run(["git", "show", f"{PRE_STORY_COMMIT}:AGENTS.md"], cwd=ROOT, capture_output=True,
-                         encoding="utf-8", timeout=60)
-    assert old.returncode == 0, old.stderr
-    assert hosts.vietnamese_letters(old.stdout), "the alpha.1 AGENTS.md is Vietnamese: the scan must fail there"

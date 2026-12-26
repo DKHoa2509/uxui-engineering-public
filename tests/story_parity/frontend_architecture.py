@@ -1,9 +1,7 @@
-"""Exact alpha.4 frontend-architecture delta, for the Story 4.1 / 7.1b history gates.
+"""Exact frontend-architecture delta since public alpha.3, checked and projected back to that shape.
 
-Old and new code read the *same* installed Runtime after init: keep those comparisons untouched.
-Before init only, each side has its own bundled data. Verify the additions before projecting the new
-side to the old shape. Never discard a prefix, reorder existing data or use a missing history fallback.
-The public tests also compare the projection with hashes of the reviewed alpha.3 public checkout.
+The additions are verified before new output is projected to the old one. Never discard a prefix or reorder existing
+data. `tests/test_frontend_architecture_parity.py` compares the projection with hashes of the alpha.3 checkout.
 """
 from __future__ import annotations
 

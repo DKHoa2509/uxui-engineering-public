@@ -14,8 +14,6 @@ from types import ModuleType
 import pytest
 
 from tests.ledger.cli import PACKAGE_DIR_NAME, install_copy, package_tree_digest, run_cli
-from tests.ledger.constants import finding_marker
-from tests.ledger.proof import judge
 from tests.wheel_fixtures import dist_info_files, with_record, write_wheel
 from uxui_cli import frameworkdata as fd
 from uxui_cli.kernel import FRAMEWORK_ROOT, VERSION, dump_json
@@ -114,17 +112,11 @@ def test_wheel_contents_check_accepts_complete_wheel_and_rejects_gaps(tmp_path: 
     assert any("main.py" in p for p in check_wheel.wheel_problems(_fake_wheel(tmp_path / "nomod.whl", no_module), REPO))
 
 
-def test_proof_accepts_install_copy_of_baseline_code_only(tmp_path: Path) -> None:
-    site = install_copy(tmp_path / "install")
-    node = "tests/x.py::test_x"
-    call = {"test": node, "args": ["--version"], "usageRejected": False,
-            "module": str(site / PACKAGE_DIR_NAME / "main.py"), "moduleTreeDigest": package_tree_digest(site / PACKAGE_DIR_NAME)}
-    payload = {"outcomes": {node: "failed-assertion"}, "messages": {node: f"{finding_marker('TP-01')} x"}}
-    findings = {node: ["TP-01"]}
-    assert judge([node], payload, [call], REPO, "failed-assertion", findings=findings) == []
-    (site / PACKAGE_DIR_NAME / "main.py").write_text("# edited\n", encoding="utf-8")
-    edited = dict(call, moduleTreeDigest=package_tree_digest(site / PACKAGE_DIR_NAME))
-    assert judge([node], payload, [edited], REPO, "failed-assertion", findings=findings) != []
+def test_install_copy_has_the_code_digest_of_this_checkout_until_a_file_changes(tmp_path: Path) -> None:
+    package = install_copy(tmp_path / "install") / PACKAGE_DIR_NAME
+    assert package_tree_digest(package) == package_tree_digest(REPO / PACKAGE_DIR_NAME)
+    (package / "main.py").write_text("# edited\n", encoding="utf-8")
+    assert package_tree_digest(package) != package_tree_digest(REPO / PACKAGE_DIR_NAME)
 
 
 def test_installer_bytecode_in_payload_is_not_a_runtime_file(tmp_path: Path) -> None:

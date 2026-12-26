@@ -1,6 +1,6 @@
 """Hold the project lock from a test and see a `uxui` child wait on it (Story 2.6a, LC-03).
 
-Standard library only (runs under the baseline interpreter at a1e18fb). The lock file sits where alpha.1
+Standard library only. The lock file sits where alpha.1
 puts it: `.uxui/transactions/.lock`, locked with `flock(LOCK_EX)` (POSIX only). A child process has
 planned and is waiting for the lock once it holds an fd on the lock file: alpha.1 and the new code open
 that file only inside `project_lock`, after planning. Linux reads `/proc/<pid>/fd`; macOS (local runs of

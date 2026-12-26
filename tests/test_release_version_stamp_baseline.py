@@ -7,8 +7,8 @@ keep the version of the code. The fix (Story 1.5, AD-15): a version other than t
 anything is written (`RELEASE_VERSION_MISMATCH`, exit 2), so no partly stamped Release can exist.
 
 Calls the CLI only through `tests.ledger.cli.run_cli` with alpha.1 commands and flags (`--version`,
-`release build --out --version --json`) and imports nothing from `uxui_cli`: the audit-regression-proof job runs
-this file under the alpha.1 interpreter, where it must fail by assertion. Only the version of the code counts as a
+`release build --out --version --json`) and imports nothing from `uxui_cli`: on alpha.1
+this file failed by assertion. Only the version of the code counts as a
 leftover, so stale `v3` strings (TP-05, DOC-06) never decide this test.
 """
 from __future__ import annotations

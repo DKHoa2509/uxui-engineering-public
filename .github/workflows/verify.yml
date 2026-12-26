@@ -13,7 +13,7 @@ on:
         type: choice
         default: all
         # `ubuntu-parts`: only the tests, on Linux, cut in parts that run side by side (minutes instead of half an hour);
-        # for work on a branch. It is no gate: the pull request runs the whole suite in one job on every OS.
+        # for work on a branch. It is no gate: the pull request runs every test on every OS.
         options: [all, ubuntu, macos, windows, ubuntu-parts]
 
 permissions:
@@ -65,17 +65,29 @@ jobs:
           xargs python -m pytest -q -p no:cacheprovider < "$RUNNER_TEMP/part.txt"
 
   verify:
+    name: verify (${{ matrix.os }}, ${{ matrix.python-version }}${{ matrix.os == 'windows-latest' && format(', part {0} of 4', matrix.part) || '' }})
     if: github.event_name != 'workflow_dispatch' || inputs.os != 'ubuntu-parts'
     strategy:
       fail-fast: false
       matrix:
         # Every event covers all three OS: standard runners are free for this public repository. Only a manual run's
-        # `os` input may limit it. Windows takes about an hour; the Linux result is there first.
+        # `os` input may limit it.
         os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.os != 'all' && format('["{0}-latest"]', inputs.os) || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
         python-version: ["3.11", "3.13"]
+        # The whole suite takes 46 to 90 minutes on a Windows runner, so Windows runs it in four parts side by side.
+        # Linux and macOS run it whole, as part 1: the SM-1 gate reads the outcomes of every test from one file, and only
+        # a few macOS runners are free at a time.
+        part: [1, 2, 3, 4]
+        exclude:
+          - { os: ubuntu-latest, part: 2 }
+          - { os: ubuntu-latest, part: 3 }
+          - { os: ubuntu-latest, part: 4 }
+          - { os: macos-latest, part: 2 }
+          - { os: macos-latest, part: 3 }
+          - { os: macos-latest, part: 4 }
     runs-on: ${{ matrix.os }}
-    # Suite time by runner: Linux 21-30 minutes, macOS 32 to more than 45, Windows 46-70.
-    timeout-minutes: ${{ matrix.os == 'windows-latest' && 90 || matrix.os == 'macos-latest' && 75 || 45 }}
+    # Time of a job by runner: Linux 21-37 minutes, macOS 30-51, the longest Windows part about 30.
+    timeout-minutes: ${{ matrix.os == 'ubuntu-latest' && 45 || 75 }}
     env:
       PYTHONUTF8: "1"
     steps:
@@ -105,11 +117,22 @@ jobs:
           uxui verify --package --json
           python tools/validate_skills.py
       - name: Run all tests (v4 suite, audit regression ledger, CLI helper)
+        if: matrix.os != 'windows-latest'
         env:
           UXUI_LEDGER_OUTCOMES: ${{ runner.temp }}/pr-outcomes.json
         run: python -m pytest -v -p no:cacheprovider -p tests.ledger.outcome_plugin tests
+      - name: Run one of four parts of the test files (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        env:
+          UXUI_LEDGER_OUTCOMES: ${{ runner.temp }}/pr-outcomes.json
+          PART: ${{ matrix.part }}
+          PARTS: "4"
+        run: |
+          find tests -name 'test_*.py' | sort | awk 'NR % ENVIRON["PARTS"] == ENVIRON["PART"] - 1' > "$RUNNER_TEMP/part.txt"
+          xargs python -m pytest -v -p no:cacheprovider -p tests.ledger.outcome_plugin < "$RUNNER_TEMP/part.txt"
       # Linux only: the Linux job's outcomes are the SM-1 evidence (some ledger tests are Linux-only, e.g. LC-03, and
-      # are `skipped` elsewhere). macOS and Windows still run the whole suite above; any failure there fails the job.
+      # are `skipped` elsewhere). macOS and Windows still run every test above; any failure there fails the job.
       - name: SM-1 ledger gate (PR mode, milestones at or below pyproject version)
         if: matrix.os == 'ubuntu-latest'
         run: python -m tests.ledger.gate --pyproject pyproject.toml --pr-outcomes "${{ runner.temp }}/pr-outcomes.json"
@@ -118,7 +141,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: pr-outcomes-${{ matrix.os }}-py${{ matrix.python-version }}
+          name: pr-outcomes-${{ matrix.os }}-py${{ matrix.python-version }}-part${{ matrix.part }}
           path: ${{ runner.temp }}/pr-outcomes.json
           retention-days: 30
           if-no-files-found: error

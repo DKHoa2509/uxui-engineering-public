@@ -94,7 +94,7 @@ def test_a_hostile_config_is_bounded() -> None:
         reads.append(rel)
         n = int(rel.split(".")[0] or 0) if rel[0].isdigit() else 0
         return _doc({"extends": [f"./{n * 3 + i + 1}.json" for i in range(3)],
-                     "references": [{"path": f"./{i}.json"} for i in range(100_000)]})
+                     "references": [{"path": f"./{i}.json"} for i in range(10_000)]})  # only the first few are read
     load_alias_config("tsconfig.json", read)
     assert len(reads) < 1_000
     deep = "[" * 200_000

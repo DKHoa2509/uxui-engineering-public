@@ -22,9 +22,9 @@ Giữ input/filter/draft khi retry hoặc quay lại, báo unsaved changes hoặ
 
 ### INT-004 — SHOULD — Feedback vừa đủ
 
-Skeleton khi cấu trúc biết trước, spinner/progress có tên khi cần; không flicker hoặc chặn toàn màn hình nếu có thể làm việc khác. Feedback gần tác vụ, dùng status phù hợp; error nói điều gì xảy ra và bước tiếp theo, không lộ stack trace.
+Skeleton khi cấu trúc biết trước, spinner/progress có tên khi cần; không flicker hoặc chặn toàn màn hình nếu có thể làm việc khác. Feedback gần tác vụ, dùng status phù hợp; error nói điều gì xảy ra và bước tiếp theo, không lộ stack trace. Lỗi của thao tác vừa làm hiện cạnh điều khiển vừa bấm, trong phần đang thấy; báo cho công nghệ hỗ trợ theo `A11Y-007`.
 
-**Verify:** Thử mạng nhanh/chậm; kiểm tra live region, focus, copy lỗi và recovery.
+**Verify:** Thử mạng nhanh/chậm; cuộn xuống cuối màn rồi làm một thao tác hỏng; kiểm tra live region, focus, copy lỗi và recovery.
 
 ### INT-005 — SHOULD — Navigation và phím tắt
 

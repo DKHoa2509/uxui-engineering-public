@@ -4,9 +4,9 @@ Mỗi state có điều kiện vào/ra, không nhầm dữ liệu không có v�
 
 ### FDB-001 — MUST — Phân biệt trạng thái
 
-First-run: giải thích và CTA nếu có; filtered-empty: giữ query/filter và clear; no-data thật: nêu phạm vi; forbidden: không lộ data; error/offline: retry hoặc phương án; stale: timestamp. Lapsed-user chỉ khi phù hợp. Illustration tùy chọn, không bắt buộc.
+First-run: giải thích và CTA nếu có; filtered-empty: giữ query/filter và clear; no-data thật: nêu phạm vi; forbidden: không lộ data; error/offline: retry hoặc phương án; stale: timestamp. Lapsed-user chỉ khi phù hợp. Illustration tùy chọn, không bắt buộc. Trên màn có việc làm dở, tệp tải hỏng nên thử lại tại chỗ, không tải lại cả trang. Danh sách chưa tải được thì hiện lỗi, không hiện như «trống».
 
-**Verify:** Test API 200 empty/403/500/offline, stale cache, filters; AT đọc trạng thái.
+**Verify:** Test API 200 empty/403/500/offline, stale cache, filters, tài khoản mới chưa thiết lập; AT đọc trạng thái.
 
 ### FDB-002 — MUST — Pending và partial
 

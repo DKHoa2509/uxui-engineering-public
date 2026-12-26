@@ -10,13 +10,13 @@ Label, required/instructions, input, helper/error liên kết; lỗi inline và 
 
 ### FRM-002 — SHOULD — Timing validation
 
-Validation khi blur/submit mặc định; validate live khi có ích như password criteria, sau lỗi sửa hoặc search. Không báo đỏ khi IME/gõ chưa xong; debounce async và loại bỏ kết quả stale. Submit thường enable để chỉ ra lỗi; disabled khi rủi ro/pending và có lý do.
+Validation khi blur/submit mặc định; validate live khi có ích như password criteria, sau lỗi sửa hoặc search. Không báo đỏ khi IME/gõ chưa xong; debounce async và loại bỏ kết quả stale. Submit thường enable để chỉ ra lỗi; disabled khi rủi ro/pending và có lý do. Nút đang chạy dùng `aria-disabled` và chặn trong hàm xử lý, kể cả khi gửi bằng Enter: `disabled` làm mất focus.
 
-**Verify:** Test IME/paste, blur, async race, repeated submit và error correction.
+**Verify:** Test IME/paste, blur, async race, repeated submit (bấm đôi, Enter), focus còn ở nút khi đang gửi, và error correction.
 
 ### FRM-003 — MUST — State và completion
 
-Form dài giữ state giữa bước, progress khi hữu ích, save/resume an toàn. Thành công quan trọng có receipt/trạng thái rõ, dữ liệu và bước tiếp theo đã được xác minh; không hứa SLA không có.
+Form dài giữ state giữa bước, progress khi hữu ích, save/resume an toàn. Thành công quan trọng có receipt/trạng thái rõ, dữ liệu và bước tiếp theo đã được xác minh; không hứa SLA không có. Việc đã xong thì tải lại, Back hay mở lại địa chỉ cũ nên vẫn hiện đã xong, cho đúng người đã làm (`AUT-001`).
 
 **Verify:** Test back, refresh, expired auth, timeout, success, duplicate, missing receipt.
 

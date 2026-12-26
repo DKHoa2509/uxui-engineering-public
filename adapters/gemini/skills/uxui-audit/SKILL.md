@@ -3,7 +3,7 @@ name: uxui-audit
 description: "Audit existing UX/UI and frontend architecture with evidence and prioritized recommendations. Use when asked to assess screens, shared UI, folders, import direction, templates or token ownership. Do not use to edit code, review a single diff or audit backend code."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.12"
+  version: "4.0.0-alpha.13"
   release: "alpha"
   mode: "read-only"
   defaultTaskHint: "audit"

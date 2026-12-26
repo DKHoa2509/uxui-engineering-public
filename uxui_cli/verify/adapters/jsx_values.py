@@ -293,4 +293,3 @@ class LocalValues:
                 self._others(entry.child_by_field_name("value"))
             else:
                 self._others(entry)
-

@@ -28,6 +28,7 @@ from ..fingerprint import SNIPPET_FIELD
 from ..safe_read import SafeRead, read_project_file, too_large_reason
 from ..scope import NAME_NOT_UTF8_REASON, is_utf8_name
 from ..source_text import source_text
+from ..use_contrast import ScopePalette
 from .scan import SWEEP_MAX_FILE_BYTES, TokenFile, long_line_reason, sweep_file
 
 SWEPT_FILE_COUNT = "sweptFileCount"
@@ -63,11 +64,13 @@ class SweptSummary:
 
 
 def summarize(root: Path, text: str, rel: str, owner: str | None, structural: frozenset[LengthKey],
-              adapter: SourceAdapter | None, known: frozenset[str], definitions: bool = False) -> SweptSummary:
+              adapter: SourceAdapter | None, known: frozenset[str], definitions: bool = False,
+              contrast: ScopePalette | None = None) -> SweptSummary:
     """Sweep one file and keep only what the run needs (`adapter`: see `scan.sweep_file`; `definitions`: a
     `tokenSources` file of a Token bridge in use, Story 7.1a)."""
     swept = sweep_file(text, rel, owner, structural, adapter)
-    issues = sweep_issues(swept.facts, (), CheckContext(root, root / rel, known=known, token_definitions=definitions))
+    issues = sweep_issues(swept.facts, (), CheckContext(root, root / rel, known=known, token_definitions=definitions,
+                                                         contrast=contrast))
     return SweptSummary(PurePosixPath(rel).suffix.lower(), issues, swept.unanalyzed, swept.recovered, swept.not_run,
                         swept.sources)
 

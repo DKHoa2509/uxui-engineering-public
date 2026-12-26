@@ -84,6 +84,8 @@ FACTS_JSON_SCHEMA: dict[str, Any] = {
                     "keyboard": {"enum": list(KEYBOARD_STATES)}}, ["tag", "attributes", "elementId"]),
                 _kind(CLASS_TOKEN, {"raw": {"type": "string"}, "elementId": _POSITION,
                                     "variants": {"type": "array", "items": {"type": "string"}},
+                                    "choice": {"type": "array", "minItems": 1, "items": {
+                                        "type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}},
                                     "alpha": {"type": "number", "minimum": 0, "maximum": 1},
                                     "declarations": {"type": ["array", "null"], "items": {
                                         "type": "object", "additionalProperties": False,
@@ -127,6 +129,8 @@ def fact_json(fact: Fact) -> dict[str, Any]:
             out["elementId"] = fact.element_id
         if fact.alpha is not None:
             out["alpha"] = fact.alpha
+        if fact.choice:
+            out["choice"] = [list(c) for c in fact.choice]
     return out
 
 

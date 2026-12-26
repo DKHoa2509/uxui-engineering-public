@@ -189,10 +189,10 @@ DYNAMIC_FIXTURES = {
     "style-member": "export const A = ({ theme }) => <div style={{ color: theme.danger }} />;\n",
     "styled-substitution": "export const S = styled.div`color: ${p => p.c};`;\n",
     "fill-variable": "export const A = ({ c }) => <path fill={c} />;\n",
-    "icon-class-name": "export const A = () => <Icon iconClassName=\"bg-[#123456]\" />;\n",
-    "class-names": "export const A = () => <C classNames={{ root: 'x' }} />;\n",
+    "icon-class-name": "export const A = ({ c }) => <Icon iconClassName={c} />;\n",
+    "class-names": "export const A = ({ x }) => <C classNames={{ root: x }} />;\n",
 }
-SWEPT_DYNAMIC = {"style-variable", "icon-class-name"}  # Story 6.9b: they hold a raw literal the sweep reads
+SWEPT_DYNAMIC = {"style-variable"}  # Story 6.9b: they hold a raw literal the sweep reads
 SWEEP_CHECK = "raw-literal-sweep"
 
 

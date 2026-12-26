@@ -14,7 +14,8 @@ from typing import TypeVar
 from ...config import DEFAULT_CLASS_MERGE_FUNCTIONS
 from ..facts import UNANALYZED_EXPRESSION, ClassTokenFact, Diagnostic, Fact
 from ..snippet import snippet_text
-from .jsx_class import DIAGNOSTIC_SNIPPET_MAX, UNANALYZED_MESSAGE, ClassReader
+from .class_tokens import DIAGNOSTIC_SNIPPET_MAX, UNANALYZED_MESSAGE
+from .jsx_class import ClassReader
 from .jsx_parse import COLUMN_BASE, LINE_BASE, TYPESCRIPT_GRAMMAR, Position, SourceText, parse_tree
 
 CLASS_BINDINGS = frozenset({":class", "v-bind:class", "x-bind:class"})
@@ -42,7 +43,7 @@ def binding_classes(value: str, file: str, start: Position, element_id: int) -> 
     root = parse_tree(src.bytes, TYPESCRIPT_GRAMMAR).root_node
     if root.has_error or root.named_child_count != 1 or root.named_children[0].type != "expression_statement":
         return [], whole
-    reader = ClassReader(src, file, DEFAULT_CLASS_MERGE_FUNCTIONS)
+    reader = ClassReader(src, file, DEFAULT_CLASS_MERGE_FUNCTIONS, root)
     reader.merge_arg("", 0, root.named_children[0].named_children[0], element_id)
     facts = [_placed(f, start) for f in reader.facts if isinstance(f, ClassTokenFact)]
     return list(facts), [_placed(d, start) for d in reader.diagnostics]

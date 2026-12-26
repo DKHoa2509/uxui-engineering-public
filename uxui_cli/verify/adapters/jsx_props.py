@@ -4,7 +4,7 @@
   `styled.x.attrs({ className })`, also as a function returning the object: the props are read as those of a JSX
   element: `className`/`class` statically, any other class prop, a spread, props that are no object and a computed key
   are one `unanalyzed-expression` each; the other props hold no class.
-- `el.className = …` / `+=`, `el.classList.add(…)`, `.toggle(cls, …)`, `.replace(old, cls)`: the classes set, or one
+- `el.classList.add(…)`, `.toggle(cls, …)`, `.replace(old, cls)`: the classes set, or one
   `unanalyzed-expression` when not static. `remove` and `contains` set none.
 
 These classes belong to no JSX element (`elementId` None). `setAttribute('class', …)` is not read.
@@ -19,12 +19,12 @@ from .jsx_variants import VariantReader
 
 _ELEMENT_FACTORIES = frozenset({"createElement", "cloneElement"})
 _PROPS_ARGUMENT = 1
-_CLASS_NAME, _CLASS_LIST = "className", "classList"
+_CLASS_LIST = "classList"
 # `classList` methods that set a class -> their arguments that are classes set.
 _CLASS_LIST_SET = {"add": slice(None), "toggle": slice(0, 1), "replace": slice(1, 2)}
 ASSIGNMENTS = frozenset({"assignment_expression", "augmented_assignment_expression"})
 # Text without any of these gives no class here (the `.ts` prefilter).
-CLASS_MARKERS = (*sorted(_ELEMENT_FACTORIES), ATTRS_METHOD, _CLASS_NAME, _CLASS_LIST)
+CLASS_MARKERS = (*sorted(_ELEMENT_FACTORIES), ATTRS_METHOD, _CLASS_LIST, "className", "classNames", CLASS_PROP_SUFFIX)
 _NO_PROPS = frozenset({"null", "undefined"})
 
 
@@ -58,11 +58,8 @@ class PropsReader(VariantReader):
             return False
         return (member_name(node, self.src) if node.type == MEMBER else self.src.text(node)) == _CLASS_LIST
 
-    def class_assignment(self, node: Any) -> None:
-        target, value = node.child_by_field_name("left"), node.child_by_field_name("right")
-        if (target is None or value is None or target.type != MEMBER or member_name(target, self.src) != _CLASS_NAME
-                or value.type in ASSIGNMENTS):  # `a.className = b.className = 'x'`: read at the inner one
-            return
+    def written_class(self, value: Any) -> None:
+        """The value of any class key (`jsx_class_keys.py`)."""
         self._set_class(value)
 
     def _set_class(self, value: Any) -> None:
@@ -77,6 +74,7 @@ class PropsReader(VariantReader):
         if node.type != "object":
             self.unanalyzed(node)
             return
+        self.read_objects.add(node.id)
         for entry in node.named_children:
             if entry.type in ("comment", "method_definition"):
                 continue
@@ -86,4 +84,4 @@ class PropsReader(VariantReader):
             elif value is not None and name in READ_CLASS_PROPS:
                 self._set_class(value)
             elif name in CLASS_PROP_NAMES or name.endswith(CLASS_PROP_SUFFIX):
-                self.unanalyzed(entry)
+                self.written_class(value if value is not None else entry)

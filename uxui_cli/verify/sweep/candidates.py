@@ -22,6 +22,7 @@ APP_SCOPE_GROUP = "app-scope-"
 @dataclass
 class Candidates:
     owner: dict[str, str | None] = field(default_factory=dict)  # file -> App scope in scope reading it, or None
+    listed: Sequence[str] = ()  # every file of the project
 
     def groups(self) -> dict[str, list[str]]:
         """Swept files by suffix and by App scope: an exception glob matching every file of one group is invalid."""
@@ -39,7 +40,7 @@ class Candidates:
 
 
 def sweep_candidates(paths: Sequence[str], run: RunSelection) -> Candidates:
-    out = Candidates()
+    out = Candidates(listed=paths)
     kept_unchecked = set(run.not_run)  # test/story files of an unknown import graph: `NOT_RUN` for every Check
     for rel in sorted({normalize_root(p) for p in paths}):
         if not is_swept(rel) or run.framework_hidden(rel) or rel in kept_unchecked:

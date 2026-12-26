@@ -1,14 +1,14 @@
 """Classes of the JSX/TSX Source adapter (Stories 6.3, 6.4; FR-22; AD-10, AD-11): `className` values and class-merge
 calls -> `class_token` facts, each resolved by the Tailwind resolver (`tailwind.resolve_class`).
 
-- `className`/`class`: the static parts of a string, template or `+` of strings (Story 6.3); a value that is
-  a class-merge call is read as that call.
+- `className`/`class`: the static parts of a string, template or `+` of strings (Story 6.3), a substitution standing alone
+  in a template; a class-merge call is read as that call.
 - Class-merge calls (`cn`, `cva`, `clsx`, `twMerge` and the names `adapterOptions.jsx.classMergeFunctions` adds,
   matched on the callee as written, `tw.merge` included): a string or a template without substitution, the string
   branches of `cond && '…'`, `a || '…'`, `c ? '…' : '…'`, the static keys of an object (`{ 'text-[11px]': big }`, the
   values are conditions), array items and nested class-merge calls are read; a variants config (`cva`, `tv`) is read
-  by its values (`jsx_variants.py`). Any other argument (`base`,
-  `getVariant()`, `...rest`, a computed key) is one `unanalyzed-expression`; `true`/`false`/`null`/`undefined` and
+  by its values (`jsx_variants.py`); a name of the file by what it holds (`jsx_values.py`). Any other argument
+  (`getVariant()`, `...rest`, a computed key) is one `unanalyzed-expression`; `true`/`false`/`null`/`undefined` and
   numbers are skipped. A call inside a JSX attribute shares that element's `elementId`; elsewhere (a `.ts` file) the
   facts have none.
 - Each class whose value the resolver cannot give (`bg-primary`, `p-4`) also gets an `unresolved-class` diagnostic.
@@ -18,60 +18,44 @@ from __future__ import annotations
 from collections.abc import Collection
 from typing import Any
 
-from ..facts import (CLASS_TOKEN, UNANALYZED_EXPRESSION, UNRESOLVED_CLASS, ClassTokenFact, Diagnostic, Fact)
-from ..snippet import snippet_text
 from ..source_limits import check_code_depth
+from .class_tokens import ClassSink
 from .jsx_callee import dotted_name
 from .jsx_css import PLACEHOLDER
 from .jsx_operands import operands
 from .jsx_parse import Position, SourceText, char_positions
-from .tailwind import UNRESOLVED_MESSAGE, resolve_class
+from .jsx_values import LocalValues, ModuleClass
+from .jsx_tables import WRAPPERS
 
-# Longest snippet of a diagnostic (an error node or an expression can span the whole file).
-DIAGNOSTIC_SNIPPET_MAX = 120
-UNANALYZED_MESSAGE = "Class or style expression not analyzable statically (partly checked)"
 _SKIPPED = frozenset({"true", "false", "null", "undefined", "number", "comment"})
 _STRINGS = ("string", "template_string")
 _CONDITION_OPERATORS = frozenset({"&&"})
 _VALUE_OPERATORS = frozenset({"||", "??"})
+# Constants followed one into the next (`const b = a`), calls and templates around them included.
+MAX_CONSTANT_CHAIN = 40
 
 
-class ClassReader:
-    """Facts and diagnostics of one file, in the order the tree is walked (base of the JSX reader)."""
+class ClassReader(ClassSink):
+    """The classes of `className` values and class-merge calls (base of the JSX reader)."""
 
-    def __init__(self, src: SourceText, file: str, merge_functions: Collection[str]) -> None:
-        self.src, self.file = src, file
+    def __init__(self, src: SourceText, file: str, merge_functions: Collection[str], root: Any) -> None:
+        super().__init__(src, file)
+        self.values = LocalValues(root, src, merge_functions)
         self.merge_functions = frozenset(merge_functions)
         self._name_parts = max((name.count(".") + 1 for name in self.merge_functions), default=0)
-        self.facts: list[Fact] = []
-        self.diagnostics: list[Diagnostic] = []
         self.attribute_owner: dict[int, int] = {}  # start byte of a JSX attribute -> `elementId` of its element
         self._attributes: list[tuple[int, int | None]] = []  # (end byte, `elementId`) of those around the walk
-        self._nested = 0  # class-merge calls and `cva` config objects being read, one inside the other
-
-    def note(self, kind: str, node: Any, message: str) -> None:
-        at = self.src.start(node)
-        text = self.src.text(node) or node.type
-        self.diagnostics.append(Diagnostic(kind, self.file, at.line, at.column,
-                                           snippet_text(text[:DIAGNOSTIC_SNIPPET_MAX]), message))
-
-    def unanalyzed(self, node: Any) -> None:
-        self.note(UNANALYZED_EXPRESSION, node, UNANALYZED_MESSAGE)
+        self._nested = 0  # class-merge calls, templates and `cva` config objects being read, one inside the other
+        self.read_objects: set[int] = set()  # node ids of objects whose class keys were read with what holds them
+        self.rereads = False  # the value of a class key is read: a class written elsewhere is no gap
+        self.read_calls: set[int] = set()  # start bytes of class-merge calls read before the walk reaches them
 
     # --- tokens -----------------------------------------------------------------------------------------------
-
-    def _token(self, raw: str, at: Position, element_id: int | None) -> None:
-        resolved = resolve_class(raw)
-        self.facts.append(ClassTokenFact(CLASS_TOKEN, self.file, at.line, at.column, raw, raw, resolved.declarations,
-                                         resolved.alpha, element_id, resolved.variants))
-        if resolved.unresolved:
-            self.diagnostics.append(Diagnostic(UNRESOLVED_CLASS, self.file, at.line, at.column, raw,
-                                               UNRESOLVED_MESSAGE))
 
     def class_chars_tokens(self, node: Any, element_id: int | None) -> bool:
         """Class tokens of the static parts of a string/template/`+` expression; True when a part is dynamic."""
         chars: list[tuple[str, Position | None]] = []
-        dynamic = self._class_chars(node, chars)
+        dynamic = self._class_chars(node, chars, element_id)
         word: list[tuple[str, Position | None]] = []
         for ch, at in [*chars, (" ", None)]:
             if not ch.isspace():
@@ -80,7 +64,7 @@ class ClassReader:
             raw = "".join(c for c, _ in word)
             first = word[0][1] if word else None
             if raw and PLACEHOLDER not in raw and first is not None:
-                self._token(raw, first, element_id)
+                self.token(raw, first, element_id)
             word = []
         return dynamic
 
@@ -88,21 +72,63 @@ class ClassReader:
         """Static class tokens of a `className`/`class` prop (strings, templates, `+`, `?:`, `&&`, `||`, `??`,
         and `[...].filter(Boolean).join(' ')` / `[...].join(' ')`); True when any branch/part is dynamic."""
         dynamic = False
-        for part in operands(node, self._class_parts):
+        for part in self.parts(node, self._class_parts):
             if part.type in _SKIPPED:
                 continue
             if part.type in _STRINGS or (part.type == "binary_expression" and self._operator(part) == "+"):
                 dynamic = self.class_chars_tokens(part, element_id) or dynamic
+            elif self.merge_value(part):
+                self._inner_call(part, element_id)
             else:
-                dynamic = True
+                dynamic = not (self.local_value(part, element_id, False) or (
+                    self.rereads and self.written_elsewhere(part))) or dynamic
         return dynamic
+
+    def written_elsewhere(self, node: Any) -> bool:
+        """A class that is only read again (`jsx_class_keys.py`)."""
+        return False
+
+    def _inner_call(self, node: Any, element_id: int | None) -> None:
+        """A class-merge call met inside a value before the walk reaches it; `cva(…)(…)`: its config."""
+        call = node if self.merge_name(node) is not None else node.child_by_field_name("function")
+        read = self._read
+        known = read.known if read is not None else True
+        if read is None:
+            self.read_calls.add(call.start_byte)
+        self.merge_call(call, element_id)
+        if read is not None:
+            read.known = known  # what is not static in a call is said at the call
+
+    def local_value(self, node: Any, element_id: int | None, argument: bool) -> bool:
+        """Reads the classes a name of this file stands for (`jsx_values.py`), as an `argument` of a class-merge call or as
+        a class value; False when not all of them are known."""
+        held = self.values.held(node)
+        if isinstance(held, ModuleClass):
+            self.module_class(node, held)
+            return True
+        if held is None or self._nested >= MAX_CONSTANT_CHAIN:
+            return False
+        self._nested += 1
+        try:
+            read = self._argument_value if argument else self._plain_value
+            return all([one.node is not None and self.give(self.reading(one.node, argument, read), one.choice, node, element_id)
+                        for one in held])
+        finally:
+            self._nested -= 1
+
+    def _plain_value(self, node: Any) -> bool:
+        return self.class_prop_tokens(node, None)
+
+    def _argument_value(self, node: Any) -> bool:
+        self._merge_arg(node, None)
+        return False  # `unanalyzed` says it
 
     def _value_parts(self, node: Any) -> list[Any] | None:
         """The values a node can take: both branches of `?:`, both sides of `||`/`??`, the right side of `&&` (the
         left one is the condition), the content of parentheses; None for any other node."""
         kind = node.type
-        if kind == "parenthesized_expression" and node.named_child_count == 1:
-            return [node.named_children[0]]
+        if kind in WRAPPERS:
+            return [c for c in node.named_children if c.type != "comment"][:1] or None
         if kind == "ternary_expression":
             return [node.child_by_field_name("consequence"), node.child_by_field_name("alternative")]
         operator = self._operator(node) if kind == "binary_expression" else None
@@ -141,22 +167,21 @@ class ClassReader:
         target = fn.child_by_field_name("object")
         if target is None or target.type == "array":
             return target
-        if target.type == "call_expression":
-            tfn, targs = target.child_by_field_name("function"), target.child_by_field_name("arguments")
-            if tfn is not None and tfn.type == "member_expression" and targs is not None:
-                tprop = tfn.child_by_field_name("property")
-                tlist = [a for a in targs.named_children if a.type != "comment"]
-                if tprop is not None and self.src.text(tprop) == "filter" and len(tlist) == 1 and self.src.text(tlist[0]).strip() == "Boolean":
-                    obj = tfn.child_by_field_name("object")
-                    return obj if obj is not None and obj.type == "array" else None
+        tfn, targs = (target.child_by_field_name(f) for f in ("function", "arguments"))
+        if target.type == "call_expression" and tfn is not None and tfn.type == "member_expression" and targs is not None:
+            tprop, obj = tfn.child_by_field_name("property"), tfn.child_by_field_name("object")
+            tlist = [self.src.text(a).strip() for a in targs.named_children if a.type != "comment"]
+            if tprop is not None and self.src.text(tprop) == "filter" and tlist == ["Boolean"]:
+                return obj if obj is not None and obj.type == "array" else None
         return None
 
-    def _class_chars(self, node: Any, out: list[tuple[str, Position | None]]) -> bool:
+    def _class_chars(self, node: Any, out: list[tuple[str, Position | None]], element_id: int | None) -> bool:
         """Append the characters of a class expression (a dynamic part as one `PLACEHOLDER`); True when dynamic."""
         dynamic = False
         for part in operands(node, self._sum_parts):
             if part.type in _STRINGS:
-                text, at = self.template_text(part) if part.type == "template_string" else self.src.inner(part)
+                text, at = self._class_template(part, element_id) if part.type == "template_string" else (
+                    self.src.inner(part))
                 out.extend(zip(text, char_positions(text, at)))
                 dynamic = dynamic or PLACEHOLDER in text
             else:
@@ -164,15 +189,32 @@ class ClassReader:
                 dynamic = True
         return dynamic
 
-    def template_text(self, node: Any) -> tuple[str, Position]:
-        """Inner text of a template with each substitution's code points replaced by `PLACEHOLDER` (newlines kept)."""
+    def _class_template(self, node: Any, element_id: int | None) -> tuple[str, Position]:
+        """`template_text` of a class template: a substitution that stands alone between spaces is read as a class value."""
+        first, last = node.start_byte + 1, node.end_byte - 1
+        self._nested += 1
+        check_code_depth(self._nested)
+        read = set()
+        for sub in node.named_children:
+            inner = [c for c in sub.named_children if c.type != "comment"] if sub.type == "template_substitution" else []
+            before = self.src.bytes[max(first, sub.start_byte - 1):sub.start_byte]
+            after = self.src.bytes[sub.end_byte:min(last, sub.end_byte + 1)]
+            if len(inner) == 1 and not before.strip() and not after.strip() and not self.class_prop_tokens(inner[0],
+                                                                                                          element_id):
+                read.add(sub.id)
+        self._nested -= 1
+        return self.template_text(node, read)
+
+    def template_text(self, node: Any, read: Collection[int] = ()) -> tuple[str, Position]:
+        """Inner text of a template with each substitution's code points replaced by `PLACEHOLDER` (newlines kept), by
+        spaces for those in `read` (their node ids)."""
         data = bytearray(self.src.bytes[node.start_byte + 1:node.end_byte - 1])
         # Last first: a placeholder takes more bytes than most characters it replaces, so earlier offsets stay valid.
         for sub in reversed(node.named_children):
             if sub.type == "template_substitution":
                 start, end = sub.start_byte - node.start_byte - 1, sub.end_byte - node.start_byte - 1
                 piece = data[start:end].decode("utf-8", "replace")
-                data[start:end] = "".join(c if c == "\n" else PLACEHOLDER for c in piece).encode("utf-8")
+                data[start:end] = "".join(c if c == "\n" else " " if sub.id in read else PLACEHOLDER for c in piece).encode("utf-8")
         return data.decode("utf-8", "replace"), self.src.inner(node)[1]
 
     # --- class-merge calls ------------------------------------------------------------------------------------
@@ -226,7 +268,7 @@ class ClassReader:
         self._merge_arg(node, element_id)
 
     def _merge_arg(self, node: Any, element_id: int | None) -> None:
-        for part in operands(node, self._merge_parts):
+        for part in self.parts(node, self._merge_parts):
             if part.type in _SKIPPED:
                 continue
             if part.type in _STRINGS or (part.type == "binary_expression" and self._operator(part) == "+"):
@@ -235,8 +277,9 @@ class ClassReader:
             elif part.type == "object":
                 self._object_keys(part, element_id)
             elif self.merge_name(part) is not None:
-                self.merge_call(part, element_id)
-            else:
+                (self.merge_call if self._read is None else self._inner_call)(part, element_id)
+            elif not self.local_value(part.named_children[0] if part.type == "spread_element" and part.named_children
+                                      else part, element_id, True):
                 self.unanalyzed(part)  # identifier, other call, member, spread ...
 
     def _object_keys(self, obj: Any, element_id: int | None) -> None:
@@ -248,7 +291,7 @@ class ClassReader:
                 if self.class_chars_tokens(key, element_id):
                     self.unanalyzed(key)
             elif key is not None and key.type == "property_identifier":
-                self._token(self.src.text(key), self.src.start(key), element_id)
+                self.token(self.src.text(key), self.src.start(key), element_id)
             else:
                 self.unanalyzed(entry)  # spread, shorthand, method or computed key
 

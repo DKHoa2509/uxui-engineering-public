@@ -17,7 +17,7 @@ A pure function of the file text: it never reads the disk and never runs the cod
   `jsx_type_arguments.py`) and of an object given to `css(…)` /
   `styled.*(…)`.
 - Diagnostics: `unanalyzed-expression` for each class or style expression it cannot read statically (a dynamic class
-  value, any other class prop such as `classNames` or `iconClassName`, a spread prop, `style={box}`, a non-literal
+  value, wherever a class key is written (`jsx_class_keys.py`), a spread prop, `style={box}`, a non-literal
   style entry or spread, a template with substitutions or
   after `<…>` that is not proved to be type arguments, a non-literal `fill`/`stroke`/`color`, a non-static argument
   of a class-merge call; Story 6.5: a `role`, `tabIndex` or `input` `type` expression that keeps the element Check
@@ -39,7 +39,8 @@ from ..a11y_elements import SPREAD_PROP, Verdict, click_access
 from ..facts import (CLASS_TOKEN, CUSTOM_PROPERTY, DECLARATION, ELEMENT, FIRST_ELEMENT_ID, RECOVERED_PARSE_ERROR,
                      UNANALYZED_EXPRESSION, ElementFact, SourceFacts)
 from ..snippet import snippet_text
-from .jsx_callee import callee
+from .jsx_callee import callee, is_text_method
+from .jsx_class_keys import KEY_NODES
 from .jsx_content import ELEMENT as JSX_ELEMENT
 from .jsx_css import PLACEHOLDER, css_property, declaration, declaration_list_facts, number_value, template_facts
 from .jsx_parse import (Position, SourceText, grammar_for, has_real_syntax_error, is_ts_export_type_star_error,
@@ -48,6 +49,8 @@ from .jsx_elements import OPENING_TAG, STYLE_PROP, ElementReader
 from .jsx_props import ASSIGNMENTS
 from .jsx_type_arguments import OPENING_NODES, TEMPLATE, typed_templates
 
+# `rel` of the link whose color a browser wants written out.
+MASK_ICON = "mask-icon"
 # Fact kinds this adapter emits.
 JSX_FACT_KINDS = frozenset({DECLARATION, CUSTOM_PROPERTY, CLASS_TOKEN, ELEMENT})
 # The emotion call whose object arguments are styles.
@@ -108,16 +111,23 @@ class _Reader(ElementReader):
             if self.class_value(_expression(value), element_id):
                 self.unanalyzed(value)
         elif name in CLASS_PROP_NAMES or name.endswith(CLASS_PROP_SUFFIX):
-            self.unanalyzed(value)
+            self.written_class(_expression(value))
         elif name == STYLE_PROP:
             self._style_value(value)
         elif name in DESIGN_VALUE_PROPS:
             literal = self._literal(name, _expression(value))
             if literal is None:
                 self.unanalyzed(value)
-            else:
+            elif not self._mask_icon(name, attr):  # its color must be raw: the sweep compares it with the tokens
                 self.facts.append(declaration(self.file, name, literal[0], self.src.start(attr), literal[1]))
         return name, text
+
+    def _mask_icon(self, name: str, attr: Any) -> bool:
+        """`<link rel="mask-icon" color="#…">`."""
+        tag = attr.parent
+        if name != "color" or self.src.text(tag.child_by_field_name("name")) != "link":
+            return False
+        return any(self.raw_attribute(a) == ("rel", MASK_ICON) for a in tag.children_by_field_name("attribute"))
 
     # --- style values -----------------------------------------------------------------------------------------
 
@@ -156,7 +166,9 @@ class _Reader(ElementReader):
         return None
 
     def _literal(self, key: str | None, node: Any) -> tuple[str, Position] | None:
-        """(CSS value, position of its text) of a literal string, template without substitution or number."""
+        """(CSS value, position of its text) of a literal string, template without substitution or number, or of the one
+        `const` of the file that holds such a string."""
+        node = self.values.text(node) or node
         if node is None:
             return None
         if node.type == "string":
@@ -179,7 +191,10 @@ class _Reader(ElementReader):
         if function is None or arguments is None:
             return
         self.props_call(function, arguments)
+        self.component_call(function, arguments)
         found = callee(function, self.src)
+        if is_text_method(function, found):
+            return  # `css.includes(s)`: a text or a list called `css`
         if arguments.type == "template_string":
             if self.style_tag(function):
                 self._template(arguments)
@@ -243,9 +258,13 @@ def jsx_facts(text: str, file: str,
             # A call inside another class-merge call is read with that one (the walk goes in source order).
             if node.start_byte >= merge_end and reader.merge_name(node) is not None:
                 merge_end = node.end_byte
-                reader.merge_call(node, reader.element_of(node))
+                if node.start_byte not in reader.read_calls:
+                    reader.merge_call(node, reader.element_of(node))
         elif node.type in ASSIGNMENTS:
             reader.class_assignment(node)
+        elif node.type in KEY_NODES:
+            if node.start_byte >= merge_end:  # a variants config is read with its call
+                reader.class_key_node(node)
         elif node.type == "jsx_attribute":
             reader.enter_attribute(node)
         elif node.type in OPENING_NODES:

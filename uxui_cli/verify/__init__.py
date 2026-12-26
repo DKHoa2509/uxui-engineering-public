@@ -85,7 +85,7 @@ from .checks import SWEEP_CHECK_ID, sweep_issues
 from .file_kinds import is_swept
 from .safe_read import NOT_REGULAR_REASON, OUTSIDE_REASON, SYMLINK_REASON, read_project_file, too_large_reason
 from .sweep import MATCH_RULES as SWEEP_MATCH_RULES
-from .sweep import SWEEP_MAX_FILE_BYTES, SWEEP_MAX_LINE_CHARS, css_sweep, markup_sweep, sweep_file
+from .sweep import SWEEP_MAX_FILE_BYTES, SWEEP_MAX_LINE_CHARS, css_sweep, js_sweep, markup_sweep, sweep_file
 # Story 6.10a (AD-21, AD-24): worker processes and the private verify cache (tests: seams, prefix, warning)
 from .cache import CACHE_DIR_PREFIX
 from .cache import WARN_PREFIX as CACHE_WARNING_PREFIX
@@ -191,6 +191,7 @@ __all__ = [
     "UNANALYZED_EXPRESSION",
     "clear_parser_cache",
     "grammar_for",
+    "js_sweep",
     "jsx_facts",
     "static_imports",
     "posix_nfc_path",

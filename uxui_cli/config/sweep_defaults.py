@@ -90,6 +90,10 @@ CSS_PROPERTY_NAMES: frozenset[str] = CSS_COLOR_PROPERTIES | CSS_LENGTH_PROPERTIE
 # there is style only when something else in the file says so (`verify.sweep.js_style_objects`).
 GEOMETRY_KEYS: frozenset[str] = frozenset({"width", "height", "minWidth", "maxWidth", "minHeight", "maxHeight", "top",
                                            "right", "bottom", "left"})
+# Keys data has as often as style, besides the geometry ones (`gap` of a chart, `color` of a product, `transform` of a map
+# view): they mark no object as style, and a dynamic value there counts only in one something else marks (alpha.13).
+AMBIGUOUS_STYLE_KEYS: frozenset[str] = GEOMETRY_KEYS | {"color", "gap", "translate", "transform", "flex", "font", "inset",
+                                                        "perspective"}
 # Keys only a style object has, beside the colour- and length-carrying ones above.
 STYLE_ONLY_KEYS: frozenset[str] = frozenset({
     "display", "position", "overflow", "overflowX", "overflowY", "zIndex", "opacity", "visibility", "cursor",
@@ -105,6 +109,10 @@ STYLE_PROP_NAMES: frozenset[str] = frozenset({
     "m", "mt", "mr", "mb", "ml", "mx", "my", "p", "pt", "pr", "pb", "pl", "px", "py",
     "w", "h", "minW", "maxW", "minH", "maxH", "boxSize", "rounded",
 })
+# Of those, the ones that take a whole style object and the ones that take a color.
+STYLE_OBJECT_PROPS: frozenset[str] = frozenset({"sx", "css", "style"})
+COLOR_PROP_NAMES: frozenset[str] = frozenset({"fill", "stroke", "color", "stopColor", "floodColor", "lightingColor",
+                                              "backgroundColor", "bg", "bgcolor", "bgColor", "borderColor", "textColor"})
 # Attributes whose string value is never a colour (`href="#fff"` is a fragment link).
 NOT_COLOR_ATTRIBUTES: frozenset[str] = frozenset({"href", "id", "for", "htmlFor", "to"})
 # Theme or style factory calls whose object arguments are condition (c) at every depth.

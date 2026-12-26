@@ -16,7 +16,7 @@ from ..facts import UNANALYZED_EXPRESSION, Diagnostic, ElementFact
 from .jsx_bindings import LocalObjects, Prop
 from .jsx_content import content_state
 from .jsx_parse import SourceText
-from .jsx_props import PropsReader
+from .jsx_class_keys import ClassKeyReader
 
 A11Y_UNANALYZED_MESSAGE = "Accessibility prop value not analyzable statically; its element was not decided (partly checked)"
 STYLE_PROP = "style"
@@ -27,11 +27,11 @@ MAX_SPREAD_CHARS = 1_000_000
 _READ_PROPS = frozenset({*CLASS_PROP_NAMES, *DESIGN_VALUE_PROPS, STYLE_PROP})
 
 
-class ElementReader(PropsReader):
+class ElementReader(ClassKeyReader):
     """The props reader that also knows where the walk is."""
 
     def __init__(self, src: SourceText, file: str, merge_functions: Collection[str], root: Any) -> None:
-        super().__init__(src, file, merge_functions)
+        super().__init__(src, file, merge_functions, root)
         self._entered: Any = None  # the last `jsx_element` seen
         self._around: list[tuple[int, int]] = []  # (end byte, element id) of the elements around the walk
         self.objects = LocalObjects(root, src)

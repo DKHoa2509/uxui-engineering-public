@@ -32,7 +32,7 @@ from ..snippet import snippet_text
 from .html_binding import CLASS_BINDINGS, binding_classes
 from .html_marks import HOLE, Marks, blank
 from .html_tree import OpenElements
-from .jsx_class import DIAGNOSTIC_SNIPPET_MAX, UNANALYZED_MESSAGE
+from .class_tokens import DIAGNOSTIC_SNIPPET_MAX, UNANALYZED_MESSAGE
 from .jsx_parse import Position
 from .tailwind import UNRESOLVED_MESSAGE, resolve_class
 

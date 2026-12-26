@@ -209,12 +209,12 @@ def _scan_selected(root: Path, fw: Path, cfg: dict[str, Any], rules: tuple[Regis
                                    run.selected_scopes, disk_name=run.disk_name), runnable)
     # Story 6.10a (AD-24): every file is analysed once, in `verify.workers` processes; results come back in file order.
     items = work_items(selected, sweep, staged)
-    asked = [(i.rel, i.text, run.owner.get(i.rel)) for i in items if i.adapter]
+    asked = [(i.rel, i.text or i.sweep_text or "", run.owner.get(i.rel)) for i in items]
     job = scan_job(cfg, runtime_digest, staged is not None, root=root, adapters=adapters, runnable=runnable,
                    disabled=declared[DISABLED_CHECKS], owner=run.owner, tailwind=tailwind, known=known,
                    modes=cfg["modes"], view=view, breakpoints=breakpoints, structural=structural,
                    default_structural=default_structural, merge_functions=tuple(class_merge_functions(cfg)),
-                   project_css=project_css(root, targets, asked, view, run.disk_name),
+                   project_css=project_css(root, targets, asked, view, run.disk_name, swept[0].listed),
                    **bridge.job_fields(items, run.owner, run.selected_scopes, known,  # Stories 7.1a, 7.3b
                                        definitions(root, targets, view, run.disk_name)))
     works = {w.rel: w for w in run_items(job, items, verify_workers(cfg))}

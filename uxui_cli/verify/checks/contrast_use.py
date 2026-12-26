@@ -31,6 +31,7 @@ from ..use_contrast import ScopePalette
 from ..contrast_value import (INHERITED_COLOR, MAX_COLOR_VALUE_LENGTH, OPAQUE, VALUE_TOO_LONG, ColorRead, Paint,
                               read_color, read_image)
 from ..rule_selector import RuleThemes
+from .class_worlds import together, worlds
 
 CONTRAST_RULE_ID = "A11Y-001"
 FOREGROUND, BACKGROUND, BACKGROUND_SHORTHAND = "color", "background-color", "background"
@@ -43,6 +44,8 @@ VARIANT_SEPARATOR, IMPORTANT = ":", "!"
 UNRESOLVED_CLASS = "unresolved-class"
 TOKEN_WITHOUT_COLOR = "token-without-color"
 MIXED_STYLE_OBJECTS = "mixed-style-objects"
+# Alpha.13 (`class_worlds.py`): the text and the background depend on two choices, or on more than are looked at.
+MIXED_CHOICES = "mixed-choices"
 ASSUMED_BACKGROUND = " (assumed: this file shows no background behind the text)"
 
 
@@ -87,6 +90,7 @@ class Place:
     selector: str | None = None
     element: int | None = None  # whose classes or `style` it is; None: a CSS rule
     context: tuple[str, ...] = ()  # of a CSS rule
+    maybe: bool = False  # the two colors may never be there together: under the threshold it is not decided
 
     @property
     def unknown(self) -> bool:
@@ -147,10 +151,27 @@ def class_places(facts: Sequence[Fact]) -> list[Place]:
     for f in facts:
         if isinstance(f, ClassTokenFact) and not f.variants and f.element_id is not None:
             elements.setdefault(f.element_id, []).append(f)
-    return [replace(_place(_class_side(group, FOREGROUND, TEXT_CLASS_PREFIX), class_background(group),
-                           next((f for f in group for p, v in f.declarations or ()
-                                 if p in (FOREGROUND, BACKGROUND) and len(v) > MAX_COLOR_VALUE_LENGTH), None)),
-                    element=element) for element, group in elements.items()]
+    return [replace(place, element=element) for element, group in elements.items() for place in _element_places(group)]
+
+
+def _colored(f: ClassTokenFact) -> bool:
+    return (any(p in (FOREGROUND, BACKGROUND) for p, _ in f.declarations or ())
+            or bool(_unresolved([f], TEXT_CLASS_PREFIX) or _unresolved([f], BG_CLASS_PREFIX)))
+
+
+def _element_places(group: Sequence[ClassTokenFact]) -> list[Place]:
+    """One place per world of the element (`class_worlds.py`), each pair of colors once."""
+    known = worlds(group, _colored)
+    if known is None:
+        return [Place(None, None, False, True, cause=MIXED_CHOICES, at=next(f for f in group if f.choice))]
+    found: dict[tuple[int, int, int], Place] = {}
+    for world in known:
+        place = _place(_class_side(world, FOREGROUND, TEXT_CLASS_PREFIX), class_background(world),
+                       next((f for f in world for p, v in f.declarations or ()
+                             if p in (FOREGROUND, BACKGROUND) and len(v) > MAX_COLOR_VALUE_LENGTH), None))
+        fg, bg = (use.fact if use is not None else None for use in (place.fg, place.bg))
+        found.setdefault((id(fg), id(bg), id(place.at)), replace(place, maybe=not together(fg, bg)))
+    return list(found.values())
 
 
 def class_background(group: Sequence[ClassTokenFact]) -> Side:
@@ -267,7 +288,9 @@ def contrast_issues(check_id: str, places: Sequence[Place], palette: ScopePalett
         ratios, missing = _ratios(palette, fg, bg, themes)
         limit = _limit(palette, check_id, fg, bg)
         low = {t: r for t, r in ratios.items() if r < limit}
-        if low:
+        if low and place.maybe:
+            palette.skip(check_id, fg.fact, MIXED_CHOICES, low)
+        elif low:
             issues.append(_issue(check_id, palette.app_scope, fg, bg, low, limit))
         elif missing or not ratios:
             palette.skip(check_id, fg.fact, TOKEN_WITHOUT_COLOR, missing)

@@ -13,7 +13,7 @@ versions (a `<style>` that never closes, what follows a malformed character refe
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from html.parser import HTMLParser
 
 from ...config import CSS_PROPERTY_NAMES, STYLE_ELEMENT, STYLE_PROP_NAMES
@@ -23,6 +23,7 @@ from .hits import MATCH_C, MATCH_D, SweepHit, block_hits, index_position, styles
 from .lexer_css import css_sweep
 from .lexer_js import js_sweep
 from .markup_expressions import EXPRESSION_SUFFIXES, mask_expressions
+from .platform_values import loading_attribute, platform_color
 from .string_hits import string_hits
 
 _SCRIPT = "script"
@@ -51,7 +52,7 @@ class MarkupSweep:
 def _shift(h: SweepHit, start: Position) -> SweepHit:
     line = start.line + h.line - 1
     column = start.column + h.column - 1 if h.line == 1 else h.column
-    return SweepHit(line, column, h.literal, h.kind, h.prop, h.match_rule, h.snippet, h.token_refs)
+    return replace(h, line=line, column=column)
 
 
 class _Markup(HTMLParser):
@@ -67,10 +68,16 @@ class _Markup(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         line, offset = self.getpos()
         raw = self.get_starttag_text() or ""
+        written = {k: v or "" for k, v in attrs}
         for m in _ATTRIBUTE.finditer(raw):
             group = 3 if m.group(3) is not None else 4 if m.group(4) is not None else 5
             at = index_position(raw, m.start(group), Position(line, offset + 1))
-            self._attribute(m.group(1).lower(), m.group(group), at)
+            name, before = m.group(1).lower(), len(self.out.hits)
+            if loading_attribute(tag, name):
+                continue
+            self._attribute(name, m.group(group), at)
+            if platform_color(tag, name, written):
+                self.out.hits[before:] = [replace(h, platform=True) for h in self.out.hits[before:]]
         if tag in (STYLE_ELEMENT, _SCRIPT):
             self.block = (tag, {k: (v or "") for k, v in attrs})
 
@@ -91,8 +98,7 @@ class _Markup(HTMLParser):
                 self.out.recovered = self.out.recovered or bool(errors)
             else:
                 found = css_sweep(data, suffix, self.structural)
-                self.out.hits.extend(_shift(SweepHit(h.line, h.column, h.literal, h.kind, h.prop, MATCH_D, h.snippet,
-                                                     h.token_refs), start) for h in found.hits)
+                self.out.hits.extend(_shift(replace(h, match_rule=MATCH_D), start) for h in found.hits)
                 self.out.unanalyzed.extend(Position(start.line + p.line - 1, p.column) for p in found.unanalyzed)
                 self.out.recovered = self.out.recovered or found.recovered
         elif attrs.get("type", "").lower() in _JS_TYPES and "src" not in attrs:

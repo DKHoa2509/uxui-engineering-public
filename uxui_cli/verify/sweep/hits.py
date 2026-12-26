@@ -21,6 +21,7 @@ from ..css_literals import LengthKey, font_floor
 from ..snippet import snippet_text
 from ..source_limits import blocks_contents, stylesheet
 from .literals import Literal, value_literals
+from .platform_values import INITIAL_VALUE
 
 MATCH_CSS, MATCH_D, MATCH_C, MATCH_B, MATCH_A = "css", "d", "c", "b", "a"
 MATCH_RULES = (MATCH_CSS, MATCH_D, MATCH_C, MATCH_B, MATCH_A)  # AD-11 order: the first condition that matches
@@ -37,6 +38,7 @@ class SweepHit:
     match_rule: str
     snippet: str
     token_refs: tuple[str, ...] | None = None
+    platform: bool = False  # a color the platform wants written out (`platform_values.py`)
 
 
 def shifted(line: int, column: int, start: Position) -> Position:
@@ -55,7 +57,8 @@ def index_position(text: str, index: int, start: Position) -> Position:
 
 def hit(lit: Literal, start: Position, prop: str, rule: str, snippet: str) -> SweepHit:
     at = shifted(lit.line, lit.column, start)
-    return SweepHit(at.line, at.column, lit.text, lit.kind, prop, rule, snippet_text(snippet), lit.token_refs)
+    return SweepHit(at.line, at.column, lit.text, lit.kind, prop, rule, snippet_text(snippet), lit.token_refs,
+                    prop == INITIAL_VALUE)
 
 
 def named_ok(prop: str) -> bool:

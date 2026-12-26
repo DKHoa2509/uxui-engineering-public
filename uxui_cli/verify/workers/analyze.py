@@ -63,9 +63,16 @@ def _facts(job: ScanJob, item: WorkItem, suffix: str, out: FileWork) -> SourceFa
 def _sweep(job: ScanJob, item: WorkItem, suffix: str) -> SweptSummary | None:
     if item.sweep_text is None:
         return None
-    adapter = None if item.adapter else job.adapters.get(suffix)  # its diagnostics, when no Source adapter reads it
+    read = None if item.adapter else job.adapters.get(suffix)  # its diagnostics, when no Source adapter reads it
+    adapter = None if read is None else (lambda text, rel: _known(job, read(text, rel), rel, item.sweep_owner))
     return summarize(job.root, item.sweep_text, item.rel, item.sweep_owner, job.structural_of(item.sweep_owner),
-                     adapter, job.known_of(item.sweep_owner), item.rel in job.definitions)
+                     adapter, job.known_of(item.sweep_owner), item.rel in job.definitions,
+                     job.palettes.get(item.sweep_owner or ""))
+
+
+def _known(job: ScanJob, facts: SourceFacts, rel: str, owner: str | None) -> SourceFacts:
+    """The facts without the gaps other files of the project close: never in the cache, whose key holds one file."""
+    return job.project_css.known_classes(job.project_css.known_media(facts, owner), rel)
 
 
 def _emitted(out: FileWork, code: str, source: str) -> None:
@@ -114,7 +121,7 @@ def _analyze(job: ScanJob, item: WorkItem) -> FileWork:
     out.ran = [c.check_id for c in enabled]
     before = len(job.tailwind.not_run)
     try:
-        facts = job.tailwind.apply(item.rel, job.project_css.known_media(facts, owner), enabled,
+        facts = job.tailwind.apply(item.rel, _known(job, facts, item.rel, owner), enabled,
                                    ADAPTER_BY_SUFFIX.get(suffix))
     finally:  # handed back through `FileWork`, also when run in the main process (a refused file: dropped)
         out.tailwind_not_run = job.tailwind.not_run[before:]

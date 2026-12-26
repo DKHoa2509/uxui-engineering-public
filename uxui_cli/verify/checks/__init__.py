@@ -89,8 +89,14 @@ def run_checks(source: SourceFacts, adapter_kinds: Collection[str], checks: Iter
     adapter = _adapter_of(source.file)
     for check in checks:
         if check.fact_kinds & frozenset(adapter_kinds) and check.applies_to(adapter):
-            issues.extend(check.run(source.of_kinds(check.fact_kinds), source.diagnostics, ctx))
+            issues.extend(_once(check.run(source.of_kinds(check.fact_kinds), source.diagnostics, ctx)))
     return issues
+
+
+def _once(issues: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """A class of a constant is a fact of each element that uses it: what is wrong with it is said once, where it is
+    written."""
+    return list({repr(sorted(i.items())): i for i in issues}.values())
 
 
 def _adapter_of(rel: str) -> str | None:

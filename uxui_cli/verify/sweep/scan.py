@@ -116,6 +116,7 @@ def sweep_file(text: str, rel: str, owner: str | None, structural: frozenset[Len
         return out
     out.facts = [SweepFact(DECLARATION, rel, h.line, h.column, h.snippet, property=h.prop, value=h.snippet,
                            literal=h.literal, literal_kind=h.kind, match_rule=h.match_rule, token_refs=h.token_refs,
+                           platform=h.platform,
                            app_scope=owner) for h in hits]
     return out
 

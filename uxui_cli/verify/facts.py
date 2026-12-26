@@ -27,7 +27,9 @@ Five fact kinds: `declaration`, `class_token`, `element`, `at_rule`, `custom_pro
   `variants` (since schema 3, Story
   6.4: `hover`, `md`, ... in order), `alpha` (0–1, only for a class with an opacity modifier) and `elementId` (the
   ordinal of the element holding it in the file, 1-based: every class of one element shares it; `None` for a class
-  outside any JSX element, e.g. `cva()` in a `.ts` file or `@apply` in CSS).
+  outside any JSX element, e.g. `cva()` in a `.ts` file or `@apply` in CSS); since schema 10 `choice`: what the class
+  depends on, (condition or table index as written, branch or entry) pairs, empty for a class that is always there. A
+  class of a constant is a fact of each element that uses it, at the place it is written.
 
 A file-level `Diagnostic` is not a fact: `SourceFacts.diagnostics` carries it beside the facts. Kinds: `parse-error`
 (CSS: an Issue of the CSS Check), and since schema version 2 (Story 6.3, AD-11) `recovered-parse-error` (JS/TS:
@@ -54,7 +56,8 @@ from dataclasses import dataclass, field
 # at-rules are `supported` and give the facts of their block (`@counter-style`, `@page` margin boxes ...).
 # 8: `element.parentId` (the element of the file around it) and `element.content` (what may name a button or link).
 # 9: `element.keyboard`, `content` may be `data`; marks of a template language in HTML; at-rules of Tailwind v4 are read.
-FACTS_SCHEMA_VERSION = 9
+# 10: `class_token.choice`; classes of local constants, templates and class keys outside elements are read.
+FACTS_SCHEMA_VERSION = 10
 
 DECLARATION = "declaration"
 CLASS_TOKEN = "class_token"
@@ -141,6 +144,7 @@ class ClassTokenFact(Fact):
     alpha: float | None = None
     element_id: int | None = FIRST_ELEMENT_ID
     variants: tuple[str, ...] = ()
+    choice: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
         super().__post_init__()

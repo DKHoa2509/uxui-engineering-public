@@ -18,28 +18,27 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from ...config import (CLASS_PROP_NAMES, CLASS_PROP_SUFFIX, CSS_LENGTH_PROPERTIES, CSS_PROPERTY_NAMES,
-                       DESIGN_VALUE_PROPS, STYLE_ELEMENT, STYLE_PROP_NAMES, STYLE_SYSTEM_SPACING_KEYS)
-from ..adapters import (PLACEHOLDER, REACT_UNITLESS, Position, SourceText, css_property, grammar_for, has_real_syntax_error, parse_tree,
+                       DESIGN_VALUE_PROPS, STYLE_ELEMENT, STYLE_PROP_NAMES)
+from ..adapters import (PLACEHOLDER, LocalValues, Position, SourceText, css_property, grammar_for, has_real_syntax_error, parse_tree,
                         typed_templates)
 from ..css_literals import LengthKey, length_key, literal_text
+from .dynamic_values import SPACING_KEYS, UNITLESS_PROPERTIES, attribute_counts, key_counts
 from .hits import MATCH_C, MATCH_D, SweepHit, block_hits, stylesheet_hits
-from .js_values import (DYNAMIC, Parents, Ranges, attr_name, captures, file_ranges, is_choice, is_dynamic,
+from .js_values import (DYNAMIC, Parents, Ranges, attr_name, captures, file_ranges, is_choice, is_dynamic, key_name,
                         static_value, style_template_tag)
 from .js_style_objects import StyleObjects, geometry_key
+from .js_platform import PlatformPlaces
 from .literals import LENGTH, parse_value
 from .string_hits import string_hits
 
 PIXEL = "px"
-_SPACING_KEYS = frozenset(k for keys in STYLE_SYSTEM_SPACING_KEYS.values() for k in keys)
 # Props whose dynamic value the JSX/TSX Source adapter already counts (Story 6.3).
 _ADAPTER_PROPS = frozenset({"style", *DESIGN_VALUE_PROPS, *CLASS_PROP_NAMES})
 _NUMBER_TYPES = frozenset({"number", "unary_expression"})
-# A bare number of these is no length (`lineHeight: 1.5`), as the JSX/TSX Source adapter reads it.
-_UNITLESS_PROPERTIES = frozenset(css_property(key) for key in REACT_UNITLESS)
 
 
 @dataclass
@@ -54,20 +53,11 @@ def _style_name(name: str) -> bool:
     return name in STYLE_PROP_NAMES or css_property(name) in CSS_PROPERTY_NAMES
 
 
-def _key_name(pair: Any, src: SourceText) -> str | None:
-    key = pair.child_by_field_name("key")
-    if key is None:
-        return None
-    if key.type in ("property_identifier", "identifier"):
-        return src.text(key)
-    if key.type == "string":
-        return src.inner(key)[0]
-    return None
-
-
 class _Lexer:
     def __init__(self, src: SourceText, structural: frozenset[LengthKey], parents: Parents, ranges: Ranges,
-                 styles: StyleObjects) -> None:
+                 styles: StyleObjects, values: LocalValues) -> None:
+        self.values, self.platform = values, PlatformPlaces(src)
+        self._constants: list[SweepHit] = []  # hits of constants, at the constant, by what uses them
         self.src, self.parents, self.styles = src, parents, styles
         self.structural = structural
         self.out = JsSweep()
@@ -95,7 +85,7 @@ class _Lexer:
         if parent is None:
             return None, None
         if parent.type == "pair" and parent.child_by_field_name("value") == node:
-            return _key_name(parent, self.src), "key"
+            return key_name(parent, self.src), "key"
         if parent.type == "jsx_expression":
             parent = parent.parent
         if parent is not None and parent.type == "jsx_attribute":
@@ -107,16 +97,41 @@ class _Lexer:
         name, kind = self.context(node)
         in_c = (name is not None and _style_name(name)) or Ranges.inside(self.ranges.factory, node)
         if value == DYNAMIC:
-            if (kind == "key" and name is not None and node.type == "binary_expression" and geometry_key(name)
-                    and not self.styles.around(node)):
-                return  # `{ width: box.width - 8 }`: a size, no style (`js_style_objects`)
+            if name is not None and not self._counts(name, kind, node):
+                return
             # An operand of `||`, `??`, `&&` is counted once, with the whole expression.
             if in_c and not is_choice(self.parents.of(self.parents.outer(node)), self.src) and not self._adapter_counts(node, name if kind == "attr" else None):
                 self.unanalyzed(node)
             return
         if not isinstance(value, tuple):
             return
-        self.out.hits.extend(string_hits(value[0], value[1], name, in_c, self.structural))
+        platform = name is not None and self.platform.wants(node, name, kind)
+        if platform is not None:
+            found = string_hits(value[0], value[1], name, in_c, self.structural)
+            self.out.hits.extend(replace(h, platform=platform) for h in found)
+
+    def _counts(self, name: str, kind: str | None, node: Any) -> bool:
+        """Whether a value this file does not show may hide a raw one at `name` (`dynamic_values.py`)."""
+        if Ranges.inside(self.ranges.factory, node):
+            return True
+        if kind == "attr":
+            return attribute_counts(name, node, self.src)
+        return key_counts(name, node, self.src, self.styles.around(node))
+
+    def _constant(self, value: Any, name: str) -> bool:
+        """`bg={BRAND}` with `const BRAND = 'tomato'` in this file: read as if it were written here."""
+        text = self.values.text(value)
+        if text is None:
+            return False
+        inner, start = self.src.inner(text)
+        self._constants.extend(string_hits(inner, start, name, True, self.structural))
+        return True
+
+    def finish(self) -> None:
+        """The hits of constants no other condition found."""
+        known = {(h.line, h.column) for h in self.out.hits}
+        self.out.hits.extend({(h.line, h.column): h for h in self._constants if (h.line, h.column) not in known}.values())
+        self.out.hits.sort(key=lambda h: (h.line, h.column))
 
     def _adapter_counts(self, node: Any, attr: str | None) -> bool:
         """The JSX/TSX adapter already counts a dynamic value here: a JSX attribute it reads, or a place inside
@@ -127,22 +142,22 @@ class _Lexer:
     # --- numbers, dynamic values at (c), templates (d), <style> ------------------------------------------------
 
     def pair(self, pair: Any) -> None:
-        name = _key_name(pair, self.src)
+        name = key_name(pair, self.src)
         value = pair.child_by_field_name("value")
         if name is None or value is None or (geometry_key(name) and not self.styles.holds(pair)):
             return
         in_c = _style_name(name) or Ranges.inside(self.ranges.factory, pair)
         node = self.parents.outer(value)
         if node.type in _NUMBER_TYPES and css_property(name) in CSS_LENGTH_PROPERTIES:
-            if css_property(name) not in _UNITLESS_PROPERTIES:
+            if css_property(name) not in UNITLESS_PROPERTIES:
                 self._number(node, name, Ranges.inside(self.ranges.style_attr, pair))
         elif in_c and value.type not in ("string", "template_string", "binary_expression") and is_dynamic(value, self.src):
-            if not self._adapter_counts(value, None):
+            if not self._adapter_counts(value, None) and not self._constant(value, name) and self._counts(name, "key", value):
                 self.unanalyzed(value)
 
     def _number(self, node: Any, key: str, react_style: bool) -> None:
         text = self.src.text(node).replace(" ", "")
-        if not re.fullmatch(r"-?\d+(\.\d+)?", text) or (key in _SPACING_KEYS and not react_style):
+        if not re.fullmatch(r"-?\d+(\.\d+)?", text) or (key in SPACING_KEYS and not react_style):
             return
         tokens = parse_value(text + PIXEL)
         if len(tokens) != 1 or length_key(tokens[0]) in self.structural:
@@ -158,7 +173,8 @@ class _Lexer:
             return
         inner = [c for c in value.named_children if c.type != "comment"]
         if inner and inner[0].type not in ("string", "template_string", "binary_expression", "object") \
-                and is_dynamic(inner[0], self.src) and not self._adapter_counts(value, name):
+                and is_dynamic(inner[0], self.src) and not self._adapter_counts(value, name) \
+                and not self._constant(inner[0], name) and self._counts(name, "attr", inner[0]):
             self.unanalyzed(value)
 
     def template(self, call: Any) -> None:
@@ -250,7 +266,7 @@ def js_sweep(text: str, file: str, structural: frozenset[LengthKey]) -> JsSweep:
     parents = Parents(found)
     ranges = file_ranges(found, src)
     styles = StyleObjects(found, src, (*ranges.factory, *ranges.style_attr, *ranges.adapter))
-    lexer = _Lexer(src, structural, parents, ranges, styles)
+    lexer = _Lexer(src, structural, parents, ranges, styles, LocalValues(tree.root_node, src, ()))
     lexer.out.recovered = has_real_syntax_error(tree.root_node, src, file)
     lexer.out.has_jsx = _has_jsx(found)
     handlers: tuple[tuple[str, Callable[[Any], None]], ...] = (
@@ -275,5 +291,5 @@ def js_sweep(text: str, file: str, structural: frozenset[LengthKey]) -> JsSweep:
             if key == "bin" and static_value(node, src) is None:
                 continue
             lexer.string_value(node)
-    lexer.out.hits.sort(key=lambda h: (h.line, h.column))
+    lexer.finish()
     return lexer.out

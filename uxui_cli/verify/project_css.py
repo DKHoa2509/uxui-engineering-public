@@ -6,6 +6,7 @@ each. Only what a file of the run may ask for is looked for:
 
 - `media`: names declared with `@custom-media` in a `.css` file, asked by `@media (--x)`;
 - `appearance`: selectors a `.css` file gives `appearance: none`, whatever the screen, asked by a styled `select`;
+- `modules`: CSS modules a JS/TS file imports (`css_modules.py`);
 - `framework`: App scopes with a `--ds-` token in any file, asked by `data-theme` and its like in a page.
 
 The facts in the cache never depend on them (its key holds one file's text): `known_media` runs after it, like the Tailwind
@@ -20,8 +21,10 @@ from pathlib import Path, PurePosixPath
 
 from .adapters import css_facts
 from .appearance import SELECT_TAG, narrowing, removes_appearance
+from .css_modules import Modules, known_modules, without_known
 from .derived_tokens import CSS_SUFFIX, RESERVED, project_text
 from .facts import AT_RULE, DECLARATION, AtRuleFact, DeclarationFact, SourceFacts
+from .import_graph import IMPORT_SOURCE_SUFFIXES
 from .index_view import IndexView
 from .media_query import CUSTOM_MEDIA_MESSAGE
 from .source_limits import SourceRefused
@@ -41,6 +44,7 @@ class ProjectCss:
     media: Mapping[str | None, frozenset[str]] = field(default_factory=dict)
     appearance: Mapping[str | None, tuple[str, ...]] = field(default_factory=dict)
     framework: frozenset[str] = frozenset()
+    modules: Modules = frozenset()  # CSS modules the project has (`css_modules.py`)
 
     def known_media(self, facts: SourceFacts, scope: str | None) -> SourceFacts:
         """The facts without the diagnostics of the custom media the App scope declares."""
@@ -49,6 +53,9 @@ class ProjectCss:
         if not told or not any(d.message in told for d in facts.diagnostics):
             return facts
         return replace(facts, diagnostics=tuple(d for d in facts.diagnostics if d.message not in told))
+
+    def known_classes(self, facts: SourceFacts, rel: str) -> SourceFacts:
+        return without_known(facts, rel, self.modules)
 
     def appearance_of(self, scope: str | None) -> tuple[str, ...]:
         own = self.appearance.get(scope, ()) if scope is not None else ()
@@ -83,8 +90,9 @@ def _framework(files: Mapping[str, str | None], scopes: Sequence[str], read: Cal
 
 
 def project_css(root: Path, files: Mapping[str, str | None], asked: Asked, view: IndexView | None,
-                disk_name: Callable[[str], str] = str) -> ProjectCss:
-    """`files`: every candidate of the project -> its App scope (module text)."""
+                disk_name: Callable[[str], str] = str, listed: Iterable[str] = ()) -> ProjectCss:
+    """`files`: every candidate of the project -> its App scope (module text); `listed`: every file of the project."""
+    asked = list(asked)
     media = select = False
     scopes: set[str] = set()
     for rel, text, scope in asked:
@@ -116,5 +124,7 @@ def project_css(root: Path, files: Mapping[str, str | None], asked: Asked, view:
             names.setdefault(files[rel], set()).update(_declared_media(facts))
         if asks[1]:
             selectors.setdefault(files[rel], {}).update(dict.fromkeys(_without_appearance(facts)))
+    modules = known_modules(((rel, text) for rel, text, _ in asked if PurePosixPath(rel).suffix.lower() in
+                             IMPORT_SOURCE_SUFFIXES), frozenset(files), frozenset(listed), read)
     return ProjectCss({k: frozenset(v) for k, v in names.items()}, {k: tuple(v) for k, v in selectors.items()},
-                      _framework(files, sorted(scopes), read) if scopes else frozenset())
+                      _framework(files, sorted(scopes), read) if scopes else frozenset(), modules)

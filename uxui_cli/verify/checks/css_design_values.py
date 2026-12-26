@@ -80,6 +80,7 @@ MEDIA_BREAKPOINT_MESSAGE = "Media query width is not a breakpoint token (primiti
 # tinycss2 compares names ASCII-case-insensitively (`lower_name`, `lower_value`); so does this Check.
 _ASCII_LOWER = str.maketrans(string.ascii_uppercase, string.ascii_lowercase)
 
+_INITIAL_VALUE = "initial-value"
 AddIssue = Callable[..., None]  # (line, column, property, value, message, literal=None)
 LITERAL_FIELD = "literal"  # Story 6.9: canonical text of the value token an Issue names
 
@@ -159,6 +160,8 @@ def _declaration_issues(fact: DeclarationFact, ctx: CheckContext, add: AddIssue,
         for t in tokens:
             _framework_var_issues(t, lambda why, t=t: add(t.line, t.column, prop, val, why), known)
         return
+    if prop == _INITIAL_VALUE and ctx.contrast is not None and ctx.contrast.has_color(val):
+        return  # `@property` takes no `var()`: a token value is right there
     # Local custom properties may otherwise conceal raw literals.
     design_len = bool(DESIGN_LENGTH.fullmatch(prop)) or prop.startswith("--") or prop in EXTRA_LENGTH_PROPERTIES
     named_prop = prop.startswith("--") or any(s in prop for s in COLOR_PROPERTY_PARTS)

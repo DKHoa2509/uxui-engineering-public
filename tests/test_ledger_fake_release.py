@@ -1,7 +1,6 @@
 """Self-test of the fake alpha.1 consumer artifact (Story 1.1).
 
-The audit-regression-proof job runs test_fake_release_init_apply_exits_zero on the baseline
-commit as its fixture check, so this module may import only `tests.ledger` helpers that are
+`baseline-cli` tests build on this artifact, so this module imports only `tests.ledger` helpers that are
 standard-library only — never `uxui_cli` internals.
 """
 from __future__ import annotations

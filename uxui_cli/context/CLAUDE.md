@@ -38,9 +38,8 @@ Story 4.1a (FR-14; AD-1, AD-23). Replaces the flat `uxui_cli/context.py` (delete
 
 ## Rules
 
-- Story 4.1a moved alpha.1 code unchanged (messages, field order, Reason codes). The parity test runs
-  `status`, `doctor`, `context`, `rules` `--json` of the pre-story commit and of this checkout on each
-  Reference consumer (`consumers/*`) and compares every field but `runId` and `timestamp`.
+- Story 4.1a moved alpha.1 code unchanged (messages, field order, Reason codes). The MCP replay
+  (`tests/test_mcp_replay_public.py`) runs them on each Reference consumer (`consumers/*`).
 - `cli` builds a request from its arguments and calls a `run_*` service; it holds no finding or status
   logic and declares no default for a service parameter (argparse `SUPPRESS`, the request default applies).
 - `ContextRequest.strict_pin` defaults to `True` (alpha.1 `uxui context`). Since Story 4.1b MCP `uxui_context`
@@ -66,5 +65,5 @@ Story 4.1a (FR-14; AD-1, AD-23). Replaces the flat `uxui_cli/context.py` (delete
   reach `verify` (its Envelope is the same with or without them).
 - Files ≤ 300 lines; this file ≤ 150 lines.
 
-Tests: `tests/stack/` (Story 5.2; 5.3: `test_init_config_seed.py`), `tests/test_init_adapter_seed_baseline.py` (E2E-03 `init` half), `tests/test_doctor_adapter_host_baseline.py`, `tests/test_doctor_config_findings.py` (E2E-03 `doctor` half, Story 5.8), `tests/test_doctor_token_roles_unmapped.py` (Story 7.3a), `tests/test_stack_detection_baseline.py` (MV-11), `tests/test_context_package.py`, `tests/test_context_parity.py`, `tests/test_v4_mcp.py`, `tests/test_v4_recovery.py`,
+Tests: `tests/stack/` (Story 5.2; 5.3: `test_init_config_seed.py`), `tests/test_init_adapter_seed_baseline.py` (E2E-03 `init` half), `tests/test_doctor_adapter_host_baseline.py`, `tests/test_doctor_config_findings.py` (E2E-03 `doctor` half, Story 5.8), `tests/test_doctor_token_roles_unmapped.py` (Story 7.3a), `tests/test_stack_detection_baseline.py` (MV-11), `tests/test_context_package.py`, `tests/test_mcp_replay_public.py`, `tests/test_v4_mcp.py`, `tests/test_v4_recovery.py`,
 `tests/test_mcp_cli_parity.py`, `tests/test_rules_task_hints.py`, `tests/test_task_hint_baseline.py`, `tests/test_task_hint_no_match.py`, `tests/test_context_compact.py`, `tests/test_context_app_scope_compact.py`, `tests/test_context_project_rules.py`.

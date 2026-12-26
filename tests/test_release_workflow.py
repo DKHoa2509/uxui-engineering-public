@@ -121,11 +121,10 @@ def test_tp11_check_input_job_runs_the_version_and_tag_check(wf: dict) -> None:
 def test_tp11_sm1_gate_runs_on_this_commit_before_the_build(wf: dict) -> None:
     jobs = wf["jobs"]
     gate = run_text(jobs["sm1-gate"])
-    # History gate: the baseline proof and the `history_parity` tests need the private history; they run outside this
-    # public workflow before each public release, so the gate here leaves only those listed tests to it.
-    assert '-p tests.ledger.outcome_plugin -m "not history_parity" tests' in gate and "tests.ledger.proof" not in gate
-    assert re.search(r'python -m tests\.ledger\.gate\s+--version="\$RELEASE_VERSION"\s+--pr-outcomes "\$RUNNER_TEMP/pr-outcomes\.json"'
-                     r'\s+--history-parity-ids tests/history_parity_ids\.txt', gate)
+    # The whole suite, nothing deselected: the gate blocks on any listed test without a passed outcome.
+    assert re.search(r"python -m pytest -v -p no:cacheprovider -p tests\.ledger\.outcome_plugin tests$", gate, re.M)
+    assert re.search(r'python -m tests\.ledger\.gate\s+--version="\$RELEASE_VERSION"\s+--pr-outcomes "\$RUNNER_TEMP/pr-outcomes\.json"\s*$',
+                     gate, re.M)
     assert "sm1-gate" in upstream_jobs(jobs, "build")
     # Build, upload a run artifact and sign its provenance: no publish job, tag or GitHub release.
     assert set(jobs) == {"check-input", "sm1-gate", "build", "attest"}

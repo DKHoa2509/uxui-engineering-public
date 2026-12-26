@@ -3,7 +3,7 @@
 AC 1: package layout, AD-1 imports, `project_status` / `project_doctor` gone from `lifecycle`, tests import
 them from the `context` barrel, flat `uxui_cli/context.py` and its alias entry gone.
 AC 2: `cli` builds a typed request and calls a `context` service; no default and no finding logic in `cli`.
-AC 3 (Envelopes unchanged) is `tests/test_context_parity.py`.
+AC 3 (Envelopes) is `tests/test_mcp_cli_parity.py` and `tests/test_mcp_replay_public.py`.
 
 Covers FR-14; AD-1, AD-23.
 """

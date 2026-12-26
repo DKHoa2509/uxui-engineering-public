@@ -1,8 +1,7 @@
-"""Verify Envelope keys the MCP replay (`tests/test_mcp_replay_parity.py`) takes off the post side: response fields
-and `uxui_verify` arguments later stories added on purpose, in Envelope order (each asserted before it is dropped)."""
+"""Verify Envelope keys and `uxui_verify` arguments later stories added on purpose, in Envelope order; the MCP replay
+(`tests/test_mcp_replay_public.py`) asserts them."""
 from __future__ import annotations
 
-VERDICT_KEYS = ("status", "exitCode")
 ADDED_VERIFY_KEYS = ("reasonCode", "unsupportedFiles", "reasonCodes", "conformanceGaps")  # last two: Story 3.4b
 STAGED_SCOPE = "staged"
 # Story 3.5 (AD-5, AD-13): the `base` argument of `uxui_verify`, and `projectRoot` relative to the git root.
@@ -42,6 +41,4 @@ STORY_7_6A_KEYS = ("cache", "contrastPairsByTheme", "fileReasonCodeSources",
                    "consistencySignals", "unusedExceptions", "missingTicketExceptions",
                    "contrastDiagnostics",  # A6-T1
                    "browserChecks")  # last: alpha.11
-JS_SYNTAX_NOT_CHECKED = "JS_SYNTAX_NOT_CHECKED"  # no longer cited
 STORY_6_3_SUPPORT_KEY = "jsx-tsx"  # added to `support`
-JSX_SUPPORT_KEY = "jsx-tsx-vue-css-in-js"  # alpha.1 key, value now names what is supported

@@ -1,6 +1,6 @@
 """Story 8.6 (FR-28, SA-02) fixtures: fake CLIs, project trees, an isolated environment.
 
-Standard library only and no `uxui_cli` import: the SA-02 `baseline-cli` tests use it under the alpha.1 interpreter.
+Standard library only and no `uxui_cli` import: the SA-02 `baseline-cli` tests use it.
 """
 from __future__ import annotations
 

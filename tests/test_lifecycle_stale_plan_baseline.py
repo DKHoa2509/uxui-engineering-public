@@ -50,7 +50,7 @@ def _update_args(project: Path, version: str, zip_path: Path, sha: str) -> list[
     return ["update", "--project", project, "--to", version, "--artifact", zip_path, "--sha256", sha, "--apply", "--json"]
 
 
-@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="signal is /proc/<pid>/fd: Linux only (CI and proof job)")
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="signal is /proc/<pid>/fd: Linux only")
 def test_LC_03_update_planned_before_another_commit_never_downgrades(tmp_path: Path) -> None:
     marker = finding_marker("LC-03")
     r1_zip, r1_sha = build_fake_consumer_zip(tmp_path / "r1", R1_VERSION)

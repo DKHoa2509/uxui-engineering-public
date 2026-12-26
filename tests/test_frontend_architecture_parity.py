@@ -1,7 +1,7 @@
-"""Public alpha.3 regression fixtures; the independent private history checks still run separately.
+"""Rules, metadata, Rulebook and Skill texts of public alpha.3, kept through every declared addition since.
 
-Hashes below are from the public parent 39f90254783b71681509bc3da743abca681ae501, not a private
-baseline or a local Git dependency. A source-only installation can check the exact pre-ARC contents.
+Hashes below are from the public parent 39f90254783b71681509bc3da743abca681ae501; no git
+history is read. A source-only installation can check the exact pre-ARC contents.
 """
 from __future__ import annotations
 
@@ -15,11 +15,11 @@ from typing import Any
 import pytest
 
 from tests.story_parity import code_version, mask_versions
+from tests.story_parity.cli_run import run_normalized
 from tests.story_parity.frontend_architecture import (
     ADDED_IDS, ARC_IDS, OLD_COUNT, WCAG_ADDED, check_levels, previous_context, previous_metadata, previous_rows, project_mcp_delta,
 )
 from tests.story_parity.mcp_session import replay
-from tests.test_context_parity import _run
 
 ROOT = Path(__file__).resolve().parents[1]
 OLD_RULES = "e8bfaf264ce6a3b509f79d67e568546bed62e48813324119aa9dc78faf3523b7"
@@ -66,7 +66,7 @@ def test_projection_rejects_deleted_added_duplicated_or_strengthened_rules() -> 
 def test_cli_context_delta_preserves_existing_counts_and_order(tmp_path: Path) -> None:
     run = tmp_path / "run"
     project = Path(shutil.copytree(ROOT / "consumers/marketing", run / "marketing"))
-    code, env = _run(ROOT, run, project, ("context", "--project", "{p}", "--full", "--json"))
+    code, env = run_normalized(ROOT, run, project, ("context", "--project", "{p}", "--full", "--json"))
     assert code == 0, env
     old = previous_context(env)
     current_ids = [r["id"] for r in env["rules"]]

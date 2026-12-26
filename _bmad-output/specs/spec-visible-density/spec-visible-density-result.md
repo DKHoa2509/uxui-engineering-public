@@ -29,3 +29,6 @@ that are not the cause), checker cases that could not fail. Left as documented l
 third rule, media queries that imply each other, resets in a declared lower layer.
 
 NOT VERIFIED: a real phone; the height of a date input; the effect on the working speed of real users.
+
+Found while preparing the release: the exact specificity also changes which parent background `declaration-contrast` measures on,
+so `field-border` is not the only change that can turn `PASS` into `FAIL`; a test and a changelog line were added.

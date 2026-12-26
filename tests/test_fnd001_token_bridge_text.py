@@ -2,7 +2,7 @@
 
 - AC 1: Rule `FND-001` (source `core/foundations.md` and `passWhen` in `governance/rule-metadata.json`, both built into
   `rule-index.json`) states the recognition condition and «repo dùng Token bridge nhận `NO_NEW_ISSUES`, không nhận
-  `PASS`»; every Rule keeps its level (compared with the index before this story, `LEVELS_BEFORE`).
+  `PASS`» (levels of every Rule: `tests/test_frontend_architecture_parity.py`).
 - AC 2: `AGENTS.md` sections 4 and 6 and the Managed block body of every Host combination (English only, NFR-7).
 - AC 3: Skills `uxui-build` / `uxui-verify`, Workflow contract `invariants`, Gemini command `description`, MCP
   `initialize` `instructions`; the generated files are rebuilt (drift check), and a Reference consumer copy gets the
@@ -15,7 +15,6 @@ import io
 import itertools
 import json
 import shutil
-import subprocess
 from contextlib import redirect_stdout
 from pathlib import Path
 from typing import Any
@@ -23,15 +22,11 @@ from typing import Any
 import pytest
 
 from tests.conftest import _make_sample_web_repo
-from tests.story_parity.frontend_architecture import check_levels
 from uxui_cli import mcp
 from uxui_cli.cli import main
 from uxui_cli.hosts import HOST_SKILL_DIRS, TOKEN_BRIDGE_SENTENCE, managed_instruction_body
 
 ROOT = Path(__file__).resolve().parents[1]
-# The last commit before this story (Story 7.1a): its `rule-index.json` gives every Rule's level before the change.
-LEVELS_BEFORE = "49ad917"
-GIT_TIMEOUT_SEC = 60
 LEGACY_SENTENCE = ("Áp dụng cho repo cũ: token đã bridge và đã phê duyệt không sinh Issue; repo dùng Token bridge nhận "
                    "`NO_NEW_ISSUES`, không nhận `PASS`.")
 CONDITION = ("có người sở hữu, người duyệt khác người sở hữu, ngày duyệt, và digest đã duyệt khớp nội dung hiện tại "
@@ -61,15 +56,6 @@ def test_story_7_1b_fnd001_text_and_pass_when() -> None:
     when = rule["passWhen"]
     assert "approved Token bridge" in when and "is a valid token, not an unknown token" in when
     assert "at most NO_NEW_ISSUES (TOKEN_BRIDGE_ACTIVE), never PASS" in when
-
-
-@pytest.mark.history_parity
-def test_story_7_1b_every_rule_keeps_its_level() -> None:
-    before = subprocess.run(["git", "show", f"{LEVELS_BEFORE}:rule-index.json"], cwd=ROOT, check=True,
-                            capture_output=True, timeout=GIT_TIMEOUT_SEC).stdout
-    levels = {r["id"]: r["level"] for r in json.loads(before)["rules"]}
-    # Alpha.4 only adds ARC-001..005; preserve the entire historical map, including its exact ID set.
-    check_levels(levels, json.loads(_read("rule-index.json"))["rules"])
 
 
 def test_story_7_1b_agents_md_sections_4_and_6() -> None:

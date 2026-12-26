@@ -51,7 +51,7 @@ A thin transport: every tool calls a domain service; no business logic, no param
 ## Rules
 
 - Strictly read-only: no project write, no network, no shell. Stdout carries only JSON-RPC messages.
-- Story 4.1b kept alpha.1 responses (replay test against the pre-story commit). Behaviour changed on purpose:
+- Story 4.1b kept alpha.1 responses (recorded session: `tests/test_mcp_replay_public.py`). Behaviour changed on purpose:
   `uxui_context` stops with `[PIN_MISMATCH]`/`[API_INCOMPATIBLE]` like `uxui context` (alpha.1 MCP listed
   the mismatch under `gaps`); skills are read from `vendor/rulebook` when it has `skills/` (the CLI rule).
 - Story 4.2 (MV-03, MV-04, MV-18): no line stops the server. Bad frame (not an object, batch array, `jsonrpc` ≠
@@ -88,7 +88,7 @@ A thin transport: every tool calls a domain service; no business logic, no param
 - Known alpha.1 gap kept, fixed later: one protocol version (Story 11.1).
 - Files ≤ 300 lines; this file ≤ 150 lines.
 
-Tests: `tests/test_mcp_package.py`, `tests/test_mcp_cli_parity.py`, `tests/test_mcp_replay_parity.py`,
+Tests: `tests/test_mcp_package.py`, `tests/test_mcp_cli_parity.py`, `tests/test_mcp_replay_public.py`,
 `tests/test_v4_mcp.py`, `tests/test_mcp_jsonrpc_baseline.py` (baseline-cli), `tests/test_mcp_jsonrpc_lines.py`,
 `tests/test_mcp_arguments_baseline.py` (baseline-cli), `tests/test_mcp_arguments.py`, `tests/test_mcp_schema_parity.py`,
 `tests/test_mcp_project_baseline.py` (baseline-cli), `tests/test_mcp_project_scope.py`, `tests/test_mcp_project_boundary.py`, `tests/test_task_hint_no_match.py`.

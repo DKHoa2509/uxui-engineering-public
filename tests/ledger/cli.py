@@ -1,8 +1,7 @@
 """Run the `uxui` CLI as `sys.executable` + `uxui_cli.main:main`, never through PATH (AD-19).
 
-Standard library only, no `uxui_cli` import: the audit-regression-proof job runs this file with
-the baseline interpreter. Child processes start in a neutral temporary directory so that the
-'' entry `-c` puts on sys.path can never resolve to the PR checkout.
+Standard library only, no `uxui_cli` import: only the child process loads the CLI. Child processes start in a neutral
+temporary directory so that the '' entry `-c` puts on sys.path can never resolve to the PR checkout.
 """
 from __future__ import annotations
 
@@ -17,12 +16,12 @@ import zipfile
 from pathlib import Path
 from typing import Mapping
 
-from .constants import CLI_TIMEOUT_SEC, ENV_CALL_LOG, ENV_FRAMEWORK_ROOT, ENV_MODULE_FILE, TESTS_DIR
+from .constants import CLI_TIMEOUT_SEC, ENV_CALL_LOG, ENV_MODULE_FILE, TESTS_DIR
 from .fake_release import zip_runtime
 
 # Child prelude: report which uxui_cli.main was imported, then hand over to the entry point. Story 2.10b (AD-4): when
 # the test trusts Runtimes beyond the CLI's own Trust catalog, the entry point gets the bundled catalog extended with
-# them (`trust_catalog=`). An entry point without a catalog (alpha.1 at a1e18fb) is called as before.
+# them (`trust_catalog=`). An entry point without a catalog is called as before.
 _PRELUDE_TEMPLATE = (
     "import os, sys\n"
     "import uxui_cli.main as _uxui_main\n"
@@ -64,9 +63,8 @@ def _prelude(argv: list[str], cwd: Path | None, trust_artifacts: bool, trust_zip
 
 
 def framework_root() -> Path:
-    """Framework data root tests read: env override (proof job: baseline worktree) or this repo."""
-    override = os.environ.get(ENV_FRAMEWORK_ROOT)
-    return Path(override).resolve() if override else TESTS_DIR.parent.resolve()
+    """Framework data root tests read: this repo."""
+    return TESTS_DIR.parent.resolve()
 
 
 def clone_framework(dest: Path) -> Path:
@@ -102,8 +100,7 @@ def install_copy(dest: Path) -> Path:
 def package_tree_digest(package_dir: Path) -> str:
     """SHA-256 over the sorted relative paths and bytes of every `.py` file under `package_dir`.
 
-    The proof job accepts a CLI module outside the baseline worktree only when its package has the
-    same digest as the worktree's `uxui_cli` (an `install_copy` of the baseline code).
+    The call log records it, so an `install_copy` can be told from edited code.
     """
     base = Path(package_dir)
     h = hashlib.sha256()

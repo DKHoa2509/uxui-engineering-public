@@ -7,10 +7,6 @@ name: UXUI Protected Release Build
 # - sm1-gate: the Story 1.1 SM-1 gate (tests.ledger.gate) on this commit's test outcomes, at the input
 #   version. At 4.0.0-alpha.1 no milestone applied; at 4.0.0-alpha.2 (R1) every R1 ledger entry must be
 #   closed with real evidence; R2 opens only at 4.0.0-alpha.3.
-# - History gate: the `history_parity` tests (tests/history_parity_ids.txt) and the ledger baseline-cli proof
-#   (tests/ledger/proof.py against the alpha.1 baseline commit) need the private Framework history. They run
-#   outside this public workflow, on a private checkout with full history, before each public release; this
-#   workflow runs on a one-commit checkout and deselects them (`-m "not history_parity"`).
 # - build: a fresh checkout that nothing else ran in; `uxui release build` stops with WORKTREE_DIRTY on a
 #   dirty tree, and output goes to $RUNNER_TEMP, outside the checkout.
 # - Story 1.9b (FR-16, FR-20, AD-18): the wheel and the ZIPs come from the git export of the commit, never from
@@ -99,13 +95,12 @@ jobs:
           python tools/check_runtime_payload.py
           uxui verify --package --json
           python tools/validate_skills.py
-          python -m pytest -v -p no:cacheprovider -p tests.ledger.outcome_plugin -m "not history_parity" tests
+          python -m pytest -v -p no:cacheprovider -p tests.ledger.outcome_plugin tests
       - name: SM-1 gate (Story 1.1) at the release version
         run: >-
           python -m tests.ledger.gate
           --version="$RELEASE_VERSION"
           --pr-outcomes "$RUNNER_TEMP/pr-outcomes.json"
-          --history-parity-ids tests/history_parity_ids.txt
 
   build:
     needs: sm1-gate

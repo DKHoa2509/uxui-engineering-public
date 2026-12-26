@@ -116,12 +116,11 @@ def main():
         hosts = host_contracts(sides, files, old_zip, old_sha, host_config)
         assert all(not side.git("status", "--porcelain") for side in sides)
         print(json.dumps({
-            "kind": "PUBLIC_PAIRED_BEHAVIOR_NOT_LEGACY_PROOF",
+            "kind": "PUBLIC_PAIRED_BEHAVIOR",
             "origin": [dict(version=s.version, commit=s.commit, tree=s.tree) for s in sides],
             "platform": platform.platform(), "python": platform.python_version(),
             "buildInputs": {"umask": "022", **expected},
             "observations": {**hosts, **packages},
-            "legacyHistoryStatus": "NOT_REPRODUCED", "legacyBaselineStatus": "NOT_REPRODUCED",
             "releaseEligibility": "NOT_EVALUATED", "nativeHostApps": "NOT_RUN", "crossOS": "NOT_RUN",
         }, indent=2, sort_keys=True))
 

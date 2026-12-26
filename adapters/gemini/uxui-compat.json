@@ -1,5 +1,5 @@
 {
-  "adapterVersion": "4.0.0-alpha.11",
+  "adapterVersion": "4.0.0-alpha.12",
   "host": "gemini",
   "runtimeApiRange": ">=1.0.0 <2.0.0"
 }

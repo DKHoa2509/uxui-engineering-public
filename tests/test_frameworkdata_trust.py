@@ -1,22 +1,18 @@
 """Story 2.10b (FR-4, FR-10, FR-39; AD-4, AD-18, AD-20, AD-22): the Trust catalog and `frameworkdata.runtime_trust`.
 
 The trust function's three levels and `UNTRUSTED_RUNTIME`; the Reason code; only the console entry point loads the
-bundled catalog (no environment variable or flag changes it); the catalog's schema; its `4.0.0-alpha.1` line equals
-the digest rebuilt from git at `a1e18fb`; the catalog is append only; the stdlib digest of `tests/ledger/fake_release.py`
-equals the `frameworkdata` one.
+bundled catalog (no environment variable or flag changes it); the catalog's schema; the catalog is append only; the
+stdlib digest of `tests/ledger/fake_release.py` equals the `frameworkdata` one.
 """
 from __future__ import annotations
 
 import ast
 import json
-import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 
 from tests.generated.workspace import git, is_git_checkout
-from tests.ledger.constants import BASELINE_COMMIT, GIT_TIMEOUT_SEC
 from tests.ledger.fake_release import build_fake_consumer_zip, zip_runtime
 from uxui_cli.frameworkdata import (
     TRUST_CATALOG,
@@ -131,25 +127,6 @@ def test_story_2_10b_catalog_is_append_only_across_history() -> None:
     parsed = [parse_trust_catalog(text).entries for text in versions]
     for older, newer in zip(parsed, parsed[1:]):
         assert newer[:len(older)] == older
-
-
-@needs_git
-@pytest.mark.history_parity
-def test_story_2_10b_alpha1_line_equals_digest_rebuilt_from_git_at_a1e18fb(tmp_path: Path) -> None:
-    """alpha.1's own `tools/release.py`, run in a temporary git worktree at `a1e18fb`, builds the consumer tree (AD-18)."""
-    base = tmp_path / "baseline"
-    git(ROOT, "worktree", "add", "--detach", str(base), BASELINE_COMMIT)
-    try:
-        built = subprocess.run([sys.executable, str(base / "tools/release.py"), "--out", str(tmp_path / "out")],
-                               cwd=str(tmp_path), capture_output=True, encoding="utf-8", timeout=GIT_TIMEOUT_SEC)
-        assert built.returncode == 0, built.stdout + built.stderr
-        legacy = json.loads((tmp_path / "out/consumer/MANIFEST.json").read_text(encoding="utf-8"))
-    finally:
-        git(ROOT, "worktree", "remove", "--force", str(base))
-    assert legacy["version"] == ALPHA1
-    rebuilt = runtime_digest(artifact_manifest_from_legacy(legacy))
-    listed = [e.runtime_digest for e in bundled_trust_catalog().entries if e.version == ALPHA1]
-    assert listed == [rebuilt]
 
 
 def test_story_2_10b_fake_release_helper_digest_equals_frameworkdata_digest(tmp_path: Path) -> None:

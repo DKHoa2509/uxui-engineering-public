@@ -1,94 +1,18 @@
-"""Story 8.7 AC 6 (FR-32, FR-2; AD-6, AD-8): `update` replaces the six-line alpha.1 Managed block, and stops on one
-the user edited. Owner decision 2026-12-13: a block or managed file that differs only in line endings is unchanged.
+"""Story 8.7 AC 6 (FR-32, FR-2; AD-6, AD-8): a Managed block or managed file that differs only in line endings is
+unchanged (owner decision 2026-12-13); a real edit is not.
 
-The alpha.1 repo is built by the CLI at `PRE_MOVE_COMMIT` (`tests.lifecycle_parity`) from the fixture Release r1; the
-current CLI then updates it to r2 (as in `tests/test_skill_projection_migration.py`).
+`update` on the six-line alpha.1 block, unedited and edited: `tests/test_alpha1_install_synthetic.py`.
 """
 from __future__ import annotations
 
-import hashlib
-import json
-import shutil
 from pathlib import Path
-from typing import Any
 
 import pytest
 
-from tests.conftest import _make_sample_web_repo
-from tests.generated.workspace import is_git_checkout
-from tests.ledger.cli import run_cli
-from tests.lifecycle_parity import pre_move_code_root
 from uxui_cli import hosts
 from uxui_cli.kernel import ConflictError, sha256_bytes
 from uxui_cli.lifecycle import (MANAGED, MODIFIED_MANAGED, classify, detect_managed_drift, merge_managed_block,
                                 remove_managed_block)
-
-START_MARKER, END_MARKER = '<!-- uxui:managed:start id="uxui-core" -->', '<!-- uxui:managed:end id="uxui-core" -->'
-EXIT_CONFLICT = 4
-ALPHA1_LAST_LINE = "- Do not edit generated files under `vendor/rulebook/` or `.uxui/lock.json` manually."
-needs_git = pytest.mark.skipif(not is_git_checkout(), reason="needs a git checkout of the Framework")
-
-
-def _cli(cwd: Path, *args: str, code_root: Path | None = None) -> tuple[int, dict[str, Any]]:
-    r = run_cli(*args, "--json", cwd=cwd, code_root=code_root)
-    return r.returncode, json.loads(r.stdout)
-
-
-def _block(path: Path) -> str:
-    text = path.read_text(encoding="utf-8")
-    return text[text.index(START_MARKER):text.index(END_MARKER)]
-
-
-@pytest.fixture(scope="module")
-def alpha1_repo(tmp_path_factory: pytest.TempPathFactory, two_releases: dict) -> Path:
-    base = tmp_path_factory.mktemp("alpha1-block")
-    repo = _make_sample_web_repo(base / "fixture")
-    (repo / "CLAUDE.md").write_text("# Team notes\n", encoding="utf-8")
-    r1 = two_releases["r1"]
-    code, env = _cli(base, "init", "--project", str(repo), "--agents", "claude", "--artifact", str(r1["consumerZip"]),
-                     "--sha256", r1["consumerZipSha256"], "--apply", code_root=pre_move_code_root(base / "alpha1-cli"))
-    assert code == 0, env
-    block = _block(repo / "CLAUDE.md")
-    assert block.rstrip("\n").endswith(ALPHA1_LAST_LINE) and len(block.strip("\n").split("\n")) == 8  # marker + 7
-    return repo
-
-
-def _update(tmp_path: Path, repo: Path, rel: dict) -> tuple[int, dict[str, Any]]:
-    r2 = rel["r2"]
-    return _cli(tmp_path, "update", "--project", str(repo), "--to", r2["version"], "--artifact", str(r2["consumerZip"]),
-                "--sha256", r2["consumerZipSha256"], "--apply")
-
-
-@needs_git
-@pytest.mark.history_parity
-def test_story_8_7_update_replaces_the_alpha1_block_with_the_three_section_block(
-    tmp_path: Path, alpha1_repo: Path, two_releases: dict
-) -> None:
-    repo = tmp_path / "web-app"
-    shutil.copytree(alpha1_repo, repo, symlinks=True)
-    code, env = _update(tmp_path, repo, two_releases)
-    assert code == 0, env
-    body = _block(repo / "CLAUDE.md")[len(START_MARKER):].strip("\n")
-    assert hosts.managed_body_errors(body) == []
-    assert (repo / "CLAUDE.md").read_text(encoding="utf-8").startswith("# Team notes\n")
-
-
-@needs_git
-@pytest.mark.history_parity
-def test_story_8_7_update_stops_on_a_hand_edited_alpha1_block(
-    tmp_path: Path, alpha1_repo: Path, two_releases: dict
-) -> None:
-    repo = tmp_path / "web-app"
-    shutil.copytree(alpha1_repo, repo, symlinks=True)
-    claude = repo / "CLAUDE.md"
-    claude.write_text(claude.read_text(encoding="utf-8").replace(ALPHA1_LAST_LINE, "- My own rule."), encoding="utf-8")
-    before = hashlib.sha256(claude.read_bytes()).hexdigest()
-    code, env = _update(tmp_path, repo, two_releases)
-    assert code == EXIT_CONFLICT and env["reasonCode"] == "MODIFIED_MANAGED_BLOCK", env
-    assert hashlib.sha256(claude.read_bytes()).hexdigest() == before
-
-
-# --- owner decision 2026-12-13: line endings only is not a modification ------------------------------------
 
 BODY = hosts.managed_instruction_body("4.0.0-alpha.3", ["claude"], [], ())
 

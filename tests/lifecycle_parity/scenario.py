@@ -1,33 +1,26 @@
-"""Before/after comparison of the lifecycle commands across a code move (Story 2.1a, reused by 2.1b/2.1c).
+"""One fixed script of lifecycle commands on a fresh Consumer repo fixture (Story 2.1a).
 
-One fixed command script runs twice on fresh copies of the same Consumer repo fixture: once with the
-CLI code of `PRE_MOVE_COMMIT` (a clone checked out there) and once with this checkout's code. After each
-command the record holds the exit code, the `--json` Envelope and the SHA-256 of every file in the
-Consumer repo. Only values that differ between two runs of the same code are normalized (see
-`VOLATILE_KEYS`, `_SLOT_RE`, `_VOLATILE_JSON_RE`); everything else must be byte-identical.
+After each command the record holds the exit code, the `--json` Envelope and the SHA-256 of every file in the Consumer
+repo. Only values that differ between two runs of the same code are normalized (see `VOLATILE_KEYS`, `_SLOT_RE`,
+`_VOLATILE_JSON_RE`), and Lock and Ownership manifest are read in their alpha.1 form (`alpha1_format`).
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import re
-import shutil
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
 from tests.conftest import _make_sample_web_repo
-from tests.generated.workspace import git
-from tests.ledger.cli import clone_framework, run_cli
-from uxui_cli.frameworkdata import ARTIFACT_MANIFEST_NAME, PAYLOAD_ASSET_NAME, bundled_artifact_manifest, bundled_runtime_dir
-from uxui_cli.kernel import dump_json, write_json
+from tests.ledger.cli import run_cli
+from uxui_cli.frameworkdata import PAYLOAD_ASSET_NAME
+from uxui_cli.kernel import dump_json
 
 ROOT = Path(__file__).resolve().parents[2]
-# Last commit before Story 2.1a moved the Lock, Pin digest and Runtime tree check into `frameworkdata`.
-PRE_MOVE_COMMIT = "d3ab4d0b07aa8f05baae55837c38d131302521c3"
-PAYLOAD_DIR_REL = "uxui_cli/_data"
 # Envelope keys that change on every run of the same code: time, Transaction ID (incl. the recovered
-# one), the commit of the Framework checkout the CLI runs from (the pre-move clone sits on another commit).
+# one), the commit of the Framework checkout the CLI runs from.
 VOLATILE_KEYS = frozenset({"timestamp", "txId", "recoveredTxId", "startedAt", "committedAt", "savedAt", "commitSha"})
 # Backup slot directory `<time_ns>-<6 hex>-<version>`: time and random part normalized, version kept.
 _SLOT_RE = re.compile(r"(\.uxui/transactions/backups/)\d+-[0-9a-f]{6}-")
@@ -36,25 +29,25 @@ _SLOT_RE = re.compile(r"(\.uxui/transactions/backups/)\d+-[0-9a-f]{6}-")
 # tests/test_lifecycle_reinstall_guards.py.
 _VOLATILE_JSON_RE = re.compile(rb'("(?:commitSha|savedAt)": )(?:"[^"]*"|null)')
 PLACEHOLDER = "<volatile>"
-# Story 2.11 (LC-12): the Runtime tree check names the extra, missing and changed paths; the pre-move text is
-# compared instead (the new text is tested in tests/test_lifecycle_artifact_intake.py).
+# Story 2.11 (LC-12): the Runtime tree check names the extra, missing and changed paths; the alpha.1 text is
+# recorded instead (the new text is tested in tests/test_lifecycle_artifact_intake.py).
 _TREE_MISMATCH_RE = re.compile(r"Runtime tree differs from its Artifact manifest: extra=\[.*?\], missing=\[.*?\], changed=\[.*?\]")
 ALPHA1_TREE_MISMATCH = "Package MANIFEST.json file list or SHA-256 mismatch"
-# Story 2.3 changed the Lock and Ownership manifest format on purpose (schemaVersion 2). Both sides are
-# compared in their alpha.1 form: the fields Story 2.3 added are dropped and `schemaVersion` set to 1.
-# Every other field must still be equal. `tests/test_lifecycle_format_upgrade.py` tests the new form.
+# Story 2.3 changed the Lock and Ownership manifest format on purpose (schemaVersion 2). They are
+# recorded in their alpha.1 form: the fields Story 2.3 added are dropped and `schemaVersion` set to 1.
+# `tests/test_lifecycle_format_upgrade_synthetic.py` tests the new form.
 LOCK_ADDED_KEYS = ("runtimeDigest",)
 MANIFEST_ADDED_KEYS = ("seeded", "directories")
 MANIFEST_ENTRY_ADDED_KEYS = ("source",)
 LOCK_ENVELOPE_KEYS = ("lock", "newLock")
 _FORMAT_FILES = re.compile(r"(^|/)(lock\.json|managed-files\.json)$")
-# Story 2.9 (AD-22) added `schemaVersion` to the Backup slot descriptor; compared in its alpha.1 form (field dropped).
+# Story 2.9 (AD-22) added `schemaVersion` to the Backup slot descriptor; recorded in its alpha.1 form (field dropped).
 # `tests/test_lifecycle_backup_slots.py` tests the new form.
 _SLOT_DESCRIPTOR = re.compile(r"^\.uxui/transactions/backups/[^/]+/meta\.json$")
 # Story 2.10a (LC-13) changed on purpose what a Lock of a Runtime from the CLI's own payload records: Channel `dev`, a
 # fixed asset name and no asset digest (alpha.1: `preview`, `uxui-engineering-<v>-consumer-local`, the Pin digest).
-# Those three fields are left out on both sides for payload Locks only; tests/test_lifecycle_reinstall_guards.py tests
-# the new values. Locks of a consumer ZIP are compared whole.
+# Those three fields are left out for payload Locks only; tests/test_lifecycle_reinstall_guards.py tests
+# the new values. Locks of a consumer ZIP are kept whole.
 PAYLOAD_PROVENANCE_KEYS = ("assetName", "assetSha256", "channel")
 _ALPHA1_PAYLOAD_ASSET = re.compile(r"uxui-engineering-.+-consumer-local")
 PROJECT_DIR = "web-app"
@@ -73,19 +66,6 @@ def releases_from_fixture(two_releases: dict[str, Any]) -> Releases:
         zips={k: (v["consumerZip"], v["consumerZipSha256"]) for k, v in two_releases.items()},
         versions={k: v["version"] for k, v in two_releases.items()},
     )
-
-
-def pre_move_code_root(dest: Path) -> Path:
-    """Clone of the Framework at `PRE_MOVE_COMMIT` with this checkout's Runtime payload as its `_data`.
-
-    Both sides install the same payload bytes, so only the CLI code differs between the two runs.
-    """
-    clone = clone_framework(dest)
-    git(clone, "checkout", "--quiet", "--detach", PRE_MOVE_COMMIT)
-    data = clone / PAYLOAD_DIR_REL
-    shutil.copytree(bundled_runtime_dir(), data / "runtime", ignore=shutil.ignore_patterns("__pycache__"))
-    write_json(data / ARTIFACT_MANIFEST_NAME, bundled_artifact_manifest())
-    return clone
 
 
 def _is_payload_lock(obj: dict[str, Any]) -> bool:
@@ -126,32 +106,7 @@ def _normalize(value: Any, roots: tuple[str, ...]) -> Any:
     return value
 
 
-def alpha1_view(after: dict[str, Any], before: dict[str, Any]) -> dict[str, Any]:
-    """`after` record with its Envelope cut to the fields (and field order) of the `before` side.
-
-    Envelopes may only add fields (AD-5): every field of `before` must be present in `after`, in the same
-    order; fields only `after` has (e.g. `planOperations`, Story 2.2 follow-up) are dropped here and
-    tested on their own. Nested objects are compared whole.
-    """
-    env_a, env_b = after["envelope"], before["envelope"]
-    if not (isinstance(env_a, dict) and isinstance(env_b, dict)):
-        return after
-    kept = [k for k in env_a if k in env_b]
-    assert kept == list(env_b), (after["step"], "alpha.1 fields missing or reordered", list(env_b), kept)
-    view = {k: env_a[k] for k in kept}
-    if after["step"] in NOOP_RERUN_STEPS:
-        # Story 2.10a (LC-04): this rerun changes nothing, so it opens no Transaction; alpha.1 rewrote every file with
-        # the same bytes. Only `transaction` may differ (None after); the repo hashes are still compared exactly.
-        assert view.get("transaction") is None, (after["step"], view.get("transaction"))
-        view["transaction"] = env_b.get("transaction")
-    return {**after, "envelope": view}
-
-
-# Script steps that rerun a command on a repo it already brought to the same state (Story 2.10a no-op rerun).
-NOOP_RERUN_STEPS = frozenset({"init again"})
-
-
-# Files the pre-move code never wrote, tested on their own: Story 2.8 Transaction directory ignore file
+# Left out of the record, tested on its own: Story 2.8 Transaction directory ignore file
 # (tests/test_lifecycle_repair.py).
 ADDED_FILES = frozenset({".uxui/transactions/.gitignore"})
 

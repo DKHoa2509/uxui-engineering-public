@@ -4,7 +4,7 @@ AC 1: package layout, AD-1 imports of `mcp`, `_list_skills_data` / `_tokens_summ
 AC 2: each tool builds its domain's typed request and calls the service; the six tools with a CLI command call
 the same function with the same request as the command (`tests/test_mcp_cli_parity.py`).
 AC 3: a row added to the protocol version table is answered by `initialize` without touching tools or resources.
-AC 4 (replay of an alpha.1 session) is `tests/test_mcp_replay_parity.py`.
+AC 4 (replay of an alpha.1 session) is `tests/test_mcp_replay_public.py`.
 
 Covers FR-13, FR-14; AD-1, AD-17, AD-23.
 """

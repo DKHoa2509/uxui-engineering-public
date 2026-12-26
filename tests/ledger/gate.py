@@ -4,11 +4,8 @@ CLI:  python -m tests.ledger.gate --release R1 --evidence evidence.json
       python -m tests.ledger.gate --version 4.0.0a1 [--evidence evidence.json]   (PR mode)
       python -m tests.ledger.gate --pyproject pyproject.toml [--evidence ...]     (PR mode)
       --pr-outcomes <outcome_plugin JSON> fills evidence["pr"] from a pytest run.
-      --history-parity-ids tests/history_parity_ids.txt (public CI): a listed test with no PR outcome (deselected with
-      `-m "not history_parity"`) is deferred to the history gate, not an error; a listed test that ran must pass.
-      The list must equal the collected `history_parity` tests (tests.ledger.history_ids); any difference blocks.
-      The private history gate runs without this option.
-Evidence JSON: {"pr": {nodeid: outcome}, "baseline": {nodeid: outcome}} (outcomes: see constants).
+Evidence JSON: {"pr": {nodeid: outcome}} (outcomes: see constants). Every test a closed entry lists must have passed;
+a listed test with no outcome (deselected, not run) blocks like a failed one.
 """
 from __future__ import annotations
 
@@ -24,19 +21,15 @@ from typing import Any
 from .constants import (
     ALL_SEVERE_FROM_RELEASE,
     GATE_SIZES,
-    HISTORY_PARITY_MARKER,
     LEDGER_PATH,
     MINIMUM_RELEASE,
-    OUTCOME_FAILED_ASSERTION,
     OUTCOME_PASSED,
-    PROOF_BASELINE,
     RELEASE_ORDER,
     RELEASE_VERSIONS,
     SEVERE,
     TESTS_DIR,
     release_index,
 )
-from .history_ids import history_list_errors, read_deferred
 from .ledger import collect_node_ids, entry_tests, load_and_validate, structure_errors
 from .store import entries
 
@@ -78,31 +71,15 @@ def releases_passed(version: str) -> list[str]:
     return [r for r in RELEASE_ORDER if parse_version(RELEASE_VERSIONS[r]) <= current]
 
 
-def _evidence_errors(entry_id: str, entry: dict[str, Any], evidence: dict[str, Any], require_baseline: bool,
-                     deferred: frozenset[str] = frozenset()) -> list[str]:
-    tests = entry.get("tests") or []
-    if not tests:
+def _evidence_errors(entry_id: str, entry: dict[str, Any], evidence: dict[str, Any]) -> list[str]:
+    if not entry.get("tests"):
         return [f"{entry_id}: closed entry has no tests to give evidence"]
     pr = evidence.get("pr") or {}
-    baseline = evidence.get("baseline") or {}
-    errors: list[str] = []
-    for node_id in entry_tests(entry):
-        if node_id in deferred and node_id not in pr:
-            continue  # history gate test, deselected in public CI: the private history gate gives its evidence
-        if pr.get(node_id) != OUTCOME_PASSED:
-            errors.append(f"{entry_id}: test {node_id} has PR outcome {pr.get(node_id)!r}, expected 'passed'")
-        if node_id not in tests:
-            continue  # fixTests: post-fix API, never run on the baseline
-        if require_baseline and entry.get("proof") == PROOF_BASELINE and baseline.get(node_id) != OUTCOME_FAILED_ASSERTION:
-            errors.append(
-                f"{entry_id}: baseline-cli test {node_id} has baseline outcome {baseline.get(node_id)!r}, "
-                f"expected {OUTCOME_FAILED_ASSERTION!r}"
-            )
-    return errors
+    return [f"{entry_id}: test {node_id} has PR outcome {pr.get(node_id)!r}, expected 'passed'"
+            for node_id in entry_tests(entry) if pr.get(node_id) != OUTCOME_PASSED]
 
 
-def check_gate(ledger: dict[str, Any], release: str, evidence: dict[str, Any], *, require_baseline: bool = True,
-               deferred: frozenset[str] = frozenset()) -> list[str]:
+def check_gate(ledger: dict[str, Any], release: str, evidence: dict[str, Any]) -> list[str]:
     """Errors blocking the SM-1 gate of `release` (R1..R4); empty list means the gate passes."""
     if release not in RELEASE_ORDER:
         return [f"unknown release {release!r}"]
@@ -124,25 +101,18 @@ def check_gate(ledger: dict[str, Any], release: str, evidence: dict[str, Any], *
         if entry.get("status") != "closed":
             errors.append(f"{entry_id}: due at {release} but status is {entry.get('status')!r}")
             continue
-        errors.extend(_evidence_errors(entry_id, entry, evidence, require_baseline, deferred))
+        errors.extend(_evidence_errors(entry_id, entry, evidence))
     return _unique(errors)
 
 
-def check_pr(ledger: dict[str, Any], version: str, evidence: dict[str, Any], collected: list[str], root: Path,
-             deferred: frozenset[str] = frozenset()) -> list[str]:
-    """PR mode: structure, evidence of every closed entry, and every milestone at or below `version`.
-
-    Baseline outcomes are only demanded when the evidence carries a "baseline" section; the history gate's
-    baseline-cli proof (private checkout with full history, before each public release) is what proves them.
-    `deferred` (`--history-parity-ids`): listed tests without a PR outcome are left to that history gate.
-    """
-    require_baseline = "baseline" in evidence
+def check_pr(ledger: dict[str, Any], version: str, evidence: dict[str, Any], collected: list[str], root: Path) -> list[str]:
+    """PR mode: structure, evidence of every closed entry, and every milestone at or below `version`."""
     errors = structure_errors(ledger, collected, root)
     for entry_id, entry in sorted(entries(ledger).items()):
         if entry.get("status") == "closed":
-            errors.extend(_evidence_errors(entry_id, entry, evidence, require_baseline, deferred))
+            errors.extend(_evidence_errors(entry_id, entry, evidence))
     for release in releases_passed(version):
-        errors.extend(check_gate(ledger, release, evidence, require_baseline=require_baseline, deferred=deferred))
+        errors.extend(check_gate(ledger, release, evidence))
     return _unique(errors)
 
 
@@ -158,9 +128,6 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     mode.add_argument("--pyproject", type=Path)
     ap.add_argument("--evidence", type=Path, default=None)
     ap.add_argument("--pr-outcomes", type=Path, default=None, help="outcome_plugin output to use as evidence['pr']")
-    ap.add_argument("--history-parity-ids", type=Path, default=None,
-                    help="tests/history_parity_ids.txt: listed tests without a PR outcome are left to the history gate; the list "
-                         "must equal the collected history_parity tests")
     ap.add_argument("--ledger", type=Path, default=LEDGER_PATH)
     ap.add_argument("--repo-root", type=Path, default=TESTS_DIR.parent)
     return ap.parse_args(argv)
@@ -168,7 +135,6 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
-    deferred = read_deferred(args.history_parity_ids)
     evidence = json.loads(args.evidence.read_text(encoding="utf-8")) if args.evidence else {}
     if args.pr_outcomes:
         evidence["pr"] = json.loads(args.pr_outcomes.read_text(encoding="utf-8"))["outcomes"]
@@ -177,18 +143,14 @@ def main(argv: list[str] | None = None) -> int:
         collected = collect_node_ids(args.repo_root)
         if args.release:
             errors = structure_errors(ledger, collected, args.repo_root) + check_gate(
-                ledger, args.release, evidence, deferred=deferred)
+                ledger, args.release, evidence)
             label = f"SM-1 gate {args.release} ({RELEASE_VERSIONS[args.release]})"
         else:
             version = args.version or pyproject_version(args.pyproject)
-            errors = check_pr(ledger, version, evidence, collected, args.repo_root, deferred)
+            errors = check_pr(ledger, version, evidence, collected, args.repo_root)
             label = f"PR mode at version {version} (milestones passed: {', '.join(releases_passed(version)) or 'none'})"
-        if args.history_parity_ids is not None:
-            errors += history_list_errors(deferred, collect_node_ids(args.repo_root, marker=HISTORY_PARITY_MARKER))
     else:
         label = "ledger validation"
-    if deferred:
-        print(f"history gate: {len(deferred)} listed tests may be absent here; the private history gate runs them")
     for err in _unique(errors):
         print(f"BLOCK: {err}", file=sys.stderr)
     print(f"{label}: {'BLOCKED' if errors else 'PASSED'} ({len(_unique(errors))} errors)")

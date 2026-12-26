@@ -5,8 +5,12 @@
 - CSS that does not parse is `recovered` in `<style>`, in a `style` attribute and in a static CSS-in-JS template, as in
   a `.css` file.
 - A bare number of a property React keeps unitless (`lineHeight: 1.5`) is no length.
+- A `<style>` or `<script>` that never closes and the text after a malformed character reference are read, and time
+  stays linear, on every Python version (the CI runs 3.11.9 on Windows and macOS, whose `html.parser` does neither).
 """
 from __future__ import annotations
+
+import time
 
 import pytest
 
@@ -15,6 +19,7 @@ from uxui_cli.verify import structural_keys, sweep_file
 
 STRUCTURAL = structural_keys(DEFAULT_STRUCTURAL_VALUES)
 MANY = 20_000
+MAX_SECONDS = 5  # CPU time; a reader that searches the rest of the file again from each piece needs minutes
 
 
 def _sweep(text: str, rel: str):  # type: ignore[no-untyped-def]
@@ -56,9 +61,32 @@ def test_braces_outside_a_tag_are_left_alone(text: str) -> None:
     assert [f.literal for f in swept.facts] == ["#ff0000"] and not swept.unanalyzed
 
 
-@pytest.mark.parametrize("piece", ["<b {", "<b a={'", "<b a={`${", "<b a='", "{", "<b a={() => 1}>"])
-def test_many_open_pieces_are_read_in_one_pass(piece: str) -> None:
-    _sweep(piece * MANY, "src/A.svelte")  # a quadratic reader would run into the suite's time limit
+@pytest.mark.parametrize("suffix", [".svelte", ".html"])
+@pytest.mark.parametrize("piece", [
+    "<b {", "<b a={'", "<b a={`${", "<b a='", "{", "<b a={() => 1}>", "<!--", "</b ", "&#",
+])
+def test_many_open_pieces_are_read_in_one_pass(piece: str, suffix: str) -> None:
+    started = time.process_time()
+    _sweep(piece * MANY, "src/A" + suffix)
+    assert time.process_time() - started < MAX_SECONDS
+
+
+# --- text `html.parser` leaves unread on some Python versions -------------------------------------------------
+
+@pytest.mark.parametrize(("text", "line", "column"), [
+    ("<style>.a{color:#ff0000}", 1, 17), ("<p>x</p>\n<style lang=\"scss\">\n.a{color:#ff0000}\n", 3, 10),
+    ("<style>\n.a{color:#ff0000}\n</style", 2, 10), ("<script>\nconst a = '#ff0000';\n", 2, 12),
+])
+@pytest.mark.parametrize("suffix", [".html", ".vue"])
+def test_a_style_or_script_that_never_closes_is_read(text: str, line: int, column: int, suffix: str) -> None:
+    assert [(f.line, f.column, f.literal) for f in _sweep(text, "src/A" + suffix).facts] == [(line, column, "#ff0000")]
+
+
+@pytest.mark.parametrize("reference", ["&#", "&#;", "&#x", "&#xyz;", "&", "&amp", "&nosuch;"])
+def test_a_malformed_character_reference_does_not_end_the_reading(reference: str) -> None:
+    text = f"<p>{reference} {reference}</p>\n<p title=\"{reference}\" style=\"color:#ff0000\">x {reference}"
+    column = text.splitlines()[1].index("#ff0000") + 1
+    assert [(f.line, f.column, f.literal) for f in _sweep(text, "src/A.html").facts] == [(2, column, "#ff0000")]
 
 
 # --- CSS that does not parse ----------------------------------------------------------------------------------

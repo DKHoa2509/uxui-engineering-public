@@ -223,8 +223,7 @@ def test_story_1_2c_verify_package_envelope_keeps_alpha1_fields(capsys: pytest.C
     assert "cwd" in env["environment"]
 
 
-# The old-vs-new byte identity of the release build (AC 4) and the pre/post Envelopes are compared in
-# tests/test_story_parity_epic1.py (pre-story clone vs story-commit clone, Epic 1 review M4).
+# Two builds of one commit give the same bytes: tests/test_v4_lifecycle.py::test_d01_reproducible_double_build.
 
 
 def test_story_1_2c_check_manifest_matches_alpha1_text(tmp_path: Path) -> None:

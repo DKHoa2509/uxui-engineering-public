@@ -54,11 +54,10 @@ def load_and_validate(path: Path) -> tuple[dict[str, Any], list[str]]:
     return data, errors
 
 
-def collect_node_ids(repo_root: Path, tests_rel: str = "tests", marker: str | None = None) -> list[str]:
-    """Node ids from `pytest --collect-only -q` (only `-m marker` when given), current interpreter, from repo_root."""
-    select = ["-m", marker] if marker else []
+def collect_node_ids(repo_root: Path, tests_rel: str = "tests") -> list[str]:
+    """Node ids from `pytest --collect-only -q`, current interpreter, from repo_root."""
     proc = subprocess.run(
-        [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *select, tests_rel],
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", tests_rel],
         cwd=str(repo_root),
         capture_output=True,
         encoding="utf-8",

@@ -1,4 +1,4 @@
-"""Read the ledger file and check its byte format. Standard library only (proof job reuses it)."""
+"""Read the ledger file and check its byte format. Standard library only."""
 from __future__ import annotations
 
 import json

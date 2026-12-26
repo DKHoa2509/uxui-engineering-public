@@ -2,8 +2,11 @@
 job hardening of every workflow and Consumer CI template, and the pytest pin."""
 from __future__ import annotations
 
+import os
 import re
+import subprocess
 import tomllib
+from pathlib import Path
 
 import pytest
 import yaml
@@ -129,6 +132,26 @@ def test_pull_requests_run_every_os() -> None:
             assert expr.endswith("""|| '["ubuntu-latest", "macos-latest", "windows-latest"]') }}"""), name
         else:
             assert runs_on.startswith("ubuntu-"), name
+
+
+def test_every_os_runs_every_test_file(tmp_path: Path) -> None:
+    """Linux and macOS run the suite whole; Windows runs it in parts, and each test file is in exactly one of them."""
+    job = load_workflow(ROOT / ".github/workflows/verify.yml")["jobs"]["verify"]
+    matrix, steps = job["strategy"]["matrix"], {s.get("if"): s for s in job["steps"] if "pytest" in str(s.get("run"))}
+    parts, excluded = matrix["part"], {(e["os"], e["part"]) for e in matrix["exclude"]}
+    assert excluded == {(name, part) for name in ("ubuntu-latest", "macos-latest") for part in parts[1:]}
+    whole, windows = steps.pop("matrix.os != 'windows-latest'"), steps.pop("matrix.os == 'windows-latest'")
+    assert not steps and whole["run"].endswith(" tests"), steps
+    assert parts == list(range(1, int(windows["env"]["PARTS"]) + 1)) and f"of {len(parts)}'" in job["name"]
+    if os.name == "nt":
+        return  # the choice below is the same on every OS; this runner's `bash` may be another one than the job's
+    choose = windows["run"].splitlines()[0]
+    chosen: list[str] = []
+    for part in parts:
+        env = {**os.environ, "PARTS": windows["env"]["PARTS"], "PART": str(part), "RUNNER_TEMP": str(tmp_path)}
+        subprocess.run(["bash", "-eo", "pipefail", "-c", choose], cwd=ROOT, env=env, check=True)
+        chosen += (tmp_path / "part.txt").read_text(encoding="utf-8").split()
+    assert sorted(chosen) == sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "tests").rglob("test_*.py"))
 
 
 def _pytest_pins() -> dict[str, list[str]]:

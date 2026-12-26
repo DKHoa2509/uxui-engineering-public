@@ -1,10 +1,20 @@
 # Changelog
 
-## Unreleased
+## 4.0.0-alpha.12 — Visible density and copied parts
+
+Most entries answer the feedback of a product team on alpha.11. The new Check `field-border` can turn a `PASS` into a `FAIL` in a
+repo that passes today: preview with `uxui verify --scope full` before updating CI. It can be turned off with
+`checks.field-border` in `design.config.json` (`enabled: false`, with a `reason` and a `replacedBy`). The result is then
+`NO_NEW_ISSUES`, not `PASS`.
 
 - Changed: `CNT-002` (SHOULD) lets common icons (close, menu, search, reload, light and dark) drop their visible text in a
   narrow bar when they keep an accessible name, and asks that no close button on a touch screen is labelled with a key such
   as "Esc". The hints component, overlay and responsive select it.
+- Changed: the tests and the release gate need only this repository. Checks that compared with older, unpublished commits are
+  gone.
+- Changed: `templates/ci/uxui-verify.yml` needs no secret. It names the public Framework repository and downloads the wheel
+  with the job's own read-only token, so it also works in pull requests from forks and from Dependabot. A copy that uses
+  `UXUI_FRAMEWORK_READ_TOKEN` keeps working.
 
 ### Tokens
 
@@ -20,7 +30,8 @@
 
 ### Rules, probe and Skills
 
-Feedback of a product team on alpha.11, checked point by point. All of it is advice (SHOULD).
+Feedback of a product team on alpha.11, checked point by point. Everything new is advice: the four new Rules are SHOULD, no
+level changed, and the sentence added to `A11Y-006` (MUST) says «nên» (should).
 
 - Added: `CMP-009` (roles and states of buttons), `INT-006` (who receives what a composer sends), `RSP-012` (an open object on
   a phone) and, for the profile `saas-erp-crm`, `ENT-005` (a target of visible rows, chosen by the product).
@@ -35,16 +46,28 @@ Feedback of a product team on alpha.11, checked point by point. All of it is adv
 
 ### Verify
 
-- Added: the Check `field-border` (`FND-003`): an `input`, `select` or `textarea` whose border on all four sides is the decorative
-  divider color, which nothing holds to 3:1. It can turn a `PASS` into a `FAIL`; use `--ds-component-input-border`. Not reported: an underline, a
-  checkbox, a field that is disabled or read-only (also through `fieldset:disabled`), a border with a side that a rule of the
-  same file turns off or gives another color (not only on hover, on focus or beside an error), and a cascade the file does not decide (the order of two layers).
+- Added: the Check `field-border` (`FND-003`): an `input`, `select` or `textarea` whose border on all four sides is the
+  decorative divider color, which nothing holds to 3:1. It can turn a `PASS` into a `FAIL`; use `--ds-component-input-border`.
+  Not reported: an underline, a checkbox, a field that is disabled or read-only (also through `fieldset:disabled`), a border
+  with a side that a rule of the same file turns off or gives another color (not only on hover, on focus or beside an error),
+  and a cascade the file does not decide (the order of two layers).
+- Fixed: when two rules of a file paint the parent of a text, `declaration-contrast` (`A11Y-001`) measures on the background
+  a browser shows: `:where()` adds no weight, and `:is()` weighs as much as its most specific argument. In such a file a
+  result can change in both directions.
+- Fixed: in HTML, Vue, Svelte, Astro and MDX files, `raw-literal-sweep` (`FND-001`) reads what some Python versions made it
+  skip without a word: a `<style>` or `<script>` that never closes, and everything after a malformed character reference such
+  as `&#x`. A file that holds one can get new Issues. On Python 3.11.9, the last 3.11 with an installer for Windows and
+  macOS, a file with thousands of tags that never close no longer takes minutes.
 - Added, in `consistencySignals`, which never change the status: `dividerButtonBorders`; `dangerTextOffStatus` (the danger status
   color off its background is nearly white in the dark theme: use `--ds-semantic-color-text-danger`, in a button
   `--ds-component-button-danger-quiet-fg`); `largeControlSizes` (a 44px control in an app with only the compact density);
   `repeatedComponentBuilds` (a badge, button, card, dialog, input or table built in two or more CSS files, across App scopes;
   whole only with `--scope full`). The Envelope schema requires the new keys: update a copy of it together with the CLI.
-- Changed: `uxui verify` without `--json` and `--format` writes one short line per non-empty signal to stderr; stdout is unchanged.
+- Changed: `uxui verify` without `--json` and `--format` writes one short line per non-empty signal to stderr; stdout is
+  unchanged.
+
+- **Upgrade:** Install the matching CLI, preview the consumer update, then run `uxui verify --scope full`. Existing projects keep
+  their current pin until explicitly updated.
 
 ## 4.0.0-alpha.11 — What a phone shows
 

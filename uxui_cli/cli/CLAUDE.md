@@ -1,7 +1,7 @@
 # uxui_cli/cli — the `uxui` command line
 
-AD-1 node `cli`, the composition root. Split out of the flat `uxui_cli/main.py` (pure move, behaviour
-identical: `tests/test_cli_split_parity.py`). `uxui_cli/main.py` stays the thin entry: the console script
+AD-1 node `cli`, the composition root. Split out of the flat `uxui_cli/main.py` (pure move;
+`tests/test_cli_split_parity.py`). `uxui_cli/main.py` stays the thin entry: the console script
 `uxui = uxui_cli.main:main`, the ledger CLI prelude (`from uxui_cli.main import main`) and
 `python -m uxui_cli.main` keep working.
 

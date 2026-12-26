@@ -38,7 +38,7 @@
           "uniqueItems": true
         },
         "fixTests": {
-          "description": "Tests that check the fix on PR code only (they import `uxui_cli` or use flags alpha.1 lacks). Names carry the entry ID; the gate requires them to pass on the PR; the audit-regression-proof job does not run them (only `tests` of a `baseline-cli` entry run on the baseline).",
+          "description": "Tests that check the fix on PR code only (they import `uxui_cli` or use flags alpha.1 lacks). Names carry the entry ID; the gate requires them to pass on the PR; they were never run on the alpha.1 baseline.",
           "items": {
             "pattern": "^tests/[^:]+\\.py::[^\\s]+$",
             "type": "string"
@@ -120,7 +120,7 @@
   "description": "Audit regression ledger (Story 1.1, FR-39, AD-19): maps each audit finding to its regression tests or to the release that closes it.",
   "properties": {
     "baselineCommit": {
-      "description": "alpha.1 code commit the audit-regression-proof job runs baseline-cli tests against.",
+      "description": "alpha.1 code commit the baseline-cli tests failed on when their finding was closed. A record: the commit is not in this repository and nothing runs it again.",
       "pattern": "^[0-9a-f]{40}$",
       "type": "string"
     },

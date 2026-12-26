@@ -7,7 +7,7 @@ under a `uxui_cli` frame is recorded with the file it loads. `violations` keeps 
 that is not `git` started through `kernel/git.py`, and code loaded from a file outside `uxui_cli`, the
 standard library and installed packages (a Consumer repo, a Runtime, `tools/`).
 
-Standard library only: `tests/conftest.py` imports this under the baseline interpreter of the proof job.
+Standard library only: `tests/conftest.py` imports this for every test, `baseline-cli` ones included.
 An audit hook cannot be removed, so one hook is installed per process and does nothing while no guard is active.
 """
 from __future__ import annotations

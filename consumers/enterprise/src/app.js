@@ -17,6 +17,11 @@ function openModal(source,title,desc,action=null,danger=false){trigger=source;co
 $('dialog-open').addEventListener('click',e=>openModal(e.currentTarget,'Chi tiết demo','Đây là cửa sổ mẫu; Escape hoặc Đóng để quay lại.'));
 $('remove-open').addEventListener('click',e=>openModal(e.currentTarget,'Xóa bản ghi mẫu?','Chỉ mô phỏng xác nhận; không có dữ liệu thật bị xóa.',()=>$('button-result').textContent='Đã xác nhận mô phỏng xóa.',true));
 $('modal-cancel').addEventListener('click',()=>$('modal').close());$('modal-confirm').addEventListener('click',()=>{if(confirmAction)confirmAction();$('modal').close();});
+// RSP-006: Safari on a phone lays the keyboard over the page and slides the page; the dialog stays whole in what is left.
+// A zoomed page has a smaller visual viewport too: nothing changes there, nor without a keyboard.
+const seen=window.visualViewport;
+function followKeyboard(){const start=seen.offsetTop,end=window.innerHeight-start-seen.height,up=seen.scale===1&&start+end>1,style=$('modal').style;style.insetBlock=up?`${start}px ${end}px`:'';style.maxHeight=up?`calc(100% - ${start+end}px)`:'';}
+if(seen)for(const type of ['resize','scroll'])seen.addEventListener(type,followKeyboard);
 // Native dialog makes outside content inert. Wrap all visible tabbable controls,
 // not only buttons; restore to the opener if it still exists, otherwise main.
 function tabbables(dialog) {

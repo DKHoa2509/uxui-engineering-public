@@ -53,6 +53,11 @@ CONSUMER_TOP_FILES = {
 # Story 3.2 (AD-2, audit MV-01): the Runtime is data only. No consumer distribution file (consumer ZIP and
 # `uxui_cli/_data/runtime`) is code a machine could run: these suffixes and executable mode bits never ship.
 RUNTIME_CODE_SUFFIXES = (".py", ".pyc", ".sh", ".js", ".mjs", ".cjs")
+# alpha.13 (plan item 4a): the only exception, by exact path. The browser probes are text a person or a browser driver
+# loads into the page under test; no uxui command, hook or package script runs them, and they never carry an execute bit.
+RUNTIME_PAGE_SCRIPTS = frozenset({
+    "testing/probe-base.js", "testing/phone-probe.js", "testing/density-probe.js", "testing/focus-probe.js",
+})
 # Any of the owner/group/other execute bits.
 EXECUTABLE_MODE_BITS = 0o111
 # Story 8.5 (FR-31, AD-3; audit SA-12, TP-19): the Runtime holds only data read at run time. Host adapter
@@ -92,6 +97,10 @@ def build_manifest(root: Path, *, kind: str, version: str) -> dict[str, Any]:
     }
 
 
+def _is_code(rel: Path) -> bool:
+    return rel.suffix.lower() in RUNTIME_CODE_SUFFIXES and rel.as_posix() not in RUNTIME_PAGE_SCRIPTS
+
+
 def _ships(rel: Path, kind: str) -> bool:
     parts = rel.parts
     if rel.name == "MANIFEST.json" or parts[0] in EXCLUDED_TOP_DIRS or "vendor" in parts:
@@ -100,7 +109,7 @@ def _ships(rel: Path, kind: str) -> bool:
         return False
     if kind == SOURCE_KIND:
         return True
-    if rel.as_posix() in SOURCE_ONLY_FILES or rel.suffix.lower() in RUNTIME_CODE_SUFFIXES:
+    if rel.as_posix() in SOURCE_ONLY_FILES or _is_code(rel):
         return False
     return parts[0] in CONSUMER_DIRS or rel.as_posix() in CONSUMER_TOP_FILES
 
@@ -117,12 +126,13 @@ def tree_kind(root: Path) -> str:
 
 
 def runtime_code_files(tree: Path) -> list[str]:
-    """Files of a Runtime tree that are code (a `RUNTIME_CODE_SUFFIXES` suffix) or carry an execute bit."""
+    """Files of a Runtime tree that are code (a `RUNTIME_CODE_SUFFIXES` suffix, `RUNTIME_PAGE_SCRIPTS` aside) or carry
+    an execute bit."""
     base = Path(tree)
     return [
         p.relative_to(base).as_posix()
         for p in sorted(base.rglob("*"))
-        if p.is_file() and (p.suffix.lower() in RUNTIME_CODE_SUFFIXES or p.stat().st_mode & EXECUTABLE_MODE_BITS)
+        if p.is_file() and (_is_code(p.relative_to(base)) or p.stat().st_mode & EXECUTABLE_MODE_BITS)
     ]
 
 

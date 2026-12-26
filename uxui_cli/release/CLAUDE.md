@@ -40,6 +40,9 @@ Story 1.2c (FR-17, FR-19; AD-1, AD-2, AD-15, AD-25). Owns distribution trees, th
 - Story 3.2 (AD-2, audit `MV-01`): the Runtime is data only. A consumer tree never holds a `.py`, `.pyc`,
   `.sh`, `.js`, `.mjs` or `.cjs` file nor a file with an execute bit: `_ships` leaves them out and
   `populate_distribution` refuses to write a `MANIFEST.json` over one (`runtime_code_files`).
+- alpha.13: the one exception is `RUNTIME_PAGE_SCRIPTS`, the browser probes `testing/*-probe.js` and `testing/probe-base.js`,
+  by exact path. They are read by a person or a browser driver and run in the page under test only; no `uxui` command,
+  hook or package script runs them. Any other code file, or an execute bit on a probe, is still refused.
 - Errors are `UxuiError` subclasses with an enum Reason code. Message text is the alpha.1 text
   verbatim: the negative regression suite matches on it.
 - `package_report` keeps the alpha.1 statuses (`PASS`, `FAIL`, `NOT RUN`) and fields;

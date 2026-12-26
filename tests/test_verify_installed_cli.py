@@ -26,7 +26,14 @@ from tests.ledger.cli import run_cli
 from tests.ledger.fake_release import build_fake_consumer_zip
 from uxui_cli.frameworkdata import DESCRIPTOR_NAME, bundled_runtime_dir
 from uxui_cli.kernel import VERSION
-from uxui_cli.release import RUNTIME_CODE_SUFFIXES, build_runtime_tree, populate_distribution, runtime_code_files, zip_deterministic
+from uxui_cli.release import (
+    RUNTIME_CODE_SUFFIXES,
+    RUNTIME_PAGE_SCRIPTS,
+    build_runtime_tree,
+    populate_distribution,
+    runtime_code_files,
+    zip_deterministic,
+)
 from uxui_cli.verify import run_verify
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,7 +88,8 @@ def test_mv01_bundled_runtime_and_consumer_zip_hold_no_code_or_executable_file(t
     with zipfile.ZipFile(zip_path) as zf:
         infos = zf.infolist()
     assert infos, "the consumer ZIP is not empty"
-    assert [i.filename for i in infos if Path(i.filename).suffix.lower() in RUNTIME_CODE_SUFFIXES] == []
+    # alpha.13: the browser probes, by exact path, are the only files with a code suffix.
+    assert {i.filename.split("/", 1)[1] for i in infos if Path(i.filename).suffix.lower() in RUNTIME_CODE_SUFFIXES} == RUNTIME_PAGE_SCRIPTS
     assert [i.filename for i in infos if (i.external_attr >> 16) & EXECUTE_BITS] == []
     assert sorted(p.relative_to(tree).as_posix() for p in tree.rglob("*") if p.is_file()) == sorted(
         i.filename.split("/", 1)[1] for i in infos)

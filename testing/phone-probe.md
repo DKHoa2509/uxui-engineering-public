@@ -1,94 +1,51 @@
 # Phone probe
 
-A source file does not show how a phone lays out a page. `uxui verify` lists these Rules as `NOT_RUN` in `browserChecks`; this
+A source file does not show how a phone lays out a page. `uxui verify` lists Rules of this kind as `NOT_RUN` in `browserChecks`; this
 probe measures them on the rendered page: A11Y-003 (touch area, input text), RSP-003 (nothing covered), RSP-006 (virtual
 keyboard), RSP-007 (rows of the header).
 
+The code is [phone-probe.js](phone-probe.js), which needs [probe-base.js](probe-base.js) loaded first.
+
 ## How to run it
 
-1. Render the page in Chromium **and** WebKit with a touch screen (Playwright: `hasTouch: true, isMobile: true`), so that
-   `(pointer: coarse)` matches. The probe reports `coarse: false` otherwise: that run says nothing about touch.
-2. Sizes: 320×640, 375×667, 844×390 (lying down) and 375×400 (what a keyboard leaves).
-3. Paste the block below in the page (`page.addScriptTag({ content })` or the console), then call `uxuiPhone.measure()`.
-   Call it again with a selector for every layer the page can show: `uxuiPhone.measure('dialog[open]')`.
-4. A screen with a composer pinned to the bottom: focus the field, then `uxuiPhone.keyboard(331, 336)` in a 375×667 window or
-   `uxuiPhone.keyboard(402, 358)` in a 390×760 one, then `uxuiPhone.inKeyboardView(['<title>', '<field>', '<send button>'])`.
+1. Render the page in Chromium, Firefox **and** WebKit with a touch screen, so that `(pointer: coarse)` matches. Playwright:
+   `hasTouch: true, isMobile: true`. Firefox has no `isMobile`: use `hasTouch: true` and start it with
+   `firefoxUserPrefs: { 'ui.primaryPointerCapabilities': 1, 'ui.allPointerCapabilities': 1 }`.
+2. Sizes: the rows marked for this probe in the [test matrix](test-matrix.md#cỡ-màn-của-các-bộ-đo).
+3. Load both files with `page.evaluate`:
 
-Every list of the result must be empty. `rows` is the number of rows of the header: compare it with the design. A size, engine or
-layer that was not run is `NOT_RUN`. The simulation follows what Safari reports on an iPhone; it does not replace one run
-on a real device. `interactive-widget=resizes-content` in the viewport meta helps Android only.
+   ```js
+   for (const file of ['probe-base.js', 'phone-probe.js']) {
+     await page.evaluate(await readFile(`vendor/rulebook/testing/${file}`, 'utf8'));
+   }
+   ```
 
-## Code
+   Not with `addScriptTag`: a page whose Content Security Policy forbids inline script refuses it, and `evaluate` still works.
+   Without a driver, paste both files in the console, in this order.
+4. Call `await uxuiPhone.measure()`, and again with a selector for every layer the page can show: `await uxuiPhone.measure('dialog[open]')`.
+   Second argument: the bar whose rows are counted in `rows` (default `'header'`). Third: a selector of bars of buttons, for `bars`:
+   `await uxuiPhone.measure('body', 'header', '.toolbar')`. Compare `bars` at 1024×768 with touch and with a mouse: a bar that takes
+   a second row on a tablet got larger buttons there and no room for them.
+5. A screen with a composer pinned to the bottom: focus the field, then `uxuiPhone.keyboard(331, 336)` in a 375×667 window or
+   `uxuiPhone.keyboard(402, 358)` in a 390×760 one, then `uxuiPhone.inKeyboardView(['<title>', '<field>', '<send button>'])`. The field
+   in use is scrolled to first, as a browser does.
+6. A dialog or a sheet with a field: open it, then `await uxuiPhone.layerInKeyboard('<layer>', 331, '<field>', ['<last button>'])` in a
+   375×667 window. It measures at both ends of the slide (the page not moved, and moved by all the keyboard takes): the layer must be
+   whole in what is left, and the field and each part must be reached by scrolling **inside the layer**. It puts the keyboard down again.
+7. After step 5 call `uxuiPhone.resetKeyboard()`: `visualViewport` tells the values of the browser again.
 
-```js
-window.uxuiPhone = (() => {
-  const TOUCH = 43.5; // 44 CSS px, less what a browser rounds
-  const INPUT_TEXT = 16; // below it Safari on iOS zooms the page on focus
-  const CONTROLS = 'button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button]';
-  const NOT_TYPED = /^(checkbox|radio|range|color|file|button|submit|reset|image)$/;
-  const name = e => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''} «${(e.getAttribute('aria-label') || e.textContent || e.getAttribute('name') || '').trim().replace(/\s+/g, ' ').slice(0, 40)}»`;
-  const box = e => e.getBoundingClientRect();
-  const drawn = e => {
-    const { width, height, right, bottom } = box(e), style = getComputedStyle(e);
-    // A skip link waits outside the page, a visually hidden control is one pixel.
-    return width > 1 && height > 1 && right > 0 && bottom + scrollY > 0 && style.visibility === 'visible' && style.opacity !== '0';
-  };
-  const inline = e => e.matches('a[href]') && getComputedStyle(e).display === 'inline'; // exception of WCAG 2.5.8
-  const area = e => [e, e.closest('label')].filter(Boolean).map(box);
-  const hit = e => {
-    const { left, top, width, height } = box(e), under = document.elementFromPoint(left + width / 2, top + height / 2);
-    return { under, ok: under !== null && (e.contains(under) || Boolean(e.closest('label')?.contains(under))) };
-  };
-  const rows = bar => {
-    const lines = [];
-    for (const { top, bottom } of [...bar.querySelectorAll(CONTROLS)].filter(drawn).map(box).sort((a, b) => a.top - b.top)) {
-      const last = lines.at(-1);
-      if (last && top < last - 1) lines[lines.length - 1] = Math.max(last, bottom); else lines.push(bottom);
-    }
-    return lines.length;
-  };
-  async function measure(layer = 'body', header = 'header') {
-    const root = document.querySelector(layer);
-    if (!root) throw new Error(`No element for ${layer}`);
-    const bar = document.querySelector(header), small = [], smallText = [], covered = [];
-    const controls = [...root.querySelectorAll(CONTROLS)].filter(drawn);
-    for (const control of controls) {
-      if (!inline(control) && !area(control).some(b => b.width >= TOUCH && b.height >= TOUCH)) {
-        small.push(`${name(control)} ${Math.round(box(control).width)}×${Math.round(box(control).height)}`);
-      }
-      const typed = control.matches('textarea, select') || (control.matches('input') && !NOT_TYPED.test(control.type));
-      if (typed && parseFloat(getComputedStyle(control).fontSize) < INPUT_TEXT) smallText.push(name(control));
-      if (!hit(control).ok) {
-        control.scrollIntoView({ block: 'center', behavior: 'instant' });
-        await new Promise(requestAnimationFrame);
-      }
-      const { under, ok } = hit(control);
-      if (!ok) covered.push(`${name(control)} under ${under ? name(under) : 'nothing'}`);
-    }
-    const page = document.documentElement;
-    return {
-      coarse: matchMedia('(pointer: coarse)').matches, controls: controls.length, small, smallText, covered,
-      overflow: page.scrollWidth > page.clientWidth + 1 ? [`page ${page.scrollWidth} in ${page.clientWidth}`] : [],
-      rows: bar ? rows(bar) : 0,
-    };
-  }
-  /** What Safari says when the keyboard comes up: a shorter visual viewport, slid down, in a window that keeps its height. */
-  function keyboard(height, offsetTop) {
-    const seen = window.visualViewport;
-    Object.defineProperty(seen, 'height', { configurable: true, get: () => height });
-    Object.defineProperty(seen, 'offsetTop', { configurable: true, get: () => offsetTop });
-    seen.dispatchEvent(new Event('resize'));
-  }
-  /** The parts that are not whole inside what the keyboard leaves, or lie under something else. */
-  function inKeyboardView(selectors) {
-    const { height, offsetTop } = window.visualViewport;
-    return selectors.filter(selector => {
-      const part = document.querySelector(selector);
-      if (!part) return true;
-      const { top, bottom } = box(part);
-      return top < offsetTop - 1 || bottom > offsetTop + height + 1 || !hit(part).ok;
-    });
-  }
-  return { measure, keyboard, inKeyboardView };
-})();
-```
+`small`, `smallText`, `covered`, `overflow` and the lists of steps 5 and 6 must be empty. `rows` and `bars` hold numbers of rows: compare
+them with the design; they are `null` when there was no bar to count.
+
+`notRun` says what this run could not measure, for example `(pointer: coarse)` that does not match. Such an item is `NOT_RUN`, even with
+every list empty. So is a size, engine or layer that was not run. The simulated keyboard follows what Safari reports on an iPhone; it does
+not replace one run on a real device. `interactive-widget=resizes-content` in the viewport meta helps Android only.
+
+`toReview` is for a person to look at. An entry is no violation by itself:
+
+| List | What it holds | When an entry is fine |
+|---|---|---|
+| `standaloneLinks` | Links lower or narrower than 44px that stand alone, outside a sentence. Only one under 24px says WCAG 2.5.8 | Dense navigation on a desktop. Under 24px: with the room around it that WCAG 2.5.8 accepts |
+| `brokenWords` | Short words that go on in the next line without a hyphen: the frame is too narrow, or `overflow-wrap: anywhere` stands too high | The text is a name or a code that must fit |
+
+Text with `hyphens: auto` and scripts written without spaces are left out of `brokenWords`.

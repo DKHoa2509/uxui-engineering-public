@@ -16,6 +16,10 @@ window.uxuiPhone = (() => {
   const name = e => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''} «${(e.getAttribute('aria-label') || e.textContent || e.getAttribute('name') || '').trim().replace(/\s+/g, ' ').slice(0, 40)}»`;
   const size = e => `${Math.round(box(e).width)}×${Math.round(box(e).height)}`;
   const onPage = e => box(e).right > 0 && box(e).bottom + scrollY > 0; // a skip link may wait outside the page
+  /** A modal dialog that is open and draws nothing: the page around it takes no click, and nobody sees why. */
+  const hiddenModals = () => [...document.querySelectorAll('dialog')].filter(e => e.matches(':modal'))
+    .filter(e => (box(e).width < 1 || box(e).height < 1 || css(e).visibility !== 'visible') && ![...e.querySelectorAll('*')].some(drawn))
+    .map(e => `${name(e)} ${size(e)}`);
   const inline = e => e.matches('a[href]') && css(e).display === 'inline'; // exception of WCAG 2.5.8
   const typed = e => e.matches('textarea, select') || (e.matches('input') && !NOT_TYPED.test(e.type));
   const area = e => [e, e.closest('label')].filter(Boolean).map(box);
@@ -28,6 +32,18 @@ window.uxuiPhone = (() => {
   const hit = e => {
     const { left, top, width, height } = box(e), under = document.elementFromPoint(left + width / 2, top + height / 2);
     return { under, ok: under !== null && (e.contains(under) || Boolean(e.closest('label')?.contains(under))) };
+  };
+  /** A part outside the box of the control takes the finger too, such as an `::after`: 44px across and down around its middle. */
+  const reaches = async control => {
+    const half = TOUCH / 2, points = () => {
+      const { left, top, width, height } = box(control), x = left + width / 2, y = top + height / 2;
+      return [[x - half, y], [x + half, y], [x, y - half], [x, y + half]];
+    };
+    if (points().some(([x, y]) => x < 0 || y < 0 || x >= innerWidth || y >= innerHeight)) {
+      control.scrollIntoView({ block: 'center', behavior: 'instant' });
+      await frame();
+    }
+    return points().every(([x, y]) => control.contains(document.elementFromPoint(x, y)));
   };
   const rows = bar => {
     const lines = [];
@@ -86,7 +102,7 @@ window.uxuiPhone = (() => {
     const root = find(layer), bar = document.querySelector(header), small = [], smallText = [], covered = [], notRun = [];
     const controls = [...root.querySelectorAll(CONTROLS)].filter(e => drawn(e) && onPage(e));
     for (const control of controls) {
-      if (!inline(control) && !area(control).some(b => b.width >= TOUCH && b.height >= TOUCH)) small.push(`${name(control)} ${size(control)}`);
+      if (!inline(control) && !area(control).some(b => b.width >= TOUCH && b.height >= TOUCH) && !await reaches(control)) small.push(`${name(control)} ${size(control)}`);
       if (typed(control) && parseFloat(css(control).fontSize) < INPUT_TEXT) smallText.push(name(control));
       if (!hit(control).ok) {
         control.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -101,7 +117,7 @@ window.uxuiPhone = (() => {
     if (!controls.length) notRun.push(`controls: none is drawn in ${layer}`);
     if (bars && !seen.length) notRun.push(`bars: nothing drawn matches ${bars}`);
     return {
-      coarse, controls: controls.length, small, smallText, covered,
+      coarse, controls: controls.length, small, smallText, covered, hiddenModals: hiddenModals(),
       overflow: page.scrollWidth > page.clientWidth + 1 ? [`page ${page.scrollWidth} in ${page.clientWidth}`] : [],
       rows: bar && drawn(bar) ? rows(bar) : null, bars: seen.length ? seen : null,
       toReview: { standaloneLinks: standaloneLinks(controls), brokenWords: brokenWords(root) }, notRun,
@@ -138,10 +154,25 @@ window.uxuiPhone = (() => {
     const { height, offsetTop } = window.visualViewport, { top, bottom } = box(part);
     return top >= offsetTop - 1 && bottom <= offsetTop + height + 1 && hit(part).ok;
   };
-  /** The parts that are not whole inside what the keyboard leaves, or lie under something else. The field in use is scrolled to first. */
-  function inKeyboardView(selectors) {
+  /** A field that scrolling cannot bring into what is left: the browser slides the visual viewport only as far as the field needs. */
+  async function slideTo(field) {
+    const { height, offsetTop } = window.visualViewport, { top, bottom } = box(field);
+    let slide = offsetTop;
+    if (top < offsetTop) slide = Math.max(0, top);
+    else if (bottom > offsetTop + height) slide = Math.min(innerHeight - height, bottom - height);
+    if (slide === offsetTop || !Object.hasOwn(window.visualViewport, 'height')) return;
+    keyboard(height, slide);
+    await frame();
+    await frame(); // a page that follows the viewport draws in the next frame
+  }
+  /** The parts that are not whole inside what the keyboard leaves, or lie under something else. The field in use is brought into view
+      first, as a browser does: by scrolling, then by the slide. */
+  async function inKeyboardView(selectors) {
     const field = document.activeElement;
-    if (field && (typed(field) || field.isContentEditable)) reveal(field, document.documentElement);
+    if (field && (typed(field) || field.isContentEditable)) {
+      reveal(field, document.documentElement);
+      await slideTo(field);
+    }
     return selectors.filter(selector => {
       const part = document.querySelector(selector);
       return !part || !inView(part);

@@ -1,11 +1,11 @@
-# Install or update UXUI Engineering 4.0.0-alpha.13
+# Install or update UXUI Engineering 4.0.0-alpha.14
 
 Install the **CLI** once. Then initialize **new** projects or update the pinned **Runtime** of each **existing**
 project separately. You do not need a source checkout, a release build or a new Baseline.
 
 ## 1. Install the matching CLI first
 
-Use the [official v4.0.0-alpha.13 prerelease](https://github.com/DKHoa2509/uxui-engineering-public/releases/tag/v4.0.0-alpha.13).
+Use the [official v4.0.0-alpha.14 prerelease](https://github.com/DKHoa2509/uxui-engineering-public/releases/tag/v4.0.0-alpha.14).
 Download the wheel (`uxui_engineering-*.whl`), the consumer ZIP and `SHA256SUMS.txt` from **that same release** into an
 empty directory. Do not use GitHub's automatic source ZIP. A checksum file from an untrusted mirror is not proof of
 origin.
@@ -15,7 +15,7 @@ shell open. Use a new environment outside the project.
 
 ```bash
 set -e
-TARGET=4.0.0-alpha.13
+TARGET=4.0.0-alpha.14
 WHEEL="$(ls uxui_engineering-*-py3-none-any.whl)"
 ZIP="uxui-engineering-$TARGET-consumer.zip"
 SHA256="$(python3 - "$WHEEL" "$ZIP" <<'PY'
@@ -119,7 +119,8 @@ the new mistakes would be hidden with the old ones.
 `--ds-semantic-size-control-height`, `--ds-semantic-size-control-small` and `--ds-semantic-size-hit-target` to 44px and the font of
 controls to 16px. The tokens built on them follow, `--ds-component-table-row-height` too, so a table row, a toolbar or a `calc()` that uses one
 is higher on a tablet than with a mouse. After an update measure a dense screen at 1024×768 with touch and with a mouse
-(`vendor/rulebook/testing/density-probe.md`): a toolbar that takes a second row or a list that shows fewer whole rows needs room, not a raw value.
+(`vendor/rulebook/testing/density-probe.md`): a toolbar that takes a second row or a list that shows fewer whole rows needs room, not a raw value. A logo, an avatar or a small picture that grew takes `--ds-semantic-size-avatar` or `--ds-semantic-size-thumbnail`,
+which stay the same.
 
 **Windows clones.** Git for Windows usually converts line endings (`core.autocrlf=true`). This CLI
 accepts such a clone as it is. The Runtime is pinned by its bytes, so with the alpha.8 CLI or an older one `verify`

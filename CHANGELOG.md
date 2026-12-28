@@ -1,5 +1,41 @@
 # Changelog
 
+## 4.0.0-alpha.14 — What the owner has not seen
+
+Feedback of a product team on alpha.12 and a trial of how an agent reports its own choices. No new Rule and no new Check. The dark
+grays of the `clarity` preset change; the default palette does not.
+
+### Skills
+
+- Added: `uxui-build` and `uxui-design` end with a **Self-decided** list. It names all data and behavior the agent invented (prices, hours,
+  people, policies, mock states), with file and line, and at most five choices of look the owner might change. `none` is the
+  expected answer for a routine edit. Both Skills ask first when business facts are missing, and sample data says so on screen
+  (`CNT-001`). In a small trial with the same task (one run each) the page made with this wording labelled its sample prices, hours
+  and policies; the page made with an open question for "all decisions and alternatives" showed them as real.
+
+### Tokens
+
+- Changed: the preset `clarity` has its own dark grays for `bg.subtle`, `bg.elevated`, `bg.hover` and the app chrome. A table head or a quote on a
+  dark surface was 1.08:1 and is 1.10:1; on an elevated layer it was 1.06:1 and is 1.11:1. The token build now fails when this
+  step is too small in any mode or preset. See `docs/adr/0004-subtle-ground-and-fixed-picture-sizes.md`.
+- Added: `size.avatar` (36px) and `size.thumbnail` (64px), the same in every density and with every pointer. The control sizes grow to 44px
+  with a finger, so a logo or a small picture that used them grew as well. The control sizes keep their values.
+- Added: `tokens/README.md` shows how a small control keeps its look and still takes a touch 44px across.
+
+### Rules and the phone probe
+
+- Changed (MUST, a clearer sentence): `A11Y-006` asks that a modal dialog stands outside every part a narrow or low window can hide. An open
+  modal that is not drawn still locks the whole page.
+- Added: `hiddenModals` in the result of the phone probe names such a dialog. The guide asks to change the window size with the dialog open.
+- Changed: `small` counts the area that really takes the touch. A control with a larger area around it, such as an `::after`, is no longer
+  reported.
+- Changed: `inKeyboardView` returns a promise (`await` it). After scrolling to the field in use it also moves the simulated slide as far as the
+  field needs, so an ordinary page that scrolls is measured as a phone shows it.
+- Changed (SHOULD): `CMP-007` names the sizes for pictures.
+
+- **Upgrade:** Install the matching CLI, preview the consumer update, then run `uxui verify --scope full`. Existing projects keep
+  their current pin until explicitly updated.
+
 ## 4.0.0-alpha.13 — Only what is wrong, and what was not read
 
 Feedback of a product team on alpha.12 and three independent audits. No new Rule, no new Check, no token value changed. Results can

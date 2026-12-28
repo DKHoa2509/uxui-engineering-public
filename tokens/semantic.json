@@ -672,6 +672,11 @@
       }
     },
     "size": {
+      "avatar": {
+        "$description": "Side of an avatar, logo or channel mark: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": "{primitive.size.36}"
+      },
       "chart-min": {
         "$description": "semantic size chart-min",
         "$type": "dimension",
@@ -736,6 +741,11 @@
         "$description": "Reference layout semantic.size.table-min",
         "$type": "dimension",
         "$value": "{primitive.size.table-min}"
+      },
+      "thumbnail": {
+        "$description": "Side of a small picture in a row or a list: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": "{primitive.size.64}"
       },
       "workspace-card-min": {
         "$description": "Reference layout semantic.size.workspace-card-min",

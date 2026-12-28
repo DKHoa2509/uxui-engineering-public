@@ -2499,6 +2499,14 @@
           "value": 56
         }
       },
+      "primitive.size.64": {
+        "$description": "Picture size 64px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
+        }
+      },
       "primitive.size.chart-min": {
         "$description": "primitive size chart-min",
         "$type": "dimension",
@@ -4144,6 +4152,14 @@
           }
         ]
       },
+      "semantic.size.avatar": {
+        "$description": "Side of an avatar, logo or channel mark: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 36
+        }
+      },
       "semantic.size.chart-min": {
         "$description": "semantic size chart-min",
         "$type": "dimension",
@@ -4246,6 +4262,14 @@
         "$value": {
           "unit": "px",
           "value": 368
+        }
+      },
+      "semantic.size.thumbnail": {
+        "$description": "Side of a small picture in a row or a list: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
         }
       },
       "semantic.size.workspace-card-min": {
@@ -6892,6 +6916,14 @@
           "value": 56
         }
       },
+      "primitive.size.64": {
+        "$description": "Picture size 64px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
+        }
+      },
       "primitive.size.chart-min": {
         "$description": "primitive size chart-min",
         "$type": "dimension",
@@ -8537,6 +8569,14 @@
           }
         ]
       },
+      "semantic.size.avatar": {
+        "$description": "Side of an avatar, logo or channel mark: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 36
+        }
+      },
       "semantic.size.chart-min": {
         "$description": "semantic size chart-min",
         "$type": "dimension",
@@ -8639,6 +8679,14 @@
         "$value": {
           "unit": "px",
           "value": 368
+        }
+      },
+      "semantic.size.thumbnail": {
+        "$description": "Side of a small picture in a row or a list: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
         }
       },
       "semantic.size.workspace-card-min": {
@@ -11285,6 +11333,14 @@
           "value": 56
         }
       },
+      "primitive.size.64": {
+        "$description": "Picture size 64px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
+        }
+      },
       "primitive.size.chart-min": {
         "$description": "primitive size chart-min",
         "$type": "dimension",
@@ -12930,6 +12986,14 @@
           }
         ]
       },
+      "semantic.size.avatar": {
+        "$description": "Side of an avatar, logo or channel mark: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 36
+        }
+      },
       "semantic.size.chart-min": {
         "$description": "semantic size chart-min",
         "$type": "dimension",
@@ -13032,6 +13096,14 @@
         "$value": {
           "unit": "px",
           "value": 368
+        }
+      },
+      "semantic.size.thumbnail": {
+        "$description": "Side of a small picture in a row or a list: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
         }
       },
       "semantic.size.workspace-card-min": {
@@ -15617,6 +15689,14 @@
           "value": 56
         }
       },
+      "primitive.size.64": {
+        "$description": "Picture size 64px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
+        }
+      },
       "primitive.size.chart-min": {
         "$description": "primitive size chart-min",
         "$type": "dimension",
@@ -17172,6 +17252,14 @@
           }
         }
       },
+      "semantic.size.avatar": {
+        "$description": "Side of an avatar, logo or channel mark: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 36
+        }
+      },
       "semantic.size.chart-min": {
         "$description": "semantic size chart-min",
         "$type": "dimension",
@@ -17274,6 +17362,14 @@
         "$value": {
           "unit": "px",
           "value": 368
+        }
+      },
+      "semantic.size.thumbnail": {
+        "$description": "Side of a small picture in a row or a list: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
         }
       },
       "semantic.size.workspace-card-min": {
@@ -19859,6 +19955,14 @@
           "value": 56
         }
       },
+      "primitive.size.64": {
+        "$description": "Picture size 64px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
+        }
+      },
       "primitive.size.chart-min": {
         "$description": "primitive size chart-min",
         "$type": "dimension",
@@ -21414,6 +21518,14 @@
           }
         }
       },
+      "semantic.size.avatar": {
+        "$description": "Side of an avatar, logo or channel mark: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 36
+        }
+      },
       "semantic.size.chart-min": {
         "$description": "semantic size chart-min",
         "$type": "dimension",
@@ -21516,6 +21628,14 @@
         "$value": {
           "unit": "px",
           "value": 368
+        }
+      },
+      "semantic.size.thumbnail": {
+        "$description": "Side of a small picture in a row or a list: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
         }
       },
       "semantic.size.workspace-card-min": {
@@ -24101,6 +24221,14 @@
           "value": 56
         }
       },
+      "primitive.size.64": {
+        "$description": "Picture size 64px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
+        }
+      },
       "primitive.size.chart-min": {
         "$description": "primitive size chart-min",
         "$type": "dimension",
@@ -25656,6 +25784,14 @@
           }
         }
       },
+      "semantic.size.avatar": {
+        "$description": "Side of an avatar, logo or channel mark: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 36
+        }
+      },
       "semantic.size.chart-min": {
         "$description": "semantic size chart-min",
         "$type": "dimension",
@@ -25758,6 +25894,14 @@
         "$value": {
           "unit": "px",
           "value": 368
+        }
+      },
+      "semantic.size.thumbnail": {
+        "$description": "Side of a small picture in a row or a list: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
         }
       },
       "semantic.size.workspace-card-min": {
@@ -28422,6 +28566,14 @@
           "value": 56
         }
       },
+      "primitive.size.64": {
+        "$description": "Picture size 64px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
+        }
+      },
       "primitive.size.chart-min": {
         "$description": "primitive size chart-min",
         "$type": "dimension",
@@ -30079,6 +30231,14 @@
           }
         ]
       },
+      "semantic.size.avatar": {
+        "$description": "Side of an avatar, logo or channel mark: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 36
+        }
+      },
       "semantic.size.chart-min": {
         "$description": "semantic size chart-min",
         "$type": "dimension",
@@ -30181,6 +30341,14 @@
         "$value": {
           "unit": "px",
           "value": 368
+        }
+      },
+      "semantic.size.thumbnail": {
+        "$description": "Side of a small picture in a row or a list: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
         }
       },
       "semantic.size.workspace-card-min": {
@@ -32845,6 +33013,14 @@
           "value": 56
         }
       },
+      "primitive.size.64": {
+        "$description": "Picture size 64px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
+        }
+      },
       "primitive.size.chart-min": {
         "$description": "primitive size chart-min",
         "$type": "dimension",
@@ -34502,6 +34678,14 @@
           }
         ]
       },
+      "semantic.size.avatar": {
+        "$description": "Side of an avatar, logo or channel mark: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 36
+        }
+      },
       "semantic.size.chart-min": {
         "$description": "semantic size chart-min",
         "$type": "dimension",
@@ -34604,6 +34788,14 @@
         "$value": {
           "unit": "px",
           "value": 368
+        }
+      },
+      "semantic.size.thumbnail": {
+        "$description": "Side of a small picture in a row or a list: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
         }
       },
       "semantic.size.workspace-card-min": {
@@ -37268,6 +37460,14 @@
           "value": 56
         }
       },
+      "primitive.size.64": {
+        "$description": "Picture size 64px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
+        }
+      },
       "primitive.size.chart-min": {
         "$description": "primitive size chart-min",
         "$type": "dimension",
@@ -38925,6 +39125,14 @@
           }
         ]
       },
+      "semantic.size.avatar": {
+        "$description": "Side of an avatar, logo or channel mark: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 36
+        }
+      },
       "semantic.size.chart-min": {
         "$description": "semantic size chart-min",
         "$type": "dimension",
@@ -39027,6 +39235,14 @@
         "$value": {
           "unit": "px",
           "value": 368
+        }
+      },
+      "semantic.size.thumbnail": {
+        "$description": "Side of a small picture in a row or a list: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
         }
       },
       "semantic.size.workspace-card-min": {
@@ -41630,6 +41846,14 @@
           "value": 56
         }
       },
+      "primitive.size.64": {
+        "$description": "Picture size 64px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
+        }
+      },
       "primitive.size.chart-min": {
         "$description": "primitive size chart-min",
         "$type": "dimension",
@@ -43198,6 +43422,14 @@
           }
         }
       },
+      "semantic.size.avatar": {
+        "$description": "Side of an avatar, logo or channel mark: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 36
+        }
+      },
       "semantic.size.chart-min": {
         "$description": "semantic size chart-min",
         "$type": "dimension",
@@ -43300,6 +43532,14 @@
         "$value": {
           "unit": "px",
           "value": 368
+        }
+      },
+      "semantic.size.thumbnail": {
+        "$description": "Side of a small picture in a row or a list: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
         }
       },
       "semantic.size.workspace-card-min": {
@@ -45903,6 +46143,14 @@
           "value": 56
         }
       },
+      "primitive.size.64": {
+        "$description": "Picture size 64px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
+        }
+      },
       "primitive.size.chart-min": {
         "$description": "primitive size chart-min",
         "$type": "dimension",
@@ -47471,6 +47719,14 @@
           }
         }
       },
+      "semantic.size.avatar": {
+        "$description": "Side of an avatar, logo or channel mark: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 36
+        }
+      },
       "semantic.size.chart-min": {
         "$description": "semantic size chart-min",
         "$type": "dimension",
@@ -47573,6 +47829,14 @@
         "$value": {
           "unit": "px",
           "value": 368
+        }
+      },
+      "semantic.size.thumbnail": {
+        "$description": "Side of a small picture in a row or a list: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
         }
       },
       "semantic.size.workspace-card-min": {
@@ -50176,6 +50440,14 @@
           "value": 56
         }
       },
+      "primitive.size.64": {
+        "$description": "Picture size 64px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
+        }
+      },
       "primitive.size.chart-min": {
         "$description": "primitive size chart-min",
         "$type": "dimension",
@@ -51744,6 +52016,14 @@
           }
         }
       },
+      "semantic.size.avatar": {
+        "$description": "Side of an avatar, logo or channel mark: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 36
+        }
+      },
       "semantic.size.chart-min": {
         "$description": "semantic size chart-min",
         "$type": "dimension",
@@ -51846,6 +52126,14 @@
         "$value": {
           "unit": "px",
           "value": 368
+        }
+      },
+      "semantic.size.thumbnail": {
+        "$description": "Side of a small picture in a row or a list: the same in every density and with every pointer.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
         }
       },
       "semantic.size.workspace-card-min": {
@@ -52010,5 +52298,5 @@
       }
     }
   },
-  "version": "4.0.0-alpha.13"
+  "version": "4.0.0-alpha.14"
 }

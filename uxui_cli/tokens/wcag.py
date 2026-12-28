@@ -39,6 +39,11 @@ GLASS_BACKDROPS = {"black": 0.0, "white": 1.0}
 HOVER_ROLE = "semantic.color.bg.hover"
 HOVER_SURFACES = (*TEXT_SURFACES, "semantic.color.bg.subtle")
 HOVER_STEP_MIN = 1.05
+# ADR 0004: the head of a table, a quote or a tab strip (`bg.subtle`) must be seen on a surface and on an elevated layer.
+# Dark grounds need the larger step: light ones are close to white, where 1.045:1 (gray 50 on white) is what palettes keep.
+SUBTLE_ROLE = "semantic.color.bg.subtle"
+SUBTLE_SURFACES = ("semantic.color.bg.surface", "semantic.color.bg.elevated")
+SUBTLE_STEP_MIN_LIGHT, SUBTLE_STEP_MIN_DARK = 1.04, 1.09
 
 
 def _channel(x: float) -> float:
@@ -83,11 +88,18 @@ def _check_hover_visible(mode: str, res: dict[str, Any]) -> None:
         require(r >= HOVER_STEP_MIN, f"Hover surface FAIL {mode}: {HOVER_ROLE} on {surface} = {r:.4f} < {HOVER_STEP_MIN}")
 
 
+def _check_subtle_visible(mode: str, res: dict[str, Any]) -> None:
+    for surface in SUBTLE_SURFACES:
+        dark = lum(res[surface]) < lum(res[TEXT_ROLES[0]])
+        minimum, r = SUBTLE_STEP_MIN_DARK if dark else SUBTLE_STEP_MIN_LIGHT, ratio(res[SUBTLE_ROLE], res[surface])
+        require(r >= minimum, f"Subtle surface FAIL {mode}: {SUBTLE_ROLE} on {surface} = {r:.4f} < {minimum}")
+
+
 def contrast(token_dir: Path, base: Flat, ov: dict[str, dict[str, Flat]]) -> list[dict[str, Any]]:
     """Check every declared contrast pair in every mode combination; return one row per (pair, mode).
 
-    Each mode must also keep the text role order, readable primary text on glass, a visible hover and controls
-    that fit their size (no row: not declared pairs)."""
+    Each mode must also keep the text role order, readable primary text on glass, a visible hover and
+    subtle ground and controls that fit their size (no row: not declared pairs)."""
     td = Path(token_dir)
     c = load_source_json(td / "coverage-contract.json")
     pairs = load_source_json(td / "contrast-pairs.json")
@@ -113,6 +125,7 @@ def contrast(token_dir: Path, base: Flat, ov: dict[str, dict[str, Flat]]) -> lis
         _check_text_order(mode, res)
         _check_glass_text(mode, res)
         _check_hover_visible(mode, res)
+        _check_subtle_visible(mode, res)
         check_control_box(mode, res)
         hit = res["semantic.size.hit-target"]
         require(hit["unit"] == "px" and hit["value"] >= HIT_TARGET_MIN_PX, "Hit target token below package baseline 24px")

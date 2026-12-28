@@ -131,6 +131,7 @@ module.exports = {
         "tight": "var(--ds-semantic-font-line-height-tight)",
       },
       spacing: {
+        "avatar": "var(--ds-semantic-size-avatar)",
         "badge-padding-x": "var(--ds-semantic-space-badge-padding-x)",
         "badge-padding-y": "var(--ds-semantic-space-badge-padding-y)",
         "card-padding": "var(--ds-semantic-space-card-padding)",
@@ -161,6 +162,7 @@ module.exports = {
         "sidebar": "var(--ds-semantic-size-sidebar)",
         "stack-gap": "var(--ds-semantic-space-stack-gap)",
         "table-min": "var(--ds-semantic-size-table-min)",
+        "thumbnail": "var(--ds-semantic-size-thumbnail)",
         "touch-gap": "var(--ds-semantic-space-touch-gap)",
         "workspace-card-min": "var(--ds-semantic-size-workspace-card-min)",
         "workspace-max": "var(--ds-semantic-size-workspace-max)",

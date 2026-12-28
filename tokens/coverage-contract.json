@@ -1326,6 +1326,7 @@
     "primitive.size.48",
     "primitive.size.52",
     "primitive.size.56",
+    "primitive.size.64",
     "primitive.size.chart-min",
     "primitive.size.dialog-max",
     "primitive.size.hero-desktop-max",
@@ -1474,6 +1475,7 @@
     "semantic.shadow.lg",
     "semantic.shadow.md",
     "semantic.shadow.sm",
+    "semantic.size.avatar",
     "semantic.size.chart-min",
     "semantic.size.control-height",
     "semantic.size.control-large",
@@ -1487,6 +1489,7 @@
     "semantic.size.page-max",
     "semantic.size.sidebar",
     "semantic.size.table-min",
+    "semantic.size.thumbnail",
     "semantic.size.workspace-card-min",
     "semantic.size.workspace-max",
     "semantic.space.badge-padding-x",
@@ -1508,5 +1511,5 @@
     "semantic.space.stack-gap",
     "semantic.space.touch-gap"
   ],
-  "version": "4.0.0-alpha.13"
+  "version": "4.0.0-alpha.14"
 }

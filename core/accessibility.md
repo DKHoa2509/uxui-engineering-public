@@ -34,9 +34,9 @@ Chữ phóng 200% không mất nội dung/chức năng; web reflow tại chiều
 
 ### A11Y-006 — MUST — Dialog, tooltip, popup
 
-Modal có title accessible, focus khởi tạo hợp lý, nội dung ngoài inert, Tab trong modal, đóng trả về trigger hoặc vị trí hợp lý nếu trigger biến mất. Non-modal không trap. Khi focus rời lớp nổi không modal thì nên đóng lớp, hoặc lớp không che điều khiển kế tiếp. Tooltip/hover content đáp ứng dismissible, hoverable, persistent theo 1.4.13; thông tin thiết yếu không giấu ở tooltip. Tooltip nên chỉ mở khi con trỏ thật sự di chuyển tới hoặc khi focus bằng phím, không mở vì bố cục đổi dưới con trỏ đứng yên, và không che điều khiển kế tiếp của việc đang làm.
+Modal có title accessible, focus khởi tạo hợp lý, nội dung ngoài inert, Tab trong modal, đóng trả về trigger hoặc vị trí hợp lý nếu trigger biến mất. Đặt modal ngoài mọi khối có thể bị ẩn khi cửa sổ hẹp hoặc thấp (con trực tiếp của `body` hoặc tương đương): modal đang mở mà không vẽ ra vẫn khoá cả trang. Non-modal không trap. Khi focus rời lớp nổi không modal thì nên đóng lớp, hoặc lớp không che điều khiển kế tiếp. Tooltip/hover content đáp ứng dismissible, hoverable, persistent theo 1.4.13; thông tin thiết yếu không giấu ở tooltip. Tooltip nên chỉ mở khi con trỏ thật sự di chuyển tới hoặc khi focus bằng phím, không mở vì bố cục đổi dưới con trỏ đứng yên, và không che điều khiển kế tiếp của việc đang làm.
 
-**Verify:** Test Escape/close, Tab vòng, screen reader, modal dài/confirm nguy hiểm, hover và zoom; `leftOpen` của `testing/focus-probe.md` rỗng. Bấm mà không di chuột rồi gọi `strayTooltips()` của `testing/density-probe.md`.
+**Verify:** Test Escape/close, Tab vòng, screen reader, modal dài/confirm nguy hiểm, hover và zoom; đổi cỡ cửa sổ khi modal đang mở, `hiddenModals` của `testing/phone-probe.md` rỗng; `leftOpen` của `testing/focus-probe.md` rỗng. Bấm mà không di chuột rồi gọi `strayTooltips()` của `testing/density-probe.md`.
 
 ### A11Y-007 — MUST — Form và status
 

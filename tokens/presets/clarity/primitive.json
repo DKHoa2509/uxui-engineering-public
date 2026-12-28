@@ -159,12 +159,31 @@
             "hex": "#0f1013"
           }
         },
-        "850": {
-          "$description": "Clarity palette neutral.850.",
+        "750": {
+          "$description": "Clarity dark hover surface.",
           "$type": "color",
           "$value": {
             "colorSpace": "srgb",
-            "components": [0.117647059, 0.141176471, 0.188235294]
+            "components": [0.219607843, 0.219607843, 0.235294118],
+            "hex": "#38383c"
+          }
+        },
+        "800": {
+          "$description": "Clarity dark elevated surface.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.176470588, 0.176470588, 0.188235294],
+            "hex": "#2d2d30"
+          }
+        },
+        "850": {
+          "$description": "Clarity dark grouped surface and app chrome.",
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.145098039, 0.145098039, 0.156862745],
+            "hex": "#252528"
           }
         }
       }

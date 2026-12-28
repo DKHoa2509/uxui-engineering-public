@@ -53,10 +53,12 @@ ALPHA_SKILL_SPECS: list[dict] = [
     },
     {
         "name": "uxui-design",
+        "self_decided": True,
         "runs_verify": False,
         "triggers": "Request to design, wireframe, or specify a new UI screen, user flow, or interaction contract.",
         "non_triggers": "Direct code refactoring, backend-only design, or running CI checks.",
         "steps": [
+            "Ask the owner before you start when the request lacks business facts (prices, hours, people, policies: `CNT-001`) or needs a choice that is costly to undo. Without an answer go on with sample data that says so on screen, and list it under **Self-decided**.",
             "Read the relevant pattern docs in `vendor/rulebook/patterns/`.",
             "Shared Layout Primitives First: before specifying a new route in an app with existing routes, inventory shared primitives (`Shell`, `PageHero`, `Card` and `Surface`, `Section`, `Table`, `FormField`, `Action`); if missing on a multi-route app, define shared primitives before page-local styles (`ARC-006`).",
             "Define user task, source authority, happy path, and all failure states (empty, loading, error, forbidden, offline/stale, pending, partial).",
@@ -70,9 +72,11 @@ ALPHA_SKILL_SPECS: list[dict] = [
     },
     {
         "name": "uxui-build",
+        "self_decided": True,
         "triggers": "Explicit request to build, implement, or modify UI screens, components, styles, or interactions.",
         "non_triggers": "Read-only code review/audit, lifecycle updates, or backend-only tasks.",
         "steps": [
+            "Ask the owner before you start when the request lacks business facts (prices, hours, people, policies: `CNT-001`) or needs a choice that is costly to undo. Without an answer go on with sample data that says so on screen, and list it under **Self-decided**.",
             "Before writing a part (button, badge, card, table, menu, dialog), search the repo for the existing one by name, by role and by its `--ds-component-*` tokens: import it, or extend it with a variant; do not copy its CSS or markup. Name its owner file in the Task Ledger, or say that none was found (`CMP-002`).",
             "Shared Layout Primitives First: before creating page-local CSS for heroes, cards, or shells, check whether shared layout or UI primitives can be reused or extended; document any intentional route-specific variant in the Task Ledger (`ARC-006`).",
             "Landing or marketing page: build in the order of the landing section of `vendor/rulebook/profiles/landing-content.md` (real CTA destinations, opaque base, hero and section rhythm, effects last); glass only on navigation or hero chrome with `data-ds-glass`, never on content cards, forms or tables.",

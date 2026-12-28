@@ -17,7 +17,7 @@ Story 1.2b (FR-19; AD-1, AD-2, AD-14, AD-15, AD-22, AD-25). Domain foundation pa
 | `sources.py` | Read a token directory: `get_base`, `catalog` (mode axes), `overlays`, `combinations`. |
 | `presets.py` | Visual presets (`tokens/presets/<name>/`): `preset_catalog`, `preset_names`, `preset_base_and_overlays`, `build_preset_css` (scoped delta `preset.css`), `build_all_preset_outputs`, `verify_presets` (all 12 modes × WCAG contrast). |
 | `css.py` | `css_val`, `block`, `build_outputs` (tokens.json, tokens.css, runtime.css, tokens.bundle.json, preset delta CSS); Story 8.5: `resolved_bundle(token_dir, version=)` (the bundle structure in memory), `BUNDLE_FILE`. |
-| `wcag.py` | WCAG `lum`, `ratio`, and `contrast` (declared pair policy over every mode combination); per mode also the text role order, primary text on glass over black and white, a visible hover and `check_control_box`. |
+| `wcag.py` | WCAG `lum`, `ratio`, and `contrast` (declared pair policy over every mode combination); per mode also the text role order, primary text on glass over black and white, a visible hover, a visible subtle ground (ADR 0004) and `check_control_box`. |
 | `control_box.py` | ADR 0003: `check_control_box(mode, res)`, called by `contrast` per mode and preset: line of control text + padding + border <= size token, fine and coarse pointer. |
 | `export_set.py` | Story 6.8: `TokenSet` (semantic paths, `$type`, CSS value per mode), `token_set_from_dir`, `token_set_from_runtime` (pinned Runtime bytes). |
 | `tailwind.py`, `ts_module.py` | Story 6.8: Tailwind role table (`TAILWIND_ROLES`, `theme_entries`), `render_tailwind_v3` (preset, `var(--ds-…)`), `render_tailwind_v4` (`@theme inline`), `render_ts` (typed constants). |

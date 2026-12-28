@@ -3,7 +3,7 @@ name: uxui-design
 description: "Design a new screen, flow or UX specification covering states, accessibility, tokens, content truth and failure paths before coding. Use when the user asks for a UI design or spec before implementation. Do not use to write application code unless explicitly asked, or for backend work."
 metadata:
   framework: uxui-engineering
-  version: "4.0.0-alpha.13"
+  version: "4.0.0-alpha.14"
   release: "alpha"
   mode: "read-only"
   defaultTaskHint: "design"
@@ -25,12 +25,13 @@ metadata:
 3. **Coexistence (BMAD / Superpowers):** If an approved spec or plan already exists from another workflow framework, consume it and attach UX/UI constraints without duplicating orchestration or editing external plugin files.
 
 ## Workflow Steps (`REQUESTED -> CONTEXT_READY -> VERIFIED -> REPORTED`)
-1. Read the relevant pattern docs in `vendor/rulebook/patterns/`.
-2. Shared Layout Primitives First: before specifying a new route in an app with existing routes, inventory shared primitives (`Shell`, `PageHero`, `Card` and `Surface`, `Section`, `Table`, `FormField`, `Action`); if missing on a multi-route app, define shared primitives before page-local styles (`ARC-006`).
-3. Define user task, source authority, happy path, and all failure states (empty, loading, error, forbidden, offline/stale, pending, partial).
-4. Map semantic/component tokens, responsive reflow (320px–1440px), keyboard/focus order, and WCAG 2.2 AA acceptance criteria.
-5. Landing or marketing page: follow the landing section of `vendor/rulebook/profiles/landing-content.md` — list each CTA with its real destination and evidence first, specify the opaque layout before any glass, shadow or motion, then the hero focal point and section rhythm.
-6. Present alternatives and open risks for owner approval; do not edit application source files.
+1. Ask the owner before you start when the request lacks business facts (prices, hours, people, policies: `CNT-001`) or needs a choice that is costly to undo. Without an answer go on with sample data that says so on screen, and list it under **Self-decided**.
+2. Read the relevant pattern docs in `vendor/rulebook/patterns/`.
+3. Shared Layout Primitives First: before specifying a new route in an app with existing routes, inventory shared primitives (`Shell`, `PageHero`, `Card` and `Surface`, `Section`, `Table`, `FormField`, `Action`); if missing on a multi-route app, define shared primitives before page-local styles (`ARC-006`).
+4. Define user task, source authority, happy path, and all failure states (empty, loading, error, forbidden, offline/stale, pending, partial).
+5. Map semantic/component tokens, responsive reflow (320px–1440px), keyboard/focus order, and WCAG 2.2 AA acceptance criteria.
+6. Landing or marketing page: follow the landing section of `vendor/rulebook/profiles/landing-content.md` — list each CTA with its real destination and evidence first, specify the opaque layout before any glass, shadow or motion, then the hero focal point and section rhythm.
+7. Present alternatives and open risks for owner approval; do not edit application source files.
 
 ## Write Scope & Approval Policy
 - Read-only (specification output only; no code mutation unless user explicitly requests implementation).
@@ -46,6 +47,9 @@ metadata:
 - **Applicable Rule IDs:** MUST / SHOULD evaluated + skipped rules with reason
 - **Changes / Findings:** file paths, severity (P0/P1/P2), token/component choices
 - **Verification Evidence:** command, exit status, checked files, `NOT_RUN` / `UNSUPPORTED` gaps
+- **Self-decided:** `none` when the request, `design.config.json`, the Rules and the existing screens settled everything; `none` is expected on routine edits. Otherwise:
+  - **Invented data or behavior**, all of it: read the result again for hard-coded prices, hours, availability, people, figures, contact details, policies, mock states and local storage. Name each group with `file:line` (or the section of the specification) and its label on screen that says it is sample data (`CNT-001`).
+  - **Look and layout**, at most 5 visible choices the owner might change: the choice, a short reason, where to edit it.
 
 ## Examples
 - **Positive:** "Design the bulk-approval flow for ERP invoices with failure and conflict states."

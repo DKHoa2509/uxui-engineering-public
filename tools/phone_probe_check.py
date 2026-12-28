@@ -16,7 +16,7 @@ from probe_page import Check, Engine, load, run, sizes
 PROBE = "testing/phone-probe.js"
 COLUMN = "Điện thoại"
 KEYBOARD_COLUMN = "Bàn phím để lại"
-CLEAN = ("small", "smallText", "covered", "overflow", "notRun")
+CLEAN = ("small", "smallText", "covered", "hiddenModals", "overflow", "notRun")
 VIEWPORT = '<!DOCTYPE html><meta name=viewport content="width=device-width, initial-scale=1">'
 DEFECTS = VIEWPORT + """<style>
 body{margin:0} button{width:60px;height:48px} .bar{position:fixed;inset:auto 0 0;height:80px;background:#fff}
@@ -51,6 +51,17 @@ SHEET = VIEWPORT + """<style>body{margin:0} .app{position:fixed;inset:0 0 auto;h
 FOLLOW = """slides => {const v = visualViewport, a = document.querySelector('.app');
   v.addEventListener('resize', () => {a.style.height = v.height + 'px'; if (slides) a.style.top = v.offsetTop + 'px'})}"""
 PARTS = ["#title", "#field"]
+# The dialog stands in a part that a low window hides: it is gone and still modal.
+LOCKED = VIEWPORT + """<style>button{width:48px;height:48px} @media (max-height:450px){.tools{display:none}}</style><button id=page>A</button>
+<div class=tools><dialog id=lost><button id=close>X</button></dialog></div><dialog id=kept><button>Y</button></dialog>"""
+# Both look 24px; one takes the finger around it, the other has the same area under its neighbour.
+REACH = VIEWPORT + """<style>body{margin:60px} button{width:24px;height:24px;padding:0;border:0;position:relative}
+.wide::after{content:"";position:absolute;inset:-10px} #over{position:absolute;left:200px;top:60px}
+#wall{position:absolute;left:226px;top:0;width:50px;height:200px;background:#ccc;z-index:1}</style>
+<button id=wide class=wide>a</button><button id=over class=wide>b</button><div id=wall></div><div style="height:900px"></div>
+<button id=low class=wide>c</button>"""
+# An ordinary page that scrolls, with the field at `%d`px.
+PAGE = VIEWPORT + """<style>body{margin:0}</style><div style="height:%dpx"></div><input id=field style="height:44px"><div style="height:%dpx"></div>"""
 
 
 def _measure(page: Any, layer: str = "body", bars: str = "") -> dict[str, Any]:
@@ -104,6 +115,18 @@ def _defects(engine: Engine, check: Check) -> None:
         review = _measure(page)["toReview"]
         check("lone links and broken words are listed", _ids(review["standaloneLinks"]) == ["alone"]
               and "WCAG 2.5.8" in review["standaloneLinks"][0] and _ids(review["brokenWords"]) == ["cut"], review)
+    with engine.page(375, 667, True, LOCKED) as page:
+        load(page, PROBE)
+        page.evaluate("document.querySelector('#lost').showModal()")
+        check("a modal dialog that is drawn", _measure(page)["hiddenModals"] == [], _measure(page))
+        page.set_viewport_size({"width": 844, "height": 390})
+        found = _measure(page)
+        check("a modal dialog hidden by a low window", _ids(found["hiddenModals"]) == ["lost"] and _ids(found["covered"]) == ["page"], found)
+        page.evaluate("document.querySelector('#lost').close(); document.querySelector('#kept').show()")
+        check("no modal dialog is open", _measure(page)["hiddenModals"] == [], _measure(page))
+    with engine.page(375, 667, True, REACH) as page:
+        load(page, PROBE)
+        check("the area around a control counts", _ids(_measure(page)["small"]) == ["over"], _measure(page))
     for touch, rows in ((True, 2), (False, 1)):
         with engine.page(1024, 768, touch, TOOLS) as page:
             load(page, PROBE)
@@ -137,6 +160,13 @@ def _keyboards(engine: Engine, check: Check) -> None:
                 page.evaluate("([height, top]) => uxuiPhone.keyboard(height, top)", [size.keyboard, slide])
                 lost = page.evaluate("uxuiPhone.inKeyboardView(['#field'])")
                 check(f"keyboard {size.label}, field in a box with overflow {overflow}", lost == ([] if overflow == "auto" else ["#field"]), lost)
+        for above, below in ((40, 1500), (1500, 900), (1500, 0), (300, 0)):
+            with engine.page(size.width, size.height, True, PAGE % (above, below)) as page:
+                load(page, PROBE)
+                page.evaluate("document.querySelector('#field').focus({ preventScroll: true })")
+                page.evaluate("([height, top]) => uxuiPhone.keyboard(height, top)", [size.keyboard, slide])
+                lost = page.evaluate("uxuiPhone.inKeyboardView(['#field'])")
+                check(f"keyboard {size.label}, page that scrolls, field at {above} of {above + below}", lost == [], lost)
         for title, slides, places in (("follows", True, set()), ("ignores the slide", False, {slide}), ("ignores the keyboard", None, {0, slide})):
             with engine.page(size.width, size.height, True, SHEET) as page:
                 if slides is not None:

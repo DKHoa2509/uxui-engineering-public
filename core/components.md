@@ -40,7 +40,7 @@ Card là nhóm nội dung, không biến cả card thành nested interactive. Ba
 
 ### CMP-007 — SHOULD — Kích thước mặc định
 
-Control comfortable 44px, compact desktop 36px, touch 48px; small control chỉ dùng khi phù hợp hit area WCAG. Label/body theo density. Không suy ra hit area từ kích thước icon; đừng giảm font cho vừa layout. Điều khiển một dòng nằm cạnh nhau dùng cùng một chiều cao; ngoại lệ là ô nhiều dòng, nhãn xuống dòng, checkbox/radio, link trong câu và nút chính cố ý lớn hơn.
+Control comfortable 44px, compact desktop 36px, touch 48px; small control chỉ dùng khi phù hợp hit area WCAG. Label/body theo density. Không suy ra hit area từ kích thước icon; đừng giảm font cho vừa layout. Token chiều cao control lớn lên theo ngón tay, nên không dùng cho thứ không phải control: ảnh đại diện, logo dùng `size.avatar`, ảnh nhỏ dùng `size.thumbnail`. Điều khiển một dòng nằm cạnh nhau dùng cùng một chiều cao; ngoại lệ là ô nhiều dòng, nhãn xuống dòng, checkbox/radio, link trong câu và nút chính cố ý lớn hơn.
 
 **Verify:** Test cả 3 density và zoom; thiết bị cảm ứng không dùng compact mặc định nếu thao tác khó. Đo `unevenRows` bằng `testing/density-probe.md`, gồm cả ô ngày giờ.
 

@@ -35,6 +35,15 @@ RUNS_VERIFY = "Run `uxui verify` once, after the last edit or before the report,
 # Spec key `runs_verify: False`: the Skill changes nothing and reports no check (alpha.13).
 NO_VERIFY = "This Skill changes and checks nothing: do not run `uxui verify` for it."
 
+# Spec key `self_decided` (alpha.14): what the Host chose or made up on its own, which the owner has not seen.
+SELF_DECIDED = """
+- **Self-decided:** `none` when the request, `design.config.json`, the Rules and the existing screens settled everything; `none` is \
+expected on routine edits. Otherwise:
+  - **Invented data or behavior**, all of it: read the result again for hard-coded prices, hours, availability, people, figures, contact \
+details, policies, mock states and local storage. Name each group with `file:line` (or the section of the specification) and its \
+label on screen that says it is sample data (`CNT-001`).
+  - **Look and layout**, at most 5 visible choices the owner might change: the choice, a short reason, where to edit it."""
+
 
 def render_skill(entry: Mapping[str, Any], spec: Mapping[str, Any], generator: str, *,
                  state_machine: Mapping[str, Any]) -> str:
@@ -46,6 +55,7 @@ def render_skill(entry: Mapping[str, Any], spec: Mapping[str, Any], generator: s
     meta = "".join(f'  {k}: "{v}"\n' for k, v in skill_metadata_values(entry).items())
     look_only = LOOK_ONLY_STEP.format(path=STATE_PATH_SEPARATOR.join(state_machine["readOnlyPath"])) if spec.get("look_only") else ""
     verification = RUNS_VERIFY if spec.get("runs_verify", True) else NO_VERIFY
+    self_decided = SELF_DECIDED if spec.get("self_decided") else ""
     # Story 8.3 (SA-09): Claude Code's no-implicit-invocation flag, derived only from the contract `mode`.
     flag = f"{CLAUDE_FLAG}: true\n" if implicit_invocation_disabled(entry) else ""
     return f"""---
@@ -85,7 +95,7 @@ description: "{entry['description']}"
 - **Task & Scope:** route/files, profile, tier, pin status
 - **Applicable Rule IDs:** MUST / SHOULD evaluated + skipped rules with reason
 - **Changes / Findings:** file paths, severity (P0/P1/P2), token/component choices
-- **Verification Evidence:** command, exit status, checked files, `NOT_RUN` / `UNSUPPORTED` gaps
+- **Verification Evidence:** command, exit status, checked files, `NOT_RUN` / `UNSUPPORTED` gaps{self_decided}
 
 ## Examples
 - **Positive:** {spec['pos_ex']}

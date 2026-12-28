@@ -42,7 +42,7 @@ AUDIT_LINES = {
     "1. Run `uxui doctor --json` and": "1. Run `uxui context --json`, `uxui doctor --json`, and `uxui verify --scope full --json`.",
     "- Run `uxui verify` once,": "- Run `uxui verify --scope changed --json` (or `--scope full --release --json` for release gates).",
 }
-BOOK_DATE, OLD_BOOK_DATE = "**Phiên bản:** 27/12/2026", "**Phiên bản:** 07/12/2026"
+BOOK_DATE, OLD_BOOK_DATE = "**Phiên bản:** 28/12/2026", "**Phiên bản:** 07/12/2026"
 RULEBOOK_ROW = ("| [Frontend architecture](core/frontend-architecture.md) | Cấu trúc, chiều import, "
                 "ranh giới module và nguồn UI dùng chung |\n")
 # alpha.8 (docs/adr/0001-status-text-on-page-and-rows.md): 12 more status text pairs. alpha.11: 13 optional pairs

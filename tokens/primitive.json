@@ -1604,6 +1604,14 @@
           "value": 56
         }
       },
+      "64": {
+        "$description": "Picture size 64px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 64
+        }
+      },
       "chart-min": {
         "$description": "primitive size chart-min",
         "$type": "dimension",

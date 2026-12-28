@@ -136,9 +136,9 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Modal có title accessible, focus khởi tạo hợp lý, nội dung ngoài inert, Tab trong modal, đóng trả về trigger hoặc vị trí hợp lý nếu trigger biến mất. Non-modal không trap. Khi focus rời lớp nổi không modal thì nên đóng lớp, hoặc lớp không che điều khiển kế tiếp. Tooltip/hover content đáp ứng dismissible, hoverable, persistent theo 1.4.13; thông tin thiết yếu không giấu ở tooltip. Tooltip nên chỉ mở khi con trỏ thật sự di chuyển tới hoặc khi focus bằng phím, không mở vì bố cục đổi dưới con trỏ đứng yên, và không che điều khiển kế tiếp của việc đang làm.",
+      "requirement": "Modal có title accessible, focus khởi tạo hợp lý, nội dung ngoài inert, Tab trong modal, đóng trả về trigger hoặc vị trí hợp lý nếu trigger biến mất. Đặt modal ngoài mọi khối có thể bị ẩn khi cửa sổ hẹp hoặc thấp (con trực tiếp của `body` hoặc tương đương): modal đang mở mà không vẽ ra vẫn khoá cả trang. Non-modal không trap. Khi focus rời lớp nổi không modal thì nên đóng lớp, hoặc lớp không che điều khiển kế tiếp. Tooltip/hover content đáp ứng dismissible, hoverable, persistent theo 1.4.13; thông tin thiết yếu không giấu ở tooltip. Tooltip nên chỉ mở khi con trỏ thật sự di chuyển tới hoặc khi focus bằng phím, không mở vì bố cục đổi dưới con trỏ đứng yên, và không che điều khiển kế tiếp của việc đang làm.",
       "title": "Dialog, tooltip, popup",
-      "verify": "Test Escape/close, Tab vòng, screen reader, modal dài/confirm nguy hiểm, hover và zoom; `leftOpen` của `testing/focus-probe.md` rỗng. Bấm mà không di chuột rồi gọi `strayTooltips()` của `testing/density-probe.md`.",
+      "verify": "Test Escape/close, Tab vòng, screen reader, modal dài/confirm nguy hiểm, hover và zoom; đổi cỡ cửa sổ khi modal đang mở, `hiddenModals` của `testing/phone-probe.md` rỗng; `leftOpen` của `testing/focus-probe.md` rỗng. Bấm mà không di chuột rồi gọi `strayTooltips()` của `testing/density-probe.md`.",
       "wcag": [
         "1.4.13",
         "2.1.2",
@@ -920,7 +920,7 @@
       "profiles": [
         "all"
       ],
-      "requirement": "Control comfortable 44px, compact desktop 36px, touch 48px; small control chỉ dùng khi phù hợp hit area WCAG. Label/body theo density. Không suy ra hit area từ kích thước icon; đừng giảm font cho vừa layout. Điều khiển một dòng nằm cạnh nhau dùng cùng một chiều cao; ngoại lệ là ô nhiều dòng, nhãn xuống dòng, checkbox/radio, link trong câu và nút chính cố ý lớn hơn.",
+      "requirement": "Control comfortable 44px, compact desktop 36px, touch 48px; small control chỉ dùng khi phù hợp hit area WCAG. Label/body theo density. Không suy ra hit area từ kích thước icon; đừng giảm font cho vừa layout. Token chiều cao control lớn lên theo ngón tay, nên không dùng cho thứ không phải control: ảnh đại diện, logo dùng `size.avatar`, ảnh nhỏ dùng `size.thumbnail`. Điều khiển một dòng nằm cạnh nhau dùng cùng một chiều cao; ngoại lệ là ô nhiều dòng, nhãn xuống dòng, checkbox/radio, link trong câu và nút chính cố ý lớn hơn.",
       "title": "Kích thước mặc định",
       "verify": "Test cả 3 density và zoom; thiết bị cảm ứng không dùng compact mặc định nếu thao tác khó. Đo `unevenRows` bằng `testing/density-probe.md`, gồm cả ô ngày giờ.",
       "wcag": []
@@ -2753,5 +2753,5 @@
       "wcag": []
     }
   ],
-  "version": "4.0.0-alpha.13"
+  "version": "4.0.0-alpha.14"
 }

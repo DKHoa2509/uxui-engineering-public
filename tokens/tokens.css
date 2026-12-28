@@ -209,6 +209,7 @@
   --ds-primitive-size-48: 48px;
   --ds-primitive-size-52: 52px;
   --ds-primitive-size-56: 56px;
+  --ds-primitive-size-64: 64px;
   --ds-primitive-size-chart-min: 180px;
   --ds-primitive-size-dialog-max: 512px;
   --ds-primitive-size-hero-desktop-max: 640px;
@@ -360,6 +361,7 @@
   --ds-semantic-shadow-lg: var(--ds-primitive-shadow-lg);
   --ds-semantic-shadow-md: var(--ds-primitive-shadow-md);
   --ds-semantic-shadow-sm: var(--ds-primitive-shadow-sm);
+  --ds-semantic-size-avatar: var(--ds-primitive-size-36);
   --ds-semantic-size-chart-min: var(--ds-primitive-size-chart-min);
   --ds-semantic-size-control-height: var(--ds-primitive-size-44);
   --ds-semantic-size-control-large: var(--ds-primitive-size-52);
@@ -373,6 +375,7 @@
   --ds-semantic-size-page-max: var(--ds-primitive-size-page-max);
   --ds-semantic-size-sidebar: var(--ds-primitive-size-sidebar);
   --ds-semantic-size-table-min: var(--ds-primitive-size-table-min);
+  --ds-semantic-size-thumbnail: var(--ds-primitive-size-64);
   --ds-semantic-size-workspace-card-min: var(--ds-primitive-size-workspace-card-min);
   --ds-semantic-size-workspace-max: var(--ds-primitive-size-workspace-max);
   --ds-semantic-space-badge-padding-x: var(--ds-primitive-space-badge-padding-x);
@@ -603,6 +606,7 @@
   --ds-primitive-size-48: 48px;
   --ds-primitive-size-52: 52px;
   --ds-primitive-size-56: 56px;
+  --ds-primitive-size-64: 64px;
   --ds-primitive-size-chart-min: 180px;
   --ds-primitive-size-dialog-max: 512px;
   --ds-primitive-size-hero-desktop-max: 640px;
@@ -754,6 +758,7 @@
   --ds-semantic-shadow-lg: var(--ds-primitive-shadow-dark-lg);
   --ds-semantic-shadow-md: var(--ds-primitive-shadow-dark-md);
   --ds-semantic-shadow-sm: var(--ds-primitive-shadow-dark-sm);
+  --ds-semantic-size-avatar: var(--ds-primitive-size-36);
   --ds-semantic-size-chart-min: var(--ds-primitive-size-chart-min);
   --ds-semantic-size-control-height: var(--ds-primitive-size-44);
   --ds-semantic-size-control-large: var(--ds-primitive-size-52);
@@ -767,6 +772,7 @@
   --ds-semantic-size-page-max: var(--ds-primitive-size-page-max);
   --ds-semantic-size-sidebar: var(--ds-primitive-size-sidebar);
   --ds-semantic-size-table-min: var(--ds-primitive-size-table-min);
+  --ds-semantic-size-thumbnail: var(--ds-primitive-size-64);
   --ds-semantic-size-workspace-card-min: var(--ds-primitive-size-workspace-card-min);
   --ds-semantic-size-workspace-max: var(--ds-primitive-size-workspace-max);
   --ds-semantic-space-badge-padding-x: var(--ds-primitive-space-badge-padding-x);
@@ -997,6 +1003,7 @@
   --ds-primitive-size-48: 48px;
   --ds-primitive-size-52: 52px;
   --ds-primitive-size-56: 56px;
+  --ds-primitive-size-64: 64px;
   --ds-primitive-size-chart-min: 180px;
   --ds-primitive-size-dialog-max: 512px;
   --ds-primitive-size-hero-desktop-max: 640px;
@@ -1148,6 +1155,7 @@
   --ds-semantic-shadow-lg: var(--ds-primitive-shadow-dark-lg);
   --ds-semantic-shadow-md: var(--ds-primitive-shadow-dark-md);
   --ds-semantic-shadow-sm: var(--ds-primitive-shadow-dark-sm);
+  --ds-semantic-size-avatar: var(--ds-primitive-size-36);
   --ds-semantic-size-chart-min: var(--ds-primitive-size-chart-min);
   --ds-semantic-size-control-height: var(--ds-primitive-size-36);
   --ds-semantic-size-control-large: var(--ds-primitive-size-44);
@@ -1161,6 +1169,7 @@
   --ds-semantic-size-page-max: var(--ds-primitive-size-page-max);
   --ds-semantic-size-sidebar: var(--ds-primitive-size-sidebar);
   --ds-semantic-size-table-min: var(--ds-primitive-size-table-min);
+  --ds-semantic-size-thumbnail: var(--ds-primitive-size-64);
   --ds-semantic-size-workspace-card-min: var(--ds-primitive-size-workspace-card-min);
   --ds-semantic-size-workspace-max: var(--ds-primitive-size-workspace-max);
   --ds-semantic-space-badge-padding-x: var(--ds-primitive-space-badge-padding-x);
@@ -1391,6 +1400,7 @@
   --ds-primitive-size-48: 48px;
   --ds-primitive-size-52: 52px;
   --ds-primitive-size-56: 56px;
+  --ds-primitive-size-64: 64px;
   --ds-primitive-size-chart-min: 180px;
   --ds-primitive-size-dialog-max: 512px;
   --ds-primitive-size-hero-desktop-max: 640px;
@@ -1542,6 +1552,7 @@
   --ds-semantic-shadow-lg: var(--ds-primitive-shadow-dark-lg);
   --ds-semantic-shadow-md: var(--ds-primitive-shadow-dark-md);
   --ds-semantic-shadow-sm: var(--ds-primitive-shadow-dark-sm);
+  --ds-semantic-size-avatar: var(--ds-primitive-size-36);
   --ds-semantic-size-chart-min: var(--ds-primitive-size-chart-min);
   --ds-semantic-size-control-height: var(--ds-primitive-size-48);
   --ds-semantic-size-control-large: var(--ds-primitive-size-56);
@@ -1555,6 +1566,7 @@
   --ds-semantic-size-page-max: var(--ds-primitive-size-page-max);
   --ds-semantic-size-sidebar: var(--ds-primitive-size-sidebar);
   --ds-semantic-size-table-min: var(--ds-primitive-size-table-min);
+  --ds-semantic-size-thumbnail: var(--ds-primitive-size-64);
   --ds-semantic-size-workspace-card-min: var(--ds-primitive-size-workspace-card-min);
   --ds-semantic-size-workspace-max: var(--ds-primitive-size-workspace-max);
   --ds-semantic-space-badge-padding-x: var(--ds-primitive-space-badge-padding-x);
@@ -1785,6 +1797,7 @@
   --ds-primitive-size-48: 48px;
   --ds-primitive-size-52: 52px;
   --ds-primitive-size-56: 56px;
+  --ds-primitive-size-64: 64px;
   --ds-primitive-size-chart-min: 180px;
   --ds-primitive-size-dialog-max: 512px;
   --ds-primitive-size-hero-desktop-max: 640px;
@@ -1936,6 +1949,7 @@
   --ds-semantic-shadow-lg: var(--ds-primitive-shadow-lg);
   --ds-semantic-shadow-md: var(--ds-primitive-shadow-md);
   --ds-semantic-shadow-sm: var(--ds-primitive-shadow-sm);
+  --ds-semantic-size-avatar: var(--ds-primitive-size-36);
   --ds-semantic-size-chart-min: var(--ds-primitive-size-chart-min);
   --ds-semantic-size-control-height: var(--ds-primitive-size-44);
   --ds-semantic-size-control-large: var(--ds-primitive-size-52);
@@ -1949,6 +1963,7 @@
   --ds-semantic-size-page-max: var(--ds-primitive-size-page-max);
   --ds-semantic-size-sidebar: var(--ds-primitive-size-sidebar);
   --ds-semantic-size-table-min: var(--ds-primitive-size-table-min);
+  --ds-semantic-size-thumbnail: var(--ds-primitive-size-64);
   --ds-semantic-size-workspace-card-min: var(--ds-primitive-size-workspace-card-min);
   --ds-semantic-size-workspace-max: var(--ds-primitive-size-workspace-max);
   --ds-semantic-space-badge-padding-x: var(--ds-primitive-space-badge-padding-x);
@@ -2179,6 +2194,7 @@
   --ds-primitive-size-48: 48px;
   --ds-primitive-size-52: 52px;
   --ds-primitive-size-56: 56px;
+  --ds-primitive-size-64: 64px;
   --ds-primitive-size-chart-min: 180px;
   --ds-primitive-size-dialog-max: 512px;
   --ds-primitive-size-hero-desktop-max: 640px;
@@ -2330,6 +2346,7 @@
   --ds-semantic-shadow-lg: var(--ds-primitive-shadow-lg);
   --ds-semantic-shadow-md: var(--ds-primitive-shadow-md);
   --ds-semantic-shadow-sm: var(--ds-primitive-shadow-sm);
+  --ds-semantic-size-avatar: var(--ds-primitive-size-36);
   --ds-semantic-size-chart-min: var(--ds-primitive-size-chart-min);
   --ds-semantic-size-control-height: var(--ds-primitive-size-36);
   --ds-semantic-size-control-large: var(--ds-primitive-size-44);
@@ -2343,6 +2360,7 @@
   --ds-semantic-size-page-max: var(--ds-primitive-size-page-max);
   --ds-semantic-size-sidebar: var(--ds-primitive-size-sidebar);
   --ds-semantic-size-table-min: var(--ds-primitive-size-table-min);
+  --ds-semantic-size-thumbnail: var(--ds-primitive-size-64);
   --ds-semantic-size-workspace-card-min: var(--ds-primitive-size-workspace-card-min);
   --ds-semantic-size-workspace-max: var(--ds-primitive-size-workspace-max);
   --ds-semantic-space-badge-padding-x: var(--ds-primitive-space-badge-padding-x);
@@ -2573,6 +2591,7 @@
   --ds-primitive-size-48: 48px;
   --ds-primitive-size-52: 52px;
   --ds-primitive-size-56: 56px;
+  --ds-primitive-size-64: 64px;
   --ds-primitive-size-chart-min: 180px;
   --ds-primitive-size-dialog-max: 512px;
   --ds-primitive-size-hero-desktop-max: 640px;
@@ -2724,6 +2743,7 @@
   --ds-semantic-shadow-lg: var(--ds-primitive-shadow-lg);
   --ds-semantic-shadow-md: var(--ds-primitive-shadow-md);
   --ds-semantic-shadow-sm: var(--ds-primitive-shadow-sm);
+  --ds-semantic-size-avatar: var(--ds-primitive-size-36);
   --ds-semantic-size-chart-min: var(--ds-primitive-size-chart-min);
   --ds-semantic-size-control-height: var(--ds-primitive-size-48);
   --ds-semantic-size-control-large: var(--ds-primitive-size-56);
@@ -2737,6 +2757,7 @@
   --ds-semantic-size-page-max: var(--ds-primitive-size-page-max);
   --ds-semantic-size-sidebar: var(--ds-primitive-size-sidebar);
   --ds-semantic-size-table-min: var(--ds-primitive-size-table-min);
+  --ds-semantic-size-thumbnail: var(--ds-primitive-size-64);
   --ds-semantic-size-workspace-card-min: var(--ds-primitive-size-workspace-card-min);
   --ds-semantic-size-workspace-max: var(--ds-primitive-size-workspace-max);
   --ds-semantic-space-badge-padding-x: var(--ds-primitive-space-badge-padding-x);
@@ -2967,6 +2988,7 @@
   --ds-primitive-size-48: 48px;
   --ds-primitive-size-52: 52px;
   --ds-primitive-size-56: 56px;
+  --ds-primitive-size-64: 64px;
   --ds-primitive-size-chart-min: 180px;
   --ds-primitive-size-dialog-max: 512px;
   --ds-primitive-size-hero-desktop-max: 640px;
@@ -3118,6 +3140,7 @@
   --ds-semantic-shadow-lg: var(--ds-primitive-shadow-dark-lg);
   --ds-semantic-shadow-md: var(--ds-primitive-shadow-dark-md);
   --ds-semantic-shadow-sm: var(--ds-primitive-shadow-dark-sm);
+  --ds-semantic-size-avatar: var(--ds-primitive-size-36);
   --ds-semantic-size-chart-min: var(--ds-primitive-size-chart-min);
   --ds-semantic-size-control-height: var(--ds-primitive-size-44);
   --ds-semantic-size-control-large: var(--ds-primitive-size-52);
@@ -3131,6 +3154,7 @@
   --ds-semantic-size-page-max: var(--ds-primitive-size-page-max);
   --ds-semantic-size-sidebar: var(--ds-primitive-size-sidebar);
   --ds-semantic-size-table-min: var(--ds-primitive-size-table-min);
+  --ds-semantic-size-thumbnail: var(--ds-primitive-size-64);
   --ds-semantic-size-workspace-card-min: var(--ds-primitive-size-workspace-card-min);
   --ds-semantic-size-workspace-max: var(--ds-primitive-size-workspace-max);
   --ds-semantic-space-badge-padding-x: var(--ds-primitive-space-badge-padding-x);
@@ -3361,6 +3385,7 @@
   --ds-primitive-size-48: 48px;
   --ds-primitive-size-52: 52px;
   --ds-primitive-size-56: 56px;
+  --ds-primitive-size-64: 64px;
   --ds-primitive-size-chart-min: 180px;
   --ds-primitive-size-dialog-max: 512px;
   --ds-primitive-size-hero-desktop-max: 640px;
@@ -3512,6 +3537,7 @@
   --ds-semantic-shadow-lg: var(--ds-primitive-shadow-dark-lg);
   --ds-semantic-shadow-md: var(--ds-primitive-shadow-dark-md);
   --ds-semantic-shadow-sm: var(--ds-primitive-shadow-dark-sm);
+  --ds-semantic-size-avatar: var(--ds-primitive-size-36);
   --ds-semantic-size-chart-min: var(--ds-primitive-size-chart-min);
   --ds-semantic-size-control-height: var(--ds-primitive-size-36);
   --ds-semantic-size-control-large: var(--ds-primitive-size-44);
@@ -3525,6 +3551,7 @@
   --ds-semantic-size-page-max: var(--ds-primitive-size-page-max);
   --ds-semantic-size-sidebar: var(--ds-primitive-size-sidebar);
   --ds-semantic-size-table-min: var(--ds-primitive-size-table-min);
+  --ds-semantic-size-thumbnail: var(--ds-primitive-size-64);
   --ds-semantic-size-workspace-card-min: var(--ds-primitive-size-workspace-card-min);
   --ds-semantic-size-workspace-max: var(--ds-primitive-size-workspace-max);
   --ds-semantic-space-badge-padding-x: var(--ds-primitive-space-badge-padding-x);
@@ -3755,6 +3782,7 @@
   --ds-primitive-size-48: 48px;
   --ds-primitive-size-52: 52px;
   --ds-primitive-size-56: 56px;
+  --ds-primitive-size-64: 64px;
   --ds-primitive-size-chart-min: 180px;
   --ds-primitive-size-dialog-max: 512px;
   --ds-primitive-size-hero-desktop-max: 640px;
@@ -3906,6 +3934,7 @@
   --ds-semantic-shadow-lg: var(--ds-primitive-shadow-dark-lg);
   --ds-semantic-shadow-md: var(--ds-primitive-shadow-dark-md);
   --ds-semantic-shadow-sm: var(--ds-primitive-shadow-dark-sm);
+  --ds-semantic-size-avatar: var(--ds-primitive-size-36);
   --ds-semantic-size-chart-min: var(--ds-primitive-size-chart-min);
   --ds-semantic-size-control-height: var(--ds-primitive-size-48);
   --ds-semantic-size-control-large: var(--ds-primitive-size-56);
@@ -3919,6 +3948,7 @@
   --ds-semantic-size-page-max: var(--ds-primitive-size-page-max);
   --ds-semantic-size-sidebar: var(--ds-primitive-size-sidebar);
   --ds-semantic-size-table-min: var(--ds-primitive-size-table-min);
+  --ds-semantic-size-thumbnail: var(--ds-primitive-size-64);
   --ds-semantic-size-workspace-card-min: var(--ds-primitive-size-workspace-card-min);
   --ds-semantic-size-workspace-max: var(--ds-primitive-size-workspace-max);
   --ds-semantic-space-badge-padding-x: var(--ds-primitive-space-badge-padding-x);
@@ -4149,6 +4179,7 @@
   --ds-primitive-size-48: 48px;
   --ds-primitive-size-52: 52px;
   --ds-primitive-size-56: 56px;
+  --ds-primitive-size-64: 64px;
   --ds-primitive-size-chart-min: 180px;
   --ds-primitive-size-dialog-max: 512px;
   --ds-primitive-size-hero-desktop-max: 640px;
@@ -4300,6 +4331,7 @@
   --ds-semantic-shadow-lg: var(--ds-primitive-shadow-lg);
   --ds-semantic-shadow-md: var(--ds-primitive-shadow-md);
   --ds-semantic-shadow-sm: var(--ds-primitive-shadow-sm);
+  --ds-semantic-size-avatar: var(--ds-primitive-size-36);
   --ds-semantic-size-chart-min: var(--ds-primitive-size-chart-min);
   --ds-semantic-size-control-height: var(--ds-primitive-size-44);
   --ds-semantic-size-control-large: var(--ds-primitive-size-52);
@@ -4313,6 +4345,7 @@
   --ds-semantic-size-page-max: var(--ds-primitive-size-page-max);
   --ds-semantic-size-sidebar: var(--ds-primitive-size-sidebar);
   --ds-semantic-size-table-min: var(--ds-primitive-size-table-min);
+  --ds-semantic-size-thumbnail: var(--ds-primitive-size-64);
   --ds-semantic-size-workspace-card-min: var(--ds-primitive-size-workspace-card-min);
   --ds-semantic-size-workspace-max: var(--ds-primitive-size-workspace-max);
   --ds-semantic-space-badge-padding-x: var(--ds-primitive-space-badge-padding-x);
@@ -4543,6 +4576,7 @@
   --ds-primitive-size-48: 48px;
   --ds-primitive-size-52: 52px;
   --ds-primitive-size-56: 56px;
+  --ds-primitive-size-64: 64px;
   --ds-primitive-size-chart-min: 180px;
   --ds-primitive-size-dialog-max: 512px;
   --ds-primitive-size-hero-desktop-max: 640px;
@@ -4694,6 +4728,7 @@
   --ds-semantic-shadow-lg: var(--ds-primitive-shadow-lg);
   --ds-semantic-shadow-md: var(--ds-primitive-shadow-md);
   --ds-semantic-shadow-sm: var(--ds-primitive-shadow-sm);
+  --ds-semantic-size-avatar: var(--ds-primitive-size-36);
   --ds-semantic-size-chart-min: var(--ds-primitive-size-chart-min);
   --ds-semantic-size-control-height: var(--ds-primitive-size-36);
   --ds-semantic-size-control-large: var(--ds-primitive-size-44);
@@ -4707,6 +4742,7 @@
   --ds-semantic-size-page-max: var(--ds-primitive-size-page-max);
   --ds-semantic-size-sidebar: var(--ds-primitive-size-sidebar);
   --ds-semantic-size-table-min: var(--ds-primitive-size-table-min);
+  --ds-semantic-size-thumbnail: var(--ds-primitive-size-64);
   --ds-semantic-size-workspace-card-min: var(--ds-primitive-size-workspace-card-min);
   --ds-semantic-size-workspace-max: var(--ds-primitive-size-workspace-max);
   --ds-semantic-space-badge-padding-x: var(--ds-primitive-space-badge-padding-x);
@@ -4937,6 +4973,7 @@
   --ds-primitive-size-48: 48px;
   --ds-primitive-size-52: 52px;
   --ds-primitive-size-56: 56px;
+  --ds-primitive-size-64: 64px;
   --ds-primitive-size-chart-min: 180px;
   --ds-primitive-size-dialog-max: 512px;
   --ds-primitive-size-hero-desktop-max: 640px;
@@ -5088,6 +5125,7 @@
   --ds-semantic-shadow-lg: var(--ds-primitive-shadow-lg);
   --ds-semantic-shadow-md: var(--ds-primitive-shadow-md);
   --ds-semantic-shadow-sm: var(--ds-primitive-shadow-sm);
+  --ds-semantic-size-avatar: var(--ds-primitive-size-36);
   --ds-semantic-size-chart-min: var(--ds-primitive-size-chart-min);
   --ds-semantic-size-control-height: var(--ds-primitive-size-48);
   --ds-semantic-size-control-large: var(--ds-primitive-size-56);
@@ -5101,6 +5139,7 @@
   --ds-semantic-size-page-max: var(--ds-primitive-size-page-max);
   --ds-semantic-size-sidebar: var(--ds-primitive-size-sidebar);
   --ds-semantic-size-table-min: var(--ds-primitive-size-table-min);
+  --ds-semantic-size-thumbnail: var(--ds-primitive-size-64);
   --ds-semantic-size-workspace-card-min: var(--ds-primitive-size-workspace-card-min);
   --ds-semantic-size-workspace-max: var(--ds-primitive-size-workspace-max);
   --ds-semantic-space-badge-padding-x: var(--ds-primitive-space-badge-padding-x);

@@ -101,6 +101,7 @@
   --shadow-lg: var(--ds-semantic-shadow-lg);
   --shadow-md: var(--ds-semantic-shadow-md);
   --shadow-sm: var(--ds-semantic-shadow-sm);
+  --spacing-avatar: var(--ds-semantic-size-avatar);
   --spacing-badge-padding-x: var(--ds-semantic-space-badge-padding-x);
   --spacing-badge-padding-y: var(--ds-semantic-space-badge-padding-y);
   --spacing-card-padding: var(--ds-semantic-space-card-padding);
@@ -131,6 +132,7 @@
   --spacing-sidebar: var(--ds-semantic-size-sidebar);
   --spacing-stack-gap: var(--ds-semantic-space-stack-gap);
   --spacing-table-min: var(--ds-semantic-size-table-min);
+  --spacing-thumbnail: var(--ds-semantic-size-thumbnail);
   --spacing-touch-gap: var(--ds-semantic-space-touch-gap);
   --spacing-workspace-card-min: var(--ds-semantic-size-workspace-card-min);
   --spacing-workspace-max: var(--ds-semantic-size-workspace-max);
